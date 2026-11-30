@@ -4,9 +4,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Signika:wght@400;600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
 <style>
-/* Mock-up v2 — in the HUD module's materials: night-blue enamel, polished gold, parchment, teal = "open".
-   Layout: page toolbar; the sheet window (900px) with its section ribbons sticking out on the right; editing panel beside (stacks below when narrow).
-   Page chrome follows the viewer theme (--pg-*); the sheet follows its own Light/Dark switch (--t-*, editable). */
+/* Mock-up v4 — two looks on one layout:
+   HUD  = night-blue enamel, polished gold, parchment (twilight-sword-hud), now with filigree corners, double frames, gem studs, banner heads.
+   Wood = wood frame, brass corners, cloth ribbons, parchment page (twilight-sword-ui).
+   Page chrome follows the viewer theme (--pg-*); the sheet follows its own Light/Dark switch (--t-*, editable per look). */
 :root {
   --pg-bg: #f3f1ee; --pg-panel: #ffffff; --pg-fg: #221d2e; --pg-muted: #5b546a; --pg-line: #dcd6e6;
   --pg-accent: #13254a; --pg-on-accent: #f8e2a2; --pg-ok: #1c6b37; --pg-bad: #b3261e; --pg-focus: #11968e;
@@ -73,67 +74,107 @@ button, input, textarea { font: inherit; color: inherit; }
 .pop .where { font-weight: 600; margin-bottom: 6px; }
 
 /* =================================================================== the sheet (all colours from --t-*) */
-.shell { position: relative; width: 1040px; height: 880px; }
-.win { position: absolute; z-index: 2; left: 0; top: 0; width: 900px; height: 870px; display: flex; flex-direction: column;
-  border-radius: 11px; border: 3px solid transparent;
-  background: linear-gradient(180deg, var(--t-paper1), var(--t-paper2)) padding-box, linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 35%, var(--t-goldLo) 70%, var(--t-gold)) border-box;
-  box-shadow: 0 0 0 1px var(--t-goldLine), 0 14px 34px rgb(0 0 0 / .45); color: var(--t-ink); font-family: var(--f-head); }
-.win-bar { flex: 0 0 34px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px 8px 0 0;
-  background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); border-bottom: 2px solid var(--t-gold);
-  color: var(--t-goldHi); font: 700 15px/1 var(--f-title); letter-spacing: .06em; text-shadow: 0 1px 0 #000; }
-.win-bar .sp { flex: 1; }
-.win-bar .ctl { display: flex; gap: 12px; font-size: 13px; opacity: .9; }
-.grid { flex: 1; display: grid; grid-auto-rows: 10px; gap: 4px; padding: 12px; position: relative; min-height: 0; }
-.blk { position: relative; min-width: 0; min-height: 0; }
-.lbl { font: 700 11px/1.1 var(--f-title); letter-spacing: .08em; color: var(--t-tealInk); }
-.gold-frame { border: 2px solid transparent; background: linear-gradient(180deg, var(--t-paper1), var(--t-paper2)) padding-box,
-  linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo) 75%, var(--t-gold)) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35); }
+.shell { position: relative; width: 1000px; height: 900px;
+  --metal: linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 30%, var(--t-goldLo) 55%, var(--t-goldHi) 72%, var(--t-goldLo) 90%, var(--t-gold));
+  --twilight: linear-gradient(90deg, #0a1428, #13254a 28%, #22406a 40%, #6f6a5e 49%, #c09a4e 57%, #d9b25e 67%, #f8e2a2 84%, #d0a24d);
+  --paper: linear-gradient(180deg, var(--t-paper1), var(--t-paper2));
+  --tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .10 0'/></filter><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .22 -.08'/></filter><rect width='100%' height='100%' filter='url(%23s)'/><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.2' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.17  0 0 0 0 0.08  0 0 0 2.2 -0.7'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 55%, rgb(110 70 25 / .2));
+}
+.shell.th-dark { --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 50%, rgb(0 0 0 / .4)); }
+.st-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
+.st-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
 
-/* --- header: twilight medallion + name plate */
+.win { position: absolute; z-index: 2; left: 0; top: 0; width: 900px; height: 884px; display: flex; flex-direction: column; color: var(--t-ink); font-family: var(--f-head); }
+.page { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.grid { position: relative; z-index: 1; flex: 1; display: grid; grid-auto-rows: 10px; gap: 4px; padding: 14px; min-height: 0; }
+/* HUD window: gold metal rim, night title bar with the twilight band, parchment page with an inner gold rule */
+.st-hud .win { border-radius: 12px; border: 3px solid transparent;
+  background: var(--vignette) padding-box, var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 0 4px color-mix(in srgb, var(--t-gold) 70%, transparent), 0 0 0 5px var(--t-goldLine), 0 16px 38px rgb(0 0 0 / .5); }
+.st-hud .page::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid var(--t-gold); border-radius: 6px; pointer-events: none;
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--t-gold) 45%, transparent); }
+/* Wood window: a carved wood frame around the parchment page, brass rule inside */
+.st-wood .win { border-radius: 12px; padding: 0 10px 10px; background: var(--surf);
+  box-shadow: 0 0 0 1px #1a0d04, inset 0 1px 0 rgb(255 225 170 / .25), inset 0 0 0 2px rgb(0 0 0 / .25), 0 16px 38px rgb(0 0 0 / .55); }
+.st-wood .page { border-radius: 5px; border: 2px solid transparent;
+  background: var(--vignette) padding-box, var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px #1a0d04, inset 0 0 14px rgb(70 40 10 / .35); }
+.st-wood .page::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 3px; pointer-events: none; }
+
+.win-bar { position: relative; flex: 0 0 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--t-goldHi); font: 700 13px/1 var(--f-ui); }
+.st-hud .win-bar { border-radius: 9px 9px 0 0; background: var(--surf); border-bottom: 2px solid var(--t-gold); margin-bottom: 4px; }
+.st-hud .win-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 4px; background: var(--twilight); box-shadow: 0 1px 0 var(--t-goldLine); }
+.st-wood .win-bar { padding: 0 6px; color: var(--t-onNight); }
+.win-bar .wt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  font: 700 17px/1 var(--f-title); letter-spacing: .08em; text-shadow: 0 1px 0 #000; }
+.wt .fl { width: 70px; height: 12px; color: var(--t-gold); }
+.wt .fl.r { transform: scaleX(-1); }
+.st-wood .wt { color: var(--t-onNight); }
+.st-wood .wt .dm { color: #41f9f1; font-size: 9px; }
+.st-hud .wt .dm { color: var(--t-goldHi); font-size: 9px; }
+.win-bar .sp { flex: 1; }
+.win-bar .ctl { display: flex; gap: 13px; font-size: 13px; opacity: .92; }
+/* filigree corners and studs (under the content) */
+.corner { position: absolute; z-index: 0; width: 46px; height: 46px; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
+.corner svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.c-tl { left: 3px; top: 3px; } .c-tr { right: 3px; top: 3px; transform: scaleX(-1); }
+.c-bl { left: 3px; bottom: 3px; transform: scaleY(-1); } .c-br { right: 3px; bottom: 3px; transform: scale(-1, -1); }
+.st-wood .corner { width: 54px; height: 54px; }
+.st-wood .c-tl { left: -11px; top: -2px; } .st-wood .c-tr { right: -11px; top: -2px; }
+.st-wood .c-bl { left: -11px; bottom: -11px; } .st-wood .c-br { right: -11px; bottom: -11px; }
+.stud { position: absolute; z-index: 3; width: 12px; height: 12px; transform: rotate(45deg); pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff, #9fd9ff 30%, #1b5d9a 70%, #0a1f3c); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
+.stud.l { left: -8px; top: 50%; } .stud.b { left: 50%; bottom: -8px; }
+.st-wood .stud { transform: none; border-radius: 50%; width: 9px; height: 9px; background: radial-gradient(circle at 35% 30%, #fff6d6, #d0a24d 50%, #5e3d0e); box-shadow: 0 1px 1px rgb(0 0 0 / .6); }
+.st-wood .stud.l { left: 1px; } .st-wood .stud.b { bottom: 0; }
+
+.blk { position: relative; z-index: 1; min-width: 0; min-height: 0; }
+.blk[data-blk="content"] { z-index: 0; }
+.lbl { font: 700 11px/1.1 var(--f-title); letter-spacing: .08em; color: var(--t-tealInk); }
+.gold-frame { border: 2px solid transparent; background: var(--paper) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .3), inset 0 0 0 2px var(--t-paper1), inset 0 0 0 3px color-mix(in srgb, var(--t-gold) 55%, transparent); }
+.flsvg { display: block; color: var(--t-gold); }
+
+/* --- header */
 .medal { width: 100%; height: 100%; display: grid; place-items: center; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
-.medal > svg { height: 112%; width: auto; max-width: 112%; aspect-ratio: 1; overflow: visible; }
-.nameb { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; min-width: 0; }
-.nameb .cname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fact { height: 100%; justify-content: center; min-width: 0; }
-.fact b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.resb { height: 100%; padding-top: 16px; }
-.ab { height: 100%; }
-.cname { font: 700 32px/1 var(--f-title); letter-spacing: .03em; color: var(--t-ink); }
-.flour { display: flex; align-items: center; gap: 8px; }
-.flour::before, .flour::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--t-goldLo), var(--t-gold), transparent); }
-.flour::after { transform: scaleX(-1); }
-.flour i.gem { width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(90deg, var(--t-night) 50%, var(--t-gold) 50%); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
-.facts { display: flex; flex-wrap: wrap; gap: 6px 26px; }
-.fact { display: flex; flex-direction: column; gap: 2px; }
-.fact b { font: 700 17px/1.1 var(--f-head); color: var(--t-ink); }
+.medal > svg { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; overflow: visible; }
+.nameb { container-type: inline-size; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
+.cname { font: 700 clamp(18px, 11.5cqi, 30px)/1 var(--f-title); letter-spacing: .03em; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nameb .flsvg { width: 100%; height: 14px; }
+.fact { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.fact b { font: 700 16px/1.1 var(--f-head); color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* --- resources */
-.res { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 1fr 1fr; gap: 12px; height: 100%; align-items: start; padding-top: 16px; }
-.field { position: relative; height: 40px; border-radius: 20px; display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.resb { height: 100%; padding-top: 14px; }
+.field { position: relative; height: 38px; border-radius: 19px; display: flex; align-items: center; gap: 6px; padding: 0 8px; }
 .socket { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
-  border: 2px solid transparent; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)) padding-box, linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo)) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
+  border: 2px solid transparent; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
 .pm { width: 20px; text-align: center; font: 700 18px/1 var(--f-head); color: var(--t-inkSoft); border: 0; background: none; cursor: pointer; padding: 0; }
 .fval { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 3px; font: 700 20px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
 .fval small { font: 700 14px var(--f-head); color: var(--t-inkSoft); }
 .fval .tmp { font: 700 12px var(--f-head); color: var(--t-hearts); margin-left: 4px; }
-.fcap { position: absolute; left: 0; right: 0; bottom: -17px; text-align: center; }
+.fcap { position: absolute; left: 0; right: 0; bottom: -16px; text-align: center; white-space: nowrap; }
 .dpips { display: flex; gap: 5px; justify-content: center; flex: 1; }
 .dpips i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--t-goldLo); }
-.dpips i.on { background: linear-gradient(135deg, var(--t-staminaHi), var(--t-stamina)); border-color: var(--t-goldLo); }
-.plaque { position: relative; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 7px;
-  border: 2px solid transparent; background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)) padding-box,
-  linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo) 75%, var(--t-gold)) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35);
-  color: var(--t-goldHi); font: 700 21px/1 var(--f-head); text-shadow: 0 1px 2px #000; }
-.plaque i, .plaque svg { font-size: 15px; }
-.mark-next { position: absolute; top: -9px; right: -6px; font: 700 9.5px/15px var(--f-title); letter-spacing: .06em; padding: 0 5px; border-radius: 3px;
+.dpips i.on { background: linear-gradient(135deg, var(--t-staminaHi), var(--t-stamina)); }
+.plaque { position: relative; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 2px solid transparent; background: var(--surf) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .12);
+  color: var(--t-goldHi); font: 700 20px/1 var(--f-head); text-shadow: 0 1px 2px #000; }
+.plaque::before, .plaque::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; transform: rotate(45deg); background: var(--metal); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.plaque::before { left: 4px; } .plaque::after { right: 4px; }
+.plaque svg, .plaque i { font-size: 14px; }
+.mark-next { position: absolute; top: -9px; right: -6px; z-index: 2; font: 700 9.5px/15px var(--f-title); letter-spacing: .06em; padding: 0 5px; border-radius: 3px;
   background: linear-gradient(180deg, #fff3cc, #d3a245); color: #2b2118; box-shadow: 0 0 0 1px var(--t-goldLo); text-shadow: none; white-space: nowrap; }
 
 /* --- abilities */
-.abil { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; height: 100%; padding: 4px 2px 0; }
-.ab { position: relative; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
-.ab:hover { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .5); }
+.ab { position: relative; height: 100%; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.ab::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: var(--metal); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.ab:hover { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .5), inset 0 0 0 2px var(--t-paper1); }
 .ab .abbr { font: 700 12.5px/1 var(--f-title); letter-spacing: .08em; color: var(--t-tealInk); }
-.ab .n { font: 700 26px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums; }
+.ab .n { font: 700 25px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums; }
 .pip { position: absolute; top: -6px; width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .6); }
 .pip.adv { left: -5px; background: var(--t-adv); } .pip.dis { right: -5px; background: var(--t-dis); }
 
@@ -144,101 +185,148 @@ button, input, textarea { font: inherit; color: inherit; }
 .chip small { font-weight: 400; color: var(--t-inkSoft); }
 .chip.add { color: var(--t-inkSoft); border: 1.5px dashed var(--t-paperLine); background: transparent; box-shadow: none; cursor: pointer; }
 
-/* --- section panel (content) */
-.content { height: 100%; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
-.cbody { flex: 1; overflow: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-.lhead { height: 24px; display: grid; place-items: center; border-radius: 5px; font: 700 12.5px/1 var(--f-title); letter-spacing: .12em; position: relative; }
-.lhead span { display: flex; align-items: center; gap: 8px; }
+/* --- section frame + banner heads */
+.content { height: 100%; border-radius: 9px; position: relative; }
+.content .ctitle { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: min(60%, 360px); }
+.lhead { position: relative; height: 26px; display: grid; place-items: center; font: 700 12.5px/1 var(--f-title); letter-spacing: .12em;
+  --cut: polygon(0 50%, 12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%);
+  clip-path: var(--cut); background: var(--metal); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
+.lhead::before { content: ""; position: absolute; inset: 2px 2px; clip-path: polygon(0 50%, 11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%); }
+.lhead.night::before { background: var(--surf); }
+.lhead.day::before { background: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); }
+.lhead span { position: relative; display: flex; align-items: center; gap: 9px; }
 .lhead span::before, .lhead span::after { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--t-goldLine); background: linear-gradient(135deg, #fff1c2, #c08a2e); }
-.lhead.night { background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); color: var(--t-goldHi); text-shadow: 0 1px 0 #000; box-shadow: 0 0 0 1px var(--t-goldLine), inset 0 -1px 0 var(--t-gold); }
-.lhead.day { background: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); color: #2b2118; text-shadow: 0 1px 0 rgb(255 255 255 / .55); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.lhead.night { color: var(--t-goldHi); text-shadow: 0 1px 0 #000; }
+.lhead.day { color: #2b2118; text-shadow: 0 1px 0 rgb(255 255 255 / .55); }
 .lhead.day span::before, .lhead.day span::after { background: radial-gradient(circle at 35% 30%, #9fd9ff, #1b5d9a 60%, #0a1f3c); }
-.lhead em { position: absolute; right: 8px; font: 700 12px/1 var(--f-head); font-style: normal; letter-spacing: 0; }
-.rows { display: flex; flex-direction: column; margin-top: 4px; }
-.row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 6px; border-top: 1px solid var(--t-paperLine); }
+.st-wood .lhead.night span::before, .st-wood .lhead.night span::after { background: #41f9f1; border-color: #0a5f5a; }
+.lhead em { position: absolute; right: 18px; font: 700 12px/1 var(--f-head); font-style: normal; letter-spacing: 0; }
+.sect { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.sect .rows { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+
+/* --- rows */
+.rows { display: flex; flex-direction: column; margin-top: 3px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-height: 36px; padding: 2px 5px; border-top: 1px solid var(--t-paperLine); }
 .row:first-child { border-top: 0; }
 .row:hover { background: linear-gradient(90deg, rgb(208 162 77 / .28), rgb(208 162 77 / .06)); box-shadow: inset 3px 0 0 var(--t-gold); }
-.ricon { flex: none; width: 26px; height: 26px; border-radius: 50%; padding: 2px; background: conic-gradient(from 200deg, #fff1c2, #d0a24d, #85601f, #d0a24d, #fff1c2); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.ricon { flex: none; width: 28px; height: 28px; border-radius: 50%; padding: 2px; background: conic-gradient(from 200deg, #fff1c2, #d0a24d, #85601f, #d0a24d, #fff1c2); box-shadow: 0 0 0 1px var(--t-goldLine); }
 .ricon span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--t-goldHi); }
-.rname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.15 var(--f-head); color: var(--t-ink); }
-.rmeta { flex: none; font: 700 11.5px/1 var(--f-title); letter-spacing: .04em; color: var(--t-tealInk); white-space: nowrap; }
-.qty { flex: none; font: 700 14px/1 var(--f-head); color: var(--t-ink); min-width: 26px; text-align: right; }
-.star { flex: none; border: 0; background: none; padding: 0 2px; cursor: pointer; color: var(--t-inkSoft); font-size: 14px; }
+.rtext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.15 var(--f-head); color: var(--t-ink); }
+.rmeta { font: 700 11px/1.1 var(--f-title); letter-spacing: .04em; color: var(--t-tealInk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qty { flex: none; font: 700 14px/1 var(--f-head); color: var(--t-ink); min-width: 24px; text-align: right; }
+.star { flex: none; border: 0; background: none; padding: 0 1px; cursor: pointer; color: var(--t-inkSoft); font-size: 13px; }
 .star.on { color: var(--t-gold); filter: drop-shadow(0 0 1px var(--t-goldLine)); }
-.mk { flex: none; font: 700 9.5px/15px var(--f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; }
+.mk { flex: none; font: 700 9.5px/15px var(--f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
 .mk.ready { background: linear-gradient(180deg, #fff3cc, #d3a245); color: #2b2118; box-shadow: 0 0 0 1px #85601f; }
-.mk.used { background: var(--t-paperLine); color: var(--t-ink); }
+.mk.used, .mk.passive { background: var(--t-paperLine); color: var(--t-ink); }
+.mk.active { background: linear-gradient(180deg, #14a59c, #0a5f5a); color: #fff; box-shadow: 0 0 0 1px var(--t-goldLo); }
+.eqmark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; color: #fff;
+  background: linear-gradient(135deg, #14a59c, #0a5f5a); box-shadow: 0 0 0 1.2px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+.sect .rows, .favs, .parch { scrollbar-width: thin; scrollbar-color: var(--t-goldLo) transparent; }
 .mk.warn { background: transparent; color: var(--t-dis); box-shadow: inset 0 0 0 1.2px var(--t-dis); }
 .gem-btn { flex: none; width: 26px; height: 26px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; background: none; }
 .gem-btn b { width: 20px; height: 20px; transform: rotate(45deg); border-radius: 4px; display: grid; place-items: center;
   background: linear-gradient(135deg, #14a59c, var(--t-tealLo)); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
 .gem-btn b > * { transform: rotate(-45deg); color: #fff; font-size: 10px; }
 .gem-btn:hover b { filter: brightness(1.15); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine), 0 0 8px rgb(65 249 241 / .7); }
+.xbtn { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--t-paperLine); background: transparent; color: var(--t-inkSoft); cursor: pointer; display: grid; place-items: center; font-size: 10px; padding: 0; }
+.xbtn[aria-expanded="true"] svg, .xbtn[aria-expanded="true"] i { transform: rotate(180deg); }
+.xbtn:hover { border-color: var(--t-gold); color: var(--t-ink); }
+.dura { flex: none; height: 22px; display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 11px; cursor: pointer;
+  border: 1.2px solid var(--t-goldLo); background: transparent; color: var(--t-ink); font: 700 12.5px/1 var(--f-head); }
+.dura svg, .dura i { font-size: 10px; color: var(--t-inkSoft); }
+.dura:hover { border-color: var(--t-teal); box-shadow: 0 0 6px rgb(65 249 241 / .45); }
+.dura.broken { color: var(--t-dis); border-color: var(--t-dis); }
+.rdesc { flex: 0 0 calc(100% - 54px); margin: 2px 0 4px 54px; padding: 6px 10px; border-left: 2px solid var(--t-gold); font: 400 14px/1.45 var(--f-head); color: var(--t-ink); background: rgb(208 162 77 / .08); }
 .upips { flex: none; display: flex; gap: 4px; }
 .upips i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.2px solid var(--t-goldLo); }
 .upips i.on { background: linear-gradient(135deg, #fff1c2, #c08a2e); }
-.wcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
-.wcard { border-radius: 9px; padding: 10px 10px 9px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; position: relative; }
-.wcard.empty { border: 1.5px dashed var(--t-paperLine); background: transparent; box-shadow: none; justify-content: center; color: var(--t-inkSoft); min-height: 150px; }
-.ring { position: relative; width: 64px; height: 64px; }
+.hint { font: italic 400 13px/1.25 var(--f-head); color: var(--t-inkSoft); }
+
+/* --- combat: action buttons + compact equipped cards */
+.abtn { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; border-radius: 8px; padding: 0 6px;
+  border: 2px solid transparent; background: var(--surf) padding-box, var(--metal) border-box; color: var(--t-goldHi);
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 5px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .18);
+  font: 700 13.5px/1 var(--f-title); letter-spacing: .05em; text-shadow: 0 1px 1px #000; white-space: nowrap; overflow: hidden; }
+.abtn.gold { background: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245) padding-box, var(--metal) border-box; color: #2b2118; text-shadow: 0 1px 0 rgb(255 255 255 / .5); }
+.abtn:hover { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
+.abtn svg, .abtn i { font-size: 13px; }
+.eqc { height: 100%; border-radius: 9px; display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 6px; min-width: 0; }
+.eqc.empty { border: 1.5px dashed var(--t-paperLine); background: transparent; box-shadow: none; justify-content: center; color: var(--t-inkSoft); }
+.ring { position: relative; flex: none; width: 40px; height: 40px; }
 .ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ring > i, .ring > svg + svg { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); font-size: 20px; color: #3a2a1a; }
-.wcard .rname { font-size: 16px; white-space: normal; }
-.wbtns { display: flex; gap: 6px; margin-top: 2px; }
-.dbtn { border: 1.5px solid #85601f; border-radius: 6px; padding: 5px 12px; background: linear-gradient(180deg, #fff3cc, #e6bf63); color: #2b2118; font: 700 13px/1 var(--f-head); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.dbtn.teal { background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); color: #fff; border-color: var(--t-tealLo); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
-.dbtn:hover { filter: brightness(1.08); }
-.inv-top { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: center; }
-.meter { display: flex; align-items: center; gap: 10px; }
-.mbar { width: 180px; height: 12px; border-radius: 6px; padding: 1.5px; background: linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo)); box-shadow: 0 0 0 1px var(--t-goldLine); }
-.mbar span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); }
-.mbar .mbar-wrap { background: var(--t-paper2); border-radius: 5px; height: 100%; overflow: hidden; }
-.meter b { font: 700 16px/1 var(--f-head); color: var(--t-ink); }
-.zin { display: flex; gap: 14px; align-items: center; font: 700 15px/1 var(--f-head); color: var(--t-ink); }
+.ring > i, .ring > svg + svg { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); font-size: 15px; color: #3a2a1a; }
+.eqc .rmeta { white-space: normal; }
+.eqc .eq-btns { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.eqc .eq-btns .hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-top { height: 100%; display: flex; align-items: center; gap: 10px; }
+.mbar { flex: 1; min-width: 60px; height: 12px; border-radius: 6px; padding: 1.5px; background: var(--metal); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.mbar .mbar-wrap { display: block; background: var(--t-paper2); border-radius: 5px; height: 100%; overflow: hidden; }
+.mbar .mbar-wrap span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); }
+.inv-top b { font: 700 16px/1 var(--f-head); color: var(--t-ink); white-space: nowrap; }
+.zin { height: 100%; display: flex; gap: 12px; align-items: center; font: 700 15px/1 var(--f-head); color: var(--t-ink); }
 .zin span { display: inline-flex; gap: 6px; align-items: center; }
 .coin { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
-.hint { font: italic 400 13px/1.2 var(--f-head); color: var(--t-inkSoft); }
-.parch { border-radius: 7px; padding: 10px 12px; min-height: 130px; font: 400 15.5px/1.5 var(--f-head); color: var(--t-ink); }
+.parch { flex: 1; margin-top: 6px; border-radius: 7px; padding: 10px 12px; overflow: auto; font: 400 15.5px/1.5 var(--f-head); color: var(--t-ink); }
 
 /* --- favourites sidebar */
-.side { height: 100%; border-radius: 8px; padding: 2px; display: flex; flex-direction: column;
-  background: linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 35%, var(--t-goldLo) 70%, var(--t-gold)); box-shadow: 0 0 0 1px var(--t-goldLine), 0 6px 14px rgb(0 0 0 / .35); }
-.side .lhead { border-radius: 6px 6px 0 0; height: 30px; }
-.side .lhead button { position: absolute; right: 5px; top: 4px; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--t-gold); background: transparent; color: var(--t-goldHi); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
-.favs { flex: 1; overflow: auto; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, var(--t-paper1), var(--t-paper2)); display: flex; flex-direction: column; }
+.side { height: 100%; border-radius: 9px; padding: 2px; display: flex; flex-direction: column; background: var(--metal);
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 6px 14px rgb(0 0 0 / .35); }
+.side .shead { position: relative; height: 34px; border-radius: 7px 7px 0 0; display: grid; place-items: center; background: var(--surf); border-bottom: 2px solid var(--t-gold);
+  color: var(--t-goldHi); font: 700 13px/1 var(--f-title); letter-spacing: .12em; text-shadow: 0 1px 0 #000; }
+.st-wood .side .shead { color: var(--t-onNight); }
+.side .shead button { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--t-gold); background: transparent; color: var(--t-goldHi); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
+.favs { flex: 1; overflow: auto; border-radius: 0 0 7px 7px; background: var(--tex), var(--paper); display: flex; flex-direction: column; }
+.favs .flsvg { width: 70%; height: 12px; margin: 6px auto 2px; }
 .fav { display: flex; align-items: center; gap: 7px; padding: 6px 6px 6px 7px; border-bottom: 1px solid var(--t-paperLine); cursor: grab; }
 .fav:hover { background: linear-gradient(90deg, rgb(208 162 77 / .28), rgb(208 162 77 / .06)); box-shadow: inset 3px 0 0 var(--t-gold); }
 .fav.dragging { opacity: .4; }
-.fav .txt { flex: 1; min-width: 0; }
-.fav .rname { display: block; font-size: 14px; }
-.fav .rmeta { display: block; font-size: 10.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fav .rname { font-size: 14px; }
+.fav .rmeta { font-size: 10.5px; }
 .drop { margin: 8px; border: 1.5px dashed var(--t-paperLine); border-radius: 7px; padding: 12px 6px; text-align: center; font: italic 400 13px/1.3 var(--f-head); color: var(--t-inkSoft); }
-.side.collapsed .lhead span, .side.collapsed .fav .txt, .side.collapsed .fav .gem-btn, .side.collapsed .drop { display: none; }
-.side.collapsed .lhead button { right: auto; left: 50%; transform: translateX(-50%); }
+.side.collapsed .shead span, .side.collapsed .fav .rtext, .side.collapsed .fav .gem-btn, .side.collapsed .drop, .side.collapsed .flsvg { display: none; }
+.side.collapsed .shead button { right: auto; left: 50%; transform: translateX(-50%); }
 .side.collapsed .fav { justify-content: center; padding: 7px 0; }
 
-/* --- section ribbons (outside the window, right) */
-.ribbons { position: absolute; z-index: 1; left: 884px; top: 74px; display: flex; flex-direction: column; gap: 10px; }
-.rib { position: relative; height: 38px; width: 150px; border: 0; padding: 0 22px 0 30px; cursor: pointer; display: flex; align-items: center; gap: 9px;
-  --shape: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
-  clip-path: var(--shape); background: linear-gradient(180deg, var(--t-goldHi), var(--t-gold) 45%, var(--t-goldLo));
-  font: 700 14.5px/1 var(--f-title); letter-spacing: .06em; color: var(--t-onNight); text-shadow: 0 1px 0 #000;
+/* --- section ribbons: small, icon only, outside the window on the right */
+.ribbons { position: absolute; z-index: 1; left: 886px; top: 96px; display: flex; flex-direction: column; gap: 8px; }
+.rib { position: relative; width: 58px; height: 40px; border: 0; padding: 0 14px 0 14px; cursor: pointer; display: grid; place-items: center; font-size: 16px;
+  --shape: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%); clip-path: var(--shape);
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45)); transition: transform .15s; }
-.rib::before { content: ""; position: absolute; inset: 2px 2px 2px 0; clip-path: var(--shape); background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
-.rib::after { content: ""; position: absolute; left: 18px; right: 22px; top: 4px; height: 1px; background: rgb(255 255 255 / .35); }
 .rib > * { position: relative; }
-.rib:hover { transform: translateX(5px); }
-.rib[aria-selected="true"] { transform: translateX(14px); }
-.rib[aria-selected="true"]::before { background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); }
-.rib .ri { width: 16px; text-align: center; color: var(--t-goldHi); }
-.rib[aria-selected="true"] .ri { color: #fff; }
+.rib:hover { transform: translateX(4px); }
+.rib[aria-selected="true"] { transform: translateX(12px); }
+.st-hud .rib { background: var(--metal); color: var(--t-goldHi); }
+.st-hud .rib::before { content: ""; position: absolute; inset: 2px 2px 2px 0; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); background: var(--surf); }
+.st-hud .rib::after { content: ""; position: absolute; left: 6px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; transform: rotate(45deg); background: var(--metal); }
+.st-hud .rib[aria-selected="true"]::before { background: linear-gradient(180deg, #14a59c, #0a5f5a); }
+.st-hud .rib[aria-selected="true"] { color: #fff; }
+.st-wood .rib { color: #f6ead0; background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .3)), linear-gradient(90deg, #6b2f26, #8a3d30); }
+.st-wood .rib:nth-child(3n+2) { background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .3)), linear-gradient(90deg, #2f4a3a, #3e6450); }
+.st-wood .rib:nth-child(3n) { background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .3)), linear-gradient(90deg, #5a4524, #7c5f30); }
+.st-wood .rib::after { content: ""; position: absolute; inset: 4px 14px 4px 0; border-top: 1px dashed rgb(240 210 140 / .6); border-bottom: 1px dashed rgb(240 210 140 / .6); pointer-events: none; }
+.st-wood .rib[aria-selected="true"] { color: #fff; background: linear-gradient(180deg, rgb(0 0 0 / .2), transparent 30%, transparent 70%, rgb(0 0 0 / .25)), linear-gradient(90deg, #0f7d76, #17a89f); }
+
+/* --- tooltip (HUD-style gold frame with the twilight band) */
+.tip { position: absolute; z-index: 60; max-width: 280px; pointer-events: none; border-radius: 8px; padding: 12px 12px 10px; border: 2px solid transparent;
+  background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 10px 24px rgb(0 0 0 / .45); color: var(--t-ink); }
+.tip::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 6px 6px 0 0; background: var(--twilight); }
+.tip .tt { font: 700 16px/1.1 var(--f-title); letter-spacing: .03em; color: var(--t-ink); }
+.tip .tm { margin-top: 3px; font: 700 11px/1.2 var(--f-title); letter-spacing: .05em; color: var(--t-tealInk); }
+.tip .td { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--t-paperLine); font: 400 14px/1.4 var(--f-head); color: var(--t-ink); }
+.tip.small { padding: 8px 10px 6px; } .tip.small .tt { font-size: 14px; white-space: nowrap; }
+.toast { position: absolute; z-index: 61; left: 300px; top: 50px; padding: 8px 14px; border-radius: 8px; border: 2px solid transparent; pointer-events: none;
+  background: var(--surf) padding-box, var(--metal) border-box; color: var(--t-goldHi); font: 700 14px/1.2 var(--f-head); text-shadow: 0 1px 0 #000; box-shadow: 0 8px 20px rgb(0 0 0 / .4); }
 
 /* --- edit modes */
 .mode-move .blk { outline: 2px dashed var(--t-teal); outline-offset: 2px; cursor: move; }
+.mode-move .blk[data-blk="content"] { outline-style: dotted; }
 .mode-move .blk * { pointer-events: none; }
 .mode-move .blk.overlap { outline-color: var(--t-dis); }
 .blk-tag { display: none; position: absolute; left: 2px; top: 2px; z-index: 9; background: var(--t-tealLo); color: #fff; font: 600 10.5px/1 var(--f-ui); padding: 2px 5px; border-radius: 4px; white-space: nowrap; }
 .mode-move .blk-tag { display: block; }
+.mode-move .blk[data-blk="content"] .blk-tag { left: auto; right: 2px; }
 .rz { display: none; position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; z-index: 9; cursor: nwse-resize; pointer-events: auto !important;
   background: linear-gradient(135deg, transparent 50%, var(--t-teal) 50%); border-bottom-right-radius: 5px; }
 .mode-move .rz { display: block; }
@@ -252,16 +340,20 @@ button, input, textarea { font: inherit; color: inherit; }
 <header class="pg-head">
   <div>
     <h1>Champion Sheet Mock-up</h1>
-    <p>Twilight Sword for Foundry v14 · v2 in the HUD style · sample Champion, made-up data</p>
+    <p>Twilight Sword for Foundry v14 · v4: two looks, one layout · sample Champion, made-up data</p>
   </div>
   <div class="pg-save" id="save" data-s="wait"><span class="dot"></span><span id="saveTxt">Connecting to storage…</span></div>
 </header>
 
 <div class="toolbar" role="toolbar" aria-label="Mock-up controls">
+  <div><span class="tlabel">Look</span><span class="seg" id="segStyle">
+    <button type="button" data-v="hud"><i class="fa-solid fa-gem"></i> HUD</button><button type="button" data-v="wood"><i class="fa-solid fa-scroll"></i> Wood &amp; parchment</button></span></div>
   <div><span class="tlabel">Sheet theme</span><span class="seg" id="segTheme">
     <button type="button" data-v="light"><i class="fa-solid fa-sun"></i> Light</button><button type="button" data-v="dark"><i class="fa-solid fa-moon"></i> Dark</button></span></div>
   <div><span class="tlabel">Language</span><span class="seg" id="segLang">
     <button type="button" data-v="en">EN</button><button type="button" data-v="it">IT</button></span></div>
+  <div><span class="tlabel">Durability rule</span><span class="seg" id="segDura">
+    <button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></span></div>
   <div><span class="tlabel">Mode</span><span class="seg" id="segMode">
     <button type="button" data-v="view"><i class="fa-solid fa-hand-pointer"></i> Use</button>
     <button type="button" data-v="move"><i class="fa-solid fa-up-down-left-right"></i> Move parts</button>
@@ -277,72 +369,91 @@ button, input, textarea { font: inherit; color: inherit; }
 
 <script>
 "use strict";
-/* ================= defaults ================= */
-/* Grid: 24 columns × 14px rows (10px + 4px gap). Every part is its own block. */
+/* ================= layout =================
+   Grid: 24 columns × 14px rows (10px + 4px gap). Every part is its own block.
+   Blocks with a `tab` only show while that ribbon is active; they sit on top of the section frame ("content"). */
 const COLS = 24, ROW = 10, LAYOUT_VERSION = 3;
 const ABIL_KEYS = ["str", "agl", "vit", "per", "wil", "kno", "cha", "ste"];
-const DEFAULT_LAYOUT = Object.assign({
-  portrait:  { c: 1,  r: 1,  w: 4,  h: 11 },
-  name:      { c: 5,  r: 2,  w: 14, h: 4 },
-  kin:       { c: 5,  r: 7,  w: 2,  h: 4 },
-  ways:      { c: 7,  r: 7,  w: 5,  h: 4 },
-  origin:    { c: 12, r: 7,  w: 7,  h: 4 },
-  hearts:    { c: 1,  r: 13, w: 5,  h: 5 },
-  stamina:   { c: 6,  r: 13, w: 5,  h: 5 },
-  armor:     { c: 11, r: 13, w: 2,  h: 5 },
-  hope:      { c: 13, r: 13, w: 3,  h: 5 },
-  boon:      { c: 16, r: 13, w: 3,  h: 5 }
-}, Object.fromEntries(ABIL_KEYS.map((k, i) => [`ab-${k}`, { c: 2 + 2 * i, r: 19, w: 2, h: 5 }])), {
-  statuses:  { c: 1,  r: 25, w: 18, h: 3 },
-  content:   { c: 1,  r: 29, w: 18, h: 28 },
-  sidebar:   { c: 19, r: 1,  w: 6,  h: 56 }
+const BLOCKS = Object.assign({
+  portrait: { n: "Portrait", at: [1, 1, 6, 17] }, name: { n: "Name", at: [7, 1, 7, 4] },
+  kin: { n: "Kin", at: [7, 5, 2, 3] }, ways: { n: "Ways", at: [9, 5, 4, 3] }, origin: { n: "Origin", at: [13, 5, 5, 3] },
+  hearts: { n: "Hearts", at: [7, 8, 5, 5] }, stamina: { n: "Stamina", at: [13, 8, 5, 5] },
+  armor: { n: "Armor", at: [7, 13, 3, 5] }, boon: { n: "BOON", at: [11, 13, 3, 5] }, hope: { n: "HOPE", at: [15, 13, 3, 5] }
+}, Object.fromEntries(ABIL_KEYS.map((k, i) => [`ab-${k}`, { n: k.toUpperCase(), at: [2 + 2 * i, 19, 2, 5] }])), {
+  statuses: { n: "Statuses", at: [1, 25, 18, 3] }, content: { n: "Section frame", at: [1, 29, 18, 28] }, sidebar: { n: "Favourites", at: [19, 1, 6, 56] },
+  /* combat */
+  "cb-init": { n: "Initiative button", tab: "combat", at: [2, 32, 4, 3] }, "cb-unarmed": { n: "Unarmed button", tab: "combat", at: [6, 32, 4, 3] },
+  "cb-srest": { n: "Short Rest button", tab: "combat", at: [10, 32, 4, 3] }, "cb-rest": { n: "Rest button", tab: "combat", at: [14, 32, 4, 3] },
+  "cb-eqhead": { n: "Equipped heading", tab: "combat", at: [2, 36, 16, 2] },
+  "cb-eq1": { n: "Equipped 1", tab: "combat", at: [2, 39, 5, 7] }, "cb-eq2": { n: "Equipped 2", tab: "combat", at: [7, 39, 5, 7] }, "cb-eq3": { n: "Equipped 3", tab: "combat", at: [12, 39, 6, 7] },
+  "cb-armor": { n: "Armor worn", tab: "combat", at: [2, 47, 16, 6] },
+  /* inventory */
+  "inv-slots": { n: "Slots meter", tab: "inventory", at: [2, 32, 9, 2] }, "inv-zin": { n: "Zin", tab: "inventory", at: [11, 32, 7, 2] },
+  "inv-weap": { n: "Weapons & Armor", tab: "inventory", at: [2, 34, 8, 13] }, "inv-cons": { n: "Consumables", tab: "inventory", at: [2, 47, 8, 9] },
+  "inv-gear": { n: "Gear", tab: "inventory", at: [10, 34, 8, 9] }, "inv-ingr": { n: "Ingredients", tab: "inventory", at: [10, 43, 8, 13] },
+  /* spells, feats, notes */
+  "sp-list": { n: "Spell list", tab: "spells", at: [2, 32, 16, 24] }, "ft-list": { n: "Feat list", tab: "feats", at: [2, 32, 16, 24] },
+  "nt-bio": { n: "Biography", tab: "notes", at: [2, 32, 16, 11] }, "nt-notes": { n: "Notes", tab: "notes", at: [2, 44, 16, 12] }
 });
-const BLOCK_NAMES = Object.assign({ portrait: "Portrait", name: "Name", kin: "Kin", ways: "Ways", origin: "Origin", hearts: "Hearts", stamina: "Stamina",
-  armor: "Armor", hope: "HOPE", boon: "BOON", statuses: "Statuses", content: "Section panel", sidebar: "Favourites" },
-  Object.fromEntries(ABIL_KEYS.map(k => [`ab-${k}`, k.toUpperCase()])));
+const DEFAULT_LAYOUT = Object.fromEntries(Object.entries(BLOCKS).map(([id, b]) => [id, { c: b.at[0], r: b.at[1], w: b.at[2], h: b.at[3] }]));
+const BLOCK_NAMES = Object.fromEntries(Object.entries(BLOCKS).map(([id, b]) => [id, b.n]));
+
+/* ================= colours: one set per look per theme ================= */
 const TOKENS = [
-  ["Gold", [["goldHi", "Gold highlight"], ["gold", "Gold"], ["goldLo", "Gold shadow"], ["goldLine", "Outline"]]],
-  ["Night enamel", [["nightHi", "Enamel light"], ["night", "Enamel"], ["nightLo", "Enamel dark"], ["onNight", "Text on enamel"]]],
+  ["Gold / brass", [["goldHi", "Gold highlight"], ["gold", "Gold"], ["goldLo", "Gold shadow"], ["goldLine", "Outline"]]],
+  ["SURFACE", [["nightHi", "Surface light"], ["night", "Surface"], ["nightLo", "Surface dark"], ["onNight", "Text on surface"]]],
   ["Parchment", [["paper1", "Parchment top"], ["paper2", "Parchment bottom"], ["paperLine", "Ruled lines"], ["ink", "Ink (main text)"], ["inkSoft", "Faded ink"]]],
   ["Accents", [["teal", "Teal (open, focus)"], ["tealLo", "Teal dark"], ["tealInk", "Teal text"], ["hearts", "Hearts"], ["stamina", "Stamina"], ["staminaHi", "Stamina light"], ["adv", "Advantage"], ["dis", "Disadvantage"]]]
 ];
+const SURFACE_NAME = { hud: "Night enamel", wood: "Wood" };
+const ACC_LIGHT = { teal: "#11968e", tealLo: "#0a5f5a", tealInk: "#0b6d67", hearts: "#b3263c", stamina: "#0a5f5a", staminaHi: "#41c9bf", adv: "#1d5fae", dis: "#b3261e" };
+const ACC_DARK = { teal: "#2fc4b9", tealLo: "#0a5f5a", tealInk: "#62dcd2", hearts: "#ff8b9a", stamina: "#2fc4b9", staminaHi: "#7ff3ea", adv: "#8fbcff", dis: "#ff8a80" };
+const GOLD = { goldHi: "#f8e2a2", gold: "#d0a24d", goldLo: "#85601f" };
 const DEFAULT_COLORS = {
-  light: { goldHi: "#f8e2a2", gold: "#d0a24d", goldLo: "#85601f", goldLine: "#2a1606",
-    nightHi: "#34588a", night: "#1a3360", nightLo: "#0c1a36", onNight: "#fff6e2",
-    paper1: "#fbf6e8", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37",
-    teal: "#11968e", tealLo: "#0a5f5a", tealInk: "#0b6d67", hearts: "#b3263c", stamina: "#0a5f5a", staminaHi: "#41c9bf", adv: "#1d5fae", dis: "#b3261e" },
-  dark: { goldHi: "#f8e2a2", gold: "#d0a24d", goldLo: "#85601f", goldLine: "#050a16",
-    nightHi: "#2c4c7e", night: "#13254a", nightLo: "#070e1e", onNight: "#fff6e2",
-    paper1: "#1d2846", paper2: "#111a31", paperLine: "#3c4b70", ink: "#f3e6c4", inkSoft: "#cbb993",
-    teal: "#2fc4b9", tealLo: "#0a5f5a", tealInk: "#62dcd2", hearts: "#ff8b9a", stamina: "#2fc4b9", staminaHi: "#7ff3ea", adv: "#7fb2ff", dis: "#ff8a80" }
+  hud: {
+    light: Object.assign({}, GOLD, { goldLine: "#2a1606", nightHi: "#34588a", night: "#1a3360", nightLo: "#0c1a36", onNight: "#fff6e2",
+      paper1: "#fbf6e8", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37" }, ACC_LIGHT),
+    dark: Object.assign({}, GOLD, { goldLine: "#050a16", nightHi: "#2c4c7e", night: "#13254a", nightLo: "#070e1e", onNight: "#fff6e2",
+      paper1: "#1d2846", paper2: "#111a31", paperLine: "#3c4b70", ink: "#f3e6c4", inkSoft: "#cbb993" }, ACC_DARK)
+  },
+  wood: {
+    light: Object.assign({}, GOLD, { goldLine: "#2a1606", nightHi: "#9a6a40", night: "#7a4e2d", nightLo: "#3e2614", onNight: "#fff6e2",
+      paper1: "#fbf4e2", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37" }, ACC_LIGHT),
+    dark: Object.assign({}, GOLD, { goldLine: "#120a04", nightHi: "#7a5232", night: "#5a3820", nightLo: "#2a190c", onNight: "#fff6e2",
+      paper1: "#33261b", paper2: "#241a12", paperLine: "#5e4630", ink: "#f3e6c4", inkSoft: "#d1bd98" }, ACC_DARK)
+  }
 };
-const PAIRS = [["ink","paper2"],["inkSoft","paper2"],["tealInk","paper2"],["hearts","paper2"],["dis","paper2"],["adv","paper2"],["ink","paper1"],["onNight","nightLo"],["goldHi","night"],["onNight","night"]];
+const PAIRS = [["ink","paper2"],["inkSoft","paper2"],["tealInk","paper2"],["hearts","paper2"],["dis","paper2"],["adv","paper2"],["ink","paper1"],["onNight","night"],["goldHi","night"],["onNight","nightLo"]];
 
 /* ================= sheet text (EN / IT) ================= */
 const T = {
   en: { kin: "Kin", ways: "Ways", origin: "Origin", hearts: "Hearts", stamina: "Stamina", armor: "Armor", hope: "HOPE", boon: "BOON", temp: "temp",
     advReady: "Advance!", statuses: "Statuses", addStatus: "Add status", rounds: "rounds",
     tabs: { combat: "Combat", inventory: "Inventory", spells: "Spells", feats: "Feats", notes: "Notes" },
-    equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", roll: "Roll", attack: "Attack", damage: "Damage", cast: "Cast", use: "Use",
-    slots: "Slots", gear: "Gear", consumables: "Consumables", ingredients: "Ingredients & Components", noSlots: "These take no slots.",
-    ready: "Ready", expended: "Expended", perRest: "per Rest", emptySlot: "Empty slot · drag a weapon here",
-    biography: "Biography", notes: "Notes", favourites: "Favourites", dropHere: "Drag items here to pin them", disSte: "Dis STE",
+    equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", unarmed: "Unarmed", shortRest: "Short Rest", rest: "Rest",
+    roll: "Roll", attack: "Attack", cast: "Cast", use: "Use", slots: "Slots", weapArmor: "Weapons & Armor", gear: "Gear", consumables: "Consumables",
+    ingredients: "Ingredients & Components", noSlots: "These take no slots.", ready: "Ready", expended: "Expended", perRest: "per Rest",
+    emptySlot: "Empty slot", dragWeapon: "Drag a weapon here", eqMark: "Equipped", worn: "Worn", active: "Active", passive: "Passive",
+    durability: "Durability", testDura: "Test durability (D12)", duraOk: "D12 = {r} ≤ {v}: durability drops to {n}", duraBreak: "D12 = {r} > {v}: the weapon breaks!", broken: "Broken",
+    details: "Show description", biography: "Biography", notes: "Notes", favourites: "Favourites", dropHere: "Drag items here to pin them", disSte: "Dis STE",
     melee: "Melee", ranged: "Ranged", shield: "Shield", medium: "Medium", arcane: "Arcane", blessing: "Blessing", way: "Way", kinF: "Kin",
-    healthy: "Healthy", invigorating: "Invigorating", spicy: "Spicy", ingredient: "Ingredient", component: "Component",
-    versatile: "Versatile", defensive: "Defensive", near: "Near", far: "Far", close: "Close", collapse: "Collapse", expand: "Expand",
+    healthy: "Healthy", invigorating: "Invigorating", spicy: "Spicy", versatile: "Versatile", defensive: "Defensive",
+    near: "Near", far: "Far", close: "Close", collapse: "Collapse", expand: "Expand",
     bio: "Grew up on a windy cape keeping the signal lamp lit. Left home to find out why the lamp went dark one night.",
     notesTxt: "Owes Marlo 5 green Zin. Ask the ferryman about the island lights.", poison: "Poison", favor: "Favor",
     kedi: "Kedi", blade: "Blade", shadow: "Shadow", originTxt: "Lighthouse keeper's child", sheet: "Sheet", token: "Token", close_: "Close" },
   it: { kin: "Kin", ways: "Vie", origin: "Origine", hearts: "Cuori", stamina: "Stamina", armor: "Armatura", hope: "SPERANZA", boon: "FAVORE", temp: "temp.",
-    advReady: "Avanza!", statuses: "Status", addStatus: "Aggiungi status", rounds: "Round",
+    advReady: "Avanza!", statuses: "Status", addStatus: "Aggiungi status", rounds: "round",
     tabs: { combat: "Combattimento", inventory: "Inventario", spells: "Incantesimi", feats: "Tratti", notes: "Note" },
-    equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", roll: "Tira", attack: "Attacca", damage: "Danno", cast: "Lancia", use: "Usa",
-    slots: "Slot", gear: "Equipaggiamento", consumables: "Consumabili", ingredients: "Ingredienti & Componenti", noSlots: "Non occupano slot.",
-    ready: "Pronto", expended: "Consumato", perRest: "per Riposo", emptySlot: "Slot libero · trascina qui un'arma",
-    biography: "Biografia", notes: "Note", favourites: "Preferiti", dropHere: "Trascina qui gli oggetti per fissarli", disSte: "Svant. FUR",
+    equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", unarmed: "A mani nude", shortRest: "Riposo Breve", rest: "Riposo",
+    roll: "Tira", attack: "Attacca", cast: "Lancia", use: "Usa", slots: "Slot", weapArmor: "Armi e armature", gear: "Equipaggiamento", consumables: "Consumabili",
+    ingredients: "Ingredienti e componenti", noSlots: "Non occupano slot.", ready: "Pronto", expended: "Consumato", perRest: "per Riposo",
+    emptySlot: "Slot libero", dragWeapon: "Trascina qui un'arma", eqMark: "Equipaggiata", worn: "Indossata", active: "Attivo", passive: "Passivo",
+    durability: "Durabilità", testDura: "Prova di durabilità (D12)", duraOk: "D12 = {r} ≤ {v}: la durabilità scende a {n}", duraBreak: "D12 = {r} > {v}: l'arma si spezza!", broken: "Rotta",
+    details: "Mostra descrizione", biography: "Biografia", notes: "Note", favourites: "Preferiti", dropHere: "Trascina qui gli oggetti per fissarli", disSte: "Svant. FUR",
     melee: "Mischia", ranged: "A distanza", shield: "Scudo", medium: "Media", arcane: "Arcana", blessing: "Benedizione", way: "Via", kinF: "Kin",
-    healthy: "Salutare", invigorating: "Energetico", spicy: "Piccante", ingredient: "Ingrediente", component: "Componente",
-    versatile: "Versatile", defensive: "Difensiva", near: "Vicino", far: "Lontano", close: "Mischia", collapse: "Comprimi", expand: "Espandi",
+    healthy: "Salutare", invigorating: "Energetico", spicy: "Piccante", versatile: "Versatile", defensive: "Difensiva",
+    near: "Vicino", far: "Lontano", close: "Mischia", collapse: "Comprimi", expand: "Espandi",
     bio: "Cresciuta su un capo ventoso, teneva accesa la lanterna del faro. Ha lasciato casa per scoprire perché una notte la luce si è spenta.",
     notesTxt: "Deve 5 Zin verdi a Marlo. Chiedere al traghettatore delle luci sull'isola.", poison: "Veleno", favor: "Favore",
     kedi: "Kedi", blade: "Lama", shadow: "Ombre", originTxt: "Figlia del guardiano del faro", sheet: "Scheda", token: "Token", close_: "Chiudi" }
@@ -350,26 +461,38 @@ const T = {
 const ABIL = { en: ["STR","AGL","VIT","PER","WIL","KNO","CHA","STE"], it: ["FOR","AGL","VIT","PER","VOL","SAP","CAR","FUR"] };
 const TAB_ICONS = { combat: "fa-khanda", inventory: "fa-sack-xmark", spells: "fa-wand-sparkles", feats: "fa-medal", notes: "fa-feather-pointed" };
 
-/* sample Champion (made-up) */
+/* sample Champion (made-up; descriptions are placeholder text, not book text) */
 const C = { name: "Wren Ashdown", abil: [6, 8, 7, 9, 6, 7, 5, 8], hearts: 14, heartsMax: 17, temp: 2, stam: 3, stamMax: 4, armor: 2, hope: 5, boon: 1 };
 const ITEMS = [
-  { id: "sword",  type: "weapon", icon: "fa-khanda", name: "Longsword", meta: l => `${T[l].melee} · ${ABIL[l][0]} · 1D8`, sub: l => T[l].versatile, act: "attack", fav: true, eq: true, ring: "night" },
-  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", meta: l => `${T[l].shield} · ${ABIL[l][0]} · 1D4`, sub: l => T[l].defensive, act: "attack", fav: false, eq: true, ring: "day" },
-  { id: "bow",    type: "weapon", icon: "fa-bullseye", name: "Shortbow", meta: l => `${T[l].ranged} · ${ABIL[l][3]} · 1D6`, act: "attack", fav: false, qty: "2" },
-  { id: "spark",  type: "spell", icon: "fa-wand-sparkles", name: "Spark", meta: l => `${T[l].arcane} · ${ABIL[l][5]} · ${T[l].near} · 1D6`, act: "cast", fav: true, state: "ready" },
-  { id: "mend",   type: "spell", icon: "fa-hand-holding-heart", name: "Mend", meta: l => `${T[l].blessing} · ${ABIL[l][4]} · ${T[l].close}`, act: "cast", fav: false, state: "expended" },
-  { id: "step",   type: "feat", icon: "fa-person-running", name: "Quick Step", meta: l => `${T[l].way} · ${T[l].perRest}`, act: "use", fav: true, uses: [1, 2] },
-  { id: "nose",   type: "feat", icon: "fa-paw", name: "Keen Nose", meta: l => T[l].kinF, act: null, fav: false },
-  { id: "rope",   type: "gear", icon: "fa-link", name: "Rope", meta: () => "1 SLOT", act: null, fav: false, qty: "1" },
-  { id: "torch",  type: "gear", icon: "fa-fire", name: "Torch", meta: () => "1 SLOT", act: "use", fav: false, qty: "2" },
-  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion", meta: () => "1D8", act: "use", fav: true, qty: "3" },
-  { id: "rice",   type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball", meta: () => "1D6", act: "use", fav: false, qty: "2" },
-  { id: "mush",   type: "ingredient", icon: "fa-seedling", name: "Red Mushroom", meta: l => `D4 · ${T[l].healthy}`, act: null, fav: false, qty: "5" },
-  { id: "fang",   type: "ingredient", icon: "fa-tooth", name: "Monster Fang", meta: l => `D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, fav: false, qty: "2" }
+  { id: "sword", type: "weapon", icon: "fa-khanda", name: "Longsword", meta: l => `${T[l].melee} · ${T[l].close} · ${ABIL[l][0]} · 1D8`, sub: l => T[l].versatile, act: "attack", eq: 1, ring: "night", dura: 7,
+    desc: { en: "A well-balanced blade, a parting gift from the old harbour guard.", it: "Una lama ben bilanciata, dono d'addio della vecchia guardia del porto." } },
+  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", meta: l => `${T[l].shield} · ${T[l].close} · ${ABIL[l][0]} · 1D4`, sub: l => T[l].defensive, act: "attack", eq: 2, ring: "day", dura: 5,
+    desc: { en: "Dented but dependable. A faded lighthouse is painted on the front.", it: "Ammaccato ma affidabile. Sul davanti è dipinto un faro sbiadito." } },
+  { id: "bow", type: "weapon", icon: "fa-bullseye", name: "Shortbow", meta: l => `${T[l].ranged} · ${T[l].far} · ${ABIL[l][3]} · 1D6`, act: "attack", dura: 4,
+    desc: { en: "Light and quick, carved from driftwood.", it: "Leggero e rapido, intagliato nel legno portato dal mare." } },
+  { id: "mail", type: "armor", icon: "fa-shirt", name: "Chainmail", meta: l => `${T[l].medium} · ${T[l].armor} 2`, worn: true, disSte: true },
+  { id: "spark", type: "spell", icon: "fa-wand-sparkles", name: "Spark", meta: l => `${T[l].arcane} · ${ABIL[l][5]} · ${T[l].near} · 1D6`, act: "cast", state: "ready",
+    desc: { en: "Placeholder text: a crackling mote of light leaps from your fingers toward a creature you can see.", it: "Testo di prova: una scintilla crepitante salta dalle tue dita verso una creatura che puoi vedere." } },
+  { id: "mend", type: "spell", icon: "fa-hand-holding-heart", name: "Mend", meta: l => `${T[l].blessing} · ${ABIL[l][4]} · ${T[l].close}`, act: "cast", state: "expended",
+    desc: { en: "Placeholder text: you lay a hand on a friend and the worst of the hurt fades away.", it: "Testo di prova: posi una mano su un compagno e il dolore più forte svanisce." } },
+  { id: "step", type: "feat", icon: "fa-person-running", name: "Quick Step", meta: l => `${T[l].way} · ${T[l].perRest}`, act: "use", uses: [1, 2], active: true,
+    desc: { en: "Placeholder text: slip past a foe before it can react.", it: "Testo di prova: scivoli oltre un nemico prima che possa reagire." } },
+  { id: "nose", type: "feat", icon: "fa-paw", name: "Keen Nose", meta: l => T[l].kinF, act: null, active: false,
+    desc: { en: "Placeholder text: you can tell who passed by from the scent they left.", it: "Testo di prova: capisci chi è passato di qui dall'odore che ha lasciato." } },
+  { id: "lamp", type: "feat", icon: "fa-lightbulb", name: "Lamplighter", meta: l => T[l].way, act: null, active: false,
+    desc: { en: "Placeholder text: your lamp never goes out, in wind or in rain.", it: "Testo di prova: la tua lanterna non si spegne mai, né con il vento né con la pioggia." } },
+  { id: "rope", type: "gear", icon: "fa-link", name: "Rope", meta: () => "1 SLOT", act: null, qty: "1" },
+  { id: "torch", type: "gear", icon: "fa-fire", name: "Torch", meta: () => "1 SLOT", act: "use", qty: "2" },
+  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion", meta: () => "1D8", act: "use", qty: "3" },
+  { id: "rice", type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball", meta: () => "1D6", act: "use", qty: "2" },
+  { id: "mush", type: "ingredient", icon: "fa-seedling", name: "Red Mushroom", meta: l => `D4 · ${T[l].healthy}`, act: null, qty: "5" },
+  { id: "fang", type: "ingredient", icon: "fa-tooth", name: "Monster Fang", meta: l => `D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, qty: "2" }
 ];
 let favOrder = ["sword", "spark", "potion", "step"];
+ITEMS.forEach(i => (i.fav = favOrder.includes(i.id)));
+const item = id => ITEMS.find(i => i.id === id);
 
-/* ================= HUD art (ported from twilight-sword-hud 0.4.0) ================= */
+/* ================= art (medallion + rings ported from twilight-sword-hud 0.4.0) ================= */
 const NIGHT = { hi: "#4a6a9a", mid: "#22406a", lo: "#0a1428", deep: "#13254a" };
 const GOLDC = { hi: "#fff1c2", mid: "#e6bf63", dk: "#c08a2e", lo: "#7a5216" };
 const TWILIGHT = [[0, "#0a1428"], [.28, "#13254a"], [.40, "#22406a"], [.49, "#6f6a5e"], [.57, "#c09a4e"], [.67, "#d9b25e"], [.84, "#f8e2a2"], [1, "#d0a24d"]];
@@ -436,19 +559,45 @@ function ringSVG(kind) {
   o.push(`<path d="M${pt(p1)} A45,45 0 0 1 ${pt(p2)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`);
   return `<svg viewBox="-51 -51 102 102" aria-hidden="true"><defs>${d}</defs>${o.join("")}</svg>`;
 }
+/* filigree corner: double gold bracket, two scroll curls, a blue gem (HUD) or brass nails (Wood) */
+function cornerSVG(wood) {
+  const u = `k${++UID}`;
+  const g = `<linearGradient id="g${u}" x1="0" y1="0" x2="1" y2="1">${stops(METAL)}</linearGradient>
+    <radialGradient id="b${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#9fd9ff"/><stop offset=".7" stop-color="#1b5d9a"/><stop offset="1" stop-color="#0a1f3c"/></radialGradient>
+    <radialGradient id="n${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#d0a24d"/><stop offset="1" stop-color="#5e3d0e"/></radialGradient>`;
+  const paths = wood
+    ? [["M2 58 V12 Q2 2 12 2 H58 V14 H18 Q14 14 14 18 V58 Z", 0]]
+    : [["M3 58 V16 C3 8 8 3 16 3 H58", 4], ["M10 58 V21 C10 14 14 10 21 10 H58", 1.4],
+       ["M10 38 C17 38 21 33 21 28 C21 23 17 22 15 24 C13 26 15 29 17 28", 1.6], ["M38 10 C38 17 33 21 28 21 C23 21 22 17 24 15 C26 13 29 15 28 17", 1.6]];
+  const body = paths.map(([p, w]) => w
+    ? `<path d="${p}" fill="none" stroke="#241204" stroke-width="${w + 1.6}" stroke-linecap="round"/><path d="${p}" fill="none" stroke="url(#g${u})" stroke-width="${w}" stroke-linecap="round"/>`
+    : `<path d="${p}" fill="url(#g${u})" stroke="#241204" stroke-width="1.4"/>`).join("");
+  const studs = wood
+    ? [[8, 8], [36, 8], [8, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="url(#n${u})" stroke="#241204" stroke-width=".8"/>`).join("")
+    : `<circle cx="16" cy="16" r="5.2" fill="#241204"/><circle cx="16" cy="16" r="4" fill="url(#b${u})"/>`;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs>${g}</defs>${body}${studs}</svg>`;
+}
+/* flourish divider: rule, scroll, diamond, mirrored */
+const FLOURISH = `<svg class="flsvg" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+  <path d="M2 7 H96 C102 7 104 2 109 3 C113 4 112 9 108 9 C106 9 105.5 7 107 6.4"/><path d="M238 7 H144 C138 7 136 2 131 3 C127 4 128 9 132 9 C134 9 134.5 7 133 6.4"/></g>
+  <path d="M120 1.5 L125.5 7 L120 12.5 L114.5 7 Z" fill="currentColor" stroke="#241204" stroke-width=".8"/></svg>`;
+const SMALLFL = `<svg class="fl" viewBox="0 0 70 12" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 6 H48 C54 6 56 1.5 61 2.5 C65 3.5 64 8.5 60 8.5 C58 8.5 57.5 6.5 59 5.8"/></g></svg>`;
 /* portrait placeholder: a cat silhouette in gold on the night disc (no image in the mock-up) */
 const PORTRAIT = `<g fill="#e6bf63" opacity=".95"><path d="M-30 40 C-34 10 -26 -14 -20 -24 L-28 -50 L-8 -34 C-2 -36 2 -36 8 -34 L28 -50 L20 -24 C26 -14 34 10 30 40 Z"/>
   <circle cx="-10" cy="-12" r="3.5" fill="#0a1428"/><circle cx="10" cy="-12" r="3.5" fill="#0a1428"/></g>`;
 let MEDAL = null;
+const CORNERS = {};
 
 /* ================= state ================= */
 const clone = o => JSON.parse(JSON.stringify(o));
-const state = { theme: "light", lang: "en", mode: "view", tab: "combat", collapsed: false,
-  layout: clone(DEFAULT_LAYOUT), colors: clone(DEFAULT_COLORS), notes: [], editing: false };
-try { const p = JSON.parse(localStorage.getItem("tws-mock-prefs") || "{}"); state.theme = p.theme || "light"; state.lang = p.lang || "en"; } catch (e) {}
-const prefs = () => { try { localStorage.setItem("tws-mock-prefs", JSON.stringify({ theme: state.theme, lang: state.lang })); } catch (e) {} };
+const state = { style: "hud", theme: "light", lang: "en", dura: "on", mode: "view", tab: "combat", collapsed: false,
+  layout: clone(DEFAULT_LAYOUT), colors: clone(DEFAULT_COLORS), notes: [], editing: false, open: new Set() };
+try { const p = JSON.parse(localStorage.getItem("tws-mock-prefs") || "{}");
+  state.theme = p.theme || "light"; state.lang = p.lang || "en"; state.style = p.style || "hud"; state.dura = p.dura || "on"; } catch (e) {}
+const prefs = () => { try { localStorage.setItem("tws-mock-prefs", JSON.stringify({ theme: state.theme, lang: state.lang, style: state.style, dura: state.dura })); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = s => document.querySelector(s);
+const visible = id => !BLOCKS[id] || !BLOCKS[id].tab || BLOCKS[id].tab === state.tab;
 
 /* ================= colour maths ================= */
 function lum(hex) {
@@ -463,76 +612,95 @@ const P = (id, label) => `data-part="${id}" data-label="${esc(label)}"`;
 const ricon = it => `<span class="ricon"><span><i class="fa-solid ${it.icon}"></i></span></span>`;
 const star = it => `<button type="button" class="star ${it.fav ? "on" : ""}" data-star="${it.id}" aria-label="Favourite"><i class="fa-${it.fav ? "solid" : "regular"} fa-star"></i></button>`;
 const gem = (it, l) => it.act ? `<button type="button" class="gem-btn" aria-label="${T[l][it.act]}" title="${T[l][it.act]}"><b><i class="fa-solid fa-dice-d20"></i></b></button>` : "";
-function row(it, l) {
-  const mark = it.state === "ready" ? `<span class="mk ready">${T[l].ready}</span>` : it.state === "expended" ? `<span class="mk used">${T[l].expended}</span>` : "";
-  const uses = it.uses ? `<span class="upips">${Array.from({ length: it.uses[1] }, (_, i) => `<i class="${i < it.uses[0] ? "on" : ""}"></i>`).join("")}</span>` : "";
-  return `<div class="row" draggable="true" data-item="${it.id}" ${P("row-" + it.id, "Row · " + it.name)}>${star(it)}${ricon(it)}
-    <span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span>${uses}${mark}${it.qty ? `<span class="qty">×${it.qty}</span>` : ""}${gem(it, l)}</div>`;
-}
+const duraBtn = (it, l) => state.dura === "on" && it.type === "weapon"
+  ? `<button type="button" class="dura ${it.dura <= 0 ? "broken" : ""}" data-dura="${it.id}" title="${esc(T[l].testDura)}" aria-label="${esc(T[l].testDura)}"><i class="fa-solid fa-hammer"></i>${it.dura <= 0 ? T[l].broken : it.dura}</button>` : "";
+const tipAttr = it => it.desc ? `data-tip="${it.id}"` : "";
 const head = (txt, kind = "night", extra = "") => `<div class="lhead ${kind}"><span>${esc(txt)}</span>${extra}</div>`;
-function contentBody(l) {
-  const t = T[l], list = f => `<div class="rows">${ITEMS.filter(f).map(i => row(i, l)).join("")}</div>`;
-  if (state.tab === "combat") {
-    const cards = ITEMS.filter(i => i.eq).map(it => `<div class="wcard gold-frame" draggable="true" data-item="${it.id}" ${P("wcard-" + it.id, "Equipped card · " + it.name)}>
-        <div class="ring">${ringSVG(it.ring)}<i class="fa-solid ${it.icon}"></i></div>
-        <span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span><span class="hint">${esc(it.sub(l))}</span>
-        <div class="wbtns"><button type="button" class="dbtn teal"><i class="fa-solid fa-dice-d20"></i>${t.attack}</button></div></div>`).join("")
-      + `<div class="wcard empty" ${P("wcard-empty", "Equipped card · empty slot")}><i class="fa-solid fa-plus"></i><span class="hint">${t.emptySlot}</span></div>`;
-    return `<section ${P("sec-equipped", "Combat · Equipped")}>${head(t.equipped, "night", "<em>2 / 3</em>")}<div class="wcards">${cards}</div></section>
-      <section ${P("sec-armor", "Combat · Armor worn")}>${head(t.wornArmor, "day")}<div class="rows"><div class="row"><span style="width:18px"></span>
-        <span class="ricon"><span><i class="fa-solid fa-shirt"></i></span></span><span class="rname">Chainmail</span><span class="rmeta">${t.medium} · ${t.armor} 2</span><span class="mk warn">${t.disSte}</span></div></div></section>
-      <section ${P("sec-init", "Combat · Initiative")} style="display:flex;justify-content:center"><button type="button" class="dbtn"><i class="fa-solid fa-hourglass-half"></i>${t.initiative} · D12</button></section>`;
-  }
-  if (state.tab === "inventory") return `
-    <div class="inv-top"><div class="meter" ${P("slots-meter", "Inventory · Slots meter")}><span class="lbl">${t.slots}</span><span class="mbar"><span class="mbar-wrap" style="display:block"><span style="width:50%"></span></span></span><b>6 / 12</b></div>
-      <div class="zin" ${P("zin", "Inventory · Zin")}><span class="lbl">Zin</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#b9f0c8,#2e8b57 60%,#0f3d24)"></i>12</span>
-        <span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#cfe4ff,#2f6fd0 60%,#0d2a5c)"></i>3</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#ffc9c2,#c0392b 60%,#4f1009)"></i>0</span></div></div>
-    <section ${P("sec-gear", "Inventory · Gear")}>${head(t.gear, "day")}${list(i => i.type === "gear" || i.id === "bow")}</section>
-    <section ${P("sec-cons", "Inventory · Consumables")}>${head(t.consumables, "day")}${list(i => i.type === "consumable")}</section>
-    <section ${P("sec-ingr", "Inventory · Ingredients & Components")}>${head(t.ingredients, "night")}${list(i => i.type === "ingredient")}<p class="hint" style="margin:4px 6px 0">${t.noSlots}</p></section>`;
-  if (state.tab === "spells") return `<section ${P("sec-spells", "Spells · list")}>${head(t.tabs.spells)}${list(i => i.type === "spell")}</section>`;
-  if (state.tab === "feats") return `<section ${P("sec-feats", "Feats · list")}>${head(t.tabs.feats)}${list(i => i.type === "feat")}</section>`;
-  return `<section ${P("sec-bio", "Notes · Biography")}>${head(t.biography, "day")}<div class="parch gold-frame" style="margin-top:6px">${esc(t.bio)}</div></section>
-    <section ${P("sec-notes", "Notes · Notes")}>${head(t.notes, "day")}<div class="parch gold-frame" style="margin-top:6px">${esc(t.notesTxt)}</div></section>`;
+function row(it, l, ctx) {
+  const t = T[l], m = [];
+  if (it.state === "ready") m.push(`<span class="mk ready">${t.ready}</span>`);
+  if (it.state === "expended") m.push(`<span class="mk used">${t.expended}</span>`);
+  if (it.type === "feat") m.push(`<span class="mk ${it.active ? "active" : "passive"}">${it.active ? t.active : t.passive}</span>`);
+  if (ctx === "inv" && (it.eq || it.worn)) m.push(`<span class="eqmark" title="${it.eq ? t.eqMark : t.worn}" aria-label="${it.eq ? t.eqMark : t.worn}"><i class="fa-solid fa-${it.eq ? "hand-fist" : "shirt"}"></i></span>`);
+  if (it.disSte) m.push(`<span class="mk warn">${t.disSte}</span>`);
+  const uses = it.uses ? `<span class="upips">${Array.from({ length: it.uses[1] }, (_, i) => `<i class="${i < it.uses[0] ? "on" : ""}"></i>`).join("")}</span>` : "";
+  const canOpen = it.type === "spell" || it.type === "feat", open = state.open.has(it.id);
+  const x = canOpen ? `<button type="button" class="xbtn" data-x="${it.id}" aria-expanded="${open}" aria-label="${esc(t.details)}" title="${esc(t.details)}"><i class="fa-solid fa-chevron-down"></i></button>` : "";
+  return `<div class="row" draggable="true" data-item="${it.id}" ${tipAttr(it)} ${P("row-" + it.id, "Row · " + it.name)}>${star(it)}${ricon(it)}
+    <span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>
+    ${uses}${m.join("")}${it.qty ? `<span class="qty">×${it.qty}</span>` : ""}${duraBtn(it, l)}${x}${gem(it, l)}
+    ${canOpen && open ? `<div class="rdesc">${esc(it.desc[l])}</div>` : ""}</div>`;
+}
+const list = (f, l, ctx) => `<div class="rows">${ITEMS.filter(f).map(i => row(i, l, ctx)).join("")}</div>`;
+const sect = (id, title, kind, body, extra = "") => `<div class="sect" ${P(id, BLOCK_NAMES[id])}>${head(title, kind, extra)}${body}</div>`;
+function eqCard(slot, l) {
+  const t = T[l], it = ITEMS.find(i => i.eq === slot);
+  if (!it) return `<div class="eqc empty" ${P("cb-eq" + slot, "Equipped card · empty")}><i class="fa-solid fa-plus"></i><span class="hint">${t.emptySlot}<br>${t.dragWeapon}</span></div>`;
+  return `<div class="eqc gold-frame" draggable="true" data-item="${it.id}" ${tipAttr(it)} ${P("cb-eq" + slot, "Equipped card · " + it.name)}>
+    <div class="ring">${ringSVG(it.ring)}<i class="fa-solid ${it.icon}"></i></div>
+    <span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span>
+    <span class="eq-btns"><span class="hint">${esc(it.sub(l))}</span>${duraBtn(it, l)}${gem(it, l)}</span></span></div>`;
 }
 function blockHTML(id, l) {
   const t = T[l];
-  if (id === "portrait") return `<div class="medal" ${P("portrait", "Portrait medallion")}>${MEDAL}</div>`;
-  if (id === "name") return `<div class="nameb" ${P("name", "Name")}><div class="cname">${esc(C.name)}</div><div class="flour"><i class="gem"></i></div></div>`;
-  if (id === "kin") return `<div class="fact" ${P("kin", "Kin")}><span class="lbl">${t.kin}</span><b>${t.kedi}</b></div>`;
-  if (id === "ways") return `<div class="fact" ${P("ways", "Ways")}><span class="lbl">${t.ways}</span><b>${t.blade} · ${t.shadow}</b></div>`;
-  if (id === "origin") return `<div class="fact" ${P("origin", "Origin")}><span class="lbl">${t.origin}</span><b>${esc(t.originTxt)}</b></div>`;
-  if (id === "hearts") return `<div class="resb"><div class="field gold-frame" ${P("res-hearts", "Hearts")}><span class="socket"><i class="fa-solid fa-heart" style="color:#e2465b"></i></span>
-      <button type="button" class="pm">−</button><span class="fval">${C.hearts}<small>/ ${C.heartsMax}</small><span class="tmp">+${C.temp}</span></span><button type="button" class="pm">+</button>
-      <span class="fcap lbl">${t.hearts}</span></div></div>`;
-  if (id === "stamina") return `<div class="resb"><div class="field gold-frame" ${P("res-stamina", "Stamina")}><span class="socket"><i class="fa-solid fa-bolt" style="color:#3fd8cc"></i></span>
-      <button type="button" class="pm">−</button><span class="dpips">${Array.from({ length: C.stamMax }, (_, i) => `<i class="${i < C.stam ? "on" : ""}"></i>`).join("")}</span><button type="button" class="pm">+</button>
-      <span class="fcap lbl">${t.stamina} ${C.stam}/${C.stamMax}</span></div></div>`;
-  if (id === "armor") return `<div class="resb"><div class="plaque" ${P("res-armor", "Armor")}><i class="fa-solid fa-shield-halved"></i>${C.armor}<span class="fcap lbl">${t.armor}</span></div></div>`;
-  if (id === "hope") return `<div class="resb"><div class="plaque" ${P("res-hope", "HOPE")}><i class="fa-solid fa-sun"></i>${C.hope}<span class="mark-next">${t.advReady}</span><span class="fcap lbl">${t.hope}</span></div></div>`;
-  if (id === "boon") return `<div class="resb"><div class="plaque" ${P("res-boon", "BOON")}><i class="fa-solid fa-clover"></i>${C.boon}<span class="fcap lbl">${t.boon}</span></div></div>`;
   if (id.startsWith("ab-")) { const i = ABIL_KEYS.indexOf(id.slice(3)), v = C.abil[i];
     return `<div class="ab gold-frame" ${P(id, "Ability · " + ABIL.en[i])} title="${t.roll}">
       <span class="pip adv" title="${t.favor}"></span>${i === 7 ? `<span class="pip dis" title="Chainmail"></span>` : ""}
       <span class="abbr">${ABIL[l][i]}</span><span class="n">${v}</span></div>`; }
-  if (id === "statuses") return `<div class="sts" ${P("statuses", "Statuses · chips")}><span class="lbl">${t.statuses}</span>
-    <span class="chip gold-frame good"><i class="fa-solid fa-feather"></i>${t.favor}</span>
-    <span class="chip gold-frame bad"><i class="fa-solid fa-skull-crossbones"></i>${t.poison} <small>· 2 ${t.rounds}</small></span>
-    <span class="chip add"><i class="fa-solid fa-plus"></i>${t.addStatus}</span></div>`;
-  if (id === "content") return `<div class="content gold-frame"><div class="cbody">${contentBody(l)}</div></div>`;
-  if (id === "sidebar") {
-    const favs = favOrder.map(fid => ITEMS.find(i => i.id === fid)).filter(Boolean);
-    return `<div class="side ${state.collapsed ? "collapsed" : ""}">
-      <div class="lhead night" ${P("side-head", "Favourites · header")}><span>${t.favourites}</span>
-        <button type="button" data-collapse aria-label="${state.collapsed ? t.expand : t.collapse}"><i class="fa-solid fa-angles-${state.collapsed ? "left" : "right"}"></i></button></div>
-      <div class="favs" id="favs">${favs.map(it => `<div class="fav" draggable="true" data-fav="${it.id}" ${P("fav-" + it.id, "Favourites · " + it.name)} title="${esc(it.name)}">
-          ${ricon(it)}<span class="txt"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>${gem(it, l)}</div>`).join("")}
-        <div class="drop" ${P("side-drop", "Favourites · drop zone")}><i class="fa-solid fa-thumbtack"></i><br>${t.dropHere}</div></div></div>`;
+  switch (id) {
+    case "portrait": return `<div class="medal" ${P("portrait", "Portrait medallion")}>${MEDAL}</div>`;
+    case "name": return `<div class="nameb" ${P("name", "Name")}><div class="cname">${esc(C.name)}</div>${FLOURISH}</div>`;
+    case "kin": return `<div class="fact" ${P("kin", "Kin")}><span class="lbl">${t.kin}</span><b>${t.kedi}</b></div>`;
+    case "ways": return `<div class="fact" ${P("ways", "Ways")}><span class="lbl">${t.ways}</span><b>${t.blade} · ${t.shadow}</b></div>`;
+    case "origin": return `<div class="fact" ${P("origin", "Origin")}><span class="lbl">${t.origin}</span><b>${esc(t.originTxt)}</b></div>`;
+    case "hearts": return `<div class="resb"><div class="field gold-frame" ${P("res-hearts", "Hearts")}><span class="socket"><i class="fa-solid fa-heart" style="color:#e2465b"></i></span>
+      <button type="button" class="pm">−</button><span class="fval">${C.hearts}<small>/ ${C.heartsMax}</small><span class="tmp">+${C.temp}</span></span><button type="button" class="pm">+</button>
+      <span class="fcap lbl">${t.hearts}</span></div></div>`;
+    case "stamina": return `<div class="resb"><div class="field gold-frame" ${P("res-stamina", "Stamina")}><span class="socket"><i class="fa-solid fa-bolt" style="color:#3fd8cc"></i></span>
+      <button type="button" class="pm">−</button><span class="dpips">${Array.from({ length: C.stamMax }, (_, i) => `<i class="${i < C.stam ? "on" : ""}"></i>`).join("")}</span><button type="button" class="pm">+</button>
+      <span class="fcap lbl">${t.stamina} ${C.stam}/${C.stamMax}</span></div></div>`;
+    case "armor": return `<div class="resb"><div class="plaque" ${P("res-armor", "Armor")}><i class="fa-solid fa-shield-halved"></i>${C.armor}<span class="fcap lbl">${t.armor}</span></div></div>`;
+    case "hope": return `<div class="resb"><div class="plaque" ${P("res-hope", "HOPE")}><i class="fa-solid fa-sun"></i>${C.hope}<span class="mark-next">${t.advReady}</span><span class="fcap lbl">${t.hope}</span></div></div>`;
+    case "boon": return `<div class="resb"><div class="plaque" ${P("res-boon", "BOON")}><i class="fa-solid fa-clover"></i>${C.boon}<span class="fcap lbl">${t.boon}</span></div></div>`;
+    case "statuses": return `<div class="sts" ${P("statuses", "Statuses · chips")}><span class="lbl">${t.statuses}</span>
+      <span class="chip gold-frame good"><i class="fa-solid fa-feather"></i>${t.favor}</span>
+      <span class="chip gold-frame bad"><i class="fa-solid fa-skull-crossbones"></i>${t.poison} <small>· 2 ${t.rounds}</small></span>
+      <span class="chip add"><i class="fa-solid fa-plus"></i>${t.addStatus}</span></div>`;
+    case "content": return `<div class="content gold-frame" ${P("content", "Section frame")}><div class="ctitle">${head(t.tabs[state.tab], "night")}</div></div>`;
+    case "sidebar": {
+      const favs = favOrder.map(item).filter(Boolean);
+      return `<div class="side ${state.collapsed ? "collapsed" : ""}">
+        <div class="shead" ${P("side-head", "Favourites · header")}><span>${t.favourites}</span>
+          <button type="button" data-collapse aria-label="${state.collapsed ? t.expand : t.collapse}"><i class="fa-solid fa-angles-${state.collapsed ? "left" : "right"}"></i></button></div>
+        <div class="favs" id="favs">${FLOURISH}${favs.map(it => `<div class="fav" draggable="true" data-fav="${it.id}" ${tipAttr(it)} ${P("fav-" + it.id, "Favourites · " + it.name)}>
+            ${ricon(it)}<span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>${gem(it, l)}</div>`).join("")}
+          <div class="drop" ${P("side-drop", "Favourites · drop zone")}><i class="fa-solid fa-thumbtack"></i><br>${t.dropHere}</div></div></div>`;
+    }
+    case "cb-init": return `<button type="button" class="abtn gold" ${P(id, "Initiative button")}><i class="fa-solid fa-hourglass-half"></i>${t.initiative} · D12</button>`;
+    case "cb-unarmed": return `<button type="button" class="abtn" ${P(id, "Unarmed attack button")}><i class="fa-solid fa-hand-fist"></i>${t.unarmed}</button>`;
+    case "cb-srest": return `<button type="button" class="abtn" ${P(id, "Short Rest button")}><i class="fa-solid fa-mug-hot"></i>${t.shortRest}</button>`;
+    case "cb-rest": return `<button type="button" class="abtn" ${P(id, "Rest button")}><i class="fa-solid fa-campground"></i>${t.rest}</button>`;
+    case "cb-eqhead": return `<div ${P(id, "Equipped heading")}>${head(t.equipped, "night", "<em>2 / 3</em>")}</div>`;
+    case "cb-eq1": return eqCard(1, l);
+    case "cb-eq2": return eqCard(2, l);
+    case "cb-eq3": return eqCard(3, l);
+    case "cb-armor": return sect(id, t.wornArmor, "day", list(i => i.type === "armor", l, "combat"));
+    case "inv-slots": return `<div class="inv-top" ${P(id, "Slots meter")}><span class="lbl">${t.slots}</span><span class="mbar"><span class="mbar-wrap"><span style="width:58%"></span></span></span><b>7 / 12</b></div>`;
+    case "inv-zin": return `<div class="zin" ${P(id, "Zin")}><span class="lbl">Zin</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#b9f0c8,#2e8b57 60%,#0f3d24)"></i>12</span>
+        <span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#cfe4ff,#2f6fd0 60%,#0d2a5c)"></i>3</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#ffc9c2,#c0392b 60%,#4f1009)"></i>0</span></div>`;
+    case "inv-weap": return sect(id, t.weapArmor, "night", list(i => i.type === "weapon" || i.type === "armor", l, "inv"));
+    case "inv-gear": return sect(id, t.gear, "day", list(i => i.type === "gear", l, "inv"));
+    case "inv-cons": return sect(id, t.consumables, "day", list(i => i.type === "consumable", l, "inv"));
+    case "inv-ingr": return sect(id, t.ingredients, "night", list(i => i.type === "ingredient", l, "inv") + `<p class="hint" style="margin:4px 6px 0">${t.noSlots}</p>`);
+    case "sp-list": return `<div class="sect" ${P(id, BLOCK_NAMES[id])}>${list(i => i.type === "spell", l, "sp")}</div>`;
+    case "ft-list": return `<div class="sect" ${P(id, BLOCK_NAMES[id])}>${list(i => i.type === "feat", l, "ft")}</div>`;
+    case "nt-bio": return `<div class="sect" ${P(id, "Biography")}>${head(t.biography, "day")}<div class="parch gold-frame">${esc(t.bio)}</div></div>`;
+    case "nt-notes": return `<div class="sect" ${P(id, "Notes")}>${head(t.notes, "day")}<div class="parch gold-frame">${esc(t.notesTxt)}</div></div>`;
   }
   return "";
 }
 function overlaps() {
-  const ids = Object.keys(state.layout), bad = new Set();
+  const ids = Object.keys(state.layout).filter(id => id !== "content" && visible(id)), bad = new Set();
   for (const a of ids) for (const b of ids) {
     if (a >= b) continue;
     const p = state.layout[a], q = state.layout[b];
@@ -554,15 +722,21 @@ function placeBlocks() {
   const g = $("#grid"); if (g) g.style.gridTemplateColumns = gridCols();
 }
 function renderSheet() {
-  const l = state.lang, t = T[l], c = state.colors[state.theme];
+  const l = state.lang, t = T[l], c = state.colors[state.style][state.theme], wood = state.style === "wood";
   if (!MEDAL) MEDAL = medalSVG(PORTRAIT);
+  if (!CORNERS[state.style]) CORNERS[state.style] = cornerSVG(wood);
   const vars = Object.entries(c).map(([k, v]) => `--t-${k}:${v}`).join(";");
-  $("#sheet").innerHTML = `<div class="shell mode-${state.mode}" style="${vars}">
-    <div class="win" id="win"><div class="win-bar"><i class="fa-solid fa-user-shield"></i><span>${esc(C.name)}</span><span class="sp"></span>
+  const corners = ["tl", "tr", "bl", "br"].map(k => `<span class="corner c-${k}">${CORNERS[state.style]}</span>`).join("");
+  const ids = Object.keys(state.layout).filter(visible);
+  $("#sheet").innerHTML = `<div class="shell st-${state.style} th-${state.theme} mode-${state.mode}" id="shell" style="${vars}">
+    <div class="win" id="win">${wood ? corners : ""}<div class="win-bar" ${P("titlebar", "Title bar")}><i class="fa-solid fa-user-shield"></i><span class="sp"></span>
+      <span class="wt">${SMALLFL}<span class="dm">◆</span><span>${esc(C.name)}</span><span class="dm">◆</span>${SMALLFL.replace('class="fl"', 'class="fl r"')}</span>
       <span class="ctl"><i class="fa-solid fa-gear" title="${t.sheet}"></i><i class="fa-solid fa-circle-user" title="${t.token}"></i><i class="fa-solid fa-xmark" title="${t.close_}"></i></span></div>
-      <div class="grid" id="grid">${Object.keys(state.layout).map(id => `<div class="blk" data-blk="${id}"><span class="blk-tag">${BLOCK_NAMES[id]}</span>${blockHTML(id, l)}<span class="rz" data-rz="${id}"></span></div>`).join("")}</div></div>
+      <div class="page">${wood ? "" : corners}<span class="stud l"></span><span class="stud b"></span>
+      <div class="grid" id="grid">${ids.map(id => `<div class="blk" data-blk="${id}"><span class="blk-tag">${esc(BLOCK_NAMES[id] || id)}</span>${blockHTML(id, l)}<span class="rz" data-rz="${id}"></span></div>`).join("")}</div></div></div>
     <nav class="ribbons" role="tablist" aria-label="Sheet sections" ${P("ribbons", "Section ribbons")}>${Object.entries(t.tabs).map(([k, v]) =>
-      `<button type="button" class="rib" role="tab" data-tab="${k}" aria-selected="${state.tab === k}"><i class="fa-solid ${TAB_ICONS[k]} ri"></i><span>${v}</span></button>`).join("")}</nav></div>`;
+      `<button type="button" class="rib" role="tab" data-tab="${k}" data-tipt="${esc(v)}" aria-label="${esc(v)}" aria-selected="${state.tab === k}"><i class="fa-solid ${TAB_ICONS[k]}"></i></button>`).join("")}</nav>
+    <div class="tip" id="tip" hidden></div></div>`;
   placeBlocks(); drawPins();
 }
 function drawPins() {
@@ -576,50 +750,74 @@ function drawPins() {
   $("#noteCount").textContent = state.notes.filter(n => !n.done).length;
 }
 
+/* ================= tooltip + toast ================= */
+function showTip(el) {
+  const tip = $("#tip"), shell = $("#shell"); if (!tip || !shell) return;
+  const l = state.lang;
+  if (el.dataset.tipt) { tip.className = "tip small"; tip.innerHTML = `<div class="tt">${esc(el.dataset.tipt)}</div>`; }
+  else { const it = item(el.dataset.tip); if (!it) return;
+    tip.className = "tip"; tip.innerHTML = `<div class="tt">${esc(it.name)}</div><div class="tm">${esc(it.meta(l))}</div><div class="td">${esc(it.desc[l])}</div>`; }
+  tip.hidden = false;
+  const s = shell.getBoundingClientRect(), r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.right - s.left + 10; if (x + tw > s.width) x = r.left - s.left - tw - 10;
+  if (el.dataset.tip && !el.closest(".fav")) x = Math.min(Math.max(8, r.left - s.left + 60), s.width - tw - 8);
+  let y = el.dataset.tip && !el.closest(".fav") ? r.bottom - s.top + 6 : r.top - s.top;
+  if (y + th > s.height) y = r.top - s.top - th - 6;
+  tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px";
+}
+const hideTip = () => { const t = $("#tip"); if (t) t.hidden = true; };
+function toast(msg) {
+  const shell = $("#shell"); if (!shell) return;
+  const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; shell.appendChild(d);
+  setTimeout(() => d.remove(), 2600);
+}
+
 /* ================= panel ================= */
 function renderPanel() {
   const p = $("#panel");
   if (state.mode === "view") {
     p.innerHTML = `<h2>How to use this mock-up</h2>
-      <ul><li><b>Use</b>: click the ribbons on the right of the sheet, the ☆ stars and the Favourites arrow.</li>
-      <li><b>Move parts</b>: drag blocks to a new place, drag the corner to resize. Blocks snap to the grid.</li>
-      <li><b>Colours</b>: change any colour for the current theme and see the contrast score live.</li>
+      <ul><li><b>Look</b>: switch between the <b>HUD</b> look and the <b>Wood &amp; parchment</b> look. Both share the same layout and notes.</li>
+      <li><b>Use</b>: click the small ribbons on the right (hover for their names), the ☆ stars, the ⌄ arrows on spells and feats, and the hammer badges.</li>
+      <li><b>Hover</b> a weapon, spell or feat for its full description.</li>
+      <li><b>Move parts</b>: drag any block, drag its corner to resize. Each section has its own blocks (buttons, equipped cards, lists).</li>
+      <li><b>Colours</b>: edit the colours of the current look and theme, with live contrast scores.</li>
       <li><b>Notes</b>: click any part of the sheet and write what you want changed.</li></ul>
-      <p>Everything you change is saved here and Claude reads it directly. Switch <b>Light / Dark</b> and <b>EN / IT</b> at the top.</p>
-      <p>Drag favourites to reorder them; drag rows from a section onto Favourites to pin them; drag a favourite out to unpin it.</p>
-      <p>The medallion, weapon rings, gems, ribbons and gold frames are the HUD module's own art.</p>`;
+      <p><b>Durability rule</b> mimics the optional world setting: when on, weapons show their durability and the hammer badge rolls the D12 test.</p>
+      <p>Drag favourites to reorder them; drag rows onto Favourites to pin them; drag a favourite out to unpin it.</p>`;
   } else if (state.mode === "move") {
-    const bad = [...overlaps()].map(id => BLOCK_NAMES[id]);
-    p.innerHTML = `<h2>Move parts</h2><p>Drag a block to move it. Drag its bottom-right corner to resize it. Every part is its own block (portrait, name, Kin, each resource, each ability…). The grid is 24 columns wide with small rows, so you can place things finely. The ribbons stay outside the sheet; the rows inside the section panel and Favourites are lists, so they move with their panel.</p>
+    const bad = [...overlaps()].map(id => BLOCK_NAMES[id] || id);
+    const ids = Object.keys(state.layout).filter(visible);
+    p.innerHTML = `<h2>Move parts</h2><p>Drag a block to move it; drag its bottom-right corner to resize. Section blocks (buttons, equipped cards, lists) belong to the open ribbon: switch ribbons to arrange each section. Moving the <b>Section frame</b> carries every section's blocks with it. Rows inside a list follow the data, so they move with their list.</p>
       ${bad.length ? `<p class="fail">Overlapping: ${bad.map(esc).join(", ")}</p>` : `<p class="pass">No overlaps.</p>`}
-      <table class="ctab">${Object.entries(state.layout).map(([id, q]) => `<tr><td>${BLOCK_NAMES[id]}</td><td>col ${q.c}–${q.c + q.w - 1}</td><td>row ${q.r}–${q.r + q.h - 1}</td></tr>`).join("")}</table>
+      <table class="ctab">${ids.map(id => { const q = state.layout[id]; return `<tr><td>${esc(BLOCK_NAMES[id] || id)}</td><td>col ${q.c}–${q.c + q.w - 1}</td><td>row ${q.r}–${q.r + q.h - 1}</td></tr>`; }).join("")}</table>
       <div class="row-actions"><button type="button" class="pbtn danger" id="resetLayout">Reset layout</button></div>`;
   } else if (state.mode === "colors") {
-    const c = state.colors[state.theme];
-    p.innerHTML = `<h2>Colours · ${state.theme === "light" ? "Light" : "Dark"} sheet</h2>
-      <p>Changes apply to the ${state.theme} sheet only. Switch at the top to edit the other one. Gradients are built from these colours.</p>
-      ${TOKENS.map(([g, list]) => `<div class="tgroup">${g}</div>` + list.map(([k, label]) => `<div class="tok"><input type="color" id="c-${k}" data-tok="${k}" value="${c[k]}" aria-label="${esc(label)}">
+    const c = state.colors[state.style][state.theme];
+    p.innerHTML = `<h2>Colours · ${state.style === "hud" ? "HUD" : "Wood"} · ${state.theme === "light" ? "Light" : "Dark"}</h2>
+      <p>Changes apply to this look and theme only. Switch at the top to edit the others. Gradients, frames and textures are built from these colours.</p>
+      ${TOKENS.map(([g, lst]) => `<div class="tgroup">${g === "SURFACE" ? SURFACE_NAME[state.style] : g}</div>` + lst.map(([k, label]) => `<div class="tok"><input type="color" id="c-${k}" data-tok="${k}" value="${c[k]}" aria-label="${esc(label)}">
         <span>${esc(label)}<small>${k}</small></span><input type="text" id="h-${k}" data-hex="${k}" value="${c[k]}" aria-label="${esc(label)} hex"></div>`).join("")).join("")}
       <h2 style="margin-top:14px">Contrast (needs 4.5:1)</h2><p>Text is checked on the darker end of each gradient.</p><table class="ctab" id="ctab"></table>
-      <div class="row-actions"><button type="button" class="pbtn danger" id="resetColors">Reset ${state.theme} colours</button></div>`;
+      <div class="row-actions"><button type="button" class="pbtn danger" id="resetColors">Reset these colours</button></div>`;
     renderContrast();
   } else {
-    const list = [...state.notes].sort((a, b) => (a.done - b.done) || String(b.at).localeCompare(String(a.at)));
-    p.innerHTML = `<h2>Notes</h2><p>Click any part of the sheet (ribbons included) to add a note to it. Numbers on the sheet show open notes.</p>
-      ${list.length ? list.map(n => `<div class="note ${n.done ? "done" : ""}"><div class="where">${esc(n.label || n.part)}</div><div class="txt">${esc(n.text)}</div>
-        <div class="meta"><span>${esc(n.theme)} · ${esc(String(n.lang).toUpperCase())}</span><span>${esc(new Date(n.at).toLocaleString())}</span></div>
+    const lst = [...state.notes].sort((a, b) => (a.done - b.done) || String(b.at).localeCompare(String(a.at)));
+    p.innerHTML = `<h2>Notes</h2><p>Click any part of the sheet (ribbons included) to add a note to it. Numbers on the sheet show open notes. Notes Claude has handled are marked done; reopen one if it isn't right yet.</p>
+      ${lst.length ? lst.map(n => `<div class="note ${n.done ? "done" : ""}"><div class="where">${esc(n.label || n.part)}</div><div class="txt">${esc(n.text)}</div>
+        <div class="meta"><span>${esc(n.style || "hud")} · ${esc(n.theme)} · ${esc(String(n.lang).toUpperCase())}</span><span>${esc(new Date(n.at).toLocaleString())}</span></div>
         <div class="row-actions"><button type="button" class="pbtn" data-done="${esc(n.id)}">${n.done ? "Reopen" : "Mark done"}</button>
         <button type="button" class="pbtn danger" data-del="${esc(n.id)}">Delete</button></div></div>`).join("")
         : `<p><i>No notes yet.</i> Try clicking the medallion.</p>`}`;
   }
 }
 function renderContrast() {
-  const c = state.colors[state.theme], tb = $("#ctab"); if (!tb) return;
+  const c = state.colors[state.style][state.theme], tb = $("#ctab"); if (!tb) return;
   tb.innerHTML = PAIRS.map(([f, b]) => { const r = ratio(c[f], c[b]);
     return `<tr><td><span class="sw" style="color:${c[f]};background:${c[b]}">Aa</span></td><td>${f} on ${b}</td><td>${r.toFixed(2)}:1</td><td class="${r >= 4.5 ? "pass" : "fail"}">${r >= 4.5 ? "OK" : "Too low"}</td></tr>`; }).join("");
 }
 function renderToolbar() {
-  for (const [seg, key] of [["#segTheme", "theme"], ["#segLang", "lang"], ["#segMode", "mode"]])
+  for (const [seg, key] of [["#segStyle", "style"], ["#segTheme", "theme"], ["#segLang", "lang"], ["#segDura", "dura"], ["#segMode", "mode"]])
     document.querySelectorAll(`${seg} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[key])));
 }
 function renderAll() { renderToolbar(); renderSheet(); renderPanel(); }
@@ -633,7 +831,8 @@ async function saveDoc(path, data) {
   catch (e) { setSave("error", "Not saved: " + (e && e.code || "error")); }
 }
 const saveLayout = () => saveDoc("mockup/layout", { version: LAYOUT_VERSION, blocks: state.layout, collapsed: state.collapsed, favOrder });
-const saveColors = () => { clearTimeout(colorTimer); colorTimer = setTimeout(() => saveDoc("mockup/colors", Object.assign({ version: 2 }, clone(state.colors))), 500); };
+const colorDoc = () => Object.assign({ version: 3 }, clone(state.colors));
+const saveColors = () => { clearTimeout(colorTimer); colorTimer = setTimeout(() => saveDoc("mockup/colors", colorDoc()), 500); };
 async function connect() {
   const timer = setTimeout(() => { if (!db) setSave("error", "Storage not reachable yet: changes stay on this screen"); }, 10000);
   try { db = window.claude && await window.claude.use("db"); } catch (e) { db = null; }
@@ -643,16 +842,17 @@ async function connect() {
   db.doc("mockup/layout").onSnapshot(s => {
     if (!s.exists || state.editing) return;
     const d = s.data(); if (d.version !== LAYOUT_VERSION) return;
-    if (d.blocks) state.layout = Object.assign(clone(DEFAULT_LAYOUT), clone(d.blocks));
+    if (d.blocks) state.layout = Object.assign(clone(DEFAULT_LAYOUT), Object.fromEntries(Object.entries(clone(d.blocks)).filter(([k]) => BLOCKS[k])));
     if (typeof d.collapsed === "boolean") state.collapsed = d.collapsed;
-    if (Array.isArray(d.favOrder)) favOrder = d.favOrder.filter(id => ITEMS.some(i => i.id === id));
+    if (Array.isArray(d.favOrder)) favOrder = d.favOrder.filter(id => item(id));
     ITEMS.forEach(i => (i.fav = favOrder.includes(i.id)));
     renderSheet(); if (state.mode === "move") renderPanel();
   }, e => setSave("error", "Storage error: " + e.code));
   db.doc("mockup/colors").onSnapshot(s => {
     if (!s.exists || state.editing) return;
-    const d = s.data(); if (d.version !== 2) return;
-    for (const th of ["light", "dark"]) if (d[th]) state.colors[th] = Object.assign(clone(DEFAULT_COLORS[th]), clone(d[th]));
+    const d = s.data();
+    if (d.version === 3) { for (const st of ["hud", "wood"]) for (const th of ["light", "dark"]) if (d[st] && d[st][th]) state.colors[st][th] = Object.assign(clone(DEFAULT_COLORS[st][th]), clone(d[st][th])); }
+    else return;
     renderSheet(); if (state.mode === "colors") renderPanel();
   }, e => setSave("error", "Storage error: " + e.code));
   db.collection("notes").onSnapshot(s => {
@@ -664,7 +864,7 @@ async function connect() {
 /* ================= interactions ================= */
 document.querySelector(".toolbar").addEventListener("click", e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
-  const key = { segTheme: "theme", segLang: "lang", segMode: "mode" }[b.parentElement.id];
+  const key = { segStyle: "style", segTheme: "theme", segLang: "lang", segDura: "dura", segMode: "mode" }[b.parentElement.id];
   state[key] = b.dataset.v; prefs(); hidePop(); renderAll();
 });
 $("#sheet").addEventListener("click", e => {
@@ -675,19 +875,34 @@ $("#sheet").addEventListener("click", e => {
     return;
   }
   const tab = e.target.closest("[data-tab]");
-  if (tab) { state.tab = tab.dataset.tab; renderSheet(); return; }
+  if (tab) { state.tab = tab.dataset.tab; hideTip(); renderSheet(); return; }
   const st = e.target.closest("[data-star]");
   if (st) { toggleFav(st.dataset.star); return; }
+  const x = e.target.closest("[data-x]");
+  if (x) { const id = x.dataset.x; state.open.has(id) ? state.open.delete(id) : state.open.add(id); hideTip(); renderSheet(); return; }
+  const du = e.target.closest("[data-dura]");
+  if (du) { const it = item(du.dataset.dura); if (!it || it.dura <= 0) return;
+    const r = 1 + Math.floor(Math.random() * 12), t = T[state.lang], v = it.dura;
+    if (r > v) { it.dura = 0; toast(t.duraBreak.replace("{r}", r).replace("{v}", v)); }
+    else { it.dura = v - 1; toast(t.duraOk.replace("{r}", r).replace("{v}", v).replace("{n}", it.dura)); }
+    hideTip(); renderSheet(); return; }
   if (e.target.closest("[data-collapse]")) { state.collapsed = !state.collapsed; renderSheet(); saveLayout(); }
 });
+$("#sheet").addEventListener("mouseover", e => {
+  if (state.mode !== "view" || dragId) return;
+  const el = e.target.closest("[data-tip],[data-tipt]");
+  if (el) showTip(el); else hideTip();
+});
+$("#sheet").addEventListener("mouseleave", hideTip);
 function toggleFav(id) {
-  const it = ITEMS.find(i => i.id === id); it.fav = !it.fav;
+  const it = item(id); it.fav = !it.fav;
   favOrder = it.fav ? [...favOrder.filter(f => f !== id), id] : favOrder.filter(f => f !== id);
   renderSheet(); saveLayout();
 }
 let dragId = null, dragFrom = null;
 $("#sheet").addEventListener("dragstart", e => {
   if (state.mode !== "view") { e.preventDefault(); return; }
+  hideTip();
   const f = e.target.closest("[data-fav]"), r = e.target.closest("[data-item]");
   if (f) { dragId = f.dataset.fav; dragFrom = "side"; f.classList.add("dragging"); }
   else if (r) { dragId = r.dataset.item; dragFrom = "tab"; }
@@ -713,8 +928,9 @@ $("#sheet").addEventListener("pointerdown", e => {
   if (state.mode !== "move") return;
   const blk = e.target.closest(".blk"); if (!blk) return;
   const id = blk.dataset.blk, g = $("#grid").getBoundingClientRect(), cs = getComputedStyle($("#grid"));
-  const pad = parseFloat(cs.paddingLeft), gap = parseFloat(cs.columnGap);
-  mv = { id, resize: !!e.target.closest("[data-rz]"), x: e.clientX, y: e.clientY, start: clone(state.layout[id]),
+  const pad = parseFloat(cs.paddingLeft), gap = parseFloat(cs.columnGap), resize = !!e.target.closest("[data-rz]");
+  const carry = id === "content" && !resize ? Object.keys(BLOCKS).filter(k => BLOCKS[k].tab) : [];
+  mv = { id, resize, x: e.clientX, y: e.clientY, start: clone(state.layout[id]), carry: Object.fromEntries(carry.map(k => [k, clone(state.layout[k])])),
     colW: (g.width - 2 * pad + gap) / COLS, rowH: ROW + parseFloat(cs.rowGap) };
   state.editing = true; blk.setPointerCapture(e.pointerId); e.preventDefault();
 });
@@ -722,7 +938,12 @@ $("#sheet").addEventListener("pointermove", e => {
   if (!mv) return;
   const dc = Math.round((e.clientX - mv.x) / mv.colW), dr = Math.round((e.clientY - mv.y) / mv.rowH), s = mv.start, p = state.layout[mv.id];
   if (mv.resize) { p.w = Math.max(1, Math.min(COLS + 1 - s.c, s.w + dc)); p.h = Math.max(1, Math.min(120, s.h + dr)); }
-  else { p.c = Math.max(1, Math.min(COLS + 1 - s.w, s.c + dc)); p.r = Math.max(1, Math.min(120, s.r + dr)); }
+  else {
+    p.c = Math.max(1, Math.min(COLS + 1 - s.w, s.c + dc)); p.r = Math.max(1, Math.min(120, s.r + dr));
+    const ddc = p.c - s.c, ddr = p.r - s.r;
+    for (const [k, q] of Object.entries(mv.carry)) { const b = state.layout[k];
+      b.c = Math.max(1, Math.min(COLS + 1 - q.w, q.c + ddc)); b.r = Math.max(1, q.r + ddr); }
+  }
   placeBlocks();
 });
 const endMove = () => { if (!mv) return; mv = null; state.editing = false; renderPanel(); saveLayout(); };
@@ -732,7 +953,7 @@ $("#sheet").addEventListener("pointercancel", endMove);
 $("#panel").addEventListener("input", e => {
   const k = e.target.dataset.tok || e.target.dataset.hex; if (!k) return;
   const v = e.target.value.trim(); if (!isHex(v)) return;
-  state.colors[state.theme][k] = v.toLowerCase();
+  state.colors[state.style][state.theme][k] = v.toLowerCase();
   const other = e.target.dataset.tok ? $("#h-" + k) : $("#c-" + k); if (other) other.value = v.toLowerCase();
   state.editing = true; renderSheet(); renderContrast(); saveColors();
   clearTimeout(window._edT); window._edT = setTimeout(() => (state.editing = false), 900);
@@ -745,7 +966,7 @@ $("#panel").addEventListener("click", async e => {
     armed = null; state.layout = clone(DEFAULT_LAYOUT); state.collapsed = false; renderAll(); saveLayout();
   } else if (t.id === "resetColors") {
     if (armed !== "colors") { armed = "colors"; t.textContent = "Click again to reset"; return; }
-    armed = null; state.colors[state.theme] = clone(DEFAULT_COLORS[state.theme]); renderAll(); saveDoc("mockup/colors", Object.assign({ version: 2 }, clone(state.colors)));
+    armed = null; state.colors[state.style][state.theme] = clone(DEFAULT_COLORS[state.style][state.theme]); renderAll(); saveDoc("mockup/colors", colorDoc());
   } else if (t.dataset.done) {
     const n = state.notes.find(x => x.id === t.dataset.done); if (!n) return;
     if (db) { try { await db.doc("notes/" + n.id).update({ done: !n.done }); } catch (err) { setSave("error", "Not saved: " + err.code); } }
@@ -775,12 +996,12 @@ $("#pop").addEventListener("click", async e => {
   if (e.target.id === "noteCancel") return hidePop();
   if (e.target.id !== "noteSave") return;
   const text = $("#noteTxt").value.trim(); if (!text || !popTarget) return;
-  const note = { part: popTarget.part, label: popTarget.label, text, theme: state.theme, lang: state.lang, tab: state.tab, version: 2, at: new Date().toISOString(), done: false };
+  const note = { part: popTarget.part, label: popTarget.label, text, style: state.style, theme: state.theme, lang: state.lang, tab: state.tab, version: 4, at: new Date().toISOString(), done: false };
   hidePop();
   if (db) { try { setSave("wait", "Saving…"); await db.collection("notes").add(note); setSave("saved", "All changes saved"); } catch (err) { setSave("error", "Note not saved: " + err.code); } }
   else { state.notes.push(Object.assign({ id: "local" + Date.now() }, note)); drawPins(); renderPanel(); }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { hidePop(); hideTip(); } });
 
 renderAll();
 connect();
