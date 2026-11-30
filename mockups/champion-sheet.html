@@ -1,33 +1,35 @@
 <title>Champion Sheet Mock-up</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Signika:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Signika:wght@400;600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
 <style>
-/* Layout: page toolbar on top; the Foundry-style sheet window on the left at its real size (940px);
-   the editing panel on the right (stacks below on narrow screens). Page chrome follows the viewer theme;
-   the sheet's own light/dark comes from the editable sheet tokens (--t-*). */
+/* Mock-up v2 — in the HUD module's materials: night-blue enamel, polished gold, parchment, teal = "open".
+   Layout: page toolbar; the sheet window (900px) with its section ribbons sticking out on the right; editing panel beside (stacks below when narrow).
+   Page chrome follows the viewer theme (--pg-*); the sheet follows its own Light/Dark switch (--t-*, editable). */
 :root {
-  --pg-bg: #f4f2f7; --pg-panel: #ffffff; --pg-fg: #221d2e; --pg-muted: #5b546a; --pg-line: #dcd6e6;
-  --pg-accent: #5a3f8a; --pg-on-accent: #ffffff; --pg-ok: #1c6b37; --pg-bad: #b3261e; --pg-focus: #6f42a8;
-  --f-body: "Signika", "Segoe UI", system-ui, sans-serif;
+  --pg-bg: #f3f1ee; --pg-panel: #ffffff; --pg-fg: #221d2e; --pg-muted: #5b546a; --pg-line: #dcd6e6;
+  --pg-accent: #13254a; --pg-on-accent: #f8e2a2; --pg-ok: #1c6b37; --pg-bad: #b3261e; --pg-focus: #11968e;
+  --f-ui: "Signika", "Segoe UI", system-ui, sans-serif;
+  --f-title: "Alegreya SC", "Alegreya", Georgia, serif;
+  --f-head: "Alegreya", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --pg-bg: #16131d; --pg-panel: #211c2b; --pg-fg: #ece6f6; --pg-muted: #b5abc8; --pg-line: #3d3452;
-  --pg-accent: #c9a8f2; --pg-on-accent: #1a1522; --pg-ok: #7ad69a; --pg-bad: #ff8a80; --pg-focus: #c9a8f2; color-scheme: dark } }
+  --pg-bg: #12141c; --pg-panel: #1c1f2b; --pg-fg: #ece9f2; --pg-muted: #b3adc2; --pg-line: #343849;
+  --pg-accent: #f8e2a2; --pg-on-accent: #13254a; --pg-ok: #7ad69a; --pg-bad: #ff8a80; --pg-focus: #41f9f1; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --pg-bg: #16131d; --pg-panel: #211c2b; --pg-fg: #ece6f6; --pg-muted: #b5abc8; --pg-line: #3d3452;
-  --pg-accent: #c9a8f2; --pg-on-accent: #1a1522; --pg-ok: #7ad69a; --pg-bad: #ff8a80; --pg-focus: #c9a8f2; color-scheme: dark }
+  --pg-bg: #12141c; --pg-panel: #1c1f2b; --pg-fg: #ece9f2; --pg-muted: #b3adc2; --pg-line: #343849;
+  --pg-accent: #f8e2a2; --pg-on-accent: #13254a; --pg-ok: #7ad69a; --pg-bad: #ff8a80; --pg-focus: #41f9f1; color-scheme: dark }
 * { box-sizing: border-box; }
-body { background: var(--pg-bg); color: var(--pg-fg); font-family: var(--f-body); font-size: 14px; margin: 0;
+body { background: var(--pg-bg); color: var(--pg-fg); font-family: var(--f-ui); font-size: 14px; margin: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 40px; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--pg-focus); outline-offset: 2px; }
 
 /* ---------- page chrome ---------- */
 .pg-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.pg-head h1 { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }
-.pg-head p { margin: 2px 0 0; color: var(--pg-muted); }
+.pg-head h1 { margin: 0; font: 700 24px/1.1 var(--f-title); letter-spacing: .02em; text-wrap: balance; }
+.pg-head p { margin: 3px 0 0; color: var(--pg-muted); }
 .pg-save { font-size: 13px; color: var(--pg-muted); display: flex; align-items: center; gap: 6px; }
 .pg-save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pg-muted); }
 .pg-save[data-s="saved"] .dot { background: var(--pg-ok); }
@@ -39,11 +41,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .seg button + button { border-left: 1px solid var(--pg-line); }
 .seg button[aria-pressed="true"] { background: var(--pg-accent); color: var(--pg-on-accent); }
 .tlabel { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--pg-muted); margin-right: 6px; }
-.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center;
-  background: var(--pg-fg); color: var(--pg-bg); }
-.work { display: grid; grid-template-columns: minmax(0, auto) minmax(280px, 360px); gap: 16px; align-items: start; }
-@media (max-width: 1360px) { .work { grid-template-columns: minmax(0, 1fr); } }
-.stage { overflow-x: auto; padding-bottom: 8px; min-width: 0; }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center; background: var(--pg-fg); color: var(--pg-bg); }
+.work { display: grid; grid-template-columns: minmax(0, auto) minmax(280px, 340px); gap: 16px; align-items: start; }
+@media (max-width: 1440px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.stage { overflow-x: auto; padding: 18px 4px 14px; min-width: 0; }
 .panel { background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: 10px; padding: 14px; min-width: 0; }
 .panel h2 { margin: 0 0 6px; font-size: 16px; }
 .panel p, .panel li { color: var(--pg-muted); line-height: 1.45; }
@@ -56,6 +57,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tok input[type=color] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--pg-line); border-radius: 6px; background: none; cursor: pointer; }
 .tok input[type=text] { width: 88px; padding: 4px 6px; border: 1px solid var(--pg-line); border-radius: 6px; background: transparent; font-variant-numeric: tabular-nums; }
 .tok small { display: block; color: var(--pg-muted); font-size: 12px; }
+.tgroup { margin: 12px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--pg-muted); }
 .ctab { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
 .ctab td { padding: 4px 2px; border-bottom: 1px solid var(--pg-line); font-variant-numeric: tabular-nums; }
 .ctab .sw { display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
@@ -65,128 +67,188 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .note .meta { font-size: 12px; color: var(--pg-muted); display: flex; gap: 8px; flex-wrap: wrap; }
 .note .txt { margin: 4px 0 6px; white-space: pre-wrap; color: var(--pg-fg); }
 .note .where { font-weight: 600; color: var(--pg-fg); }
-.pop { position: absolute; z-index: 50; width: 300px; background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: 10px;
-  padding: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.pop { position: absolute; z-index: 50; width: 300px; background: var(--pg-panel); color: var(--pg-fg); border: 1px solid var(--pg-line); border-radius: 10px;
+  padding: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .25); font-family: var(--f-ui); }
 .pop textarea { width: 100%; min-height: 84px; border: 1px solid var(--pg-line); border-radius: 6px; padding: 6px; background: transparent; resize: vertical; }
 .pop .where { font-weight: 600; margin-bottom: 6px; }
 
-/* ---------- the sheet (all colours from --t-* tokens) ---------- */
-.win { width: 940px; height: 860px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
-  background: var(--t-window); color: var(--t-ink); border: 1px solid var(--t-line); box-shadow: 0 8px 28px rgb(0 0 0 / .28); font-family: var(--f-body); }
-.win-bar { flex: 0 0 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--t-accent); color: var(--t-onAccent); font-weight: 600; }
+/* =================================================================== the sheet (all colours from --t-*) */
+.shell { position: relative; width: 1040px; height: 880px; }
+.win { position: absolute; z-index: 2; left: 0; top: 0; width: 900px; height: 870px; display: flex; flex-direction: column;
+  border-radius: 11px; border: 3px solid transparent;
+  background: linear-gradient(180deg, var(--t-paper1), var(--t-paper2)) padding-box, linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 35%, var(--t-goldLo) 70%, var(--t-gold)) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 14px 34px rgb(0 0 0 / .45); color: var(--t-ink); font-family: var(--f-head); }
+.win-bar { flex: 0 0 34px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); border-bottom: 2px solid var(--t-gold);
+  color: var(--t-goldHi); font: 700 15px/1 var(--f-title); letter-spacing: .06em; text-shadow: 0 1px 0 #000; }
 .win-bar .sp { flex: 1; }
-.win-bar i, .win-bar svg { opacity: .95; }
-.grid { flex: 1; display: grid; grid-auto-rows: 18px; gap: 6px; padding: 10px; position: relative; min-height: 0; }
-.blk { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-.box { background: var(--t-paper); border: 1px solid var(--t-line); border-radius: 8px; }
-.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--t-muted); font-weight: 600; }
+.win-bar .ctl { display: flex; gap: 12px; font-size: 13px; opacity: .9; }
+.grid { flex: 1; display: grid; grid-auto-rows: 18px; gap: 6px; padding: 12px; position: relative; min-height: 0; }
+.blk { position: relative; min-width: 0; min-height: 0; }
+.lbl { font: 700 11px/1.1 var(--f-title); letter-spacing: .08em; color: var(--t-tealInk); }
+.gold-frame { border: 2px solid transparent; background: linear-gradient(180deg, var(--t-paper1), var(--t-paper2)) padding-box,
+  linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo) 75%, var(--t-gold)) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35); }
 
-/* header */
-.hdr { display: flex; gap: 12px; padding: 8px; height: 100%; }
-.portrait { flex: 0 0 auto; height: 100%; aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--t-accent); background: var(--t-window);
-  display: grid; place-items: center; color: var(--t-muted); font-size: 34px; }
-.hdr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
-.cname { font-size: 26px; font-weight: 700; color: var(--t-ink); line-height: 1.1; border-bottom: 1px dashed var(--t-line); padding-bottom: 2px; }
-.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.fact { display: flex; flex-direction: column; }
-.fact b { font-weight: 600; font-size: 15px; color: var(--t-ink); }
+/* --- header: twilight medallion + name plate */
+.hdr { display: flex; gap: 14px; align-items: center; height: 100%; }
+.medal { flex: 0 0 auto; height: 100%; aspect-ratio: 1; display: grid; place-items: center; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
+.medal svg { width: 112%; height: 112%; overflow: visible; }
+.hdr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cname { font: 700 32px/1 var(--f-title); letter-spacing: .03em; color: var(--t-ink); }
+.flour { display: flex; align-items: center; gap: 8px; }
+.flour::before, .flour::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--t-goldLo), var(--t-gold), transparent); }
+.flour::after { transform: scaleX(-1); }
+.flour i.gem { width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(90deg, var(--t-night) 50%, var(--t-gold) 50%); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.fact { display: flex; flex-direction: column; gap: 2px; }
+.fact b { font: 700 17px/1.1 var(--f-head); color: var(--t-ink); }
 
-/* resources */
-.res { display: grid; grid-template-columns: 1.6fr 1.2fr .8fr 1fr .7fr; gap: 6px; height: 100%; }
-.tile { padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.tile .top { display: flex; align-items: center; gap: 6px; }
-.tile .val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--t-ink); }
-.tile .val small { font-size: 14px; color: var(--t-muted); font-weight: 500; }
-.ic-hearts { color: var(--t-hearts); } .ic-stamina { color: var(--t-stamina); } .ic-armor { color: var(--t-armor); } .ic-hope { color: var(--t-accent2); } .ic-boon { color: var(--t-accent); }
-.bar { height: 6px; border-radius: 3px; background: var(--t-line); overflow: hidden; }
-.bar > span { display: block; height: 100%; background: var(--t-hearts); }
-.pips { display: flex; gap: 4px; }
-.pips span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--t-stamina); }
-.pips span.on { background: var(--t-stamina); }
-.temp { font-size: 12px; font-weight: 600; color: var(--t-hearts); }
-.hint { font-size: 12px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hint.go { color: var(--t-accent2); font-weight: 600; }
+/* --- resources */
+.res { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 1fr 1fr; gap: 12px; height: 100%; align-items: start; padding-top: 16px; }
+.field { position: relative; height: 40px; border-radius: 20px; display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.socket { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
+  border: 2px solid transparent; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)) padding-box, linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo)) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
+.pm { width: 20px; text-align: center; font: 700 18px/1 var(--f-head); color: var(--t-inkSoft); border: 0; background: none; cursor: pointer; padding: 0; }
+.fval { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 3px; font: 700 20px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
+.fval small { font: 700 14px var(--f-head); color: var(--t-inkSoft); }
+.fval .tmp { font: 700 12px var(--f-head); color: var(--t-hearts); margin-left: 4px; }
+.fcap { position: absolute; left: 0; right: 0; bottom: -17px; text-align: center; }
+.dpips { display: flex; gap: 5px; justify-content: center; flex: 1; }
+.dpips i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--t-goldLo); }
+.dpips i.on { background: linear-gradient(135deg, var(--t-staminaHi), var(--t-stamina)); border-color: var(--t-goldLo); }
+.plaque { position: relative; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 2px solid transparent; background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)) padding-box,
+  linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo) 75%, var(--t-gold)) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35);
+  color: var(--t-goldHi); font: 700 21px/1 var(--f-head); text-shadow: 0 1px 2px #000; }
+.plaque i, .plaque svg { font-size: 15px; }
+.mark-next { position: absolute; top: -9px; right: -6px; font: 700 9.5px/15px var(--f-title); letter-spacing: .06em; padding: 0 5px; border-radius: 3px;
+  background: linear-gradient(180deg, #fff3cc, #d3a245); color: #2b2118; box-shadow: 0 0 0 1px var(--t-goldLo); text-shadow: none; white-space: nowrap; }
 
-/* abilities */
-.abil { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; height: 100%; }
-.ab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; padding: 2px; }
-.ab:hover { border-color: var(--t-accent); }
-.ab .abbr { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--t-accent); }
-.ab .n { font-size: 22px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--t-ink); }
-.ab .marks { display: flex; gap: 4px; font-size: 11px; font-weight: 700; min-height: 14px; }
-.adv { color: var(--t-good); } .dis { color: var(--t-bad); }
+/* --- abilities */
+.abil { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; height: 100%; padding: 4px 2px 0; }
+.ab { position: relative; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.ab:hover { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .5); }
+.ab .abbr { font: 700 12.5px/1 var(--f-title); letter-spacing: .08em; color: var(--t-tealInk); }
+.ab .n { font: 700 26px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums; }
+.pip { position: absolute; top: -6px; width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .6); }
+.pip.adv { left: -5px; background: var(--t-adv); } .pip.dis { right: -5px; background: var(--t-dis); }
 
-/* statuses */
-.sts { display: flex; align-items: center; gap: 6px; height: 100%; flex-wrap: wrap; padding: 0 2px; }
-.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid; }
-.chip.good { color: var(--t-good); border-color: var(--t-good); background: var(--t-paper); }
-.chip.bad { color: var(--t-bad); border-color: var(--t-bad); background: var(--t-paper); }
-.chip.add { color: var(--t-muted); border-style: dashed; border-color: var(--t-line); background: transparent; cursor: pointer; }
-.chip small { font-weight: 500; }
+/* --- statuses */
+.sts { display: flex; align-items: center; gap: 8px; height: 100%; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 14px; font: 700 14px/1 var(--f-head); }
+.chip.good { color: var(--t-tealInk); } .chip.bad { color: var(--t-dis); }
+.chip small { font-weight: 400; color: var(--t-inkSoft); }
+.chip.add { color: var(--t-inkSoft); border: 1.5px dashed var(--t-paperLine); background: transparent; box-shadow: none; cursor: pointer; }
 
-/* tabs */
-.tabs { display: flex; flex-direction: column; height: 100%; }
-.tabnav { display: flex; gap: 2px; border-bottom: 2px solid var(--t-accent); padding: 0 6px; flex: 0 0 auto; }
-.tabnav button { border: 0; background: transparent; padding: 7px 12px 6px; border-radius: 7px 7px 0 0; cursor: pointer; font-weight: 600; color: var(--t-muted); display: inline-flex; gap: 6px; align-items: center; }
-.tabnav button[aria-selected="true"] { background: var(--t-accent); color: var(--t-onAccent); }
-.tabbody { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--t-line); padding-bottom: 3px; margin-bottom: 4px; }
-.sec-h h3 { margin: 0; font-size: 15px; color: var(--t-accent); }
-.list { display: flex; flex-direction: column; }
-.item { display: grid; grid-template-columns: 26px 28px minmax(0, 1.4fr) minmax(0, 2fr) auto; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--t-line); }
-.item:last-child { border-bottom: 0; }
-.star { border: 0; background: transparent; cursor: pointer; color: var(--t-muted); font-size: 15px; padding: 0; }
-.star.on { color: var(--t-accent2); }
-.iic { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; background: var(--t-window); color: var(--t-accent); border: 1px solid var(--t-line); }
-.iname { font-weight: 600; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.idet { font-size: 13px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rollbtn { border: 1px solid var(--t-accent); background: transparent; color: var(--t-accent); border-radius: 6px; padding: 3px 9px; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; gap: 5px; align-items: center; }
-.tag { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--t-line); color: var(--t-muted); }
-.tag.warn { color: var(--t-bad); border-color: var(--t-bad); }
-.tag.ok { color: var(--t-good); border-color: var(--t-good); }
-.meter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t-muted); }
-.meter .bar { width: 140px; } .meter .bar > span { background: var(--t-accent); }
-.zin { display: flex; gap: 12px; font-size: 13px; color: var(--t-ink); font-variant-numeric: tabular-nums; }
-.zin span { display: inline-flex; gap: 5px; align-items: center; }
-.coin { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--t-ink); display: inline-block; }
-.textarea { border: 1px solid var(--t-line); border-radius: 6px; padding: 8px; min-height: 120px; color: var(--t-ink); background: var(--t-window); line-height: 1.45; }
+/* --- section panel (content) */
+.content { height: 100%; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+.cbody { flex: 1; overflow: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.lhead { height: 24px; display: grid; place-items: center; border-radius: 5px; font: 700 12.5px/1 var(--f-title); letter-spacing: .12em; position: relative; }
+.lhead span { display: flex; align-items: center; gap: 8px; }
+.lhead span::before, .lhead span::after { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--t-goldLine); background: linear-gradient(135deg, #fff1c2, #c08a2e); }
+.lhead.night { background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); color: var(--t-goldHi); text-shadow: 0 1px 0 #000; box-shadow: 0 0 0 1px var(--t-goldLine), inset 0 -1px 0 var(--t-gold); }
+.lhead.day { background: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); color: #2b2118; text-shadow: 0 1px 0 rgb(255 255 255 / .55); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.lhead.day span::before, .lhead.day span::after { background: radial-gradient(circle at 35% 30%, #9fd9ff, #1b5d9a 60%, #0a1f3c); }
+.lhead em { position: absolute; right: 8px; font: 700 12px/1 var(--f-head); font-style: normal; letter-spacing: 0; }
+.rows { display: flex; flex-direction: column; margin-top: 4px; }
+.row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 6px; border-top: 1px solid var(--t-paperLine); }
+.row:first-child { border-top: 0; }
+.row:hover { background: linear-gradient(90deg, rgb(208 162 77 / .28), rgb(208 162 77 / .06)); box-shadow: inset 3px 0 0 var(--t-gold); }
+.ricon { flex: none; width: 26px; height: 26px; border-radius: 50%; padding: 2px; background: conic-gradient(from 200deg, #fff1c2, #d0a24d, #85601f, #d0a24d, #fff1c2); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.ricon span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--t-goldHi); }
+.rname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.15 var(--f-head); color: var(--t-ink); }
+.rmeta { flex: none; font: 700 11.5px/1 var(--f-title); letter-spacing: .04em; color: var(--t-tealInk); white-space: nowrap; }
+.qty { flex: none; font: 700 14px/1 var(--f-head); color: var(--t-ink); min-width: 26px; text-align: right; }
+.star { flex: none; border: 0; background: none; padding: 0 2px; cursor: pointer; color: var(--t-inkSoft); font-size: 14px; }
+.star.on { color: var(--t-gold); filter: drop-shadow(0 0 1px var(--t-goldLine)); }
+.mk { flex: none; font: 700 9.5px/15px var(--f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; }
+.mk.ready { background: linear-gradient(180deg, #fff3cc, #d3a245); color: #2b2118; box-shadow: 0 0 0 1px #85601f; }
+.mk.used { background: var(--t-paperLine); color: var(--t-ink); }
+.mk.warn { background: transparent; color: var(--t-dis); box-shadow: inset 0 0 0 1.2px var(--t-dis); }
+.gem-btn { flex: none; width: 26px; height: 26px; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; background: none; }
+.gem-btn b { width: 20px; height: 20px; transform: rotate(45deg); border-radius: 4px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #14a59c, var(--t-tealLo)); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
+.gem-btn b > * { transform: rotate(-45deg); color: #fff; font-size: 10px; }
+.gem-btn:hover b { filter: brightness(1.15); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine), 0 0 8px rgb(65 249 241 / .7); }
+.upips { flex: none; display: flex; gap: 4px; }
+.upips i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.2px solid var(--t-goldLo); }
+.upips i.on { background: linear-gradient(135deg, #fff1c2, #c08a2e); }
+.wcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.wcard { border-radius: 9px; padding: 10px 10px 9px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; position: relative; }
+.wcard.empty { border: 1.5px dashed var(--t-paperLine); background: transparent; box-shadow: none; justify-content: center; color: var(--t-inkSoft); min-height: 150px; }
+.ring { position: relative; width: 64px; height: 64px; }
+.ring > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring > i, .ring > svg + svg { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); font-size: 20px; color: #3a2a1a; }
+.wcard .rname { font-size: 16px; white-space: normal; }
+.wbtns { display: flex; gap: 6px; margin-top: 2px; }
+.dbtn { border: 1.5px solid #85601f; border-radius: 6px; padding: 5px 12px; background: linear-gradient(180deg, #fff3cc, #e6bf63); color: #2b2118; font: 700 13px/1 var(--f-head); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.dbtn.teal { background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); color: #fff; border-color: var(--t-tealLo); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.dbtn:hover { filter: brightness(1.08); }
+.inv-top { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: center; }
+.meter { display: flex; align-items: center; gap: 10px; }
+.mbar { width: 180px; height: 12px; border-radius: 6px; padding: 1.5px; background: linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 40%, var(--t-goldLo)); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.mbar span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); }
+.mbar .mbar-wrap { background: var(--t-paper2); border-radius: 5px; height: 100%; overflow: hidden; }
+.meter b { font: 700 16px/1 var(--f-head); color: var(--t-ink); }
+.zin { display: flex; gap: 14px; align-items: center; font: 700 15px/1 var(--f-head); color: var(--t-ink); }
+.zin span { display: inline-flex; gap: 6px; align-items: center; }
+.coin { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
+.hint { font: italic 400 13px/1.2 var(--f-head); color: var(--t-inkSoft); }
+.parch { border-radius: 7px; padding: 10px 12px; min-height: 130px; font: 400 15.5px/1.5 var(--f-head); color: var(--t-ink); }
 
-/* favourites sidebar */
-.side { display: flex; flex-direction: column; height: 100%; }
-.side-h { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 6px; border-bottom: 1px solid var(--t-line); }
-.side-h b { color: var(--t-accent); font-size: 15px; display: inline-flex; gap: 6px; align-items: center; }
-.iconbtn { border: 1px solid var(--t-line); background: transparent; color: var(--t-muted); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; display: grid; place-items: center; }
-.favs { flex: 1; overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
-.fav { border: 1px solid var(--t-line); border-radius: 8px; padding: 6px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px; align-items: center; background: var(--t-paper); cursor: grab; }
+/* --- favourites sidebar */
+.side { height: 100%; border-radius: 8px; padding: 2px; display: flex; flex-direction: column;
+  background: linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 35%, var(--t-goldLo) 70%, var(--t-gold)); box-shadow: 0 0 0 1px var(--t-goldLine), 0 6px 14px rgb(0 0 0 / .35); }
+.side .lhead { border-radius: 6px 6px 0 0; height: 30px; }
+.side .lhead button { position: absolute; right: 5px; top: 4px; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--t-gold); background: transparent; color: var(--t-goldHi); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
+.favs { flex: 1; overflow: auto; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, var(--t-paper1), var(--t-paper2)); display: flex; flex-direction: column; }
+.fav { display: flex; align-items: center; gap: 7px; padding: 6px 6px 6px 7px; border-bottom: 1px solid var(--t-paperLine); cursor: grab; }
+.fav:hover { background: linear-gradient(90deg, rgb(208 162 77 / .28), rgb(208 162 77 / .06)); box-shadow: inset 3px 0 0 var(--t-gold); }
 .fav.dragging { opacity: .4; }
-.fav .iname { font-size: 13px; }
-.fav .idet { font-size: 12px; }
-.fav .go { border: 0; background: var(--t-accent); color: var(--t-onAccent); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; display: grid; place-items: center; }
-.drop { border: 2px dashed var(--t-line); border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 12px; color: var(--t-muted); }
-.side.collapsed .side-h { justify-content: center; padding: 6px 0; }
-.side.collapsed .side-h b span, .side.collapsed .fav > div, .side.collapsed .fav .go, .side.collapsed .drop { display: none; }
-.side.collapsed .fav { grid-template-columns: 1fr; padding: 3px; justify-items: center; }
+.fav .txt { flex: 1; min-width: 0; }
+.fav .rname { display: block; font-size: 14px; }
+.fav .rmeta { display: block; font-size: 10.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drop { margin: 8px; border: 1.5px dashed var(--t-paperLine); border-radius: 7px; padding: 12px 6px; text-align: center; font: italic 400 13px/1.3 var(--f-head); color: var(--t-inkSoft); }
+.side.collapsed .lhead span, .side.collapsed .fav .txt, .side.collapsed .fav .gem-btn, .side.collapsed .drop { display: none; }
+.side.collapsed .lhead button { right: auto; left: 50%; transform: translateX(-50%); }
+.side.collapsed .fav { justify-content: center; padding: 7px 0; }
 
-/* edit modes */
-.mode-move .blk { outline: 2px dashed var(--t-accent); outline-offset: -1px; cursor: move; }
+/* --- section ribbons (outside the window, right) */
+.ribbons { position: absolute; z-index: 1; left: 884px; top: 74px; display: flex; flex-direction: column; gap: 10px; }
+.rib { position: relative; height: 38px; width: 150px; border: 0; padding: 0 22px 0 30px; cursor: pointer; display: flex; align-items: center; gap: 9px;
+  --shape: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+  clip-path: var(--shape); background: linear-gradient(180deg, var(--t-goldHi), var(--t-gold) 45%, var(--t-goldLo));
+  font: 700 14.5px/1 var(--f-title); letter-spacing: .06em; color: var(--t-onNight); text-shadow: 0 1px 0 #000;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .45)); transition: transform .15s; }
+.rib::before { content: ""; position: absolute; inset: 2px 2px 2px 0; clip-path: var(--shape); background: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
+.rib::after { content: ""; position: absolute; left: 18px; right: 22px; top: 4px; height: 1px; background: rgb(255 255 255 / .35); }
+.rib > * { position: relative; }
+.rib:hover { transform: translateX(5px); }
+.rib[aria-selected="true"] { transform: translateX(14px); }
+.rib[aria-selected="true"]::before { background: linear-gradient(180deg, #14a59c, var(--t-tealLo)); }
+.rib .ri { width: 16px; text-align: center; color: var(--t-goldHi); }
+.rib[aria-selected="true"] .ri { color: #fff; }
+
+/* --- edit modes */
+.mode-move .blk { outline: 2px dashed var(--t-teal); outline-offset: 2px; cursor: move; }
 .mode-move .blk * { pointer-events: none; }
-.mode-move .blk.overlap { outline-color: var(--t-bad); }
-.blk-tag { display: none; position: absolute; left: 6px; top: 6px; z-index: 5; background: var(--t-accent); color: var(--t-onAccent); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 5px; }
+.mode-move .blk.overlap { outline-color: var(--t-dis); }
+.blk-tag { display: none; position: absolute; left: 6px; top: 4px; z-index: 9; background: var(--t-tealLo); color: #fff; font: 600 12px/1 var(--f-ui); padding: 4px 8px; border-radius: 5px; }
 .mode-move .blk-tag { display: block; }
-.rz { display: none; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; z-index: 6; cursor: nwse-resize; pointer-events: auto !important;
-  background: linear-gradient(135deg, transparent 50%, var(--t-accent) 50%); border-bottom-right-radius: 7px; }
+.rz { display: none; position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; z-index: 9; cursor: nwse-resize; pointer-events: auto !important;
+  background: linear-gradient(135deg, transparent 50%, var(--t-teal) 50%); border-bottom-right-radius: 5px; }
 .mode-move .rz { display: block; }
 .mode-notes [data-part] { cursor: crosshair; }
-.mode-notes [data-part]:hover { outline: 2px solid var(--t-accent2); outline-offset: 1px; }
-.pin { position: absolute; z-index: 7; top: -2px; right: -2px; background: var(--t-accent2); color: var(--t-window); font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; pointer-events: none; }
+.mode-notes [data-part]:hover { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+.pin { position: absolute; z-index: 8; top: -6px; right: -6px; background: #14a59c; color: #fff; font: 700 11px/1 var(--f-ui); border-radius: 9px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; pointer-events: none; box-shadow: 0 0 0 1.5px var(--t-gold); }
 [data-part] { position: relative; }
-@media (prefers-reduced-motion: no-preference) { .seg button, .fav, .chip { transition: background-color .15s, color .15s; } }
+@media (prefers-reduced-motion: reduce) { .rib { transition: none; } }
 </style>
 
 <header class="pg-head">
   <div>
     <h1>Champion Sheet Mock-up</h1>
-    <p>Twilight Sword for Foundry v14 · phase 0.1 · sample Champion, made-up data</p>
+    <p>Twilight Sword for Foundry v14 · v2 in the HUD style · sample Champion, made-up data</p>
   </div>
   <div class="pg-save" id="save" data-s="wait"><span class="dot"></span><span id="saveTxt">Connecting to storage…</span></div>
 </header>
@@ -213,86 +275,161 @@ button, input, select, textarea { font: inherit; color: inherit; }
 "use strict";
 /* ================= defaults ================= */
 const DEFAULT_LAYOUT = {
-  header:    { c: 1,  r: 1,  w: 9, h: 5 },
-  resources: { c: 1,  r: 6,  w: 9, h: 3 },
-  abilities: { c: 1,  r: 9,  w: 9, h: 3 },
-  statuses:  { c: 1,  r: 12, w: 9, h: 2 },
-  tabs:      { c: 1,  r: 14, w: 9, h: 20 },
+  header:    { c: 1,  r: 1,  w: 9, h: 6 },
+  resources: { c: 1,  r: 7,  w: 9, h: 4 },
+  abilities: { c: 1,  r: 11, w: 9, h: 3 },
+  statuses:  { c: 1,  r: 14, w: 9, h: 2 },
+  content:   { c: 1,  r: 16, w: 9, h: 18 },
   sidebar:   { c: 10, r: 1,  w: 3, h: 33 }
 };
+const BLOCK_NAMES = { header: "Header", resources: "Resources", abilities: "Abilities", statuses: "Statuses", content: "Section panel", sidebar: "Favourites" };
 const TOKENS = [
-  ["window", "Window background"], ["paper", "Panels"], ["ink", "Main text"], ["muted", "Secondary text"], ["line", "Lines & borders"],
-  ["accent", "Purple accent (title bar, tabs, headings)"], ["onAccent", "Text on purple"], ["accent2", "Amber (HOPE, favourites)"],
-  ["hearts", "Hearts"], ["stamina", "Stamina"], ["armor", "Armor"], ["good", "Advantage / good"], ["bad", "Disadvantage / bad"]
+  ["Gold", [["goldHi", "Gold highlight"], ["gold", "Gold"], ["goldLo", "Gold shadow"], ["goldLine", "Outline"]]],
+  ["Night enamel", [["nightHi", "Enamel light"], ["night", "Enamel"], ["nightLo", "Enamel dark"], ["onNight", "Text on enamel"]]],
+  ["Parchment", [["paper1", "Parchment top"], ["paper2", "Parchment bottom"], ["paperLine", "Ruled lines"], ["ink", "Ink (main text)"], ["inkSoft", "Faded ink"]]],
+  ["Accents", [["teal", "Teal (open, focus)"], ["tealLo", "Teal dark"], ["tealInk", "Teal text"], ["hearts", "Hearts"], ["stamina", "Stamina"], ["staminaHi", "Stamina light"], ["adv", "Advantage"], ["dis", "Disadvantage"]]]
 ];
 const DEFAULT_COLORS = {
-  light: { window: "#f3ecdf", paper: "#fffdf8", ink: "#2a2140", muted: "#5d5470", line: "#dccdb0", accent: "#4b3570", onAccent: "#fffdf8",
-    accent2: "#9c4f0c", hearts: "#b3263c", stamina: "#127069", armor: "#1d5fa8", good: "#1f6b33", bad: "#b3261e" },
-  dark: { window: "#1e1b26", paper: "#2b2638", ink: "#ece6f6", muted: "#b9b0cc", line: "#4a3f6b", accent: "#c9a8f2", onAccent: "#1e1b26",
-    accent2: "#f0a65a", hearts: "#ff7b8c", stamina: "#4fd1c5", armor: "#7fb2ff", good: "#7ad69a", bad: "#ff8a80" }
+  light: { goldHi: "#f8e2a2", gold: "#d0a24d", goldLo: "#85601f", goldLine: "#2a1606",
+    nightHi: "#34588a", night: "#1a3360", nightLo: "#0c1a36", onNight: "#fff6e2",
+    paper1: "#fbf6e8", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37",
+    teal: "#11968e", tealLo: "#0a5f5a", tealInk: "#0b6d67", hearts: "#b3263c", stamina: "#0a5f5a", staminaHi: "#41c9bf", adv: "#1d5fae", dis: "#b3261e" },
+  dark: { goldHi: "#f8e2a2", gold: "#d0a24d", goldLo: "#85601f", goldLine: "#050a16",
+    nightHi: "#2c4c7e", night: "#13254a", nightLo: "#070e1e", onNight: "#fff6e2",
+    paper1: "#1d2846", paper2: "#111a31", paperLine: "#3c4b70", ink: "#f3e6c4", inkSoft: "#cbb993",
+    teal: "#2fc4b9", tealLo: "#0a5f5a", tealInk: "#62dcd2", hearts: "#ff8b9a", stamina: "#2fc4b9", staminaHi: "#7ff3ea", adv: "#7fb2ff", dis: "#ff8a80" }
 };
-/* text-on-background pairs checked against 4.5:1 */
-const PAIRS = [["ink","paper"],["muted","paper"],["accent","paper"],["accent2","paper"],["hearts","paper"],["stamina","paper"],["armor","paper"],
-  ["good","paper"],["bad","paper"],["ink","window"],["muted","window"],["accent","window"],["onAccent","accent"]];
-const BLOCK_NAMES = { header: "Header", resources: "Resources", abilities: "Abilities", statuses: "Statuses", tabs: "Tabs", sidebar: "Favourites sidebar" };
+const PAIRS = [["ink","paper2"],["inkSoft","paper2"],["tealInk","paper2"],["hearts","paper2"],["dis","paper2"],["adv","paper2"],["ink","paper1"],["onNight","nightLo"],["goldHi","night"],["onNight","night"]];
 
 /* ================= sheet text (EN / IT) ================= */
 const T = {
   en: { kin: "Kin", ways: "Ways", origin: "Origin", hearts: "Hearts", stamina: "Stamina", armor: "Armor", hope: "HOPE", boon: "BOON", temp: "temp",
-    advReady: "Advancement ready", nextAdv: "next at", statuses: "Statuses", addStatus: "Add status", rounds: "rounds",
+    advReady: "Advance!", statuses: "Statuses", addStatus: "Add status", rounds: "rounds",
     tabs: { combat: "Combat", inventory: "Inventory", spells: "Spells", feats: "Feats", notes: "Notes" },
-    equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", roll: "Roll", attack: "Attack", cast: "Cast", use: "Use",
-    slots: "Slots", zin: "Zin", gear: "Gear", consumables: "Consumables", ingredients: "Ingredients & Components", noSlots: "take no slots",
-    green: "green", blue: "blue", red: "red", ready: "Ready", expended: "Expended", uses: "uses", perRest: "per Rest",
-    biography: "Biography", notes: "Notes", favourites: "Favourites", dropHere: "Drag items here to pin them", dis: "Dis", adv: "Adv",
-    disSte: "Dis on STE", melee: "Melee", ranged: "Ranged", shield: "Shield", medium: "Medium armor", arcane: "Arcane", blessing: "Blessing",
-    way: "Way", kinF: "Kin", healthy: "Healthy", invigorating: "Invigorating", spicy: "Spicy", ingredient: "Ingredient", component: "Component",
+    equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", roll: "Roll", attack: "Attack", damage: "Damage", cast: "Cast", use: "Use",
+    slots: "Slots", gear: "Gear", consumables: "Consumables", ingredients: "Ingredients & Components", noSlots: "These take no slots.",
+    ready: "Ready", expended: "Expended", perRest: "per Rest", emptySlot: "Empty slot · drag a weapon here",
+    biography: "Biography", notes: "Notes", favourites: "Favourites", dropHere: "Drag items here to pin them", disSte: "Dis STE",
+    melee: "Melee", ranged: "Ranged", shield: "Shield", medium: "Medium", arcane: "Arcane", blessing: "Blessing", way: "Way", kinF: "Kin",
+    healthy: "Healthy", invigorating: "Invigorating", spicy: "Spicy", ingredient: "Ingredient", component: "Component",
     versatile: "Versatile", defensive: "Defensive", near: "Near", far: "Far", close: "Close", collapse: "Collapse", expand: "Expand",
-    sample: "Sample Champion · made-up data", bio: "Grew up on a windy cape keeping the signal lamp lit. Left home to find out why the lamp went dark one night.",
-    notesTxt: "Owes Marlo 5 green Zin. Ask the ferryman about the island lights.", over: "over the limit", poison: "Poison", favor: "Favor",
-    kedi: "Kedi", blade: "Blade", shadow: "Shadow", originTxt: "Lighthouse keeper's child" },
+    bio: "Grew up on a windy cape keeping the signal lamp lit. Left home to find out why the lamp went dark one night.",
+    notesTxt: "Owes Marlo 5 green Zin. Ask the ferryman about the island lights.", poison: "Poison", favor: "Favor",
+    kedi: "Kedi", blade: "Blade", shadow: "Shadow", originTxt: "Lighthouse keeper's child", sheet: "Sheet", token: "Token", close_: "Close" },
   it: { kin: "Kin", ways: "Vie", origin: "Origine", hearts: "Cuori", stamina: "Stamina", armor: "Armatura", hope: "SPERANZA", boon: "FAVORE", temp: "temp.",
-    advReady: "Avanzamento pronto", nextAdv: "prossimo a", statuses: "Status", addStatus: "Aggiungi status", rounds: "Round",
+    advReady: "Avanza!", statuses: "Status", addStatus: "Aggiungi status", rounds: "Round",
     tabs: { combat: "Combattimento", inventory: "Inventario", spells: "Incantesimi", feats: "Tratti", notes: "Note" },
-    equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", roll: "Tira", attack: "Attacca", cast: "Lancia", use: "Usa",
-    slots: "Slot", zin: "Zin", gear: "Equipaggiamento", consumables: "Consumabili", ingredients: "Ingredienti & Componenti", noSlots: "non occupano slot",
-    green: "verdi", blue: "blu", red: "rossi", ready: "Pronto", expended: "Consumato", uses: "usi", perRest: "per Riposo",
-    biography: "Biografia", notes: "Note", favourites: "Preferiti", dropHere: "Trascina qui gli oggetti per fissarli", dis: "Svant.", adv: "Vant.",
-    disSte: "Svant. su FUR", melee: "Mischia", ranged: "A distanza", shield: "Scudo", medium: "Armatura media", arcane: "Magia arcana", blessing: "Benedizione",
-    way: "Via", kinF: "Kin", healthy: "Salutare", invigorating: "Energetico", spicy: "Piccante", ingredient: "Ingrediente", component: "Componente",
+    equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", roll: "Tira", attack: "Attacca", damage: "Danno", cast: "Lancia", use: "Usa",
+    slots: "Slot", gear: "Equipaggiamento", consumables: "Consumabili", ingredients: "Ingredienti & Componenti", noSlots: "Non occupano slot.",
+    ready: "Pronto", expended: "Consumato", perRest: "per Riposo", emptySlot: "Slot libero · trascina qui un'arma",
+    biography: "Biografia", notes: "Note", favourites: "Preferiti", dropHere: "Trascina qui gli oggetti per fissarli", disSte: "Svant. FUR",
+    melee: "Mischia", ranged: "A distanza", shield: "Scudo", medium: "Media", arcane: "Arcana", blessing: "Benedizione", way: "Via", kinF: "Kin",
+    healthy: "Salutare", invigorating: "Energetico", spicy: "Piccante", ingredient: "Ingrediente", component: "Componente",
     versatile: "Versatile", defensive: "Difensiva", near: "Vicino", far: "Lontano", close: "Mischia", collapse: "Comprimi", expand: "Espandi",
-    sample: "Campione di esempio · dati inventati", bio: "Cresciuta su un capo ventoso, teneva accesa la lanterna del faro. Ha lasciato casa per scoprire perché una notte la luce si è spenta.",
-    notesTxt: "Deve 5 Zin verdi a Marlo. Chiedere al traghettatore delle luci sull'isola.", over: "oltre il limite", poison: "Veleno", favor: "Favore",
-    kedi: "Kedi", blade: "Lama", shadow: "Ombre", originTxt: "Figlia del guardiano del faro" }
+    bio: "Cresciuta su un capo ventoso, teneva accesa la lanterna del faro. Ha lasciato casa per scoprire perché una notte la luce si è spenta.",
+    notesTxt: "Deve 5 Zin verdi a Marlo. Chiedere al traghettatore delle luci sull'isola.", poison: "Veleno", favor: "Favore",
+    kedi: "Kedi", blade: "Lama", shadow: "Ombre", originTxt: "Figlia del guardiano del faro", sheet: "Scheda", token: "Token", close_: "Chiudi" }
 };
 const ABIL = { en: ["STR","AGL","VIT","PER","WIL","KNO","CHA","STE"], it: ["FOR","AGL","VIT","PER","VOL","SAP","CAR","FUR"] };
+const TAB_ICONS = { combat: "fa-khanda", inventory: "fa-sack-xmark", spells: "fa-wand-sparkles", feats: "fa-medal", notes: "fa-feather-pointed" };
 
 /* sample Champion (made-up) */
 const C = { name: "Wren Ashdown", abil: [6, 8, 7, 9, 6, 7, 5, 8], hearts: 14, heartsMax: 17, temp: 2, stam: 3, stamMax: 4, armor: 2, hope: 5, boon: 1 };
 const ITEMS = [
-  { id: "sword",  type: "weapon", icon: "fa-khanda", name: "Longsword", det: l => `${T[l].melee} · ${ABIL[l][0]} · 1D8 · ${T[l].versatile}`, act: "attack", fav: true, tab: "combat" },
-  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", det: l => `${T[l].shield} · ${ABIL[l][0]} · 1D4 · ${T[l].defensive}`, act: "attack", fav: false, tab: "combat" },
-  { id: "bow",    type: "weapon", icon: "fa-bullseye", name: "Shortbow", det: l => `${T[l].ranged} · ${ABIL[l][3]} · 1D6 · ${T[l].far}`, act: "attack", fav: false, tab: "inv", slots: 2 },
-  { id: "spark",  type: "spell", icon: "fa-wand-sparkles", name: "Spark", det: l => `${T[l].arcane} · ${ABIL[l][5]} · ${T[l].near} · 1D6`, act: "cast", fav: true, state: "ready", tab: "spells" },
-  { id: "mend",   type: "spell", icon: "fa-hand-holding-heart", name: "Mend", det: l => `${T[l].blessing} · ${ABIL[l][4]} · ${T[l].close}`, act: "cast", fav: false, state: "expended", tab: "spells" },
-  { id: "step",   type: "feat", icon: "fa-person-running", name: "Quick Step", det: l => `${T[l].way} · 1/2 ${T[l].uses} ${T[l].perRest}`, act: "use", fav: true, tab: "feats" },
-  { id: "nose",   type: "feat", icon: "fa-paw", name: "Keen Nose", det: l => `${T[l].kinF}`, act: null, fav: false, tab: "feats" },
-  { id: "rope",   type: "gear", icon: "fa-link", name: "Rope", det: () => "1 slot", act: null, fav: false, tab: "inv" },
-  { id: "torch",  type: "gear", icon: "fa-fire", name: "Torch ×2", det: () => "1 slot", act: "use", fav: false, tab: "inv" },
-  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion ×3", det: () => "1 slot · 1D8", act: "use", fav: true, tab: "inv" },
-  { id: "rice",   type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball ×2", det: () => "1 slot · 1D6", act: "use", fav: false, tab: "inv" },
-  { id: "mush",   type: "ingredient", icon: "fa-seedling", name: "Red Mushroom ×5", det: l => `${T[l].ingredient} · D4 · ${T[l].healthy}`, act: null, fav: false, tab: "inv" },
-  { id: "fang",   type: "ingredient", icon: "fa-tooth", name: "Monster Fang ×2", det: l => `${T[l].component} · D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, fav: false, tab: "inv" }
+  { id: "sword",  type: "weapon", icon: "fa-khanda", name: "Longsword", meta: l => `${T[l].melee} · ${ABIL[l][0]} · 1D8`, sub: l => T[l].versatile, act: "attack", fav: true, eq: true, ring: "night" },
+  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", meta: l => `${T[l].shield} · ${ABIL[l][0]} · 1D4`, sub: l => T[l].defensive, act: "attack", fav: false, eq: true, ring: "day" },
+  { id: "bow",    type: "weapon", icon: "fa-bullseye", name: "Shortbow", meta: l => `${T[l].ranged} · ${ABIL[l][3]} · 1D6`, act: "attack", fav: false, qty: "2" },
+  { id: "spark",  type: "spell", icon: "fa-wand-sparkles", name: "Spark", meta: l => `${T[l].arcane} · ${ABIL[l][5]} · ${T[l].near} · 1D6`, act: "cast", fav: true, state: "ready" },
+  { id: "mend",   type: "spell", icon: "fa-hand-holding-heart", name: "Mend", meta: l => `${T[l].blessing} · ${ABIL[l][4]} · ${T[l].close}`, act: "cast", fav: false, state: "expended" },
+  { id: "step",   type: "feat", icon: "fa-person-running", name: "Quick Step", meta: l => `${T[l].way} · ${T[l].perRest}`, act: "use", fav: true, uses: [1, 2] },
+  { id: "nose",   type: "feat", icon: "fa-paw", name: "Keen Nose", meta: l => T[l].kinF, act: null, fav: false },
+  { id: "rope",   type: "gear", icon: "fa-link", name: "Rope", meta: () => "1 SLOT", act: null, fav: false, qty: "1" },
+  { id: "torch",  type: "gear", icon: "fa-fire", name: "Torch", meta: () => "1 SLOT", act: "use", fav: false, qty: "2" },
+  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion", meta: () => "1D8", act: "use", fav: true, qty: "3" },
+  { id: "rice",   type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball", meta: () => "1D6", act: "use", fav: false, qty: "2" },
+  { id: "mush",   type: "ingredient", icon: "fa-seedling", name: "Red Mushroom", meta: l => `D4 · ${T[l].healthy}`, act: null, fav: false, qty: "5" },
+  { id: "fang",   type: "ingredient", icon: "fa-tooth", name: "Monster Fang", meta: l => `D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, fav: false, qty: "2" }
 ];
 let favOrder = ["sword", "spark", "potion", "step"];
+
+/* ================= HUD art (ported from twilight-sword-hud 0.4.0) ================= */
+const NIGHT = { hi: "#4a6a9a", mid: "#22406a", lo: "#0a1428", deep: "#13254a" };
+const GOLDC = { hi: "#fff1c2", mid: "#e6bf63", dk: "#c08a2e", lo: "#7a5216" };
+const TWILIGHT = [[0, "#0a1428"], [.28, "#13254a"], [.40, "#22406a"], [.49, "#6f6a5e"], [.57, "#c09a4e"], [.67, "#d9b25e"], [.84, "#f8e2a2"], [1, "#d0a24d"]];
+const METAL = [[0, "#fff6d6"], [.2, "#ecc970"], [.42, "#b07f28"], [.6, "#f4d98e"], [.82, "#86591a"], [1, "#d9ad55"]];
+const NMETAL = [[0, "#9db8e0"], [.2, "#4a6a9a"], [.42, "#13254a"], [.6, "#5878a8"], [.82, "#0a1428"], [1, "#2d4b7a"]];
+const OUTLINE = "#241204", RAD = Math.PI / 180;
+const pol = (r, a) => [r * Math.sin(a * RAD), -r * Math.cos(a * RAD)];
+const pt = p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`;
+const stops = list => list.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
+let UID = 0;
+function medalSVG(center) {
+  const u = `m${++UID}`, d = [], o = [];
+  d.push(`<linearGradient id="tw${u}" gradientUnits="userSpaceOnUse" x1="-95" y1="0" x2="95" y2="0">${stops(TWILIGHT)}</linearGradient>`);
+  d.push(`<linearGradient id="mt${u}" gradientUnits="userSpaceOnUse" x1="-105" y1="-105" x2="105" y2="105">${stops(METAL)}</linearGradient>`);
+  d.push(`<linearGradient id="mi${u}" gradientUnits="userSpaceOnUse" x1="80" y1="80" x2="-80" y2="-80">${stops(METAL)}</linearGradient>`);
+  d.push(`<radialGradient id="tb${u}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="93"><stop offset=".815" stop-color="#000" stop-opacity=".6"/><stop offset=".86" stop-color="#000" stop-opacity=".12"/><stop offset=".91" stop-color="#fff" stop-opacity=".26"/><stop offset=".96" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>`);
+  d.push(`<radialGradient id="ps${u}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="69"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>`);
+  d.push(`<radialGradient id="bd${u}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#e3b85c"/><stop offset="1" stop-color="#5e3d0e"/></radialGradient>`);
+  d.push(`<radialGradient id="st${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#9fd9ff"/><stop offset=".7" stop-color="#1b5d9a"/><stop offset="1" stop-color="#0a1f3c"/></radialGradient>`);
+  d.push(`<radialGradient id="pf${u}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2a3f66"/><stop offset="1" stop-color="#0a1428"/></radialGradient>`);
+  const spikes = [...[0, 90, 180, 270].map(a => [a, 175, 20]), ...[45, 135, 225, 315].map(a => [a, 148, 15]), ...[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(a => [a, 126, 9])].sort((a, b) => b[1] - a[1]);
+  spikes.forEach(([a, ln, hw], i) => {
+    const tip = pol(ln, a), mid = pol(92, a);
+    const b1 = [mid[0] + hw * Math.sin((a - 90) * RAD), mid[1] - hw * Math.cos((a - 90) * RAD)];
+    const b2 = [mid[0] + hw * Math.sin((a + 90) * RAD), mid[1] - hw * Math.cos((a + 90) * RAD)];
+    const night = a > 180 && a < 360;
+    let facets;
+    if (a === 0 || a === 180) { const [lb, rb] = a === 0 ? [b1, b2] : [b2, b1]; facets = [[lb, NIGHT.hi, NIGHT.deep], [rb, GOLDC.hi, GOLDC.mid]]; }
+    else { const c = night ? NIGHT : GOLDC; facets = [[b1, c.hi, c.mid], [b2, c.dk ?? c.deep, c.lo]]; }
+    facets.forEach(([b, c0, c1], j) => {
+      const gid = `sp${u}_${i}_${j}`;
+      d.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${mid[0].toFixed(1)}" y1="${mid[1].toFixed(1)}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`);
+      o.push(`<polygon points="${pt(tip)} ${pt(b)} ${pt(mid)}" fill="url(#${gid})"/>`);
+    });
+    o.push(`<polygon points="${pt(tip)} ${pt(b1)} ${pt(b2)}" fill="none" stroke="${OUTLINE}" stroke-width="2.2" stroke-linejoin="round"/>`);
+    o.push(`<line x1="${mid[0].toFixed(1)}" y1="${mid[1].toFixed(1)}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>`);
+  });
+  o.push(`<circle r="106" fill="#000" opacity=".35" transform="translate(0 4)"/>`, `<circle r="105" fill="${OUTLINE}"/>`, `<circle r="103" fill="url(#mt${u})"/>`);
+  for (let k = 0; k < 60; k++) { const p = pol(96.5, k * 6), q = pol(101.5, k * 6); o.push(`<line x1="${p[0].toFixed(2)}" y1="${p[1].toFixed(2)}" x2="${q[0].toFixed(2)}" y2="${q[1].toFixed(2)}" stroke="#5e3d0e" stroke-opacity=".55" stroke-width="1.1"/>`); }
+  o.push(`<circle r="94.5" fill="${OUTLINE}"/>`, `<circle r="93" fill="url(#tw${u})"/><circle r="93" fill="url(#tb${u})"/>`);
+  o.push(`<circle r="76.5" fill="${OUTLINE}"/><circle r="75.5" fill="url(#mi${u})"/>`);
+  for (let a = 0; a < 360; a += 12) { const p = pol(72.6, a); o.push(`<circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="2.1" fill="url(#bd${u})"/>`); }
+  o.push(`<circle r="70" fill="${OUTLINE}"/>`, `<circle r="69" fill="url(#pf${u})"/>`, center);
+  o.push(`<circle r="69" fill="url(#ps${u})"/>`);
+  for (const a of [45, 135, 225, 315]) { const [x, y] = pol(84.2, a); o.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="6.2" fill="${OUTLINE}"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4.9" fill="url(#${a > 180 ? "st" : "bd"}${u})"/>`); }
+  const p1 = pol(99, 285), p2 = pol(99, 345), q1 = pol(88, 295), q2 = pol(88, 335);
+  o.push(`<path d="M${pt(p1)} A99,99 0 0 1 ${pt(p2)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>`);
+  o.push(`<path d="M${pt(q1)} A88,88 0 0 1 ${pt(q2)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>`);
+  return `<svg viewBox="-180 -180 360 360" aria-hidden="true"><defs>${d.join("")}</defs>${o.join("")}</svg>`;
+}
+function ringSVG(kind) {
+  const u = `w${++UID}`, mm = kind === "night" ? NMETAL : METAL;
+  const d = `<linearGradient id="m${u}" gradientUnits="userSpaceOnUse" x1="-48" y1="-48" x2="48" y2="48">${stops(mm)}</linearGradient>`
+    + `<linearGradient id="n${u}" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="-40" y2="-40">${stops(mm)}</linearGradient>`
+    + `<radialGradient id="g${u}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#e3b85c"/><stop offset="1" stop-color="#5e3d0e"/></radialGradient>`
+    + `<radialGradient id="b${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#9fd9ff"/><stop offset=".7" stop-color="#1b5d9a"/><stop offset="1" stop-color="#0a1f3c"/></radialGradient>`
+    + `<radialGradient id="s${u}" r=".5" cx=".5" cy=".5"><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>`;
+  const o = [`<circle r="50" fill="#000" opacity=".35" transform="translate(0 2.5)"/>`, `<circle r="49" fill="${OUTLINE}"/>`, `<circle r="47.6" fill="url(#m${u})"/>`];
+  for (let a = 0; a < 360; a += 10) { if (a % 90 === 0) continue; const p = pol(41.5, a), q = pol(46, a);
+    o.push(`<line x1="${p[0].toFixed(2)}" y1="${p[1].toFixed(2)}" x2="${q[0].toFixed(2)}" y2="${q[1].toFixed(2)}" stroke="${kind === "night" ? "#000" : "#5e3d0e"}" stroke-opacity=".6" stroke-width="1.4"/>`); }
+  o.push(`<circle r="40" fill="${OUTLINE}"/><circle r="38.8" fill="url(#n${u})"/><circle r="36" fill="${OUTLINE}"/><circle r="35" fill="#e9dcc0"/><circle r="35" fill="url(#s${u})"/>`);
+  for (const a of [0, 90, 180, 270]) { const [x, y] = pol(43.8, a); o.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="5.4" fill="${OUTLINE}"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4.3" fill="url(#${kind === "night" ? "g" : "b"}${u})"/>`); }
+  const p1 = pol(45, 285), p2 = pol(45, 340);
+  o.push(`<path d="M${pt(p1)} A45,45 0 0 1 ${pt(p2)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`);
+  return `<svg viewBox="-51 -51 102 102" aria-hidden="true"><defs>${d}</defs>${o.join("")}</svg>`;
+}
+/* portrait placeholder: a cat silhouette in gold on the night disc (no image in the mock-up) */
+const PORTRAIT = `<g fill="#e6bf63" opacity=".95"><path d="M-30 40 C-34 10 -26 -14 -20 -24 L-28 -50 L-8 -34 C-2 -36 2 -36 8 -34 L28 -50 L20 -24 C26 -14 34 10 30 40 Z"/>
+  <circle cx="-10" cy="-12" r="3.5" fill="#0a1428"/><circle cx="10" cy="-12" r="3.5" fill="#0a1428"/></g>`;
+let MEDAL = null;
 
 /* ================= state ================= */
 const clone = o => JSON.parse(JSON.stringify(o));
 const state = { theme: "light", lang: "en", mode: "view", tab: "combat", collapsed: false,
   layout: clone(DEFAULT_LAYOUT), colors: clone(DEFAULT_COLORS), notes: [], editing: false };
-try { const p = JSON.parse(localStorage.getItem("tws-mock-prefs") || "{}"); Object.assign(state, { theme: p.theme || "light", lang: p.lang || "en" }); } catch (e) {}
+try { const p = JSON.parse(localStorage.getItem("tws-mock-prefs") || "{}"); state.theme = p.theme || "light"; state.lang = p.lang || "en"; } catch (e) {}
 const prefs = () => { try { localStorage.setItem("tws-mock-prefs", JSON.stringify({ theme: state.theme, lang: state.lang })); } catch (e) {} };
-
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = s => document.querySelector(s);
 
@@ -305,82 +442,78 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
 
 /* ================= render sheet ================= */
-function partAttr(id, label) { return `data-part="${id}" data-label="${esc(label)}"`; }
-function itemRow(it, l) {
-  const t = T[l];
-  const btn = it.act ? `<button type="button" class="rollbtn" ${partAttr("row-btn-" + it.id, it.name + " · button")}><i class="fa-solid fa-dice-d20"></i>${t[it.act]}</button>` : "";
-  const st = it.state === "expended" ? `<span class="tag warn">${t.expended}</span>` : it.state === "ready" ? `<span class="tag ok">${t.ready}</span>` : "";
-  return `<div class="item" draggable="true" data-item="${it.id}" ${partAttr("row-" + it.id, "Row · " + it.name)}>
-    <button type="button" class="star ${it.fav ? "on" : ""}" data-star="${it.id}" aria-label="Favourite"><i class="fa-${it.fav ? "solid" : "regular"} fa-star"></i></button>
-    <span class="iic"><i class="fa-solid ${it.icon}"></i></span>
-    <span class="iname">${esc(it.name)}</span><span class="idet">${esc(it.det(l))}</span>
-    <span style="display:flex;gap:6px;align-items:center">${st}${btn}</span></div>`;
+const P = (id, label) => `data-part="${id}" data-label="${esc(label)}"`;
+const ricon = it => `<span class="ricon"><span><i class="fa-solid ${it.icon}"></i></span></span>`;
+const star = it => `<button type="button" class="star ${it.fav ? "on" : ""}" data-star="${it.id}" aria-label="Favourite"><i class="fa-${it.fav ? "solid" : "regular"} fa-star"></i></button>`;
+const gem = (it, l) => it.act ? `<button type="button" class="gem-btn" aria-label="${T[l][it.act]}" title="${T[l][it.act]}"><b><i class="fa-solid fa-dice-d20"></i></b></button>` : "";
+function row(it, l) {
+  const mark = it.state === "ready" ? `<span class="mk ready">${T[l].ready}</span>` : it.state === "expended" ? `<span class="mk used">${T[l].expended}</span>` : "";
+  const uses = it.uses ? `<span class="upips">${Array.from({ length: it.uses[1] }, (_, i) => `<i class="${i < it.uses[0] ? "on" : ""}"></i>`).join("")}</span>` : "";
+  return `<div class="row" draggable="true" data-item="${it.id}" ${P("row-" + it.id, "Row · " + it.name)}>${star(it)}${ricon(it)}
+    <span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span>${uses}${mark}${it.qty ? `<span class="qty">×${it.qty}</span>` : ""}${gem(it, l)}</div>`;
 }
-function tabBody(l) {
-  const t = T[l], rows = f => ITEMS.filter(f).map(i => itemRow(i, l)).join("");
-  if (state.tab === "combat") return `
-    <section ${partAttr("sec-equipped", "Combat · Equipped")}><div class="sec-h"><h3>${t.equipped}</h3><span class="tag">2 / 3</span></div>
-      <div class="list">${rows(i => i.tab === "combat")}</div></section>
-    <section ${partAttr("sec-armor", "Combat · Armor worn")}><div class="sec-h"><h3>${t.wornArmor}</h3></div>
-      <div class="list"><div class="item"><span></span><span class="iic"><i class="fa-solid fa-shirt"></i></span><span class="iname">Chainmail</span>
-      <span class="idet">${t.medium} · <i class="fa-solid fa-shield-halved ic-armor"></i> 2</span><span class="tag warn">${t.disSte}</span></div></div></section>
-    <section ${partAttr("sec-init", "Combat · Initiative")}><div class="sec-h"><h3>${t.initiative}</h3></div>
-      <button type="button" class="rollbtn"><i class="fa-solid fa-dice-d20"></i>${t.roll} D12</button></section>`;
+const head = (txt, kind = "night", extra = "") => `<div class="lhead ${kind}"><span>${esc(txt)}</span>${extra}</div>`;
+function contentBody(l) {
+  const t = T[l], list = f => `<div class="rows">${ITEMS.filter(f).map(i => row(i, l)).join("")}</div>`;
+  if (state.tab === "combat") {
+    const cards = ITEMS.filter(i => i.eq).map(it => `<div class="wcard gold-frame" draggable="true" data-item="${it.id}" ${P("wcard-" + it.id, "Equipped card · " + it.name)}>
+        <div class="ring">${ringSVG(it.ring)}<i class="fa-solid ${it.icon}"></i></div>
+        <span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span><span class="hint">${esc(it.sub(l))}</span>
+        <div class="wbtns"><button type="button" class="dbtn teal"><i class="fa-solid fa-dice-d20"></i>${t.attack}</button></div></div>`).join("")
+      + `<div class="wcard empty" ${P("wcard-empty", "Equipped card · empty slot")}><i class="fa-solid fa-plus"></i><span class="hint">${t.emptySlot}</span></div>`;
+    return `<section ${P("sec-equipped", "Combat · Equipped")}>${head(t.equipped, "night", "<em>2 / 3</em>")}<div class="wcards">${cards}</div></section>
+      <section ${P("sec-armor", "Combat · Armor worn")}>${head(t.wornArmor, "day")}<div class="rows"><div class="row"><span style="width:18px"></span>
+        <span class="ricon"><span><i class="fa-solid fa-shirt"></i></span></span><span class="rname">Chainmail</span><span class="rmeta">${t.medium} · ${t.armor} 2</span><span class="mk warn">${t.disSte}</span></div></div></section>
+      <section ${P("sec-init", "Combat · Initiative")} style="display:flex;justify-content:center"><button type="button" class="dbtn"><i class="fa-solid fa-hourglass-half"></i>${t.initiative} · D12</button></section>`;
+  }
   if (state.tab === "inventory") return `
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div class="meter" ${partAttr("slots-meter", "Inventory · Slots meter")}><span class="lbl">${t.slots}</span><span class="bar"><span style="width:50%"></span></span><b style="color:var(--t-ink)">6 / 12</b></div>
-      <div class="zin" ${partAttr("zin", "Inventory · Zin")}><span class="lbl">${t.zin}</span>
-        <span><i class="coin" style="background:#2e8b57"></i>12 ${t.green}</span><span><i class="coin" style="background:#2f6fd0"></i>3 ${t.blue}</span><span><i class="coin" style="background:#c0392b"></i>0 ${t.red}</span></div></div>
-    <section ${partAttr("sec-gear", "Inventory · Gear")}><div class="sec-h"><h3>${t.gear}</h3></div><div class="list">${rows(i => i.type === "gear" || i.id === "bow")}</div></section>
-    <section ${partAttr("sec-cons", "Inventory · Consumables")}><div class="sec-h"><h3>${t.consumables}</h3></div><div class="list">${rows(i => i.type === "consumable")}</div></section>
-    <section ${partAttr("sec-ingr", "Inventory · Ingredients & Components")}><div class="sec-h"><h3>${t.ingredients}</h3><span class="hint">${t.noSlots}</span></div><div class="list">${rows(i => i.type === "ingredient")}</div></section>`;
-  if (state.tab === "spells") return `<section ${partAttr("sec-spells", "Spells · list")}><div class="sec-h"><h3>${t.tabs.spells}</h3></div><div class="list">${rows(i => i.type === "spell")}</div></section>`;
-  if (state.tab === "feats") return `<section ${partAttr("sec-feats", "Feats · list")}><div class="sec-h"><h3>${t.tabs.feats}</h3></div><div class="list">${rows(i => i.type === "feat")}</div></section>`;
-  return `<section ${partAttr("sec-bio", "Notes · Biography")}><div class="sec-h"><h3>${t.biography}</h3></div><div class="textarea">${esc(t.bio)}</div></section>
-    <section ${partAttr("sec-notes", "Notes · Notes")}><div class="sec-h"><h3>${t.notes}</h3></div><div class="textarea">${esc(t.notesTxt)}</div></section>`;
+    <div class="inv-top"><div class="meter" ${P("slots-meter", "Inventory · Slots meter")}><span class="lbl">${t.slots}</span><span class="mbar"><span class="mbar-wrap" style="display:block"><span style="width:50%"></span></span></span><b>6 / 12</b></div>
+      <div class="zin" ${P("zin", "Inventory · Zin")}><span class="lbl">Zin</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#b9f0c8,#2e8b57 60%,#0f3d24)"></i>12</span>
+        <span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#cfe4ff,#2f6fd0 60%,#0d2a5c)"></i>3</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#ffc9c2,#c0392b 60%,#4f1009)"></i>0</span></div></div>
+    <section ${P("sec-gear", "Inventory · Gear")}>${head(t.gear, "day")}${list(i => i.type === "gear" || i.id === "bow")}</section>
+    <section ${P("sec-cons", "Inventory · Consumables")}>${head(t.consumables, "day")}${list(i => i.type === "consumable")}</section>
+    <section ${P("sec-ingr", "Inventory · Ingredients & Components")}>${head(t.ingredients, "night")}${list(i => i.type === "ingredient")}<p class="hint" style="margin:4px 6px 0">${t.noSlots}</p></section>`;
+  if (state.tab === "spells") return `<section ${P("sec-spells", "Spells · list")}>${head(t.tabs.spells)}${list(i => i.type === "spell")}</section>`;
+  if (state.tab === "feats") return `<section ${P("sec-feats", "Feats · list")}>${head(t.tabs.feats)}${list(i => i.type === "feat")}</section>`;
+  return `<section ${P("sec-bio", "Notes · Biography")}>${head(t.biography, "day")}<div class="parch gold-frame" style="margin-top:6px">${esc(t.bio)}</div></section>
+    <section ${P("sec-notes", "Notes · Notes")}>${head(t.notes, "day")}<div class="parch gold-frame" style="margin-top:6px">${esc(t.notesTxt)}</div></section>`;
 }
 function blockHTML(id, l) {
   const t = T[l];
-  if (id === "header") return `<div class="box hdr">
-    <div class="portrait" ${partAttr("portrait", "Header · Portrait")}><i class="fa-solid fa-cat"></i></div>
-    <div class="hdr-main"><div class="cname" ${partAttr("name", "Header · Name")}>${esc(C.name)}</div>
+  if (id === "header") return `<div class="hdr">
+    <div class="medal" ${P("portrait", "Header · Medallion portrait")}>${MEDAL}</div>
+    <div class="hdr-main"><div class="cname" ${P("name", "Header · Name")}>${esc(C.name)}</div><div class="flour"><i class="gem"></i></div>
       <div class="facts">
-        <div class="fact" ${partAttr("kin", "Header · Kin")}><span class="lbl">${t.kin}</span><b>${t.kedi}</b></div>
-        <div class="fact" ${partAttr("ways", "Header · Ways")}><span class="lbl">${t.ways}</span><b>${t.blade} · ${t.shadow}</b></div>
-        <div class="fact" ${partAttr("origin", "Header · Origin")}><span class="lbl">${t.origin}</span><b>${esc(t.originTxt)}</b></div>
+        <div class="fact" ${P("kin", "Header · Kin")}><span class="lbl">${t.kin}</span><b>${t.kedi}</b></div>
+        <div class="fact" ${P("ways", "Header · Ways")}><span class="lbl">${t.ways}</span><b>${t.blade} · ${t.shadow}</b></div>
+        <div class="fact" ${P("origin", "Header · Origin")}><span class="lbl">${t.origin}</span><b>${esc(t.originTxt)}</b></div>
       </div></div></div>`;
   if (id === "resources") return `<div class="res">
-    <div class="box tile" ${partAttr("res-hearts", "Resources · Hearts")}><div class="top"><i class="fa-solid fa-heart ic-hearts"></i><span class="lbl">${t.hearts}</span><span class="temp">+${C.temp} ${t.temp}</span></div>
-      <div class="val">${C.hearts}<small> / ${C.heartsMax}</small></div><div class="bar"><span style="width:${100 * C.hearts / C.heartsMax}%"></span></div></div>
-    <div class="box tile" ${partAttr("res-stamina", "Resources · Stamina")}><div class="top"><i class="fa-solid fa-bolt ic-stamina"></i><span class="lbl">${t.stamina}</span></div>
-      <div class="val">${C.stam}<small> / ${C.stamMax}</small></div><div class="pips">${Array.from({ length: C.stamMax }, (_, i) => `<span class="${i < C.stam ? "on" : ""}"></span>`).join("")}</div></div>
-    <div class="box tile" ${partAttr("res-armor", "Resources · Armor")}><div class="top"><i class="fa-solid fa-shield-halved ic-armor"></i><span class="lbl">${t.armor}</span></div>
-      <div class="val">${C.armor}</div><span class="hint">Chainmail</span></div>
-    <div class="box tile" ${partAttr("res-hope", "Resources · HOPE")}><div class="top"><i class="fa-solid fa-sun ic-hope"></i><span class="lbl">${t.hope}</span></div>
-      <div class="val">${C.hope}</div><span class="hint go">${t.advReady}</span></div>
-    <div class="box tile" ${partAttr("res-boon", "Resources · BOON")}><div class="top"><i class="fa-solid fa-clover ic-boon"></i><span class="lbl">${t.boon}</span></div>
-      <div class="val">${C.boon}</div><span></span></div></div>`;
-  if (id === "abilities") return `<div class="abil">${C.abil.map((v, i) => {
-      const dis = i === 7 ? `<span class="dis" title="Chainmail">▼1</span>` : "";
-      return `<div class="box ab" ${partAttr("ab-" + i, "Abilities · " + ABIL.en[i])} title="${t.roll}"><span class="abbr">${ABIL[l][i]}</span><span class="n">${v}</span>
-        <span class="marks"><span class="adv" title="${t.favor}">▲1</span>${dis}</span></div>`; }).join("")}</div>`;
-  if (id === "statuses") return `<div class="sts" ${partAttr("statuses", "Statuses · chips")}><span class="lbl">${t.statuses}</span>
-    <span class="chip good"><i class="fa-solid fa-feather"></i>${t.favor}</span>
-    <span class="chip bad"><i class="fa-solid fa-skull-crossbones"></i>${t.poison} <small>· 2 ${t.rounds}</small></span>
+    <div class="field gold-frame" ${P("res-hearts", "Resources · Hearts")}><span class="socket"><i class="fa-solid fa-heart" style="color:#e2465b"></i></span>
+      <button type="button" class="pm">−</button><span class="fval">${C.hearts}<small>/ ${C.heartsMax}</small><span class="tmp">+${C.temp}</span></span><button type="button" class="pm">+</button>
+      <span class="fcap lbl">${t.hearts}</span></div>
+    <div class="field gold-frame" ${P("res-stamina", "Resources · Stamina")}><span class="socket"><i class="fa-solid fa-bolt" style="color:#3fd8cc"></i></span>
+      <button type="button" class="pm">−</button><span class="dpips">${Array.from({ length: C.stamMax }, (_, i) => `<i class="${i < C.stam ? "on" : ""}"></i>`).join("")}</span><button type="button" class="pm">+</button>
+      <span class="fcap lbl">${t.stamina} ${C.stam}/${C.stamMax}</span></div>
+    <div class="plaque" ${P("res-armor", "Resources · Armor")}><i class="fa-solid fa-shield-halved"></i>${C.armor}<span class="fcap lbl">${t.armor}</span></div>
+    <div class="plaque" ${P("res-hope", "Resources · HOPE")}><i class="fa-solid fa-sun"></i>${C.hope}<span class="mark-next">${t.advReady}</span><span class="fcap lbl">${t.hope}</span></div>
+    <div class="plaque" ${P("res-boon", "Resources · BOON")}><i class="fa-solid fa-clover"></i>${C.boon}<span class="fcap lbl">${t.boon}</span></div></div>`;
+  if (id === "abilities") return `<div class="abil">${C.abil.map((v, i) => `<div class="ab gold-frame" ${P("ab-" + i, "Abilities · " + ABIL.en[i])} title="${t.roll}">
+      <span class="pip adv" title="${t.favor}"></span>${i === 7 ? `<span class="pip dis" title="Chainmail"></span>` : ""}
+      <span class="abbr">${ABIL[l][i]}</span><span class="n">${v}</span></div>`).join("")}</div>`;
+  if (id === "statuses") return `<div class="sts" ${P("statuses", "Statuses · chips")}><span class="lbl">${t.statuses}</span>
+    <span class="chip gold-frame good"><i class="fa-solid fa-feather"></i>${t.favor}</span>
+    <span class="chip gold-frame bad"><i class="fa-solid fa-skull-crossbones"></i>${t.poison} <small>· 2 ${t.rounds}</small></span>
     <span class="chip add"><i class="fa-solid fa-plus"></i>${t.addStatus}</span></div>`;
-  if (id === "tabs") return `<div class="box tabs"><nav class="tabnav" role="tablist" ${partAttr("tabnav", "Tabs · tab bar")}>${Object.entries(t.tabs).map(([k, v]) =>
-      `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${v}</button>`).join("")}</nav>
-    <div class="tabbody">${tabBody(l)}</div></div>`;
+  if (id === "content") return `<div class="content gold-frame"><div class="cbody">${contentBody(l)}</div></div>`;
   if (id === "sidebar") {
     const favs = favOrder.map(fid => ITEMS.find(i => i.id === fid)).filter(Boolean);
-    return `<div class="box side ${state.collapsed ? "collapsed" : ""}">
-      <div class="side-h" ${partAttr("side-head", "Sidebar · header")}><b><i class="fa-solid fa-star ic-hope"></i><span>${t.favourites}</span></b>
-        <button type="button" class="iconbtn" data-collapse aria-label="${state.collapsed ? t.expand : t.collapse}"><i class="fa-solid fa-angles-${state.collapsed ? "left" : "right"}"></i></button></div>
-      <div class="favs" id="favs">${favs.map(it => `<div class="fav" draggable="true" data-fav="${it.id}" ${partAttr("fav-" + it.id, "Sidebar · " + it.name)} title="${esc(it.name)}">
-          <span class="iic"><i class="fa-solid ${it.icon}"></i></span>
-          <div style="min-width:0"><div class="iname">${esc(it.name)}</div><div class="idet">${esc(it.det(l))}</div></div>
-          ${it.act ? `<button type="button" class="go" aria-label="${t[it.act]}"><i class="fa-solid fa-dice-d20"></i></button>` : "<span></span>"}</div>`).join("")}
-        <div class="drop" id="drop" ${partAttr("side-drop", "Sidebar · drop zone")}><i class="fa-solid fa-thumbtack"></i><br>${t.dropHere}</div></div></div>`;
+    return `<div class="side ${state.collapsed ? "collapsed" : ""}">
+      <div class="lhead night" ${P("side-head", "Favourites · header")}><span>${t.favourites}</span>
+        <button type="button" data-collapse aria-label="${state.collapsed ? t.expand : t.collapse}"><i class="fa-solid fa-angles-${state.collapsed ? "left" : "right"}"></i></button></div>
+      <div class="favs" id="favs">${favs.map(it => `<div class="fav" draggable="true" data-fav="${it.id}" ${P("fav-" + it.id, "Favourites · " + it.name)} title="${esc(it.name)}">
+          ${ricon(it)}<span class="txt"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>${gem(it, l)}</div>`).join("")}
+        <div class="drop" ${P("side-drop", "Favourites · drop zone")}><i class="fa-solid fa-thumbtack"></i><br>${t.dropHere}</div></div></div>`;
   }
   return "";
 }
@@ -400,20 +533,22 @@ function gridCols() {
 function placeBlocks() {
   const bad = overlaps();
   for (const [id, p] of Object.entries(state.layout)) {
-    const el = document.querySelector(`.blk[data-blk="${id}"]`);
-    if (!el) continue;
+    const el = document.querySelector(`.blk[data-blk="${id}"]`); if (!el) continue;
     el.style.gridColumn = `${p.c} / span ${p.w}`; el.style.gridRow = `${p.r} / span ${p.h}`;
     el.classList.toggle("overlap", bad.has(id));
   }
   const g = $("#grid"); if (g) g.style.gridTemplateColumns = gridCols();
 }
 function renderSheet() {
-  const l = state.lang, c = state.colors[state.theme];
+  const l = state.lang, t = T[l], c = state.colors[state.theme];
+  if (!MEDAL) MEDAL = medalSVG(PORTRAIT);
   const vars = Object.entries(c).map(([k, v]) => `--t-${k}:${v}`).join(";");
-  $("#sheet").innerHTML = `<div class="win mode-${state.mode}" style="${vars}" id="win">
-    <div class="win-bar"><i class="fa-solid fa-user-shield"></i><span>${esc(C.name)}</span><span class="sp"></span>
-      <i class="fa-solid fa-gear" title="Sheet"></i><i class="fa-solid fa-circle-user" title="Token"></i><i class="fa-solid fa-xmark" title="Close"></i></div>
-    <div class="grid" id="grid">${Object.keys(state.layout).map(id => `<div class="blk" data-blk="${id}"><span class="blk-tag">${BLOCK_NAMES[id]}</span>${blockHTML(id, l)}<span class="rz" data-rz="${id}"></span></div>`).join("")}</div></div>`;
+  $("#sheet").innerHTML = `<div class="shell mode-${state.mode}" style="${vars}">
+    <div class="win" id="win"><div class="win-bar"><i class="fa-solid fa-user-shield"></i><span>${esc(C.name)}</span><span class="sp"></span>
+      <span class="ctl"><i class="fa-solid fa-gear" title="${t.sheet}"></i><i class="fa-solid fa-circle-user" title="${t.token}"></i><i class="fa-solid fa-xmark" title="${t.close_}"></i></span></div>
+      <div class="grid" id="grid">${Object.keys(state.layout).map(id => `<div class="blk" data-blk="${id}"><span class="blk-tag">${BLOCK_NAMES[id]}</span>${blockHTML(id, l)}<span class="rz" data-rz="${id}"></span></div>`).join("")}</div></div>
+    <nav class="ribbons" role="tablist" aria-label="Sheet sections" ${P("ribbons", "Section ribbons")}>${Object.entries(t.tabs).map(([k, v]) =>
+      `<button type="button" class="rib" role="tab" data-tab="${k}" aria-selected="${state.tab === k}"><i class="fa-solid ${TAB_ICONS[k]} ri"></i><span>${v}</span></button>`).join("")}</nav></div>`;
   placeBlocks(); drawPins();
 }
 function drawPins() {
@@ -432,35 +567,36 @@ function renderPanel() {
   const p = $("#panel");
   if (state.mode === "view") {
     p.innerHTML = `<h2>How to use this mock-up</h2>
-      <ul><li><b>Use</b>: click the tabs, the ☆ stars and the sidebar arrow to try the sheet.</li>
+      <ul><li><b>Use</b>: click the ribbons on the right of the sheet, the ☆ stars and the Favourites arrow.</li>
       <li><b>Move parts</b>: drag blocks to a new place, drag the corner to resize. Blocks snap to the grid.</li>
       <li><b>Colours</b>: change any colour for the current theme and see the contrast score live.</li>
       <li><b>Notes</b>: click any part of the sheet and write what you want changed.</li></ul>
       <p>Everything you change is saved here and Claude reads it directly. Switch <b>Light / Dark</b> and <b>EN / IT</b> at the top.</p>
-      <p>In the sidebar you can drag favourites to reorder them, and drag rows from the tabs onto the sidebar to pin them.</p>`;
+      <p>Drag favourites to reorder them; drag rows from a section onto Favourites to pin them; drag a favourite out to unpin it.</p>
+      <p>The medallion, weapon rings, gems, ribbons and gold frames are the HUD module's own art.</p>`;
   } else if (state.mode === "move") {
     const bad = [...overlaps()].map(id => BLOCK_NAMES[id]);
-    p.innerHTML = `<h2>Move parts</h2><p>Drag a block to move it. Drag its bottom-right corner to resize it. The sheet grid is 12 columns wide.</p>
+    p.innerHTML = `<h2>Move parts</h2><p>Drag a block to move it. Drag its bottom-right corner to resize it. The sheet grid is 12 columns wide. The ribbons stay outside the sheet.</p>
       ${bad.length ? `<p class="fail">Overlapping: ${bad.map(esc).join(", ")}</p>` : `<p class="pass">No overlaps.</p>`}
       <table class="ctab">${Object.entries(state.layout).map(([id, q]) => `<tr><td>${BLOCK_NAMES[id]}</td><td>col ${q.c}–${q.c + q.w - 1}</td><td>row ${q.r}–${q.r + q.h - 1}</td></tr>`).join("")}</table>
       <div class="row-actions"><button type="button" class="pbtn danger" id="resetLayout">Reset layout</button></div>`;
   } else if (state.mode === "colors") {
     const c = state.colors[state.theme];
-    p.innerHTML = `<h2>Colours · ${state.theme === "light" ? "Light" : "Dark"} theme</h2>
-      <p>Changes apply to the ${state.theme} theme only. Switch theme at the top to edit the other one.</p>
-      ${TOKENS.map(([k, label]) => `<div class="tok"><input type="color" id="c-${k}" data-tok="${k}" value="${c[k]}" aria-label="${esc(label)}">
-        <span>${esc(label)}<small>${k}</small></span><input type="text" id="h-${k}" data-hex="${k}" value="${c[k]}" aria-label="${esc(label)} hex"></div>`).join("")}
-      <h2 style="margin-top:14px">Contrast (needs 4.5:1)</h2><table class="ctab" id="ctab"></table>
+    p.innerHTML = `<h2>Colours · ${state.theme === "light" ? "Light" : "Dark"} sheet</h2>
+      <p>Changes apply to the ${state.theme} sheet only. Switch at the top to edit the other one. Gradients are built from these colours.</p>
+      ${TOKENS.map(([g, list]) => `<div class="tgroup">${g}</div>` + list.map(([k, label]) => `<div class="tok"><input type="color" id="c-${k}" data-tok="${k}" value="${c[k]}" aria-label="${esc(label)}">
+        <span>${esc(label)}<small>${k}</small></span><input type="text" id="h-${k}" data-hex="${k}" value="${c[k]}" aria-label="${esc(label)} hex"></div>`).join("")).join("")}
+      <h2 style="margin-top:14px">Contrast (needs 4.5:1)</h2><p>Text is checked on the darker end of each gradient.</p><table class="ctab" id="ctab"></table>
       <div class="row-actions"><button type="button" class="pbtn danger" id="resetColors">Reset ${state.theme} colours</button></div>`;
     renderContrast();
   } else {
     const list = [...state.notes].sort((a, b) => (a.done - b.done) || String(b.at).localeCompare(String(a.at)));
-    p.innerHTML = `<h2>Notes</h2><p>Click any part of the sheet to add a note to it. Numbers on the sheet show open notes.</p>
+    p.innerHTML = `<h2>Notes</h2><p>Click any part of the sheet (ribbons included) to add a note to it. Numbers on the sheet show open notes.</p>
       ${list.length ? list.map(n => `<div class="note ${n.done ? "done" : ""}"><div class="where">${esc(n.label || n.part)}</div><div class="txt">${esc(n.text)}</div>
         <div class="meta"><span>${esc(n.theme)} · ${esc(String(n.lang).toUpperCase())}</span><span>${esc(new Date(n.at).toLocaleString())}</span></div>
         <div class="row-actions"><button type="button" class="pbtn" data-done="${esc(n.id)}">${n.done ? "Reopen" : "Mark done"}</button>
         <button type="button" class="pbtn danger" data-del="${esc(n.id)}">Delete</button></div></div>`).join("")
-        : `<p><i>No notes yet.</i> Try clicking the Hearts box.</p>`}`;
+        : `<p><i>No notes yet.</i> Try clicking the medallion.</p>`}`;
   }
 }
 function renderContrast() {
@@ -475,17 +611,15 @@ function renderToolbar() {
 function renderAll() { renderToolbar(); renderSheet(); renderPanel(); }
 
 /* ================= storage (db capability) ================= */
-let db = null;
+let db = null, colorTimer = null;
 const setSave = (s, txt) => { $("#save").dataset.s = s; $("#saveTxt").textContent = txt; };
-let colorTimer = null;
 async function saveDoc(path, data) {
   if (!db) { setSave("error", "Not saved: storage unavailable here"); return; }
   try { setSave("wait", "Saving…"); await db.doc(path).set(data); setSave("saved", "All changes saved"); }
   catch (e) { setSave("error", "Not saved: " + (e && e.code || "error")); }
 }
-const saveLayout = () => saveDoc("mockup/layout", { blocks: state.layout, collapsed: state.collapsed, favOrder });
-const saveColors = () => { clearTimeout(colorTimer); colorTimer = setTimeout(() => saveDoc("mockup/colors", clone(state.colors)), 500); };
-
+const saveLayout = () => saveDoc("mockup/layout", { version: 2, blocks: state.layout, collapsed: state.collapsed, favOrder });
+const saveColors = () => { clearTimeout(colorTimer); colorTimer = setTimeout(() => saveDoc("mockup/colors", Object.assign({ version: 2 }, clone(state.colors))), 500); };
 async function connect() {
   const timer = setTimeout(() => { if (!db) setSave("error", "Storage not reachable yet: changes stay on this screen"); }, 10000);
   try { db = window.claude && await window.claude.use("db"); } catch (e) { db = null; }
@@ -494,7 +628,7 @@ async function connect() {
   setSave("saved", "Connected · changes are saved");
   db.doc("mockup/layout").onSnapshot(s => {
     if (!s.exists || state.editing) return;
-    const d = s.data();
+    const d = s.data(); if (d.version !== 2) return;
     if (d.blocks) state.layout = Object.assign(clone(DEFAULT_LAYOUT), clone(d.blocks));
     if (typeof d.collapsed === "boolean") state.collapsed = d.collapsed;
     if (Array.isArray(d.favOrder)) favOrder = d.favOrder.filter(id => ITEMS.some(i => i.id === id));
@@ -503,7 +637,7 @@ async function connect() {
   }, e => setSave("error", "Storage error: " + e.code));
   db.doc("mockup/colors").onSnapshot(s => {
     if (!s.exists || state.editing) return;
-    const d = s.data();
+    const d = s.data(); if (d.version !== 2) return;
     for (const th of ["light", "dark"]) if (d[th]) state.colors[th] = Object.assign(clone(DEFAULT_COLORS[th]), clone(d[th]));
     renderSheet(); if (state.mode === "colors") renderPanel();
   }, e => setSave("error", "Storage error: " + e.code));
@@ -519,8 +653,6 @@ document.querySelector(".toolbar").addEventListener("click", e => {
   const key = { segTheme: "theme", segLang: "lang", segMode: "mode" }[b.parentElement.id];
   state[key] = b.dataset.v; prefs(); hidePop(); renderAll();
 });
-
-/* sheet clicks: tabs, stars, collapse, notes */
 $("#sheet").addEventListener("click", e => {
   if (state.mode === "move") return;
   if (state.mode === "notes") {
@@ -530,8 +662,8 @@ $("#sheet").addEventListener("click", e => {
   }
   const tab = e.target.closest("[data-tab]");
   if (tab) { state.tab = tab.dataset.tab; renderSheet(); return; }
-  const star = e.target.closest("[data-star]");
-  if (star) { toggleFav(star.dataset.star); return; }
+  const st = e.target.closest("[data-star]");
+  if (st) { toggleFav(st.dataset.star); return; }
   if (e.target.closest("[data-collapse]")) { state.collapsed = !state.collapsed; renderSheet(); saveLayout(); }
 });
 function toggleFav(id) {
@@ -539,8 +671,6 @@ function toggleFav(id) {
   favOrder = it.fav ? [...favOrder.filter(f => f !== id), id] : favOrder.filter(f => f !== id);
   renderSheet(); saveLayout();
 }
-
-/* drag & drop: rows → sidebar (pin), sidebar → reorder or drag out (unpin) */
 let dragId = null, dragFrom = null;
 $("#sheet").addEventListener("dragstart", e => {
   if (state.mode !== "view") { e.preventDefault(); return; }
@@ -564,7 +694,6 @@ $("#sheet").addEventListener("drop", e => {
 });
 $("#sheet").addEventListener("dragend", () => { dragId = null; document.querySelectorAll(".dragging").forEach(x => x.classList.remove("dragging")); });
 
-/* move / resize blocks on the 12-column grid */
 let mv = null;
 $("#sheet").addEventListener("pointerdown", e => {
   if (state.mode !== "move") return;
@@ -586,7 +715,6 @@ const endMove = () => { if (!mv) return; mv = null; state.editing = false; rende
 $("#sheet").addEventListener("pointerup", endMove);
 $("#sheet").addEventListener("pointercancel", endMove);
 
-/* panel actions */
 $("#panel").addEventListener("input", e => {
   const k = e.target.dataset.tok || e.target.dataset.hex; if (!k) return;
   const v = e.target.value.trim(); if (!isHex(v)) return;
@@ -603,7 +731,7 @@ $("#panel").addEventListener("click", async e => {
     armed = null; state.layout = clone(DEFAULT_LAYOUT); state.collapsed = false; renderAll(); saveLayout();
   } else if (t.id === "resetColors") {
     if (armed !== "colors") { armed = "colors"; t.textContent = "Click again to reset"; return; }
-    armed = null; state.colors[state.theme] = clone(DEFAULT_COLORS[state.theme]); renderAll(); saveDoc("mockup/colors", clone(state.colors));
+    armed = null; state.colors[state.theme] = clone(DEFAULT_COLORS[state.theme]); renderAll(); saveDoc("mockup/colors", Object.assign({ version: 2 }, clone(state.colors)));
   } else if (t.dataset.done) {
     const n = state.notes.find(x => x.id === t.dataset.done); if (!n) return;
     if (db) { try { await db.doc("notes/" + n.id).update({ done: !n.done }); } catch (err) { setSave("error", "Not saved: " + err.code); } }
@@ -616,7 +744,6 @@ $("#panel").addEventListener("click", async e => {
   }
 });
 
-/* note popover */
 let popTarget = null;
 function openPop(el) {
   popTarget = { part: el.dataset.part || el.dataset.blk, label: el.dataset.label || BLOCK_NAMES[el.dataset.blk] || el.dataset.blk };
@@ -626,7 +753,7 @@ function openPop(el) {
     <div class="row-actions"><button type="button" class="pbtn primary" id="noteSave">Add note</button><button type="button" class="pbtn" id="noteCancel">Cancel</button></div>`;
   pop.hidden = false;
   const left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 316);
-  pop.style.left = Math.max(8, left) + "px"; pop.style.top = (window.scrollY + r.bottom + 6) + "px";
+  pop.style.left = Math.max(8, left) + "px"; pop.style.top = (window.scrollY + Math.min(r.bottom, r.top + 200) + 6) + "px";
   $("#noteTxt").focus();
 }
 function hidePop() { $("#pop").hidden = true; popTarget = null; }
@@ -634,7 +761,7 @@ $("#pop").addEventListener("click", async e => {
   if (e.target.id === "noteCancel") return hidePop();
   if (e.target.id !== "noteSave") return;
   const text = $("#noteTxt").value.trim(); if (!text || !popTarget) return;
-  const note = { part: popTarget.part, label: popTarget.label, text, theme: state.theme, lang: state.lang, tab: state.tab, at: new Date().toISOString(), done: false };
+  const note = { part: popTarget.part, label: popTarget.label, text, theme: state.theme, lang: state.lang, tab: state.tab, version: 2, at: new Date().toISOString(), done: false };
   hidePop();
   if (db) { try { setSave("wait", "Saving…"); await db.collection("notes").add(note); setSave("saved", "All changes saved"); } catch (err) { setSave("error", "Note not saved: " + err.code); } }
   else { state.notes.push(Object.assign({ id: "local" + Date.now() }, note)); drawPins(); renderPanel(); }
