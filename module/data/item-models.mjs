@@ -1,0 +1,139 @@
+/** Item TypeDataModels: weapon, spell, feat, gear, armor, consumable, ingredient. */
+import {
+  RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, USES_PER,
+  GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
+  INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES
+} from "../config.mjs";
+import { int, nonNeg, str, choice, bool, setOf, itemBase } from "./fields.mjs";
+
+const { fields } = foundry.data;
+const abilityChoice = (keys, initial) => str(initial, { blank: false, choices: keys });
+
+export class WeaponData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Weapon"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      category: choice(WEAPON_CATEGORIES, "melee"),
+      range: choice(RANGES, "close"),
+      damage: str("1d6"),
+      /** "" = default from category/finesse (melee → STR, finesse → AGL, ranged → PER). */
+      ability: str("", { choices: ["", ...WEAPON_ABILITIES] }),
+      traits: setOf(WEAPON_TRAITS),
+      element: choice(ELEMENTS, "none"),
+      damageBonus: int(0),
+      durability: new fields.SchemaField({ value: nonNeg(0), max: nonNeg(0), enabled: bool(false) }),
+      ammo: new fields.SchemaField({ uses: bool(false), itemId: str("") }),
+      slots: nonNeg(1),
+      zin: nonNeg(0),
+      equipped: bool(false)
+    };
+  }
+  /** The ability this weapon rolls with. */
+  get rollAbility() {
+    if (this.ability) return this.ability;
+    if (this.category === "ranged") return "per";
+    return this.traits.has("finesse") ? "agl" : "str";
+  }
+}
+
+export class SpellData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Spell"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      category: choice(SPELL_CATEGORIES, "arcane"),
+      ability: abilityChoice(Object.keys(ABILITIES), "kno"),
+      range: str(""),
+      duration: str(""),
+      damage: str(""),
+      expended: bool(false),
+      effect: str(""),
+      failure: str(""),
+      critFailure: str("")
+    };
+  }
+}
+
+export class FeatData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Feat"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      source: choice(FEAT_SOURCES, "way"),
+      activation: str(""),
+      uses: new fields.SchemaField({ value: nonNeg(0), max: nonNeg(0), per: choice(USES_PER, "none") }),
+      bonuses: new fields.SchemaField({ hearts: int(0), stamina: int(0), slots: int(0) })
+    };
+  }
+}
+
+export class GearData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Gear"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      category: choice(GEAR_CATEGORIES, "item"),
+      quantity: nonNeg(1),
+      slots: nonNeg(1),
+      stack: nonNeg(1, { min: 1 }),
+      zin: nonNeg(0),
+      dice: str(""),
+      apply: str(""),
+      equipped: bool(false)
+    };
+  }
+}
+
+export class ArmorData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Armor"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      category: choice(ARMOR_CATEGORIES, "clothing"),
+      value: nonNeg(0, { max: 3 }),
+      slots: nonNeg(1),
+      zin: nonNeg(0),
+      worn: bool(false),
+      endure: new fields.SchemaField({ hot: nonNeg(0), cold: nonNeg(0) }),
+      resist: setOf(ELEMENTS),
+      weak: setOf(ELEMENTS)
+    };
+  }
+  /** Only clothing allows casting spells (core p. 68). */
+  get allowsCasting() { return this.category === "clothing"; }
+}
+
+export class ConsumableData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Consumable"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      category: choice(CONSUMABLE_CATEGORIES, "food"),
+      quantity: nonNeg(1),
+      uses: new fields.SchemaField({ value: nonNeg(1), max: nonNeg(1) }),
+      dice: str(""),
+      effect: str(""),
+      slots: nonNeg(1),
+      stack: nonNeg(1, { min: 1 }),
+      zin: nonNeg(0),
+      equipped: bool(false)
+    };
+  }
+}
+
+/** Ingredients (cooking) and components (brewing; includes monster parts and critters). No slots (core p. 60, 76–79). */
+export class IngredientData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Ingredient"];
+  static defineSchema() {
+    return {
+      ...itemBase(),
+      category: choice(INGREDIENT_CATEGORIES, "ingredient"),
+      group: choice(INGREDIENT_GROUPS, "mushroom"),
+      die: choice(INGREDIENT_DICE, "d4"),
+      properties: setOf(INGREDIENT_PROPERTIES),
+      quantity: nonNeg(1),
+      zin: nonNeg(0)
+    };
+  }
+}

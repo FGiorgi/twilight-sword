@@ -1,0 +1,9 @@
+{
+  "name": "twilight-sword",
+  "private": true,
+  "type": "module",
+  "description": "Twilight Sword native Foundry VTT system (dev tooling only).",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

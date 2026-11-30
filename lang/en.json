@@ -1,0 +1,63 @@
+{
+  "TYPES": {
+    "Actor": { "champion": "Champion", "npc": "NPC", "monster": "Monster", "party": "Party" },
+    "Item": {
+      "weapon": "Weapon", "spell": "Spell", "feat": "Feat", "gear": "Gear", "armor": "Armor",
+      "consumable": "Consumable", "ingredient": "Ingredient / Component"
+    },
+    "ChatMessage": { "roll": "Roll" }
+  },
+  "TWS": {
+    "Ability": {
+      "str": { "long": "Strength", "abbr": "STR" },
+      "agl": { "long": "Agility", "abbr": "AGL" },
+      "vit": { "long": "Vitality", "abbr": "VIT" },
+      "per": { "long": "Perception", "abbr": "PER" },
+      "wil": { "long": "Will", "abbr": "WIL" },
+      "kno": { "long": "Knowledge", "abbr": "KNO" },
+      "cha": { "long": "Charisma", "abbr": "CHA" },
+      "ste": { "long": "Stealth", "abbr": "STE" }
+    },
+    "Kin": {
+      "huma": "Huma", "kedi": "Kedi", "pengu": "Pengu", "strix": "Strix", "toluna": "Toluna",
+      "aura": "Aura", "groda": "Groda", "dero": "Dero", "other": "Other"
+    },
+    "Way": {
+      "blade": "Blade", "magic": "Magic", "light": "Light", "wild": "Wild",
+      "shadow": "Shadow", "song": "Song", "hammer": "Hammer", "shield": "Shield"
+    },
+    "Status": {
+      "poison": "Poison", "stun": "Stun", "confusion": "Confusion", "wound": "Wound", "fear": "Fear",
+      "freeze": "Freeze", "blind": "Blind", "silence": "Silence", "burn": "Burn", "ko": "K.O.", "prone": "Prone",
+      "favor": "Favor", "invisible": "Invisible", "aim": "Aim", "dead": "Defeated"
+    },
+    "Range": { "close": "Close", "near": "Near", "far": "Far" },
+    "Element": {
+      "none": "None", "fire": "Fire", "ice": "Ice", "wind": "Wind", "earth": "Earth",
+      "thunder": "Thunder", "water": "Water", "light": "Light", "darkness": "Darkness"
+    },
+    "WeaponCategory": { "melee": "Melee", "ranged": "Ranged", "shield": "Shield" },
+    "WeaponTrait": {
+      "accurate": "Accurate", "arcane": "Arcane", "boomerang": "Boomerang", "defensive": "Defensive",
+      "elemental": "Elemental", "finesse": "Finesse", "heavy": "Heavy", "magic": "Magic", "small": "Small",
+      "thrown": "Thrown", "twoHanded": "Two-handed", "versatile": "Versatile"
+    },
+    "SpellCategory": { "arcane": "Arcane", "blessing": "Blessing", "common": "Common" },
+    "FeatSource": { "way": "Way", "kin": "Kin", "patron": "Patron", "other": "Other" },
+    "UsesPer": { "none": "—", "rest": "Rest", "shortRest": "Short Rest", "fight": "Fight", "day": "Day" },
+    "GearCategory": { "item": "Item", "accessory": "Accessory", "magic": "Magic item", "ammunition": "Ammunition", "other": "Other" },
+    "ArmorCategory": { "clothing": "Clothing", "light": "Light armor", "medium": "Medium armor", "heavy": "Heavy armor" },
+    "ConsumableCategory": { "food": "Food", "potion": "Potion", "scroll": "Scroll", "other": "Other" },
+    "IngredientCategory": { "ingredient": "Ingredient", "component": "Component" },
+    "IngredientGroup": {
+      "mushroom": "Mushroom", "fruit": "Fruit", "vegetable": "Vegetable", "fish": "Fish", "meat": "Meat",
+      "critter": "Critter", "monsterPart": "Monster part", "other": "Other"
+    },
+    "IngredientDie": { "side": "Side only", "d4": "D4", "d6": "D6", "d8": "D8", "d10": "D10", "d12": "D12" },
+    "IngredientProperty": { "healthy": "Healthy", "invigorating": "Invigorating", "spicy": "Spicy", "refreshing": "Refreshing" },
+    "ActionMode": { "d4": "Action die D4", "d6": "Action die D6", "rotation": "Rotation" },
+    "ActionKind": { "normal": "Normal", "red": "Red (can't be parried)", "blue": "Blue (can't be dodged)" },
+    "Disposition": { "friendly": "Friendly", "neutral": "Neutral", "hostile": "Hostile" },
+    "Derived": { "encumbered": "Encumbered" }
+  }
+}

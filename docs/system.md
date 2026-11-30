@@ -1,0 +1,173 @@
+# Twilight Sword — native Foundry system (`twilight-sword`)
+
+Design doc for the native game system that will, over time, replace Custom System Builder + templates + Automation.
+Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). Phase 0.1 in progress.
+Legacy stack reference (CSB + modules): `docs/legacy/core.md`. Rules page map: `docs/rules_index.md`.
+
+## 0. Decisions already taken (user, 2026-11-28/30)
+| # | Decision |
+|---|---|
+| 1 | The CSB stack (CSB world, templates, Automation, HUD, GM Tools, UI) stays **exactly as is** and keeps being played. The system must never require changes to it or touch it. |
+| 2 | Clean data paths (no `system.props.*`). |
+| 3 | Real Foundry document types. |
+| 4 | New world + an import tool that only *reads* an export from the old world. |
+| 5 | Book content (the 396 EN + 396 IT docs) stays private and importable; never shipped in the public repo. |
+| 6 | Sheets designed fresh (mock-ups first), light AND dark. |
+| 7 | Champion first. |
+| 8 | System id `twilight-sword`, repo `FGiorgi/twilight-sword`. In the long run the system may absorb module features, but the old modules stay functional. |
+| 9 | Build and test on the user's **local Foundry v14 (Windows)**, same build as Sqyre (14.369/14.370). Final releases must work on any host (Sqyre, Forge, Molten…): standard package, standard APIs only. |
+| 10 | Development moves to **Claude Code** on the user's PC (this doc + `CLAUDE.md` are its starting point). |
+
+## 1. Separation from the CSB stack (hard rules)
+- Package id `twilight-sword`, type **system**, lives in `Data/systems/twilight-sword`. The CSB world never loads it; it never loads the old modules.
+- Own namespace everywhere — never reuse a legacy name:
+  | Thing | Legacy (don't use) | System |
+  |---|---|---|
+  | Flags | `twilight-sword-automation` | `twilight-sword` |
+  | Settings | `twilight-sword-automation.*`, `twilight-sword-ui.*` | `twilight-sword.*` |
+  | Socket | `module.twilight-sword-automation` | `system.twilight-sword` |
+  | CSS classes | `ts-`, `tsa-`, `tsh-`, `gmt-`, `tsui-` | `tws-` |
+  | i18n keys | runtime dictionaries | `TWS.*` in `lang/en.json`, `lang/it.json` |
+  | Global API | `game.modules.get(…).api` | `game.system.api` / `globalThis.tws` |
+- Testing uses a separate world (`tws-dev`) on local Foundry. The legacy modules stay **disabled** there.
+- Importer: reads a JSON export file; never writes to the old world.
+- Later module compatibility (HUD/GM Tools/UI on the new system) is a separate, later decision, module by module: either a feature moves into the system, or the module gains a second "mode". The CSB mode keeps working either way.
+
+## 2. Package
+- `system.json`: id `twilight-sword`, compatibility `{ minimum: "14", verified: "14.370" }`, `documentTypes` (below), `languages` en + it, `esmodules: ["module/tws.mjs"]`, `styles: ["styles/tws.css"]`, `socket: true`, `grid` `{ distance: 1, units: "" }` (rules use Close/Near/Far bands), `primaryTokenAttribute: "hearts"`, `secondaryTokenAttribute: "stamina"`, `initiative: "1d12"` (lowest first, handled by a custom Combat sort).
+- `manifest` / `download` on GitHub releases, like the modules.
+- Layout:
+```
+system.json
+module/tws.mjs              entry: init/setup/ready hooks, CONFIG
+module/config.mjs           abilities, kins, ways, statuses, item enums
+module/data/actor-*.mjs     TypeDataModels (champion, monster, npc, party)
+module/data/item-*.mjs      TypeDataModels (weapon, spell, feat, gear, armor, consumable, ingredient)
+module/data/chat-roll.mjs   ChatMessage TypeDataModel `roll`
+module/documents/           TwsActor, TwsItem, TwsCombat, TwsChatMessage
+module/dice/tws-roll.mjs    roll engine (roll-under D12)
+module/sheets/              ActorSheetV2 / ItemSheetV2 (HandlebarsApplicationMixin)
+module/apps/                roll dialog, importer, etc.
+templates/                  .hbs (sheets, chat cards, dialogs)
+styles/tws.css              (layered under `system`; light + dark)
+lang/en.json, lang/it.json
+packs/                      only original, non-book content (e.g. macros); book content is never committed
+tools/                      build/test scripts (node), content converter (reads the private JSON)
+test/                       unit tests (roll math, derived data) + browser tests against local Foundry
+```
+
+## 3. Data model (clean paths)
+Every value lives at `actor.system.<path>`. *(d)* = derived in `prepareDerivedData`, not stored.
+
+### 3.1 Champion (`champion`)
+| Path | Type | Notes |
+|---|---|---|
+| `origin` | string | free text (core p. 11) |
+| `kin` | string choice | `huma kedi pengu strix toluna aura groda dero other` |
+| `ways` | `{ primary, secondary }` strings | `blade magic light wild shadow song hammer shield`, secondary may be `""` |
+| `abilities.<key>.value` | int, stored 0–20 | keys `str agl vit per wil kno cha ste`; normal range 5–10 (sheet hint only) |
+| `abilities.<key>.dis` *(d)* | int | count of Disadvantage sources (armor type, encumbrance, statuses…) |
+| `abilities.<key>.adv` *(d)* | int | count of Advantage sources (Favor, Invisible→STE…) |
+| `hearts.value`, `hearts.temp` | int | |
+| `hearts.max` *(d)* | int | 10 + VIT + feat bonuses, cap 35 (p. 19) |
+| `stamina.value` | int | |
+| `stamina.max` *(d)* | int | 3 + feat bonuses, cap 8 (p. 19) |
+| `armor.value` *(d)* | int | worn armor value + bonuses |
+| `hope.value`, `boon.value` | int | Advancement every 4 HOPE (p. 20–21) |
+| `advancement.made` | int | *(d)* `earned`, `pending` |
+| `zin` | `{ green, blue, red }` ints | |
+| `slots.max` *(d)*, `slots.used` *(d)*, `encumbered` *(d)* | | max = 2 × STR + bonuses; used = slots of carried (not equipped, not worn) items; encumbered → Dis on all rolls (p. 60) |
+| `equipped.count` *(d)* | int | max 3; heavy counts 2, two identical small count 1 (p. 62) |
+| `initiative.bonus` | int | |
+| `biography`, `notes` | HTML | |
+Inventory, weapons, spells and feats are **embedded Items** (no list fields). Favorites = `item.system.favorite` + `item.system.favoriteSort` (order in the sidebar).
+
+### 3.2 NPC (`npc`)
+Same as Champion for kin, abilities, hearts, stamina, armor, statuses, plus `disposition`, `role`, `kinFeat`. No HOPE/Advancement.
+
+### 3.3 Monster (`monster`)
+| Path | Notes |
+|---|---|
+| `threat` | int |
+| `hearts.value`, `hearts.max`, `armor.value`, `stamina.value` | no stamina max |
+| `actionMode` | `d4` \| `d6` \| `rotation` |
+| `affinity` | element string |
+| `actions[]` | ArrayField of `{ id, num, name, toHit (0 = none), damage ("" = none), kind (normal\|red\|blue), effect, stamina (bool) }` — red = can't be parried, blue = can't be dodged |
+| `specials[]` | same shape, no `num` |
+| `feats[]` | `{ id, name, text }` |
+| `notes` | HTML |
+Prototype token **unlinked** by default.
+Actions stay a list inside the Monster (decided 2026-11-30, not an item type). Homebrew: inline "Add action" rows; copy: drag an action row from one Monster sheet onto another (phase 0.2), or Duplicate a Monster; a "copy actions from…" picker can come with a Monster creator later.
+
+### 3.4 Party (`party`)
+`members` (SetField of actor UUIDs), `zin`, `journal` (HTML), shared inventory as embedded Items, `background` image.
+
+### 3.5 Items
+| Type | Fields |
+|---|---|
+| `weapon` | `category` (melee\|ranged\|shield), `range` (close\|near\|far), `damage` (formula), `ability` (str\|agl\|per\|kno, default from category/finesse), `traits` (SetField: accurate arcane boomerang defensive elemental finesse heavy magic small thrown two-handed versatile), `element`, `damageBonus`, `durability {value, max, enabled}`, `ammo {uses, itemId}`, `slots`, `zin`, `equipped`, `favorite`, `description` |
+| `spell` | `category` (arcane\|blessing\|common), `ability`, `range`, `duration`, `damage`, `expended`, `effect`, `failure`, `critFailure`, `favorite`, `description` |
+| `feat` | `source` (way / kin / patron / other), `activation`, `uses {value, max, per}`, `bonuses {hearts, stamina, slots}`, `favorite`, `description` (+ Active Effects for mechanical bonuses) |
+| `gear` | `category` (item accessory magic ammunition other), `quantity`, `slots`, `stack`, `zin`, `dice`, `apply`, `equipped`, `favorite`, `description` |
+| `consumable` | `category` (food potion scroll other), `quantity`, `uses {value, max}`, `dice`, `effect`, `slots`, `stack`, `zin`, `favorite`, `description` (core p. 74–75, 100–101) |
+| `ingredient` | `category` (ingredient\|component), `group` (mushroom fruit vegetable fish meat critter monsterPart other), `die` (side d4 d6 d8 d10 d12), `properties` (SetField: healthy invigorating spicy refreshing), `quantity`, `zin`, `description`. **Takes no slots** (p. 60). Monster parts = components, can't be bought/sold (p. 76–79) |
+| `armor` | `category` (clothing\|light\|medium\|heavy), `value` 0–3, `zin`, `worn`, `endure {hot, cold}`, `resist[]`, `weak[]`, `description` — medium → Dis STE, heavy → Dis STE + AGL; only clothing allows casting (p. 68) |
+Every Item and Actor gets `flags.twilight-sword.key` = English name, so EN/IT twins match (same idea as the legacy key).
+
+### 3.6 Statuses (approved: Foundry-native)
+Statuses are **Active Effects with `statuses`** (CONFIG.statusEffects replaced with the TS list): `poison stun confusion wound fear freeze blind silence burn ko prone` + helpers `favor invisible aim dead`. The sheet reads `actor.statuses`. This gives token HUD icons, durations (v14 `{value, units: "rounds", expiry: "roundStart"}`) and DFreds/Token Tooltips compatibility for free. No boolean `st_*` fields.
+
+## 4. Rules engine (core.md §5, rulebook p. 38–39)
+- `TwsRoll` (extends `Roll`): `1d12` / `2d12kl` (Adv) / `2d12kh` (Dis). Adv and Dis cancel. Target = ability + modifiers, total modifier capped ±3. 1 = critical success (always succeeds, damage doubled); 12 = critical failure. K.O. → automatic failure.
+- One function, `actor.rollCheck(abilityKey, {mod, edge, spendStamina, reason})`, gathers every Adv/Dis source and modifier and **lists the reasons on the card**. Spend 1 Stamina = Advantage.
+- `item.roll()`: weapon attack (ability by category/finesse, Accurate +1, ranged-at-Close Dis unless Small, damage roll + elemental 1D4, crit doubles), spell cast, feat/gear use.
+- Monster: `actor.useAction(id)`; with a to-hit → D12 vs to-hit; without → auto damage and the card offers the target Dodge (AGL) / Parry (STR) buttons (red = no Parry, blue = no Dodge). Stamina actions cost 1 Monster Stamina. Rotation/action die in phase 0.3.
+- Initiative: D12, lowest first, Champions win ties (custom `TwsCombat` turn sort).
+
+## 5. Chat cards
+Own template `templates/chat/roll-card.hbs`, classes `tws-card …`, same information as the legacy contract (title, roll line, Adv/Dis reasons, result ok/fail/crit/fumble, damage) and machine-readable data in `message.system` (ChatMessage TypeDataModel `roll`) instead of a hidden span. Fixed text through i18n; item/actor names never translated. Speaker via `ChatMessage.getSpeaker({actor, token})`, targets stored on the message.
+*(Later, if HUD/GM Tools get a "native mode", they read `message.system`, not HTML.)*
+
+## 6. Sheets & look
+- `ActorSheetV2` / `ItemSheetV2` with `HandlebarsApplicationMixin`, parts + tabs, `form.submitOnChange`.
+- Light and dark follow **Foundry's own colour scheme** (`.theme-light` / `.theme-dark` on the window, v14 per-user setting). No separate system setting unless the user asks for one.
+- Fresh design: **mock-ups (light + dark) approved before any sheet code** (Champion first). Readability: every text ≥ 4.5:1 in both themes, measured in a real browser.
+- Icons: Font Awesome — heart (Hearts), bolt (Stamina), shield-halved (Armor), sun (HOPE). Abilities as abbreviations.
+- Italian: every fixed string in `lang/it.json` (glossary in `docs/legacy/core.md` §8); zero English leftovers when the client is Italian.
+
+## 7. Content & migration (phase 0.4)
+- **Content:** a node script in `tools/` converts the private `twilight-sword-content.json` (CSB shape) into new-type documents and builds a **local, git-ignored compendium** (or an in-world import button that reads the file). Never committed, never in a release zip.
+- **Actors from the CSB world:** a read-only export macro (run in the old world) saves `tws-export.json`; the system's importer maps legacy `system.props.*` → new paths using the table in `docs/legacy/core.md` §4. Needs a real exported Champion + Monster from the user at that point.
+
+## 8. Phases (each one = a release tested in `tws-dev` on local Foundry)
+| Phase | Content | Done when |
+|---|---|---|
+| **0.1** | Skeleton, CONFIG, all data models (4 actors, 7 items, chat `roll`), Champion sheet (mock-up approved first), ability checks + roll dialog (Adv/Dis, mod, spend Stamina), weapon attacks, chat cards, statuses as AE, EN + IT | user creates a Champion by hand and plays checks/attacks in `tws-dev` |
+| 0.2 | Monster, NPC, Party sheets; item sheets; spells/feats/gear use; Monster actions with Dodge/Parry on the card; initiative order | a full small fight can be run |
+| 0.3 | Automation core: damage/heal apply buttons, GM relay, rests, Wound/K.O./defeat, rotation & action die, durations, advancement, encumbrance effects | a session can be played without manual bookkeeping |
+| 0.4 | Content converter, CSB actor importer, compatibility plan for HUD / GM Tools / UI | the user's party exists in the new world |
+| later | wizards (Champion creation, crafting, harvest/loot), animations, sounds, module features absorbed | decided one by one |
+
+## 9. Testing (local)
+- Unit tests (node) for the roll engine and derived data — no Foundry needed.
+- Browser tests: Claude Code drives the user's **local Foundry** (`http://localhost:30000`, world `tws-dev`) with Playwright: open sheets, roll, read chat cards, screenshot both themes, measure contrast.
+- Before each release: no console errors on load (EN, IT; GM and player), every sheet opens, i18n audit = zero leftovers.
+
+## 10. Open points
+1. ~~Statuses as Active Effects (§3.6)~~ — approved 2026-11-30.
+2. Feat bonuses: Active Effects for anything mechanical (approved default; revisit only if it gets awkward).
+3. Durability (optional rule, p. 72–73) as a world setting (approved default).
+4. Native mode for HUD / GM Tools / UI vs absorbing them — phase 0.4.
+
+## 11. Phase 0.1 decisions (2026-11-30, Claude Code session 1)
+| # | Decision |
+|---|---|
+| 1 | Git + Node.js LTS installed on the user's PC (winget). Repo is **local only**; GitHub repo `FGiorgi/twilight-sword` doesn't exist yet: the user creates it, then the remote gets added. |
+| 2 | Local Foundry has only world `test-agnostic` and no CSB/modules. `tws-dev` is created by Claude Code on the `twilight-sword` system. |
+| 3 | Types: actors champion, npc, monster, party; items weapon, spell, feat, gear, armor, **consumable**, **ingredient**; ChatMessage **`roll`**. No monster-action or monster-part item types (see §3.3, §3.5). |
+| 4 | Abilities stored 0–20, 5–10 is only the normal range. |
+| 5 | **Champion sheet layout (for the mock-up):** header (portrait, name, origin, kin, 2 Ways) · resource strip (Hearts cur/max + temp, Stamina, Armor, HOPE, BOON) · 8 clickable abilities with Adv/Dis markers, status chips below · tabs Combat (equipped weapons + armor), Inventory (slots/encumbrance, Zin, gear, consumables, ingredients & components section), Spells, Feats, Notes (bio + notes). ≈940×820, resizable. |
+| 6 | **Favourites sidebar:** permanent on the right on every tab, ≈200 px, items only (any type). Add by drag-in or ☆; remove by drag-out or ☆; reorder by drag (`favoriteSort`); each entry = icon, name, one-click roll/use, short status; collapsible to an icon strip. |
+| 7 | Look: new layout on the legacy palette (core.md §7), Foundry fonts, light/dark from Foundry's colour scheme. |
+| 8 | Mock-up = **private claude.ai Artifact** with edit mode: drag/resize blocks on a grid, colour pickers per token (light + dark) with live contrast, notes pinned to parts, light/dark + EN/IT switches. Edits saved in the artifact; Claude reads them directly. Sample data only, no book text. |
+| 9 | Order: skeleton → `tws-dev` loads clean → data models + unit tests → mock-up → **stop for approval** → sheet, rolls, cards, statuses. |

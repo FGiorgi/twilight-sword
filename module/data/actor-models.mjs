@@ -1,0 +1,127 @@
+/** Actor TypeDataModels: champion, npc, monster, party. */
+import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ELEMENTS, DISPOSITIONS, ABILITY_KEYS } from "../config.mjs";
+import { int, nonNeg, str, choice, bool, html, pool, abilities, zin } from "./fields.mjs";
+import * as derive from "./derive.mjs";
+
+const { fields } = foundry.data;
+
+/** Plain view of embedded items for the pure derive functions. */
+const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({
+  type: i.type, name: i.name, key: i.getFlag?.("twilight-sword", "key"), system: i.system
+}));
+
+/** Shared derived data for creatures with abilities (Champion, NPC). */
+function prepareCreature(model, { withAdvancement }) {
+  const actor = model.parent;
+  const items = plainItems(actor);
+  const bonus = derive.featBonuses(items);
+  const ab = model.abilities;
+
+  model.hearts.max = derive.heartsMax(ab.vit.value, bonus.hearts + (model.hearts.bonus ?? 0));
+  model.stamina.max = derive.staminaMax(bonus.stamina + (model.stamina.bonus ?? 0));
+
+  const armor = derive.wornArmor(items);
+  model.armor = { value: (armor ? Number(armor.system.value) || 0 : 0) + (model.armorBonus ?? 0),
+    category: armor?.system.category ?? null, name: armor?.name ?? "" };
+
+  const sl = derive.slots(ab.str.value, items, bonus.slots + (model.slotsBonus ?? 0));
+  model.slots = { max: sl.max, used: sl.used };
+  model.encumbered = sl.encumbered;
+  model.equipped = derive.equippedCount(items);
+
+  const sources = derive.edgeSources({ armorCategory: model.armor.category, encumbered: model.encumbered,
+    statuses: actor?.statuses ?? new Set() });
+  for (const k of ABILITY_KEYS) {
+    ab[k].advSources = sources[k].adv;
+    ab[k].disSources = sources[k].dis;
+    ab[k].adv = sources[k].adv.length;
+    ab[k].dis = sources[k].dis.length;
+  }
+
+  if (withAdvancement) Object.assign(model.advancement, derive.advancement(model.hope.value, model.advancement.made));
+}
+
+/** Fields shared by Champion and NPC. */
+const creatureSchema = () => ({
+  kin: choice(KINS, "huma"),
+  abilities: abilities(7),
+  hearts: new fields.SchemaField({ value: nonNeg(17), max: nonNeg(17), temp: nonNeg(0), bonus: int(0) }),
+  stamina: new fields.SchemaField({ value: nonNeg(3), max: nonNeg(3), bonus: int(0) }),
+  /** Extra Armor from effects (Active Effects can target system.armorBonus). */
+  armorBonus: int(0),
+  slotsBonus: int(0),
+  initiative: new fields.SchemaField({ bonus: int(0) }),
+  zin: zin(),
+  biography: html(),
+  notes: html()
+});
+
+export class ChampionData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Champion"];
+  static defineSchema() {
+    return {
+      ...creatureSchema(),
+      origin: str(""),
+      ways: new fields.SchemaField({ primary: choice(WAYS, "blade"), secondary: str("", { choices: ["", ...Object.keys(WAYS)] }) }),
+      hope: new fields.SchemaField({ value: nonNeg(1) }),
+      boon: new fields.SchemaField({ value: nonNeg(0) }),
+      advancement: new fields.SchemaField({ made: nonNeg(0) })
+    };
+  }
+  prepareDerivedData() { prepareCreature(this, { withAdvancement: true }); }
+}
+
+export class NpcData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Npc"];
+  static defineSchema() {
+    return {
+      ...creatureSchema(),
+      disposition: choice(DISPOSITIONS, "neutral"),
+      role: str(""),
+      kinFeat: str("")
+    };
+  }
+  prepareDerivedData() { prepareCreature(this, { withAdvancement: false }); }
+}
+
+/** One monster action / special action row. */
+const actionSchema = withNum => new fields.SchemaField({
+  id: str("", { blank: true }),
+  ...(withNum ? { num: int(1, { min: 0 }) } : {}),
+  name: str(""),
+  toHit: nonNeg(0),          // 0 = no to-hit roll (auto damage, Champion may Dodge/Parry)
+  damage: str(""),           // "" = no damage
+  kind: choice(ACTION_KINDS, "normal"),
+  effect: str(""),
+  stamina: bool(false)
+});
+
+export class MonsterData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Monster"];
+  static defineSchema() {
+    return {
+      threat: nonNeg(1),
+      hearts: pool(5, 5),
+      armor: new fields.SchemaField({ value: nonNeg(0) }),
+      stamina: new fields.SchemaField({ value: nonNeg(0) }),
+      actionMode: choice(MONSTER_ACTION_MODES, "d6"),
+      affinity: choice(ELEMENTS, "none"),
+      actions: new fields.ArrayField(actionSchema(true)),
+      specials: new fields.ArrayField(actionSchema(false)),
+      feats: new fields.ArrayField(new fields.SchemaField({ id: str(""), name: str(""), text: str("") })),
+      notes: html()
+    };
+  }
+}
+
+export class PartyData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Party"];
+  static defineSchema() {
+    return {
+      members: new fields.SetField(new fields.DocumentUUIDField({ type: "Actor" })),
+      zin: zin(),
+      journal: html(),
+      background: new fields.FilePathField({ categories: ["IMAGE"], required: false, nullable: true, initial: null })
+    };
+  }
+}

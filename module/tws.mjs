@@ -1,0 +1,59 @@
+/**
+ * Twilight Sword — native Foundry VTT v14 system. Entry point.
+ */
+import { TWS, SYSTEM_ID, STATUS_KEYS, HELPER_STATUS_KEYS } from "./config.mjs";
+import { ChampionData, NpcData, MonsterData, PartyData } from "./data/actor-models.mjs";
+import {
+  WeaponData, SpellData, FeatData, GearData, ArmorData, ConsumableData, IngredientData
+} from "./data/item-models.mjs";
+import { RollMessageData } from "./data/chat-roll.mjs";
+import { TwsActor } from "./documents/actor.mjs";
+import { TwsItem } from "./documents/item.mjs";
+import * as derive from "./data/derive.mjs";
+
+/** Core Foundry icons for statuses (placeholders until the system has its own art). */
+const STATUS_ICONS = {
+  poison: "poison", stun: "daze", confusion: "stoned", wound: "blood", fear: "terror", freeze: "frozen",
+  blind: "blind", silence: "silenced", burn: "fire", ko: "unconscious", prone: "falling",
+  favor: "angel", invisible: "invisible", aim: "target", dead: "skull"
+};
+
+Hooks.once("init", () => {
+  CONFIG.TWS = TWS;
+
+  CONFIG.Actor.documentClass = TwsActor;
+  CONFIG.Item.documentClass = TwsItem;
+
+  Object.assign(CONFIG.Actor.dataModels, {
+    champion: ChampionData, npc: NpcData, monster: MonsterData, party: PartyData
+  });
+  Object.assign(CONFIG.Item.dataModels, {
+    weapon: WeaponData, spell: SpellData, feat: FeatData, gear: GearData, armor: ArmorData,
+    consumable: ConsumableData, ingredient: IngredientData
+  });
+  CONFIG.ChatMessage.dataModels.roll = RollMessageData;
+
+  CONFIG.Actor.trackableAttributes = {
+    champion: { bar: ["hearts", "stamina"], value: ["hope.value", "boon.value"] },
+    npc: { bar: ["hearts", "stamina"], value: [] },
+    monster: { bar: ["hearts"], value: ["stamina.value", "threat"] }
+  };
+
+  // Statuses as Active Effects (system.md §3.6).
+  CONFIG.statusEffects = [...STATUS_KEYS, ...HELPER_STATUS_KEYS].map(id => ({
+    id, name: `TWS.Status.${id}`, img: `icons/svg/${STATUS_ICONS[id]}.svg`,
+    ...(id === "dead" ? { overlay: true } : {})
+  }));
+  CONFIG.specialStatusEffects.DEFEATED = "dead";
+  CONFIG.specialStatusEffects.INVISIBLE = "invisible";
+  CONFIG.specialStatusEffects.BLIND = "blind";
+
+  CONFIG.Combat.initiative = { formula: "1d12", decimals: 0 };
+
+  game.system.api = globalThis.tws = { config: TWS, derive };
+  console.log(`${SYSTEM_ID} | init`);
+});
+
+Hooks.once("ready", () => {
+  console.log(`${SYSTEM_ID} | ready`);
+});

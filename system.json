@@ -1,0 +1,45 @@
+{
+  "id": "twilight-sword",
+  "title": "Twilight Sword",
+  "description": "Unofficial native Foundry VTT system for Twilight Sword. No rulebook content included.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "authors": [{ "name": "FGiorgi", "url": "https://github.com/FGiorgi" }],
+  "esmodules": ["module/tws.mjs"],
+  "styles": ["styles/tws.css"],
+  "languages": [
+    { "lang": "en", "name": "English", "path": "lang/en.json" },
+    { "lang": "it", "name": "Italiano", "path": "lang/it.json" }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "champion": { "htmlFields": ["biography", "notes"] },
+      "npc": { "htmlFields": ["biography", "notes"] },
+      "monster": { "htmlFields": ["notes"] },
+      "party": { "htmlFields": ["journal"] }
+    },
+    "Item": {
+      "weapon": { "htmlFields": ["description"] },
+      "spell": { "htmlFields": ["description"] },
+      "feat": { "htmlFields": ["description"] },
+      "gear": { "htmlFields": ["description"] },
+      "armor": { "htmlFields": ["description"] },
+      "consumable": { "htmlFields": ["description"] },
+      "ingredient": { "htmlFields": ["description"] }
+    },
+    "ChatMessage": {
+      "roll": {}
+    }
+  },
+  "socket": true,
+  "initiative": "1d12",
+  "grid": { "type": 1, "distance": 1, "units": "" },
+  "primaryTokenAttribute": "hearts",
+  "secondaryTokenAttribute": "stamina",
+  "url": "https://github.com/FGiorgi/twilight-sword",
+  "manifest": "https://github.com/FGiorgi/twilight-sword/releases/latest/download/system.json",
+  "download": "https://github.com/FGiorgi/twilight-sword/releases/download/0.1.0/system.zip"
+}

@@ -1,0 +1,63 @@
+{
+  "TYPES": {
+    "Actor": { "champion": "Campione", "npc": "PNG", "monster": "Mostro", "party": "Gruppo" },
+    "Item": {
+      "weapon": "Arma", "spell": "Incantesimo", "feat": "Tratto", "gear": "Equipaggiamento", "armor": "Armatura",
+      "consumable": "Consumabile", "ingredient": "Ingrediente / Componente"
+    },
+    "ChatMessage": { "roll": "Tiro" }
+  },
+  "TWS": {
+    "Ability": {
+      "str": { "long": "Forza", "abbr": "FOR" },
+      "agl": { "long": "Agilità", "abbr": "AGL" },
+      "vit": { "long": "Vitalità", "abbr": "VIT" },
+      "per": { "long": "Percezione", "abbr": "PER" },
+      "wil": { "long": "Volontà", "abbr": "VOL" },
+      "kno": { "long": "Sapere", "abbr": "SAP" },
+      "cha": { "long": "Carisma", "abbr": "CAR" },
+      "ste": { "long": "Furtività", "abbr": "FUR" }
+    },
+    "Kin": {
+      "huma": "Huma", "kedi": "Kedi", "pengu": "Pengu", "strix": "Strix", "toluna": "Toluna",
+      "aura": "Aura", "groda": "Groda", "dero": "Dero", "other": "Altro"
+    },
+    "Way": {
+      "blade": "Lama", "magic": "Magia", "light": "Luce", "wild": "Caccia",
+      "shadow": "Ombre", "song": "Canto", "hammer": "Martello", "shield": "Scudo"
+    },
+    "Status": {
+      "poison": "Veleno", "stun": "Stordimento", "confusion": "Confusione", "wound": "Ferita", "fear": "Paura",
+      "freeze": "Gelo", "blind": "Cecità", "silence": "Silenzio", "burn": "Ustione", "ko": "K.O.", "prone": "Prono",
+      "favor": "Favore", "invisible": "Invisibile", "aim": "Mira", "dead": "Sconfitto"
+    },
+    "Range": { "close": "Mischia", "near": "Vicino", "far": "Lontano" },
+    "Element": {
+      "none": "Nessuno", "fire": "Fuoco", "ice": "Ghiaccio", "wind": "Vento", "earth": "Terra",
+      "thunder": "Fulmine", "water": "Acqua", "light": "Luce", "darkness": "Oscurità"
+    },
+    "WeaponCategory": { "melee": "Mischia", "ranged": "A distanza", "shield": "Scudo" },
+    "WeaponTrait": {
+      "accurate": "Accurata", "arcane": "Arcana", "boomerang": "Boomerang", "defensive": "Difensiva",
+      "elemental": "Elementale", "finesse": "Agile", "heavy": "Pesante", "magic": "Magica", "small": "Piccola",
+      "thrown": "Lancio", "twoHanded": "Due mani", "versatile": "Versatile"
+    },
+    "SpellCategory": { "arcane": "Magia arcana", "blessing": "Benedizione", "common": "Incantesimo comune" },
+    "FeatSource": { "way": "Via", "kin": "Kin", "patron": "Patrono", "other": "Altro" },
+    "UsesPer": { "none": "—", "rest": "Riposo", "shortRest": "Riposo Breve", "fight": "Scontro", "day": "Giorno" },
+    "GearCategory": { "item": "Oggetto", "accessory": "Accessorio", "magic": "Oggetto magico", "ammunition": "Munizioni", "other": "Altro" },
+    "ArmorCategory": { "clothing": "Abiti", "light": "Armatura leggera", "medium": "Armatura media", "heavy": "Armatura pesante" },
+    "ConsumableCategory": { "food": "Cibo", "potion": "Pozione", "scroll": "Pergamena", "other": "Altro" },
+    "IngredientCategory": { "ingredient": "Ingrediente", "component": "Componente" },
+    "IngredientGroup": {
+      "mushroom": "Fungo", "fruit": "Frutta", "vegetable": "Verdura", "fish": "Pesce", "meat": "Carne",
+      "critter": "Insetto", "monsterPart": "Pezzo di mostro", "other": "Altro"
+    },
+    "IngredientDie": { "side": "Di contorno", "d4": "D4", "d6": "D6", "d8": "D8", "d10": "D10", "d12": "D12" },
+    "IngredientProperty": { "healthy": "Salutare", "invigorating": "Energetico", "spicy": "Piccante", "refreshing": "Rinfrescante" },
+    "ActionMode": { "d4": "Dado azione D4", "d6": "Dado azione D6", "rotation": "Rotazione" },
+    "ActionKind": { "normal": "Normale", "red": "Rossa (non si può parare)", "blue": "Blu (non si può schivare)" },
+    "Disposition": { "friendly": "Amichevole", "neutral": "Neutrale", "hostile": "Ostile" },
+    "Derived": { "encumbered": "Sovraccarico" }
+  }
+}

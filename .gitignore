@@ -1,0 +1,8 @@
+reference/
+private/
+node_modules/
+test-results/
+*.zip
+.env
+.claude/
+
