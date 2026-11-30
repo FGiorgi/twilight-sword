@@ -202,7 +202,11 @@ button, input, textarea { font: inherit; color: inherit; }
 .st-wood .lhead.night span::before, .st-wood .lhead.night span::after { background: #41f9f1; border-color: #0a5f5a; }
 .lhead em { position: absolute; right: 18px; font: 700 12px/1 var(--f-head); font-style: normal; letter-spacing: 0; }
 .sect { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.sect { container-type: inline-size; }
 .sect .rows { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.sect.invcol { gap: 10px; overflow-y: auto; overflow-x: hidden; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--t-goldLo) transparent; }
+.sect.invcol .rows { flex: none; overflow: visible; }
+.sect.invcol > section { flex: none; }
 
 /* --- rows */
 .rows { display: flex; flex-direction: column; margin-top: 3px; }
@@ -391,8 +395,7 @@ const BLOCKS = Object.assign({
   "cb-armor": { n: "Armor worn", tab: "combat", at: [2, 50, 16, 6] },
   /* inventory */
   "inv-slots": { n: "Slots meter", tab: "inventory", at: [2, 32, 9, 2] }, "inv-zin": { n: "Zin", tab: "inventory", at: [11, 32, 7, 2] },
-  "inv-weap": { n: "Weapons & Armor", tab: "inventory", at: [2, 34, 8, 13] }, "inv-cons": { n: "Consumables", tab: "inventory", at: [2, 47, 8, 9] },
-  "inv-gear": { n: "Gear", tab: "inventory", at: [10, 34, 8, 9] }, "inv-ingr": { n: "Ingredients", tab: "inventory", at: [10, 43, 8, 13] },
+  "inv-list": { n: "Inventory lists", tab: "inventory", at: [2, 34, 16, 22] },
   /* spells, feats, notes */
   "sp-list": { n: "Spell list", tab: "spells", at: [2, 32, 16, 24] }, "ft-list": { n: "Feat list", tab: "feats", at: [2, 32, 16, 24] },
   "nt-bio": { n: "Biography", tab: "notes", at: [2, 32, 16, 11] }, "nt-notes": { n: "Notes", tab: "notes", at: [2, 44, 16, 12] }
@@ -695,10 +698,14 @@ function blockHTML(id, l) {
     case "inv-slots": return `<div class="inv-top" ${P(id, "Slots meter")}><span class="lbl">${t.slots}</span><span class="mbar"><span class="mbar-wrap"><span style="width:58%"></span></span></span><b>7 / 12</b></div>`;
     case "inv-zin": return `<div class="zin" ${P(id, "Zin")}><span class="lbl">Zin</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#b9f0c8,#2e8b57 60%,#0f3d24)"></i>12</span>
         <span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#cfe4ff,#2f6fd0 60%,#0d2a5c)"></i>3</span><span><i class="coin" style="background:radial-gradient(circle at 35% 30%,#ffc9c2,#c0392b 60%,#4f1009)"></i>0</span></div>`;
-    case "inv-weap": return sect(id, t.weapArmor, "night", list(i => i.type === "weapon" || i.type === "armor", l, "inv"));
-    case "inv-gear": return sect(id, t.gear, "day", list(i => i.type === "gear", l, "inv"));
-    case "inv-cons": return sect(id, t.consumables, "day", list(i => i.type === "consumable", l, "inv"));
-    case "inv-ingr": return sect(id, t.ingredients, "night", list(i => i.type === "ingredient", l, "inv") + `<p class="hint" style="margin:4px 6px 0">${t.noSlots}</p>`);
+    case "inv-list": {
+      const part = (pid, label, title, kind, f, extra = "") => `<section ${P(pid, "Inventory · " + label)}>${head(title, kind)}${list(f, l, "inv")}${extra}</section>`;
+      return `<div class="sect invcol">
+        ${part("inv-weap", "Weapons & Armor", t.weapArmor, "night", i => i.type === "weapon" || i.type === "armor")}
+        ${part("inv-gear", "Gear", t.gear, "day", i => i.type === "gear")}
+        ${part("inv-cons", "Consumables", t.consumables, "day", i => i.type === "consumable")}
+        ${part("inv-ingr", "Ingredients & Components", t.ingredients, "night", i => i.type === "ingredient", `<p class="hint" style="margin:4px 6px 0">${t.noSlots}</p>`)}</div>`;
+    }
     case "sp-list": return `<div class="sect" ${P(id, BLOCK_NAMES[id])}>${list(i => i.type === "spell", l, "sp")}</div>`;
     case "ft-list": return `<div class="sect" ${P(id, BLOCK_NAMES[id])}>${list(i => i.type === "feat", l, "ft")}</div>`;
     case "nt-bio": return `<div class="sect" ${P(id, "Biography")}>${head(t.biography, "day")}<div class="parch gold-frame">${esc(t.bio)}</div></div>`;
