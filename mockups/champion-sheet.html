@@ -384,9 +384,11 @@ const BLOCKS = Object.assign({
   /* combat */
   "cb-init": { n: "Initiative button", tab: "combat", at: [2, 32, 4, 3] }, "cb-unarmed": { n: "Unarmed button", tab: "combat", at: [6, 32, 4, 3] },
   "cb-srest": { n: "Short Rest button", tab: "combat", at: [10, 32, 4, 3] }, "cb-rest": { n: "Rest button", tab: "combat", at: [14, 32, 4, 3] },
-  "cb-eqhead": { n: "Equipped heading", tab: "combat", at: [2, 36, 16, 2] },
-  "cb-eq1": { n: "Equipped 1", tab: "combat", at: [2, 39, 5, 7] }, "cb-eq2": { n: "Equipped 2", tab: "combat", at: [7, 39, 5, 7] }, "cb-eq3": { n: "Equipped 3", tab: "combat", at: [12, 39, 6, 7] },
-  "cb-armor": { n: "Armor worn", tab: "combat", at: [2, 47, 16, 6] },
+  "cb-dodge": { n: "Dodge button", tab: "combat", at: [2, 35, 4, 3] }, "cb-parry": { n: "Parry button", tab: "combat", at: [6, 35, 4, 3] },
+  "cb-craft": { n: "Craft button", tab: "combat", at: [10, 35, 4, 3] },
+  "cb-eqhead": { n: "Equipped heading", tab: "combat", at: [2, 39, 16, 2] },
+  "cb-eq1": { n: "Equipped 1", tab: "combat", at: [2, 42, 5, 7] }, "cb-eq2": { n: "Equipped 2", tab: "combat", at: [7, 42, 5, 7] }, "cb-eq3": { n: "Equipped 3", tab: "combat", at: [12, 42, 6, 7] },
+  "cb-armor": { n: "Armor worn", tab: "combat", at: [2, 50, 16, 6] },
   /* inventory */
   "inv-slots": { n: "Slots meter", tab: "inventory", at: [2, 32, 9, 2] }, "inv-zin": { n: "Zin", tab: "inventory", at: [11, 32, 7, 2] },
   "inv-weap": { n: "Weapons & Armor", tab: "inventory", at: [2, 34, 8, 13] }, "inv-cons": { n: "Consumables", tab: "inventory", at: [2, 47, 8, 9] },
@@ -431,6 +433,7 @@ const T = {
     advReady: "Advance!", statuses: "Statuses", addStatus: "Add status", rounds: "rounds",
     tabs: { combat: "Combat", inventory: "Inventory", spells: "Spells", feats: "Feats", notes: "Notes" },
     equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", unarmed: "Unarmed", shortRest: "Short Rest", rest: "Rest",
+    dodge: "Dodge", parry: "Parry", craft: "Craft", craftTip: "Cook food or brew potions",
     roll: "Roll", attack: "Attack", cast: "Cast", use: "Use", slots: "Slots", weapArmor: "Weapons & Armor", gear: "Gear", consumables: "Consumables",
     ingredients: "Ingredients & Components", noSlots: "These take no slots.", ready: "Ready", expended: "Expended", perRest: "per Rest",
     emptySlot: "Empty slot", dragWeapon: "Drag a weapon here", eqMark: "Equipped", worn: "Worn", active: "Active", passive: "Passive",
@@ -446,6 +449,7 @@ const T = {
     advReady: "Avanza!", statuses: "Status", addStatus: "Aggiungi status", rounds: "round",
     tabs: { combat: "Combattimento", inventory: "Inventario", spells: "Incantesimi", feats: "Tratti", notes: "Note" },
     equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", unarmed: "A mani nude", shortRest: "Riposo Breve", rest: "Riposo",
+    dodge: "Schiva", parry: "Para", craft: "Cucinare", craftTip: "Cucinare e distillare",
     roll: "Tira", attack: "Attacca", cast: "Lancia", use: "Usa", slots: "Slot", weapArmor: "Armi e armature", gear: "Equipaggiamento", consumables: "Consumabili",
     ingredients: "Ingredienti e componenti", noSlots: "Non occupano slot.", ready: "Pronto", expended: "Consumato", perRest: "per Riposo",
     emptySlot: "Slot libero", dragWeapon: "Trascina qui un'arma", eqMark: "Equipaggiata", worn: "Indossata", active: "Attivo", passive: "Passivo",
@@ -464,9 +468,9 @@ const TAB_ICONS = { combat: "fa-khanda", inventory: "fa-sack-xmark", spells: "fa
 /* sample Champion (made-up; descriptions are placeholder text, not book text) */
 const C = { name: "Wren Ashdown", abil: [6, 8, 7, 9, 6, 7, 5, 8], hearts: 14, heartsMax: 17, temp: 2, stam: 3, stamMax: 4, armor: 2, hope: 5, boon: 1 };
 const ITEMS = [
-  { id: "sword", type: "weapon", icon: "fa-khanda", name: "Longsword", meta: l => `${T[l].melee} · ${T[l].close} · ${ABIL[l][0]} · 1D8`, sub: l => T[l].versatile, act: "attack", eq: 1, ring: "night", dura: 7,
+  { id: "sword", type: "weapon", icon: "fa-khanda", name: "Longsword", meta: l => `${T[l].melee} · ${ABIL[l][0]} · 1D8`, sub: l => T[l].versatile, act: "attack", eq: 1, ring: "night", dura: 7,
     desc: { en: "A well-balanced blade, a parting gift from the old harbour guard.", it: "Una lama ben bilanciata, dono d'addio della vecchia guardia del porto." } },
-  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", meta: l => `${T[l].shield} · ${T[l].close} · ${ABIL[l][0]} · 1D4`, sub: l => T[l].defensive, act: "attack", eq: 2, ring: "day", dura: 5,
+  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", meta: l => `${T[l].shield} · ${ABIL[l][0]} · 1D4`, sub: l => T[l].defensive, act: "attack", eq: 2, ring: "day", dura: 5,
     desc: { en: "Dented but dependable. A faded lighthouse is painted on the front.", it: "Ammaccato ma affidabile. Sul davanti è dipinto un faro sbiadito." } },
   { id: "bow", type: "weapon", icon: "fa-bullseye", name: "Shortbow", meta: l => `${T[l].ranged} · ${T[l].far} · ${ABIL[l][3]} · 1D6`, act: "attack", dura: 4,
     desc: { en: "Light and quick, carved from driftwood.", it: "Leggero e rapido, intagliato nel legno portato dal mare." } },
@@ -680,6 +684,9 @@ function blockHTML(id, l) {
     case "cb-unarmed": return `<button type="button" class="abtn" ${P(id, "Unarmed attack button")}><i class="fa-solid fa-hand-fist"></i>${t.unarmed}</button>`;
     case "cb-srest": return `<button type="button" class="abtn" ${P(id, "Short Rest button")}><i class="fa-solid fa-mug-hot"></i>${t.shortRest}</button>`;
     case "cb-rest": return `<button type="button" class="abtn" ${P(id, "Rest button")}><i class="fa-solid fa-campground"></i>${t.rest}</button>`;
+    case "cb-dodge": return `<button type="button" class="abtn" ${P(id, "Dodge button")} title="${t.dodge} · ${ABIL[l][1]}"><i class="fa-solid fa-person-running"></i>${t.dodge}</button>`;
+    case "cb-parry": return `<button type="button" class="abtn" ${P(id, "Parry button")} title="${t.parry} · ${ABIL[l][0]}"><i class="fa-solid fa-shield-halved"></i>${t.parry}</button>`;
+    case "cb-craft": return `<button type="button" class="abtn" ${P(id, "Craft button")} title="${esc(t.craftTip)}"><i class="fa-solid fa-mortar-pestle"></i>${t.craft}</button>`;
     case "cb-eqhead": return `<div ${P(id, "Equipped heading")}>${head(t.equipped, "night", "<em>2 / 3</em>")}</div>`;
     case "cb-eq1": return eqCard(1, l);
     case "cb-eq2": return eqCard(2, l);
