@@ -1,0 +1,646 @@
+<title>Champion Sheet Mock-up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Signika:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
+<style>
+/* Layout: page toolbar on top; the Foundry-style sheet window on the left at its real size (940px);
+   the editing panel on the right (stacks below on narrow screens). Page chrome follows the viewer theme;
+   the sheet's own light/dark comes from the editable sheet tokens (--t-*). */
+:root {
+  --pg-bg: #f4f2f7; --pg-panel: #ffffff; --pg-fg: #221d2e; --pg-muted: #5b546a; --pg-line: #dcd6e6;
+  --pg-accent: #5a3f8a; --pg-on-accent: #ffffff; --pg-ok: #1c6b37; --pg-bad: #b3261e; --pg-focus: #6f42a8;
+  --f-body: "Signika", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --pg-bg: #16131d; --pg-panel: #211c2b; --pg-fg: #ece6f6; --pg-muted: #b5abc8; --pg-line: #3d3452;
+  --pg-accent: #c9a8f2; --pg-on-accent: #1a1522; --pg-ok: #7ad69a; --pg-bad: #ff8a80; --pg-focus: #c9a8f2; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --pg-bg: #16131d; --pg-panel: #211c2b; --pg-fg: #ece6f6; --pg-muted: #b5abc8; --pg-line: #3d3452;
+  --pg-accent: #c9a8f2; --pg-on-accent: #1a1522; --pg-ok: #7ad69a; --pg-bad: #ff8a80; --pg-focus: #c9a8f2; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--pg-bg); color: var(--pg-fg); font-family: var(--f-body); font-size: 14px; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 40px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--pg-focus); outline-offset: 2px; }
+
+/* ---------- page chrome ---------- */
+.pg-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.pg-head h1 { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }
+.pg-head p { margin: 2px 0 0; color: var(--pg-muted); }
+.pg-save { font-size: 13px; color: var(--pg-muted); display: flex; align-items: center; gap: 6px; }
+.pg-save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pg-muted); }
+.pg-save[data-s="saved"] .dot { background: var(--pg-ok); }
+.pg-save[data-s="error"] .dot { background: var(--pg-bad); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; background: var(--pg-panel);
+  border: 1px solid var(--pg-line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--pg-line); border-radius: 8px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 6px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.seg button + button { border-left: 1px solid var(--pg-line); }
+.seg button[aria-pressed="true"] { background: var(--pg-accent); color: var(--pg-on-accent); }
+.tlabel { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--pg-muted); margin-right: 6px; }
+.badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center;
+  background: var(--pg-fg); color: var(--pg-bg); }
+.work { display: grid; grid-template-columns: minmax(0, auto) minmax(280px, 360px); gap: 16px; align-items: start; }
+@media (max-width: 1360px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.stage { overflow-x: auto; padding-bottom: 8px; min-width: 0; }
+.panel { background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: 10px; padding: 14px; min-width: 0; }
+.panel h2 { margin: 0 0 6px; font-size: 16px; }
+.panel p, .panel li { color: var(--pg-muted); line-height: 1.45; }
+.panel ul { padding-left: 18px; margin: 6px 0; }
+.pbtn { background: transparent; border: 1px solid var(--pg-line); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+.pbtn.primary { background: var(--pg-accent); color: var(--pg-on-accent); border-color: var(--pg-accent); }
+.pbtn.danger { color: var(--pg-bad); }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tok { display: grid; grid-template-columns: 34px 1fr 88px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--pg-line); }
+.tok input[type=color] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--pg-line); border-radius: 6px; background: none; cursor: pointer; }
+.tok input[type=text] { width: 88px; padding: 4px 6px; border: 1px solid var(--pg-line); border-radius: 6px; background: transparent; font-variant-numeric: tabular-nums; }
+.tok small { display: block; color: var(--pg-muted); font-size: 12px; }
+.ctab { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.ctab td { padding: 4px 2px; border-bottom: 1px solid var(--pg-line); font-variant-numeric: tabular-nums; }
+.ctab .sw { display: inline-block; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.pass { color: var(--pg-ok); font-weight: 600; } .fail { color: var(--pg-bad); font-weight: 600; }
+.note { border: 1px solid var(--pg-line); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.note.done { opacity: .6; }
+.note .meta { font-size: 12px; color: var(--pg-muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.note .txt { margin: 4px 0 6px; white-space: pre-wrap; color: var(--pg-fg); }
+.note .where { font-weight: 600; color: var(--pg-fg); }
+.pop { position: absolute; z-index: 50; width: 300px; background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: 10px;
+  padding: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.pop textarea { width: 100%; min-height: 84px; border: 1px solid var(--pg-line); border-radius: 6px; padding: 6px; background: transparent; resize: vertical; }
+.pop .where { font-weight: 600; margin-bottom: 6px; }
+
+/* ---------- the sheet (all colours from --t-* tokens) ---------- */
+.win { width: 940px; height: 860px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
+  background: var(--t-window); color: var(--t-ink); border: 1px solid var(--t-line); box-shadow: 0 8px 28px rgb(0 0 0 / .28); font-family: var(--f-body); }
+.win-bar { flex: 0 0 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--t-accent); color: var(--t-onAccent); font-weight: 600; }
+.win-bar .sp { flex: 1; }
+.win-bar i, .win-bar svg { opacity: .95; }
+.grid { flex: 1; display: grid; grid-auto-rows: 18px; gap: 6px; padding: 10px; position: relative; min-height: 0; }
+.blk { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.box { background: var(--t-paper); border: 1px solid var(--t-line); border-radius: 8px; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--t-muted); font-weight: 600; }
+
+/* header */
+.hdr { display: flex; gap: 12px; padding: 8px; height: 100%; }
+.portrait { flex: 0 0 auto; height: 100%; aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--t-accent); background: var(--t-window);
+  display: grid; place-items: center; color: var(--t-muted); font-size: 34px; }
+.hdr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.cname { font-size: 26px; font-weight: 700; color: var(--t-ink); line-height: 1.1; border-bottom: 1px dashed var(--t-line); padding-bottom: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.fact { display: flex; flex-direction: column; }
+.fact b { font-weight: 600; font-size: 15px; color: var(--t-ink); }
+
+/* resources */
+.res { display: grid; grid-template-columns: 1.6fr 1.2fr .8fr 1fr .7fr; gap: 6px; height: 100%; }
+.tile { padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.tile .top { display: flex; align-items: center; gap: 6px; }
+.tile .val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--t-ink); }
+.tile .val small { font-size: 14px; color: var(--t-muted); font-weight: 500; }
+.ic-hearts { color: var(--t-hearts); } .ic-stamina { color: var(--t-stamina); } .ic-armor { color: var(--t-armor); } .ic-hope { color: var(--t-accent2); } .ic-boon { color: var(--t-accent); }
+.bar { height: 6px; border-radius: 3px; background: var(--t-line); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--t-hearts); }
+.pips { display: flex; gap: 4px; }
+.pips span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--t-stamina); }
+.pips span.on { background: var(--t-stamina); }
+.temp { font-size: 12px; font-weight: 600; color: var(--t-hearts); }
+.hint { font-size: 12px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint.go { color: var(--t-accent2); font-weight: 600; }
+
+/* abilities */
+.abil { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; height: 100%; }
+.ab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; padding: 2px; }
+.ab:hover { border-color: var(--t-accent); }
+.ab .abbr { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--t-accent); }
+.ab .n { font-size: 22px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--t-ink); }
+.ab .marks { display: flex; gap: 4px; font-size: 11px; font-weight: 700; min-height: 14px; }
+.adv { color: var(--t-good); } .dis { color: var(--t-bad); }
+
+/* statuses */
+.sts { display: flex; align-items: center; gap: 6px; height: 100%; flex-wrap: wrap; padding: 0 2px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid; }
+.chip.good { color: var(--t-good); border-color: var(--t-good); background: var(--t-paper); }
+.chip.bad { color: var(--t-bad); border-color: var(--t-bad); background: var(--t-paper); }
+.chip.add { color: var(--t-muted); border-style: dashed; border-color: var(--t-line); background: transparent; cursor: pointer; }
+.chip small { font-weight: 500; }
+
+/* tabs */
+.tabs { display: flex; flex-direction: column; height: 100%; }
+.tabnav { display: flex; gap: 2px; border-bottom: 2px solid var(--t-accent); padding: 0 6px; flex: 0 0 auto; }
+.tabnav button { border: 0; background: transparent; padding: 7px 12px 6px; border-radius: 7px 7px 0 0; cursor: pointer; font-weight: 600; color: var(--t-muted); display: inline-flex; gap: 6px; align-items: center; }
+.tabnav button[aria-selected="true"] { background: var(--t-accent); color: var(--t-onAccent); }
+.tabbody { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--t-line); padding-bottom: 3px; margin-bottom: 4px; }
+.sec-h h3 { margin: 0; font-size: 15px; color: var(--t-accent); }
+.list { display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 26px 28px minmax(0, 1.4fr) minmax(0, 2fr) auto; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--t-line); }
+.item:last-child { border-bottom: 0; }
+.star { border: 0; background: transparent; cursor: pointer; color: var(--t-muted); font-size: 15px; padding: 0; }
+.star.on { color: var(--t-accent2); }
+.iic { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; background: var(--t-window); color: var(--t-accent); border: 1px solid var(--t-line); }
+.iname { font-weight: 600; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idet { font-size: 13px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rollbtn { border: 1px solid var(--t-accent); background: transparent; color: var(--t-accent); border-radius: 6px; padding: 3px 9px; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; gap: 5px; align-items: center; }
+.tag { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--t-line); color: var(--t-muted); }
+.tag.warn { color: var(--t-bad); border-color: var(--t-bad); }
+.tag.ok { color: var(--t-good); border-color: var(--t-good); }
+.meter { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t-muted); }
+.meter .bar { width: 140px; } .meter .bar > span { background: var(--t-accent); }
+.zin { display: flex; gap: 12px; font-size: 13px; color: var(--t-ink); font-variant-numeric: tabular-nums; }
+.zin span { display: inline-flex; gap: 5px; align-items: center; }
+.coin { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--t-ink); display: inline-block; }
+.textarea { border: 1px solid var(--t-line); border-radius: 6px; padding: 8px; min-height: 120px; color: var(--t-ink); background: var(--t-window); line-height: 1.45; }
+
+/* favourites sidebar */
+.side { display: flex; flex-direction: column; height: 100%; }
+.side-h { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 6px; border-bottom: 1px solid var(--t-line); }
+.side-h b { color: var(--t-accent); font-size: 15px; display: inline-flex; gap: 6px; align-items: center; }
+.iconbtn { border: 1px solid var(--t-line); background: transparent; color: var(--t-muted); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; display: grid; place-items: center; }
+.favs { flex: 1; overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.fav { border: 1px solid var(--t-line); border-radius: 8px; padding: 6px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px; align-items: center; background: var(--t-paper); cursor: grab; }
+.fav.dragging { opacity: .4; }
+.fav .iname { font-size: 13px; }
+.fav .idet { font-size: 12px; }
+.fav .go { border: 0; background: var(--t-accent); color: var(--t-onAccent); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; display: grid; place-items: center; }
+.drop { border: 2px dashed var(--t-line); border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 12px; color: var(--t-muted); }
+.side.collapsed .side-h { justify-content: center; padding: 6px 0; }
+.side.collapsed .side-h b span, .side.collapsed .fav > div, .side.collapsed .fav .go, .side.collapsed .drop { display: none; }
+.side.collapsed .fav { grid-template-columns: 1fr; padding: 3px; justify-items: center; }
+
+/* edit modes */
+.mode-move .blk { outline: 2px dashed var(--t-accent); outline-offset: -1px; cursor: move; }
+.mode-move .blk * { pointer-events: none; }
+.mode-move .blk.overlap { outline-color: var(--t-bad); }
+.blk-tag { display: none; position: absolute; left: 6px; top: 6px; z-index: 5; background: var(--t-accent); color: var(--t-onAccent); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 5px; }
+.mode-move .blk-tag { display: block; }
+.rz { display: none; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; z-index: 6; cursor: nwse-resize; pointer-events: auto !important;
+  background: linear-gradient(135deg, transparent 50%, var(--t-accent) 50%); border-bottom-right-radius: 7px; }
+.mode-move .rz { display: block; }
+.mode-notes [data-part] { cursor: crosshair; }
+.mode-notes [data-part]:hover { outline: 2px solid var(--t-accent2); outline-offset: 1px; }
+.pin { position: absolute; z-index: 7; top: -2px; right: -2px; background: var(--t-accent2); color: var(--t-window); font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; pointer-events: none; }
+[data-part] { position: relative; }
+@media (prefers-reduced-motion: no-preference) { .seg button, .fav, .chip { transition: background-color .15s, color .15s; } }
+</style>
+
+<header class="pg-head">
+  <div>
+    <h1>Champion Sheet Mock-up</h1>
+    <p>Twilight Sword for Foundry v14 · phase 0.1 · sample Champion, made-up data</p>
+  </div>
+  <div class="pg-save" id="save" data-s="wait"><span class="dot"></span><span id="saveTxt">Connecting to storage…</span></div>
+</header>
+
+<div class="toolbar" role="toolbar" aria-label="Mock-up controls">
+  <div><span class="tlabel">Sheet theme</span><span class="seg" id="segTheme">
+    <button type="button" data-v="light"><i class="fa-solid fa-sun"></i> Light</button><button type="button" data-v="dark"><i class="fa-solid fa-moon"></i> Dark</button></span></div>
+  <div><span class="tlabel">Language</span><span class="seg" id="segLang">
+    <button type="button" data-v="en">EN</button><button type="button" data-v="it">IT</button></span></div>
+  <div><span class="tlabel">Mode</span><span class="seg" id="segMode">
+    <button type="button" data-v="view"><i class="fa-solid fa-hand-pointer"></i> Use</button>
+    <button type="button" data-v="move"><i class="fa-solid fa-up-down-left-right"></i> Move parts</button>
+    <button type="button" data-v="colors"><i class="fa-solid fa-palette"></i> Colours</button>
+    <button type="button" data-v="notes"><i class="fa-solid fa-comment"></i> Notes <span class="badge" id="noteCount">0</span></button></span></div>
+</div>
+
+<div class="work">
+  <div class="stage"><div id="sheet"></div></div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<div class="pop" id="pop" hidden></div>
+
+<script>
+"use strict";
+/* ================= defaults ================= */
+const DEFAULT_LAYOUT = {
+  header:    { c: 1,  r: 1,  w: 9, h: 5 },
+  resources: { c: 1,  r: 6,  w: 9, h: 3 },
+  abilities: { c: 1,  r: 9,  w: 9, h: 3 },
+  statuses:  { c: 1,  r: 12, w: 9, h: 2 },
+  tabs:      { c: 1,  r: 14, w: 9, h: 20 },
+  sidebar:   { c: 10, r: 1,  w: 3, h: 33 }
+};
+const TOKENS = [
+  ["window", "Window background"], ["paper", "Panels"], ["ink", "Main text"], ["muted", "Secondary text"], ["line", "Lines & borders"],
+  ["accent", "Purple accent (title bar, tabs, headings)"], ["onAccent", "Text on purple"], ["accent2", "Amber (HOPE, favourites)"],
+  ["hearts", "Hearts"], ["stamina", "Stamina"], ["armor", "Armor"], ["good", "Advantage / good"], ["bad", "Disadvantage / bad"]
+];
+const DEFAULT_COLORS = {
+  light: { window: "#f3ecdf", paper: "#fffdf8", ink: "#2a2140", muted: "#5d5470", line: "#dccdb0", accent: "#4b3570", onAccent: "#fffdf8",
+    accent2: "#9c4f0c", hearts: "#b3263c", stamina: "#127069", armor: "#1d5fa8", good: "#1f6b33", bad: "#b3261e" },
+  dark: { window: "#1e1b26", paper: "#2b2638", ink: "#ece6f6", muted: "#b9b0cc", line: "#4a3f6b", accent: "#c9a8f2", onAccent: "#1e1b26",
+    accent2: "#f0a65a", hearts: "#ff7b8c", stamina: "#4fd1c5", armor: "#7fb2ff", good: "#7ad69a", bad: "#ff8a80" }
+};
+/* text-on-background pairs checked against 4.5:1 */
+const PAIRS = [["ink","paper"],["muted","paper"],["accent","paper"],["accent2","paper"],["hearts","paper"],["stamina","paper"],["armor","paper"],
+  ["good","paper"],["bad","paper"],["ink","window"],["muted","window"],["accent","window"],["onAccent","accent"]];
+const BLOCK_NAMES = { header: "Header", resources: "Resources", abilities: "Abilities", statuses: "Statuses", tabs: "Tabs", sidebar: "Favourites sidebar" };
+
+/* ================= sheet text (EN / IT) ================= */
+const T = {
+  en: { kin: "Kin", ways: "Ways", origin: "Origin", hearts: "Hearts", stamina: "Stamina", armor: "Armor", hope: "HOPE", boon: "BOON", temp: "temp",
+    advReady: "Advancement ready", nextAdv: "next at", statuses: "Statuses", addStatus: "Add status", rounds: "rounds",
+    tabs: { combat: "Combat", inventory: "Inventory", spells: "Spells", feats: "Feats", notes: "Notes" },
+    equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", roll: "Roll", attack: "Attack", cast: "Cast", use: "Use",
+    slots: "Slots", zin: "Zin", gear: "Gear", consumables: "Consumables", ingredients: "Ingredients & Components", noSlots: "take no slots",
+    green: "green", blue: "blue", red: "red", ready: "Ready", expended: "Expended", uses: "uses", perRest: "per Rest",
+    biography: "Biography", notes: "Notes", favourites: "Favourites", dropHere: "Drag items here to pin them", dis: "Dis", adv: "Adv",
+    disSte: "Dis on STE", melee: "Melee", ranged: "Ranged", shield: "Shield", medium: "Medium armor", arcane: "Arcane", blessing: "Blessing",
+    way: "Way", kinF: "Kin", healthy: "Healthy", invigorating: "Invigorating", spicy: "Spicy", ingredient: "Ingredient", component: "Component",
+    versatile: "Versatile", defensive: "Defensive", near: "Near", far: "Far", close: "Close", collapse: "Collapse", expand: "Expand",
+    sample: "Sample Champion · made-up data", bio: "Grew up on a windy cape keeping the signal lamp lit. Left home to find out why the lamp went dark one night.",
+    notesTxt: "Owes Marlo 5 green Zin. Ask the ferryman about the island lights.", over: "over the limit", poison: "Poison", favor: "Favor",
+    kedi: "Kedi", blade: "Blade", shadow: "Shadow", originTxt: "Lighthouse keeper's child" },
+  it: { kin: "Kin", ways: "Vie", origin: "Origine", hearts: "Cuori", stamina: "Stamina", armor: "Armatura", hope: "SPERANZA", boon: "FAVORE", temp: "temp.",
+    advReady: "Avanzamento pronto", nextAdv: "prossimo a", statuses: "Status", addStatus: "Aggiungi status", rounds: "Round",
+    tabs: { combat: "Combattimento", inventory: "Inventario", spells: "Incantesimi", feats: "Tratti", notes: "Note" },
+    equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", roll: "Tira", attack: "Attacca", cast: "Lancia", use: "Usa",
+    slots: "Slot", zin: "Zin", gear: "Equipaggiamento", consumables: "Consumabili", ingredients: "Ingredienti & Componenti", noSlots: "non occupano slot",
+    green: "verdi", blue: "blu", red: "rossi", ready: "Pronto", expended: "Consumato", uses: "usi", perRest: "per Riposo",
+    biography: "Biografia", notes: "Note", favourites: "Preferiti", dropHere: "Trascina qui gli oggetti per fissarli", dis: "Svant.", adv: "Vant.",
+    disSte: "Svant. su FUR", melee: "Mischia", ranged: "A distanza", shield: "Scudo", medium: "Armatura media", arcane: "Magia arcana", blessing: "Benedizione",
+    way: "Via", kinF: "Kin", healthy: "Salutare", invigorating: "Energetico", spicy: "Piccante", ingredient: "Ingrediente", component: "Componente",
+    versatile: "Versatile", defensive: "Difensiva", near: "Vicino", far: "Lontano", close: "Mischia", collapse: "Comprimi", expand: "Espandi",
+    sample: "Campione di esempio · dati inventati", bio: "Cresciuta su un capo ventoso, teneva accesa la lanterna del faro. Ha lasciato casa per scoprire perché una notte la luce si è spenta.",
+    notesTxt: "Deve 5 Zin verdi a Marlo. Chiedere al traghettatore delle luci sull'isola.", over: "oltre il limite", poison: "Veleno", favor: "Favore",
+    kedi: "Kedi", blade: "Lama", shadow: "Ombre", originTxt: "Figlia del guardiano del faro" }
+};
+const ABIL = { en: ["STR","AGL","VIT","PER","WIL","KNO","CHA","STE"], it: ["FOR","AGL","VIT","PER","VOL","SAP","CAR","FUR"] };
+
+/* sample Champion (made-up) */
+const C = { name: "Wren Ashdown", abil: [6, 8, 7, 9, 6, 7, 5, 8], hearts: 14, heartsMax: 17, temp: 2, stam: 3, stamMax: 4, armor: 2, hope: 5, boon: 1 };
+const ITEMS = [
+  { id: "sword",  type: "weapon", icon: "fa-khanda", name: "Longsword", det: l => `${T[l].melee} · ${ABIL[l][0]} · 1D8 · ${T[l].versatile}`, act: "attack", fav: true, tab: "combat" },
+  { id: "shield", type: "weapon", icon: "fa-shield", name: "Round Shield", det: l => `${T[l].shield} · ${ABIL[l][0]} · 1D4 · ${T[l].defensive}`, act: "attack", fav: false, tab: "combat" },
+  { id: "bow",    type: "weapon", icon: "fa-bullseye", name: "Shortbow", det: l => `${T[l].ranged} · ${ABIL[l][3]} · 1D6 · ${T[l].far}`, act: "attack", fav: false, tab: "inv", slots: 2 },
+  { id: "spark",  type: "spell", icon: "fa-wand-sparkles", name: "Spark", det: l => `${T[l].arcane} · ${ABIL[l][5]} · ${T[l].near} · 1D6`, act: "cast", fav: true, state: "ready", tab: "spells" },
+  { id: "mend",   type: "spell", icon: "fa-hand-holding-heart", name: "Mend", det: l => `${T[l].blessing} · ${ABIL[l][4]} · ${T[l].close}`, act: "cast", fav: false, state: "expended", tab: "spells" },
+  { id: "step",   type: "feat", icon: "fa-person-running", name: "Quick Step", det: l => `${T[l].way} · 1/2 ${T[l].uses} ${T[l].perRest}`, act: "use", fav: true, tab: "feats" },
+  { id: "nose",   type: "feat", icon: "fa-paw", name: "Keen Nose", det: l => `${T[l].kinF}`, act: null, fav: false, tab: "feats" },
+  { id: "rope",   type: "gear", icon: "fa-link", name: "Rope", det: () => "1 slot", act: null, fav: false, tab: "inv" },
+  { id: "torch",  type: "gear", icon: "fa-fire", name: "Torch ×2", det: () => "1 slot", act: "use", fav: false, tab: "inv" },
+  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion ×3", det: () => "1 slot · 1D8", act: "use", fav: true, tab: "inv" },
+  { id: "rice",   type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball ×2", det: () => "1 slot · 1D6", act: "use", fav: false, tab: "inv" },
+  { id: "mush",   type: "ingredient", icon: "fa-seedling", name: "Red Mushroom ×5", det: l => `${T[l].ingredient} · D4 · ${T[l].healthy}`, act: null, fav: false, tab: "inv" },
+  { id: "fang",   type: "ingredient", icon: "fa-tooth", name: "Monster Fang ×2", det: l => `${T[l].component} · D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, fav: false, tab: "inv" }
+];
+let favOrder = ["sword", "spark", "potion", "step"];
+
+/* ================= state ================= */
+const clone = o => JSON.parse(JSON.stringify(o));
+const state = { theme: "light", lang: "en", mode: "view", tab: "combat", collapsed: false,
+  layout: clone(DEFAULT_LAYOUT), colors: clone(DEFAULT_COLORS), notes: [], editing: false };
+try { const p = JSON.parse(localStorage.getItem("tws-mock-prefs") || "{}"); Object.assign(state, { theme: p.theme || "light", lang: p.lang || "en" }); } catch (e) {}
+const prefs = () => { try { localStorage.setItem("tws-mock-prefs", JSON.stringify({ theme: state.theme, lang: state.lang })); } catch (e) {} };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = s => document.querySelector(s);
+
+/* ================= colour maths ================= */
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
+
+/* ================= render sheet ================= */
+function partAttr(id, label) { return `data-part="${id}" data-label="${esc(label)}"`; }
+function itemRow(it, l) {
+  const t = T[l];
+  const btn = it.act ? `<button type="button" class="rollbtn" ${partAttr("row-btn-" + it.id, it.name + " · button")}><i class="fa-solid fa-dice-d20"></i>${t[it.act]}</button>` : "";
+  const st = it.state === "expended" ? `<span class="tag warn">${t.expended}</span>` : it.state === "ready" ? `<span class="tag ok">${t.ready}</span>` : "";
+  return `<div class="item" draggable="true" data-item="${it.id}" ${partAttr("row-" + it.id, "Row · " + it.name)}>
+    <button type="button" class="star ${it.fav ? "on" : ""}" data-star="${it.id}" aria-label="Favourite"><i class="fa-${it.fav ? "solid" : "regular"} fa-star"></i></button>
+    <span class="iic"><i class="fa-solid ${it.icon}"></i></span>
+    <span class="iname">${esc(it.name)}</span><span class="idet">${esc(it.det(l))}</span>
+    <span style="display:flex;gap:6px;align-items:center">${st}${btn}</span></div>`;
+}
+function tabBody(l) {
+  const t = T[l], rows = f => ITEMS.filter(f).map(i => itemRow(i, l)).join("");
+  if (state.tab === "combat") return `
+    <section ${partAttr("sec-equipped", "Combat · Equipped")}><div class="sec-h"><h3>${t.equipped}</h3><span class="tag">2 / 3</span></div>
+      <div class="list">${rows(i => i.tab === "combat")}</div></section>
+    <section ${partAttr("sec-armor", "Combat · Armor worn")}><div class="sec-h"><h3>${t.wornArmor}</h3></div>
+      <div class="list"><div class="item"><span></span><span class="iic"><i class="fa-solid fa-shirt"></i></span><span class="iname">Chainmail</span>
+      <span class="idet">${t.medium} · <i class="fa-solid fa-shield-halved ic-armor"></i> 2</span><span class="tag warn">${t.disSte}</span></div></div></section>
+    <section ${partAttr("sec-init", "Combat · Initiative")}><div class="sec-h"><h3>${t.initiative}</h3></div>
+      <button type="button" class="rollbtn"><i class="fa-solid fa-dice-d20"></i>${t.roll} D12</button></section>`;
+  if (state.tab === "inventory") return `
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="meter" ${partAttr("slots-meter", "Inventory · Slots meter")}><span class="lbl">${t.slots}</span><span class="bar"><span style="width:50%"></span></span><b style="color:var(--t-ink)">6 / 12</b></div>
+      <div class="zin" ${partAttr("zin", "Inventory · Zin")}><span class="lbl">${t.zin}</span>
+        <span><i class="coin" style="background:#2e8b57"></i>12 ${t.green}</span><span><i class="coin" style="background:#2f6fd0"></i>3 ${t.blue}</span><span><i class="coin" style="background:#c0392b"></i>0 ${t.red}</span></div></div>
+    <section ${partAttr("sec-gear", "Inventory · Gear")}><div class="sec-h"><h3>${t.gear}</h3></div><div class="list">${rows(i => i.type === "gear" || i.id === "bow")}</div></section>
+    <section ${partAttr("sec-cons", "Inventory · Consumables")}><div class="sec-h"><h3>${t.consumables}</h3></div><div class="list">${rows(i => i.type === "consumable")}</div></section>
+    <section ${partAttr("sec-ingr", "Inventory · Ingredients & Components")}><div class="sec-h"><h3>${t.ingredients}</h3><span class="hint">${t.noSlots}</span></div><div class="list">${rows(i => i.type === "ingredient")}</div></section>`;
+  if (state.tab === "spells") return `<section ${partAttr("sec-spells", "Spells · list")}><div class="sec-h"><h3>${t.tabs.spells}</h3></div><div class="list">${rows(i => i.type === "spell")}</div></section>`;
+  if (state.tab === "feats") return `<section ${partAttr("sec-feats", "Feats · list")}><div class="sec-h"><h3>${t.tabs.feats}</h3></div><div class="list">${rows(i => i.type === "feat")}</div></section>`;
+  return `<section ${partAttr("sec-bio", "Notes · Biography")}><div class="sec-h"><h3>${t.biography}</h3></div><div class="textarea">${esc(t.bio)}</div></section>
+    <section ${partAttr("sec-notes", "Notes · Notes")}><div class="sec-h"><h3>${t.notes}</h3></div><div class="textarea">${esc(t.notesTxt)}</div></section>`;
+}
+function blockHTML(id, l) {
+  const t = T[l];
+  if (id === "header") return `<div class="box hdr">
+    <div class="portrait" ${partAttr("portrait", "Header · Portrait")}><i class="fa-solid fa-cat"></i></div>
+    <div class="hdr-main"><div class="cname" ${partAttr("name", "Header · Name")}>${esc(C.name)}</div>
+      <div class="facts">
+        <div class="fact" ${partAttr("kin", "Header · Kin")}><span class="lbl">${t.kin}</span><b>${t.kedi}</b></div>
+        <div class="fact" ${partAttr("ways", "Header · Ways")}><span class="lbl">${t.ways}</span><b>${t.blade} · ${t.shadow}</b></div>
+        <div class="fact" ${partAttr("origin", "Header · Origin")}><span class="lbl">${t.origin}</span><b>${esc(t.originTxt)}</b></div>
+      </div></div></div>`;
+  if (id === "resources") return `<div class="res">
+    <div class="box tile" ${partAttr("res-hearts", "Resources · Hearts")}><div class="top"><i class="fa-solid fa-heart ic-hearts"></i><span class="lbl">${t.hearts}</span><span class="temp">+${C.temp} ${t.temp}</span></div>
+      <div class="val">${C.hearts}<small> / ${C.heartsMax}</small></div><div class="bar"><span style="width:${100 * C.hearts / C.heartsMax}%"></span></div></div>
+    <div class="box tile" ${partAttr("res-stamina", "Resources · Stamina")}><div class="top"><i class="fa-solid fa-bolt ic-stamina"></i><span class="lbl">${t.stamina}</span></div>
+      <div class="val">${C.stam}<small> / ${C.stamMax}</small></div><div class="pips">${Array.from({ length: C.stamMax }, (_, i) => `<span class="${i < C.stam ? "on" : ""}"></span>`).join("")}</div></div>
+    <div class="box tile" ${partAttr("res-armor", "Resources · Armor")}><div class="top"><i class="fa-solid fa-shield-halved ic-armor"></i><span class="lbl">${t.armor}</span></div>
+      <div class="val">${C.armor}</div><span class="hint">Chainmail</span></div>
+    <div class="box tile" ${partAttr("res-hope", "Resources · HOPE")}><div class="top"><i class="fa-solid fa-sun ic-hope"></i><span class="lbl">${t.hope}</span></div>
+      <div class="val">${C.hope}</div><span class="hint go">${t.advReady}</span></div>
+    <div class="box tile" ${partAttr("res-boon", "Resources · BOON")}><div class="top"><i class="fa-solid fa-clover ic-boon"></i><span class="lbl">${t.boon}</span></div>
+      <div class="val">${C.boon}</div><span></span></div></div>`;
+  if (id === "abilities") return `<div class="abil">${C.abil.map((v, i) => {
+      const dis = i === 7 ? `<span class="dis" title="Chainmail">▼1</span>` : "";
+      return `<div class="box ab" ${partAttr("ab-" + i, "Abilities · " + ABIL.en[i])} title="${t.roll}"><span class="abbr">${ABIL[l][i]}</span><span class="n">${v}</span>
+        <span class="marks"><span class="adv" title="${t.favor}">▲1</span>${dis}</span></div>`; }).join("")}</div>`;
+  if (id === "statuses") return `<div class="sts" ${partAttr("statuses", "Statuses · chips")}><span class="lbl">${t.statuses}</span>
+    <span class="chip good"><i class="fa-solid fa-feather"></i>${t.favor}</span>
+    <span class="chip bad"><i class="fa-solid fa-skull-crossbones"></i>${t.poison} <small>· 2 ${t.rounds}</small></span>
+    <span class="chip add"><i class="fa-solid fa-plus"></i>${t.addStatus}</span></div>`;
+  if (id === "tabs") return `<div class="box tabs"><nav class="tabnav" role="tablist" ${partAttr("tabnav", "Tabs · tab bar")}>${Object.entries(t.tabs).map(([k, v]) =>
+      `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${v}</button>`).join("")}</nav>
+    <div class="tabbody">${tabBody(l)}</div></div>`;
+  if (id === "sidebar") {
+    const favs = favOrder.map(fid => ITEMS.find(i => i.id === fid)).filter(Boolean);
+    return `<div class="box side ${state.collapsed ? "collapsed" : ""}">
+      <div class="side-h" ${partAttr("side-head", "Sidebar · header")}><b><i class="fa-solid fa-star ic-hope"></i><span>${t.favourites}</span></b>
+        <button type="button" class="iconbtn" data-collapse aria-label="${state.collapsed ? t.expand : t.collapse}"><i class="fa-solid fa-angles-${state.collapsed ? "left" : "right"}"></i></button></div>
+      <div class="favs" id="favs">${favs.map(it => `<div class="fav" draggable="true" data-fav="${it.id}" ${partAttr("fav-" + it.id, "Sidebar · " + it.name)} title="${esc(it.name)}">
+          <span class="iic"><i class="fa-solid ${it.icon}"></i></span>
+          <div style="min-width:0"><div class="iname">${esc(it.name)}</div><div class="idet">${esc(it.det(l))}</div></div>
+          ${it.act ? `<button type="button" class="go" aria-label="${t[it.act]}"><i class="fa-solid fa-dice-d20"></i></button>` : "<span></span>"}</div>`).join("")}
+        <div class="drop" id="drop" ${partAttr("side-drop", "Sidebar · drop zone")}><i class="fa-solid fa-thumbtack"></i><br>${t.dropHere}</div></div></div>`;
+  }
+  return "";
+}
+function overlaps() {
+  const ids = Object.keys(state.layout), bad = new Set();
+  for (const a of ids) for (const b of ids) {
+    if (a >= b) continue;
+    const p = state.layout[a], q = state.layout[b];
+    if (p.c < q.c + q.w && q.c < p.c + p.w && p.r < q.r + q.h && q.r < p.r + p.h) { bad.add(a); bad.add(b); }
+  }
+  return bad;
+}
+function gridCols() {
+  const s = state.layout.sidebar;
+  return Array.from({ length: 12 }, (_, i) => state.collapsed && i + 1 >= s.c && i + 1 < s.c + s.w ? "12px" : "minmax(0,1fr)").join(" ");
+}
+function placeBlocks() {
+  const bad = overlaps();
+  for (const [id, p] of Object.entries(state.layout)) {
+    const el = document.querySelector(`.blk[data-blk="${id}"]`);
+    if (!el) continue;
+    el.style.gridColumn = `${p.c} / span ${p.w}`; el.style.gridRow = `${p.r} / span ${p.h}`;
+    el.classList.toggle("overlap", bad.has(id));
+  }
+  const g = $("#grid"); if (g) g.style.gridTemplateColumns = gridCols();
+}
+function renderSheet() {
+  const l = state.lang, c = state.colors[state.theme];
+  const vars = Object.entries(c).map(([k, v]) => `--t-${k}:${v}`).join(";");
+  $("#sheet").innerHTML = `<div class="win mode-${state.mode}" style="${vars}" id="win">
+    <div class="win-bar"><i class="fa-solid fa-user-shield"></i><span>${esc(C.name)}</span><span class="sp"></span>
+      <i class="fa-solid fa-gear" title="Sheet"></i><i class="fa-solid fa-circle-user" title="Token"></i><i class="fa-solid fa-xmark" title="Close"></i></div>
+    <div class="grid" id="grid">${Object.keys(state.layout).map(id => `<div class="blk" data-blk="${id}"><span class="blk-tag">${BLOCK_NAMES[id]}</span>${blockHTML(id, l)}<span class="rz" data-rz="${id}"></span></div>`).join("")}</div></div>`;
+  placeBlocks(); drawPins();
+}
+function drawPins() {
+  document.querySelectorAll("#sheet .pin").forEach(p => p.remove());
+  const count = {};
+  for (const n of state.notes) if (!n.done) count[n.part] = (count[n.part] || 0) + 1;
+  for (const [part, n] of Object.entries(count)) {
+    const el = document.querySelector(`#sheet [data-part="${CSS.escape(part)}"]`) || document.querySelector(`#sheet .blk[data-blk="${CSS.escape(part)}"]`);
+    if (el) { const s = document.createElement("span"); s.className = "pin"; s.textContent = n; el.appendChild(s); }
+  }
+  $("#noteCount").textContent = state.notes.filter(n => !n.done).length;
+}
+
+/* ================= panel ================= */
+function renderPanel() {
+  const p = $("#panel");
+  if (state.mode === "view") {
+    p.innerHTML = `<h2>How to use this mock-up</h2>
+      <ul><li><b>Use</b>: click the tabs, the ☆ stars and the sidebar arrow to try the sheet.</li>
+      <li><b>Move parts</b>: drag blocks to a new place, drag the corner to resize. Blocks snap to the grid.</li>
+      <li><b>Colours</b>: change any colour for the current theme and see the contrast score live.</li>
+      <li><b>Notes</b>: click any part of the sheet and write what you want changed.</li></ul>
+      <p>Everything you change is saved here and Claude reads it directly. Switch <b>Light / Dark</b> and <b>EN / IT</b> at the top.</p>
+      <p>In the sidebar you can drag favourites to reorder them, and drag rows from the tabs onto the sidebar to pin them.</p>`;
+  } else if (state.mode === "move") {
+    const bad = [...overlaps()].map(id => BLOCK_NAMES[id]);
+    p.innerHTML = `<h2>Move parts</h2><p>Drag a block to move it. Drag its bottom-right corner to resize it. The sheet grid is 12 columns wide.</p>
+      ${bad.length ? `<p class="fail">Overlapping: ${bad.map(esc).join(", ")}</p>` : `<p class="pass">No overlaps.</p>`}
+      <table class="ctab">${Object.entries(state.layout).map(([id, q]) => `<tr><td>${BLOCK_NAMES[id]}</td><td>col ${q.c}–${q.c + q.w - 1}</td><td>row ${q.r}–${q.r + q.h - 1}</td></tr>`).join("")}</table>
+      <div class="row-actions"><button type="button" class="pbtn danger" id="resetLayout">Reset layout</button></div>`;
+  } else if (state.mode === "colors") {
+    const c = state.colors[state.theme];
+    p.innerHTML = `<h2>Colours · ${state.theme === "light" ? "Light" : "Dark"} theme</h2>
+      <p>Changes apply to the ${state.theme} theme only. Switch theme at the top to edit the other one.</p>
+      ${TOKENS.map(([k, label]) => `<div class="tok"><input type="color" id="c-${k}" data-tok="${k}" value="${c[k]}" aria-label="${esc(label)}">
+        <span>${esc(label)}<small>${k}</small></span><input type="text" id="h-${k}" data-hex="${k}" value="${c[k]}" aria-label="${esc(label)} hex"></div>`).join("")}
+      <h2 style="margin-top:14px">Contrast (needs 4.5:1)</h2><table class="ctab" id="ctab"></table>
+      <div class="row-actions"><button type="button" class="pbtn danger" id="resetColors">Reset ${state.theme} colours</button></div>`;
+    renderContrast();
+  } else {
+    const list = [...state.notes].sort((a, b) => (a.done - b.done) || String(b.at).localeCompare(String(a.at)));
+    p.innerHTML = `<h2>Notes</h2><p>Click any part of the sheet to add a note to it. Numbers on the sheet show open notes.</p>
+      ${list.length ? list.map(n => `<div class="note ${n.done ? "done" : ""}"><div class="where">${esc(n.label || n.part)}</div><div class="txt">${esc(n.text)}</div>
+        <div class="meta"><span>${esc(n.theme)} · ${esc(String(n.lang).toUpperCase())}</span><span>${esc(new Date(n.at).toLocaleString())}</span></div>
+        <div class="row-actions"><button type="button" class="pbtn" data-done="${esc(n.id)}">${n.done ? "Reopen" : "Mark done"}</button>
+        <button type="button" class="pbtn danger" data-del="${esc(n.id)}">Delete</button></div></div>`).join("")
+        : `<p><i>No notes yet.</i> Try clicking the Hearts box.</p>`}`;
+  }
+}
+function renderContrast() {
+  const c = state.colors[state.theme], tb = $("#ctab"); if (!tb) return;
+  tb.innerHTML = PAIRS.map(([f, b]) => { const r = ratio(c[f], c[b]);
+    return `<tr><td><span class="sw" style="color:${c[f]};background:${c[b]}">Aa</span></td><td>${f} on ${b}</td><td>${r.toFixed(2)}:1</td><td class="${r >= 4.5 ? "pass" : "fail"}">${r >= 4.5 ? "OK" : "Too low"}</td></tr>`; }).join("");
+}
+function renderToolbar() {
+  for (const [seg, key] of [["#segTheme", "theme"], ["#segLang", "lang"], ["#segMode", "mode"]])
+    document.querySelectorAll(`${seg} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[key])));
+}
+function renderAll() { renderToolbar(); renderSheet(); renderPanel(); }
+
+/* ================= storage (db capability) ================= */
+let db = null;
+const setSave = (s, txt) => { $("#save").dataset.s = s; $("#saveTxt").textContent = txt; };
+let colorTimer = null;
+async function saveDoc(path, data) {
+  if (!db) { setSave("error", "Not saved: storage unavailable here"); return; }
+  try { setSave("wait", "Saving…"); await db.doc(path).set(data); setSave("saved", "All changes saved"); }
+  catch (e) { setSave("error", "Not saved: " + (e && e.code || "error")); }
+}
+const saveLayout = () => saveDoc("mockup/layout", { blocks: state.layout, collapsed: state.collapsed, favOrder });
+const saveColors = () => { clearTimeout(colorTimer); colorTimer = setTimeout(() => saveDoc("mockup/colors", clone(state.colors)), 500); };
+
+async function connect() {
+  const timer = setTimeout(() => { if (!db) setSave("error", "Storage not reachable yet: changes stay on this screen"); }, 10000);
+  try { db = window.claude && await window.claude.use("db"); } catch (e) { db = null; }
+  clearTimeout(timer);
+  if (!db) { setSave("error", "Storage unavailable here: changes are not saved"); return; }
+  setSave("saved", "Connected · changes are saved");
+  db.doc("mockup/layout").onSnapshot(s => {
+    if (!s.exists || state.editing) return;
+    const d = s.data();
+    if (d.blocks) state.layout = Object.assign(clone(DEFAULT_LAYOUT), clone(d.blocks));
+    if (typeof d.collapsed === "boolean") state.collapsed = d.collapsed;
+    if (Array.isArray(d.favOrder)) favOrder = d.favOrder.filter(id => ITEMS.some(i => i.id === id));
+    ITEMS.forEach(i => (i.fav = favOrder.includes(i.id)));
+    renderSheet(); if (state.mode === "move") renderPanel();
+  }, e => setSave("error", "Storage error: " + e.code));
+  db.doc("mockup/colors").onSnapshot(s => {
+    if (!s.exists || state.editing) return;
+    const d = s.data();
+    for (const th of ["light", "dark"]) if (d[th]) state.colors[th] = Object.assign(clone(DEFAULT_COLORS[th]), clone(d[th]));
+    renderSheet(); if (state.mode === "colors") renderPanel();
+  }, e => setSave("error", "Storage error: " + e.code));
+  db.collection("notes").onSnapshot(s => {
+    state.notes = s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    drawPins(); if (state.mode === "notes") renderPanel();
+  }, e => setSave("error", "Storage error: " + e.code));
+}
+
+/* ================= interactions ================= */
+document.querySelector(".toolbar").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  const key = { segTheme: "theme", segLang: "lang", segMode: "mode" }[b.parentElement.id];
+  state[key] = b.dataset.v; prefs(); hidePop(); renderAll();
+});
+
+/* sheet clicks: tabs, stars, collapse, notes */
+$("#sheet").addEventListener("click", e => {
+  if (state.mode === "move") return;
+  if (state.mode === "notes") {
+    const part = e.target.closest("[data-part]") || e.target.closest(".blk");
+    if (part) { e.preventDefault(); openPop(part); }
+    return;
+  }
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { state.tab = tab.dataset.tab; renderSheet(); return; }
+  const star = e.target.closest("[data-star]");
+  if (star) { toggleFav(star.dataset.star); return; }
+  if (e.target.closest("[data-collapse]")) { state.collapsed = !state.collapsed; renderSheet(); saveLayout(); }
+});
+function toggleFav(id) {
+  const it = ITEMS.find(i => i.id === id); it.fav = !it.fav;
+  favOrder = it.fav ? [...favOrder.filter(f => f !== id), id] : favOrder.filter(f => f !== id);
+  renderSheet(); saveLayout();
+}
+
+/* drag & drop: rows → sidebar (pin), sidebar → reorder or drag out (unpin) */
+let dragId = null, dragFrom = null;
+$("#sheet").addEventListener("dragstart", e => {
+  if (state.mode !== "view") { e.preventDefault(); return; }
+  const f = e.target.closest("[data-fav]"), r = e.target.closest("[data-item]");
+  if (f) { dragId = f.dataset.fav; dragFrom = "side"; f.classList.add("dragging"); }
+  else if (r) { dragId = r.dataset.item; dragFrom = "tab"; }
+  else return;
+  e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragId);
+});
+$("#sheet").addEventListener("dragover", e => { if (dragId) e.preventDefault(); });
+$("#sheet").addEventListener("drop", e => {
+  if (!dragId) return; e.preventDefault();
+  const inSide = e.target.closest("#favs"), over = e.target.closest("[data-fav]");
+  if (inSide) {
+    favOrder = favOrder.filter(f => f !== dragId);
+    const idx = over ? favOrder.indexOf(over.dataset.fav) : favOrder.length;
+    favOrder.splice(idx < 0 ? favOrder.length : idx, 0, dragId);
+  } else if (dragFrom === "side") favOrder = favOrder.filter(f => f !== dragId);
+  ITEMS.forEach(i => (i.fav = favOrder.includes(i.id)));
+  dragId = null; renderSheet(); saveLayout();
+});
+$("#sheet").addEventListener("dragend", () => { dragId = null; document.querySelectorAll(".dragging").forEach(x => x.classList.remove("dragging")); });
+
+/* move / resize blocks on the 12-column grid */
+let mv = null;
+$("#sheet").addEventListener("pointerdown", e => {
+  if (state.mode !== "move") return;
+  const blk = e.target.closest(".blk"); if (!blk) return;
+  const id = blk.dataset.blk, g = $("#grid").getBoundingClientRect(), cs = getComputedStyle($("#grid"));
+  const pad = parseFloat(cs.paddingLeft), gap = parseFloat(cs.columnGap);
+  mv = { id, resize: !!e.target.closest("[data-rz]"), x: e.clientX, y: e.clientY, start: clone(state.layout[id]),
+    colW: (g.width - 2 * pad + gap) / 12, rowH: 18 + parseFloat(cs.rowGap) };
+  state.editing = true; blk.setPointerCapture(e.pointerId); e.preventDefault();
+});
+$("#sheet").addEventListener("pointermove", e => {
+  if (!mv) return;
+  const dc = Math.round((e.clientX - mv.x) / mv.colW), dr = Math.round((e.clientY - mv.y) / mv.rowH), s = mv.start, p = state.layout[mv.id];
+  if (mv.resize) { p.w = Math.max(1, Math.min(13 - s.c, s.w + dc)); p.h = Math.max(1, Math.min(60, s.h + dr)); }
+  else { p.c = Math.max(1, Math.min(13 - s.w, s.c + dc)); p.r = Math.max(1, Math.min(60, s.r + dr)); }
+  placeBlocks();
+});
+const endMove = () => { if (!mv) return; mv = null; state.editing = false; renderPanel(); saveLayout(); };
+$("#sheet").addEventListener("pointerup", endMove);
+$("#sheet").addEventListener("pointercancel", endMove);
+
+/* panel actions */
+$("#panel").addEventListener("input", e => {
+  const k = e.target.dataset.tok || e.target.dataset.hex; if (!k) return;
+  const v = e.target.value.trim(); if (!isHex(v)) return;
+  state.colors[state.theme][k] = v.toLowerCase();
+  const other = e.target.dataset.tok ? $("#h-" + k) : $("#c-" + k); if (other) other.value = v.toLowerCase();
+  state.editing = true; renderSheet(); renderContrast(); saveColors();
+  clearTimeout(window._edT); window._edT = setTimeout(() => (state.editing = false), 900);
+});
+let armed = null;
+$("#panel").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.id === "resetLayout") {
+    if (armed !== "layout") { armed = "layout"; t.textContent = "Click again to reset"; return; }
+    armed = null; state.layout = clone(DEFAULT_LAYOUT); state.collapsed = false; renderAll(); saveLayout();
+  } else if (t.id === "resetColors") {
+    if (armed !== "colors") { armed = "colors"; t.textContent = "Click again to reset"; return; }
+    armed = null; state.colors[state.theme] = clone(DEFAULT_COLORS[state.theme]); renderAll(); saveDoc("mockup/colors", clone(state.colors));
+  } else if (t.dataset.done) {
+    const n = state.notes.find(x => x.id === t.dataset.done); if (!n) return;
+    if (db) { try { await db.doc("notes/" + n.id).update({ done: !n.done }); } catch (err) { setSave("error", "Not saved: " + err.code); } }
+    else { n.done = !n.done; renderPanel(); drawPins(); }
+  } else if (t.dataset.del) {
+    if (armed !== t.dataset.del) { armed = t.dataset.del; t.textContent = "Click again to delete"; return; }
+    armed = null;
+    if (db) { try { await db.doc("notes/" + t.dataset.del).delete(); } catch (err) { setSave("error", "Not deleted: " + err.code); } }
+    else { state.notes = state.notes.filter(x => x.id !== t.dataset.del); renderPanel(); drawPins(); }
+  }
+});
+
+/* note popover */
+let popTarget = null;
+function openPop(el) {
+  popTarget = { part: el.dataset.part || el.dataset.blk, label: el.dataset.label || BLOCK_NAMES[el.dataset.blk] || el.dataset.blk };
+  const pop = $("#pop"), r = el.getBoundingClientRect();
+  pop.innerHTML = `<div class="where">${esc(popTarget.label)}</div>
+    <label for="noteTxt" class="tlabel">Your note</label><textarea id="noteTxt" placeholder="What should change here?"></textarea>
+    <div class="row-actions"><button type="button" class="pbtn primary" id="noteSave">Add note</button><button type="button" class="pbtn" id="noteCancel">Cancel</button></div>`;
+  pop.hidden = false;
+  const left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - 316);
+  pop.style.left = Math.max(8, left) + "px"; pop.style.top = (window.scrollY + r.bottom + 6) + "px";
+  $("#noteTxt").focus();
+}
+function hidePop() { $("#pop").hidden = true; popTarget = null; }
+$("#pop").addEventListener("click", async e => {
+  if (e.target.id === "noteCancel") return hidePop();
+  if (e.target.id !== "noteSave") return;
+  const text = $("#noteTxt").value.trim(); if (!text || !popTarget) return;
+  const note = { part: popTarget.part, label: popTarget.label, text, theme: state.theme, lang: state.lang, tab: state.tab, at: new Date().toISOString(), done: false };
+  hidePop();
+  if (db) { try { setSave("wait", "Saving…"); await db.collection("notes").add(note); setSave("saved", "All changes saved"); } catch (err) { setSave("error", "Note not saved: " + err.code); } }
+  else { state.notes.push(Object.assign({ id: "local" + Date.now() }, note)); drawPins(); renderPanel(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
+
+renderAll();
+connect();
+</script>

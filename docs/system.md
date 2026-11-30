@@ -171,3 +171,10 @@ Own template `templates/chat/roll-card.hbs`, classes `tws-card …`, same inform
 | 7 | Look: new layout on the legacy palette (core.md §7), Foundry fonts, light/dark from Foundry's colour scheme. |
 | 8 | Mock-up = **private claude.ai Artifact** with edit mode: drag/resize blocks on a grid, colour pickers per token (light + dark) with live contrast, notes pinned to parts, light/dark + EN/IT switches. Edits saved in the artifact; Claude reads them directly. Sample data only, no book text. |
 | 9 | Order: skeleton → `tws-dev` loads clean → data models + unit tests → mock-up → **stop for approval** → sheet, rolls, cards, statuses. |
+
+### Phase 0.1 status (2026-11-30)
+- **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
+- **Verified in `tws-dev`:** loads with zero console errors/warnings in EN and IT (GM). Created a Champion + items, Monster, NPC, Party, `roll` message: derived values correct. Player login and sheets not tested yet (no sheets exist).
+- **Mock-up:** `mockups/champion-sheet.html`, published as private Artifact https://claude.ai/artifact/CYnja2dhvB9KycA7SHDKdY (db stores `mockup/layout`, `mockup/colors`, `notes/*`; Claude reads them with ArtifactData). **Waiting for approval.**
+- **Local dev notes:** Foundry local build is **14.371** (newer than Sqyre's 14.369/14.370; `verified` = 14.371). Claude starts it via `.claude/launch.json` (git-ignored); the preview may land on port 30001 if 30000 is busy. `tws-dev` users: Gamemaster, Player2 (no passwords, local only). A world made by hand (world.json only) has no users: always create worlds from the setup screen.
+- **Pitfall:** a stale `Config/options.json.lock` after stopping Foundry blocks a restart for ~10 s.
