@@ -89,6 +89,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .shell.st-wood { --on-surf: var(--t-onNight); }
 .shell.th-dark { --on-surf: var(--t-onNight); --surf-ts: 0 1px 0 rgb(255 255 255 / .45);
   --day: linear-gradient(180deg, #4a3a1c, #2e2412 55%, #1c150a); --day-ink: var(--t-goldHi); --day-ts: 0 1px 2px #000; }
+/* HUD dark = blue and gold: gold surfaces with navy text, navy "day" heads with gold text */
+.shell.st-hud.th-dark { --day: linear-gradient(180deg, #2c4c7e, #13254a 55%, #0c1a36); }
 .st-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
 .st-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
 
@@ -146,8 +148,10 @@ button, input, textarea { font: inherit; color: inherit; }
 /* --- header */
 /* portrait: the medallion is drawn larger than its block and slides under the parts around it; the picture disc stays clear */
 .blk[data-blk="portrait"] { z-index: 0; clip-path: inset(-4px -400px -400px 0); }
+/* wood has no gold rule at the block edge: let the medallion run to the brass page border instead */
+.st-wood .blk[data-blk="portrait"] { clip-path: inset(-14px -400px -400px -14px); }
 .medal { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
-.medal-art { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(1.75); transform-origin: 62% 36%; pointer-events: none; }
+.medal-art { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(1.925); transform-origin: 50% 50%; pointer-events: none; }
 .medal svg { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; overflow: visible; }
 .fact .lbl, .fact b, .cname, .fcap, .sts > .lbl { text-shadow: 0 0 2px var(--t-paper1), 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1), 0 0 10px var(--t-paper1); }
 .nameb { container-type: inline-size; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
@@ -440,7 +444,7 @@ const DEFAULT_COLORS = {
   hud: {
     light: Object.assign({}, GOLD, { goldLine: "#2a1606", nightHi: "#34588a", night: "#1a3360", nightLo: "#0c1a36", onNight: "#fff6e2",
       paper1: "#fbf6e8", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37" }, ACC_LIGHT),
-    dark: Object.assign({}, GOLD, { goldLine: "#050a16", nightHi: "#f2f6fd", night: "#d3dff2", nightLo: "#a9bddd", onNight: "#0c1a36",
+    dark: Object.assign({}, GOLD, { goldLine: "#050a16", nightHi: "#fbecc0", night: "#ecd08c", nightLo: "#cfa95a", onNight: "#0c1a36",
       paper1: "#1d2846", paper2: "#111a31", paperLine: "#3c4b70", ink: "#f3e6c4", inkSoft: "#cbb993" }, ACC_DARK)
   },
   wood: {
