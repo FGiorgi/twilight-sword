@@ -172,6 +172,19 @@ Own template `templates/chat/roll-card.hbs`, classes `tws-card …`, same inform
 | 8 | Mock-up = **private claude.ai Artifact** with edit mode: drag/resize blocks on a grid, colour pickers per token (light + dark) with live contrast, notes pinned to parts, light/dark + EN/IT switches. Edits saved in the artifact; Claude reads them directly. Sample data only, no book text. |
 | 9 | Order: skeleton → `tws-dev` loads clean → data models + unit tests → mock-up → **stop for approval** → sheet, rolls, cards, statuses. |
 
+### 11.1 Champion sheet build decisions (user, 2026-12-03)
+| # | Decision |
+|---|---|
+| 1 | Ship **both looks** (HUD, Wood & parchment): a per-player client setting, default HUD. |
+| 2 | **Fixed layout** exactly as the approved mock-up; no "move parts" mode in the real sheet. |
+| 3 | The sheet is **resizable** like normal Foundry sheets (resize behaviour: see open question below). |
+| 4 | Fixed palettes from the mock-up; no colour editor. |
+| 5 | Buttons for later phases (Short Rest, Rest, Craft, using gear/consumables) are shown greyed out with a "coming in a later version" tooltip. Dodge/Parry (AGL/STR checks) and spell cast checks work in 0.1; feats/gear post their description. |
+| 6 | Simple item sheet in 0.1 (name, picture, fields); the designed one in 0.2. |
+| 7 | **Click = roll straight away; Shift-click = roll dialog** (Adv/Dis, modifier, spend Stamina). |
+| 8 | Ribbons outside the window; if Foundry clips them, show the user the inside-the-edge fallback before shipping. |
+| 9 | Roll dialog and chat card get light + dark mock-ups approved before they are coded. |
+
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
 - **Verified in `tws-dev`:** loads with zero console errors/warnings in EN and IT (GM). Created a Champion + items, Monster, NPC, Party, `roll` message: derived values correct. Player login and sheets not tested yet (no sheets exist).
