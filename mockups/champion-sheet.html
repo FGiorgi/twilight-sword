@@ -83,6 +83,12 @@ button, input, textarea { font: inherit; color: inherit; }
   --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 55%, rgb(110 70 25 / .2));
 }
 .shell.th-dark { --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 50%, rgb(0 0 0 / .4)); }
+/* text on surfaces: light theme = light text on dark enamel/wood; dark theme = inverted */
+.shell { --on-surf: var(--t-goldHi); --surf-ts: 0 1px 2px #000;
+  --day: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); --day-ink: #2b2118; --day-ts: 0 1px 0 rgb(255 255 255 / .55); }
+.shell.st-wood { --on-surf: var(--t-onNight); }
+.shell.th-dark { --on-surf: var(--t-onNight); --surf-ts: 0 1px 0 rgb(255 255 255 / .45);
+  --day: linear-gradient(180deg, #4a3a1c, #2e2412 55%, #1c150a); --day-ink: var(--t-goldHi); --day-ts: 0 1px 2px #000; }
 .st-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
 .st-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
 
@@ -103,17 +109,17 @@ button, input, textarea { font: inherit; color: inherit; }
   box-shadow: 0 0 0 1px #1a0d04, inset 0 0 14px rgb(70 40 10 / .35); }
 .st-wood .page::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 3px; pointer-events: none; }
 
-.win-bar { position: relative; flex: 0 0 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--t-goldHi); font: 700 13px/1 var(--f-ui); }
+.win-bar { position: relative; flex: 0 0 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: var(--on-surf); font: 700 13px/1 var(--f-ui); }
 .st-hud .win-bar { border-radius: 9px 9px 0 0; background: var(--surf); border-bottom: 2px solid var(--t-gold); margin-bottom: 4px; }
 .st-hud .win-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 4px; background: var(--twilight); box-shadow: 0 1px 0 var(--t-goldLine); }
-.st-wood .win-bar { padding: 0 6px; color: var(--t-onNight); }
+.st-wood .win-bar { padding: 0 6px; color: var(--on-surf); }
 .win-bar .wt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
-  font: 700 17px/1 var(--f-title); letter-spacing: .08em; text-shadow: 0 1px 0 #000; }
+  font: 700 17px/1 var(--f-title); letter-spacing: .08em; text-shadow: var(--surf-ts); }
 .wt .fl { width: 70px; height: 12px; color: var(--t-gold); }
 .wt .fl.r { transform: scaleX(-1); }
-.st-wood .wt { color: var(--t-onNight); }
+.st-wood .wt { color: var(--on-surf); }
 .st-wood .wt .dm { color: #41f9f1; font-size: 9px; }
-.st-hud .wt .dm { color: var(--t-goldHi); font-size: 9px; }
+.st-hud .wt .dm { color: var(--on-surf); font-size: 9px; }
 .win-bar .sp { flex: 1; }
 .win-bar .ctl { display: flex; gap: 13px; font-size: 13px; opacity: .92; }
 /* filigree corners and studs (under the content) */
@@ -139,9 +145,9 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* --- header */
 /* portrait: the medallion is drawn larger than its block and slides under the parts around it; the picture disc stays clear */
-.blk[data-blk="portrait"] { z-index: 0; clip-path: inset(-4px -400px -400px -4px); }
+.blk[data-blk="portrait"] { z-index: 0; clip-path: inset(-4px -400px -400px 0); }
 .medal { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
-.medal-art { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(1.4); transform-origin: 38% 38%; pointer-events: none; }
+.medal-art { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(1.75); transform-origin: 62% 36%; pointer-events: none; }
 .medal svg { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; overflow: visible; }
 .fact .lbl, .fact b, .cname, .fcap, .sts > .lbl { text-shadow: 0 0 2px var(--t-paper1), 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1), 0 0 10px var(--t-paper1); }
 .nameb { container-type: inline-size; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
@@ -168,7 +174,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .plaque { position: relative; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 7px;
   border: 2px solid transparent; background: var(--surf) padding-box, var(--metal) border-box;
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .12);
-  color: var(--t-goldHi); font: 700 20px/1 var(--f-head); text-shadow: 0 1px 2px #000; }
+  color: var(--on-surf); font: 700 20px/1 var(--f-head); text-shadow: var(--surf-ts); }
 .plaque::before, .plaque::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; transform: rotate(45deg); background: var(--metal); box-shadow: 0 0 0 1px var(--t-goldLine); }
 .plaque::before { left: 4px; } .plaque::after { right: 4px; }
 .plaque svg, .plaque i { font-size: 14px; }
@@ -199,11 +205,11 @@ button, input, textarea { font: inherit; color: inherit; }
   clip-path: var(--cut); background: var(--metal); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
 .lhead::before { content: ""; position: absolute; inset: 2px 2px; clip-path: polygon(0 50%, 11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%); }
 .lhead.night::before { background: var(--surf); }
-.lhead.day::before { background: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); }
+.lhead.day::before { background: var(--day); }
 .lhead span { position: relative; display: flex; align-items: center; gap: 9px; }
 .lhead span::before, .lhead span::after { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--t-goldLine); background: linear-gradient(135deg, #fff1c2, #c08a2e); }
-.lhead.night { color: var(--t-goldHi); text-shadow: 0 1px 0 #000; }
-.lhead.day { color: #2b2118; text-shadow: 0 1px 0 rgb(255 255 255 / .55); }
+.lhead.night { color: var(--on-surf); text-shadow: var(--surf-ts); }
+.lhead.day { color: var(--day-ink); text-shadow: var(--day-ts); }
 .lhead.day span::before, .lhead.day span::after { background: radial-gradient(circle at 35% 30%, #9fd9ff, #1b5d9a 60%, #0a1f3c); }
 .st-wood .lhead.night span::before, .st-wood .lhead.night span::after { background: #41f9f1; border-color: #0a5f5a; }
 .lhead em { position: absolute; right: 18px; font: 700 12px/1 var(--f-head); font-style: normal; letter-spacing: 0; }
@@ -230,7 +236,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .tbtn.del:hover, .tbtn.del:focus-visible { color: var(--t-dis); }
 .fav.can-use { cursor: pointer; }
 .fav .upips { margin-right: 2px; }
-.ricon span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--t-goldHi); }
+.ricon span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--on-surf); }
 .rtext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.15 var(--f-head); color: var(--t-ink); }
 .rmeta { font: 700 11px/1.1 var(--f-title); letter-spacing: .04em; color: var(--t-tealInk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -266,10 +272,10 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* --- combat: action buttons + compact equipped cards */
 .abtn { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; border-radius: 8px; padding: 0 6px;
-  border: 2px solid transparent; background: var(--surf) padding-box, var(--metal) border-box; color: var(--t-goldHi);
+  border: 2px solid transparent; background: var(--surf) padding-box, var(--metal) border-box; color: var(--on-surf);
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 5px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .18);
-  font: 700 13.5px/1 var(--f-title); letter-spacing: .05em; text-shadow: 0 1px 1px #000; white-space: nowrap; overflow: hidden; }
-.abtn.gold { background: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245) padding-box, var(--metal) border-box; color: #2b2118; text-shadow: 0 1px 0 rgb(255 255 255 / .5); }
+  font: 700 13.5px/1 var(--f-title); letter-spacing: .05em; text-shadow: var(--surf-ts); white-space: nowrap; overflow: hidden; }
+.abtn.gold { background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); text-shadow: var(--day-ts); }
 .abtn:hover { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
 .abtn svg, .abtn i { font-size: 13px; }
 .eqc { height: 100%; border-radius: 9px; display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 6px; min-width: 0; }
@@ -294,9 +300,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .side { height: 100%; border-radius: 9px; padding: 2px; display: flex; flex-direction: column; background: var(--metal);
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 6px 14px rgb(0 0 0 / .35); }
 .side .shead { position: relative; height: 34px; border-radius: 7px 7px 0 0; display: grid; place-items: center; background: var(--surf); border-bottom: 2px solid var(--t-gold);
-  color: var(--t-goldHi); font: 700 13px/1 var(--f-title); letter-spacing: .12em; text-shadow: 0 1px 0 #000; }
-.st-wood .side .shead { color: var(--t-onNight); }
-.side .shead button { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--t-gold); background: transparent; color: var(--t-goldHi); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
+  color: var(--on-surf); font: 700 13px/1 var(--f-title); letter-spacing: .12em; text-shadow: var(--surf-ts); }
+.st-wood .side .shead { color: var(--on-surf); }
+.side .shead button { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--t-gold); background: transparent; color: var(--on-surf); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
 .favs { flex: 1; overflow: auto; border-radius: 0 0 7px 7px; background: var(--tex), var(--paper); display: flex; flex-direction: column; }
 .favs .flsvg { width: 70%; height: 12px; margin: 6px auto 2px; }
 .fav { display: flex; align-items: center; gap: 7px; padding: 6px 6px 6px 7px; border-bottom: 1px solid var(--t-paperLine); cursor: grab; }
@@ -305,7 +311,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .fav .rname { font-size: 14px; }
 .fav .rmeta { font-size: 10.5px; }
 .drop { margin: 8px; border: 1.5px dashed var(--t-paperLine); border-radius: 7px; padding: 12px 6px; text-align: center; font: italic 400 13px/1.3 var(--f-head); color: var(--t-inkSoft); }
-.side.collapsed .shead span, .side.collapsed .fav .rtext, .side.collapsed .fav .gem-btn, .side.collapsed .drop, .side.collapsed .flsvg { display: none; }
+.side.collapsed .shead span, .side.collapsed .fav .rtext, .side.collapsed .fav .upips, .side.collapsed .fav .gem-btn, .side.collapsed .drop, .side.collapsed .flsvg { display: none; }
 .side.collapsed .shead button { right: auto; left: 50%; transform: translateX(-50%); }
 .side.collapsed .fav { justify-content: center; padding: 7px 0; }
 
@@ -317,7 +323,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .rib > * { position: relative; }
 .rib:hover { transform: translateX(4px); }
 .rib[aria-selected="true"] { transform: translateX(12px); }
-.st-hud .rib { background: var(--metal); color: var(--t-goldHi); }
+.st-hud .rib { background: var(--metal); color: var(--on-surf); }
 .st-hud .rib::before { content: ""; position: absolute; inset: 2px 2px 2px 0; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); background: var(--surf); }
 .st-hud .rib::after { content: ""; position: absolute; left: 6px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; transform: rotate(45deg); background: var(--metal); }
 .st-hud .rib[aria-selected="true"]::before { background: linear-gradient(180deg, #14a59c, #0a5f5a); }
@@ -337,7 +343,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .tip .td { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--t-paperLine); font: 400 14px/1.4 var(--f-head); color: var(--t-ink); }
 .tip.small { padding: 8px 10px 6px; } .tip.small .tt { font-size: 14px; white-space: nowrap; }
 .toast { position: absolute; z-index: 61; left: 300px; top: 50px; padding: 8px 14px; border-radius: 8px; border: 2px solid transparent; pointer-events: none;
-  background: var(--surf) padding-box, var(--metal) border-box; color: var(--t-goldHi); font: 700 14px/1.2 var(--f-head); text-shadow: 0 1px 0 #000; box-shadow: 0 8px 20px rgb(0 0 0 / .4); }
+  background: var(--surf) padding-box, var(--metal) border-box; color: var(--on-surf); font: 700 14px/1.2 var(--f-head); text-shadow: var(--surf-ts); box-shadow: 0 8px 20px rgb(0 0 0 / .4); }
 
 /* --- edit modes */
 .mode-move .blk { outline: 2px dashed var(--t-teal); outline-offset: 2px; cursor: move; }
@@ -403,9 +409,9 @@ const BLOCKS = Object.assign({
   statuses: { n: "Statuses", at: [1, 25, 18, 3] }, content: { n: "Section frame", at: [1, 29, 18, 28] }, sidebar: { n: "Favourites", at: [19, 1, 6, 56] },
   /* combat */
   "cb-init": { n: "Initiative button", tab: "combat", at: [2, 32, 4, 3] }, "cb-unarmed": { n: "Unarmed button", tab: "combat", at: [6, 32, 4, 3] },
-  "cb-srest": { n: "Short Rest button", tab: "combat", at: [10, 32, 4, 3] }, "cb-rest": { n: "Rest button", tab: "combat", at: [14, 32, 4, 3] },
-  "cb-dodge": { n: "Dodge button", tab: "combat", at: [2, 35, 4, 3] }, "cb-parry": { n: "Parry button", tab: "combat", at: [6, 35, 4, 3] },
-  "cb-craft": { n: "Craft button", tab: "combat", at: [10, 35, 4, 3] },
+  "cb-dodge": { n: "Dodge button", tab: "combat", at: [10, 32, 4, 3] }, "cb-parry": { n: "Parry button", tab: "combat", at: [14, 32, 4, 3] },
+  "cb-srest": { n: "Short Rest button", tab: "combat", at: [4, 35, 4, 3] }, "cb-rest": { n: "Rest button", tab: "combat", at: [8, 35, 4, 3] },
+  "cb-craft": { n: "Craft button", tab: "combat", at: [12, 35, 4, 3] },
   "cb-eqhead": { n: "Equipped heading", tab: "combat", at: [2, 39, 16, 2] },
   "cb-eq1": { n: "Equipped 1", tab: "combat", at: [2, 42, 5, 7] }, "cb-eq2": { n: "Equipped 2", tab: "combat", at: [7, 42, 5, 7] }, "cb-eq3": { n: "Equipped 3", tab: "combat", at: [12, 42, 6, 7] },
   "cb-armor": { n: "Armor worn", tab: "combat", at: [2, 50, 16, 6] },
@@ -434,13 +440,13 @@ const DEFAULT_COLORS = {
   hud: {
     light: Object.assign({}, GOLD, { goldLine: "#2a1606", nightHi: "#34588a", night: "#1a3360", nightLo: "#0c1a36", onNight: "#fff6e2",
       paper1: "#fbf6e8", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37" }, ACC_LIGHT),
-    dark: Object.assign({}, GOLD, { goldLine: "#050a16", nightHi: "#2c4c7e", night: "#13254a", nightLo: "#070e1e", onNight: "#fff6e2",
+    dark: Object.assign({}, GOLD, { goldLine: "#050a16", nightHi: "#f2f6fd", night: "#d3dff2", nightLo: "#a9bddd", onNight: "#0c1a36",
       paper1: "#1d2846", paper2: "#111a31", paperLine: "#3c4b70", ink: "#f3e6c4", inkSoft: "#cbb993" }, ACC_DARK)
   },
   wood: {
     light: Object.assign({}, GOLD, { goldLine: "#2a1606", nightHi: "#9a6a40", night: "#7a4e2d", nightLo: "#3e2614", onNight: "#fff6e2",
       paper1: "#fbf4e2", paper2: "#efe3c6", paperLine: "#cdb48a", ink: "#2b2118", inkSoft: "#5e4b37" }, ACC_LIGHT),
-    dark: Object.assign({}, GOLD, { goldLine: "#120a04", nightHi: "#7a5232", night: "#5a3820", nightLo: "#2a190c", onNight: "#fff6e2",
+    dark: Object.assign({}, GOLD, { goldLine: "#120a04", nightHi: "#f3e2c2", night: "#e2c89c", nightLo: "#c09a66", onNight: "#2b1a0c",
       paper1: "#33261b", paper2: "#241a12", paperLine: "#5e4630", ink: "#f3e6c4", inkSoft: "#d1bd98" }, ACC_DARK)
   }
 };
@@ -858,7 +864,7 @@ function renderPanel() {
 }
 function renderContrast() {
   const c = state.colors[state.style][state.theme], tb = $("#ctab"); if (!tb) return;
-  tb.innerHTML = PAIRS.map(([f, b]) => { const r = ratio(c[f], c[b]);
+  tb.innerHTML = PAIRS.filter(([f]) => f !== "goldHi" || (state.style === "hud" && state.theme === "light")).map(([f, b]) => { const r = ratio(c[f], c[b]);
     return `<tr><td><span class="sw" style="color:${c[f]};background:${c[b]}">Aa</span></td><td>${f} on ${b}</td><td>${r.toFixed(2)}:1</td><td class="${r >= 4.5 ? "pass" : "fail"}">${r >= 4.5 ? "OK" : "Too low"}</td></tr>`; }).join("");
 }
 function renderToolbar() {
@@ -876,7 +882,7 @@ async function saveDoc(path, data) {
   catch (e) { setSave("error", "Not saved: " + (e && e.code || "error")); }
 }
 const saveLayout = () => saveDoc("mockup/layout", { version: LAYOUT_VERSION, blocks: state.layout, collapsed: state.collapsed, favOrder });
-const colorDoc = () => Object.assign({ version: 3 }, clone(state.colors));
+const colorDoc = () => Object.assign({ version: 4 }, clone(state.colors));
 const saveColors = () => { clearTimeout(colorTimer); colorTimer = setTimeout(() => saveDoc("mockup/colors", colorDoc()), 500); };
 async function connect() {
   const timer = setTimeout(() => { if (!db) setSave("error", "Storage not reachable yet: changes stay on this screen"); }, 10000);
@@ -896,7 +902,7 @@ async function connect() {
   db.doc("mockup/colors").onSnapshot(s => {
     if (!s.exists || state.editing) return;
     const d = s.data();
-    if (d.version === 3) { for (const st of ["hud", "wood"]) for (const th of ["light", "dark"]) if (d[st] && d[st][th]) state.colors[st][th] = Object.assign(clone(DEFAULT_COLORS[st][th]), clone(d[st][th])); }
+    if (d.version === 3 || d.version === 4) { for (const st of ["hud", "wood"]) for (const th of (d.version === 4 ? ["light", "dark"] : ["light"])) if (d[st] && d[st][th]) state.colors[st][th] = Object.assign(clone(DEFAULT_COLORS[st][th]), clone(d[st][th])); }
     else return;
     renderSheet(); if (state.mode === "colors") renderPanel();
   }, e => setSave("error", "Storage error: " + e.code));
