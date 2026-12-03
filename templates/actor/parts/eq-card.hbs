@@ -1,0 +1,9 @@
+{{#if item}}
+<div class="tws-eqc tws-gold-frame draggable {{cls}}" data-item-id="{{item.id}}" data-eq-slot data-tooltip-html="{{item.tip}}" data-tooltip-class="tws-tooltip" data-tooltip-direction="UP">
+  <button type="button" class="tws-ring tws-use" data-action="useItem" aria-label="{{item.actLabel}}" data-tooltip="{{item.actLabel}}">{{{ring}}}{{#if item.img}}<img src="{{item.img}}" alt="">{{else}}<i class="fa-solid {{item.icon}}" inert></i>{{/if}}</button>
+  <span class="tws-rtext"><span class="tws-rname">{{item.name}}</span><span class="tws-rmeta">{{item.meta}}</span>
+    <span class="tws-eq-btns"><span class="tws-hint">{{item.traits}}</span>{{#if item.dura}}<button type="button" class="tws-dura {{#if item.dura.broken}}tws-broken{{/if}}" data-action="durability" data-tooltip="TWS.Sheet.testDura" aria-label="{{localize 'TWS.Sheet.testDura'}}"><i class="fa-solid fa-hammer" inert></i>{{#if item.dura.broken}}{{localize "TWS.Sheet.broken"}}{{else}}{{item.dura.value}}{{/if}}</button>{{/if}}</span></span>
+</div>
+{{else}}
+<div class="tws-eqc tws-empty {{cls}}" data-eq-slot><i class="fa-solid fa-plus" inert></i><span class="tws-hint">{{localize "TWS.Sheet.emptySlot"}}<br>{{localize "TWS.Sheet.dragWeapon"}}</span></div>
+{{/if}}

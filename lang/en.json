@@ -216,6 +216,10 @@
         "hint": "How Twilight Sword sheets look for you. Light or dark follows Foundry's colour scheme.",
         "hud": "HUD (night enamel and gold)",
         "wood": "Wood & parchment"
+      },
+      "durability": {
+        "name": "Weapon durability (optional rule)",
+        "hint": "Weapons show their durability and a D12 test button."
       }
     },
     "Roll": {
@@ -282,7 +286,96 @@
       "editOn": "Edit sheet",
       "editOff": "Done editing",
       "changePortrait": "Change portrait",
-      "rollsSoon": "Rolls arrive in the next build step."
+      "rollsSoon": "Rolls arrive in the next build step.",
+      "act": {
+        "attack": "Attack",
+        "cast": "Cast",
+        "use": "Use"
+      },
+      "favourite": "Favourite",
+      "perX": "per {x}",
+      "slotOne": "{n} slot",
+      "slotMany": "{n} slots",
+      "ready": "Ready",
+      "expended": "Expended",
+      "active": "Active",
+      "passive": "Passive",
+      "disSte": "Dis STE",
+      "disSteAgl": "Dis STE, AGL",
+      "unequipTip": "Equipped: click to unequip",
+      "unwearTip": "Worn: click to take off",
+      "testDura": "Test durability (D12)",
+      "broken": "Broken",
+      "edit": "Edit",
+      "delete": "Delete",
+      "details": "Show description",
+      "weapArmor": "Weapons & Armor",
+      "gear": "Gear",
+      "consumables": "Consumables",
+      "ingredients": "Ingredients & Components",
+      "noSlots": "These take no slots.",
+      "none": "Nothing here yet.",
+      "dragArmor": "Drag an armor here to wear it",
+      "onlyArmor": "Only armor can be worn here.",
+      "onlyWeapons": "Only weapons and gear can be equipped.",
+      "slotsFull": "All three equipped slots are taken.",
+      "itemSheet": "Twilight Sword item",
+      "changePicture": "Change picture"
+    },
+    "Field": {
+      "description": "Description",
+      "category": "Category",
+      "range": "Range",
+      "damage": "Damage",
+      "ability": "Ability",
+      "abilityDefault": "Default (from category)",
+      "traits": "Traits",
+      "element": "Element",
+      "damageBonus": "Damage bonus",
+      "durability": {
+        "value": "Durability",
+        "max": "Durability (max)",
+        "enabled": "Track durability"
+      },
+      "ammo": {
+        "uses": "Uses ammunition",
+        "itemId": "Ammunition item id"
+      },
+      "slots": "Slots",
+      "zin": "Price (Zin)",
+      "equipped": "Equipped",
+      "duration": "Duration",
+      "expended": "Expended",
+      "effect": "Effect",
+      "failure": "On failure",
+      "critFailure": "On critical failure",
+      "source": "Source",
+      "activation": "Activation",
+      "uses": {
+        "value": "Uses left",
+        "max": "Uses",
+        "per": "Recharges per"
+      },
+      "bonuses": {
+        "hearts": "Bonus Hearts",
+        "stamina": "Bonus Stamina",
+        "slots": "Bonus slots"
+      },
+      "quantity": "Quantity",
+      "stack": "Per slot",
+      "dice": "Dice",
+      "apply": "Applies to",
+      "value": "Armor value",
+      "worn": "Worn",
+      "endure": {
+        "hot": "Endure heat",
+        "cold": "Endure cold"
+      },
+      "resist": "Resists",
+      "weak": "Weak to",
+      "group": "Group",
+      "die": "Die",
+      "properties": "Properties"
     }
   }
 }

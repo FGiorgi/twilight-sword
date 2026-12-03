@@ -6,7 +6,8 @@
  * ribbons go one layer below it (see styles/tws.css).
  */
 import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS } from "../config.mjs";
-import { medalSVG, cornerSVG, FLOURISH, SMALLFL } from "./art.mjs";
+import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
+import { itemView, durabilityOn, bySort } from "./item-view.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -26,6 +27,14 @@ const GOOD_STATUSES = new Set(["favor", "invisible", "aim"]);
 
 let MEDAL = null;
 const CORNERS = {};
+const RINGS = {};
+
+/** Handlebars partials used by the sheet (registered once at init). */
+export const SHEET_PARTIALS = {
+  "tws-item-row": `systems/${SYSTEM_ID}/templates/actor/parts/item-row.hbs`,
+  "tws-item-icon": `systems/${SYSTEM_ID}/templates/actor/parts/item-icon.hbs`,
+  "tws-eq-card": `systems/${SYSTEM_ID}/templates/actor/parts/eq-card.hbs`
+};
 
 export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -41,7 +50,14 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       addStatus: ChampionSheet.#onAddStatus,
       removeStatus: ChampionSheet.#onRemoveStatus,
       combat: ChampionSheet.#onCombatButton,
-      collapseFavourites: ChampionSheet.#onCollapseFavourites
+      collapseFavourites: ChampionSheet.#onCollapseFavourites,
+      favourite: ChampionSheet.#onFavourite,
+      useItem: ChampionSheet.#onUseItem,
+      unequip: ChampionSheet.#onUnequip,
+      durability: ChampionSheet.#onDurability,
+      editItem: ChampionSheet.#onEditItem,
+      deleteItem: ChampionSheet.#onDeleteItem,
+      expand: ChampionSheet.#onExpand
     }
   };
 
@@ -54,6 +70,12 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Edit mode: fields become inputs; clicks no longer roll. */
   editing = false;
+
+  /** Item ids whose description row is expanded. */
+  open = new Set();
+
+  /** True while a Favourites entry is being dragged (dropping it elsewhere on the sheet unpins it). */
+  #dragFromFav = false;
 
   /** Window title: just the Champion name (the mock-up has no type prefix). */
   get title() {
@@ -136,6 +158,30 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const stamina = Array.from({ length: sys.stamina.max }, (_, i) => ({ on: i < sys.stamina.value }));
     const tab = this.section;
 
+    // items
+    const dura = durabilityOn();
+    const views = new Map();
+    for (const item of [...actor.items].sort(bySort)) views.set(item.id, await itemView(item, { open: this.open, dura, enrich }));
+    const of = (...types) => [...views.values()].filter(v => types.includes(v.type));
+    const lists = {
+      worn: of("armor").filter(v => v.worn),
+      spells: of("spell"), feats: of("feat")
+    };
+    const eq = [...actor.items].filter(i => (i.type === "weapon" || i.type === "gear") && i.system.equipped).sort(bySort).slice(0, 3);
+    const eqSlots = [0, 1, 2].map(n => {
+      const item = eq[n] ? views.get(eq[n].id) : null;
+      const kind = item?.ring ?? "day";
+      return { item, cls: `tws-p-eq${n + 1}`, ring: item ? (RINGS[kind] ??= ringSVG(kind)) : "" };
+    });
+    const invGroups = [
+      { title: i18n.localize("TWS.Sheet.weapArmor"), kind: "tws-night", items: of("weapon", "armor") },
+      { title: i18n.localize("TWS.Sheet.gear"), kind: "tws-day", items: of("gear") },
+      { title: i18n.localize("TWS.Sheet.consumables"), kind: "tws-day", items: of("consumable") },
+      { title: i18n.localize("TWS.Sheet.ingredients"), kind: "tws-night", items: of("ingredient"), note: i18n.localize("TWS.Sheet.noSlots") }
+    ];
+    const favourites = [...actor.items].filter(i => i.system.favorite)
+      .sort((a, b) => (a.system.favoriteSort - b.system.favoriteSort) || bySort(a, b)).map(i => views.get(i.id));
+
     Object.assign(context, {
       look, editing: this.editing && this.isEditable, owner: this.isEditable,
       medal: MEDAL, corner: CORNERS[look], flourish: FLOURISH,
@@ -147,6 +193,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       wayOptions: Object.fromEntries(Object.entries(WAYS).map(([k, v]) => [k, i18n.localize(v)])),
       advReady: (sys.advancement?.pending ?? 0) > 0,
       section: tab, sectionTitle: i18n.localize(`TWS.Sheet.section.${tab}`),
+      lists, eqSlots, invGroups, favourites, invContext: tab === "inventory",
       slotsPct, bioHTML: await enrich(sys.biography), notesHTML: await enrich(sys.notes),
       collapsed: !!actor.getFlag(SYSTEM_ID, "favouritesCollapsed")
     });
@@ -277,6 +324,111 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (kind === "dodge" && typeof actor.rollCheck === "function") return actor.rollCheck("agl", { dialog: event.shiftKey, reason: "dodge" });
     if (kind === "parry" && typeof actor.rollCheck === "function") return actor.rollCheck("str", { dialog: event.shiftKey, reason: "parry" });
     ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+  }
+
+  /* ---------------------------------------- item actions */
+
+  /** The item of the row/card/favourite the event came from. */
+  #itemFrom(target) {
+    const id = target.closest("[data-item-id]")?.dataset.itemId;
+    return id ? this.actor.items.get(id) : null;
+  }
+
+  static async #onFavourite(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    const on = !item.system.favorite;
+    const last = Math.max(0, ...this.actor.items.filter(i => i.system.favorite).map(i => i.system.favoriteSort));
+    await item.update({ "system.favorite": on, ...(on ? { "system.favoriteSort": last + 1 } : {}) });
+  }
+
+  /** Clicking an item's icon uses it. Attacks and casts arrive with the roll engine (phase 0.1, next step). */
+  static async #onUseItem(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item) return;
+    if (typeof item.use === "function") return item.use({ dialog: event.shiftKey });
+    ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+  }
+
+  static async #onUnequip(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    await item.update(item.type === "armor" ? { "system.worn": false } : { "system.equipped": false });
+  }
+
+  /** Durability test (optional rule): arrives with the roll engine and its chat card. */
+  static #onDurability() {
+    ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+  }
+
+  static #onEditItem(event, target) {
+    this.#itemFrom(target)?.sheet.render({ force: true });
+  }
+
+  static async #onDeleteItem(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    await item.deleteDialog();
+  }
+
+  static #onExpand(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item) return;
+    if (this.open.has(item.id)) this.open.delete(item.id); else this.open.add(item.id);
+    this.render();
+  }
+
+  /* ---------------------------------------- drag & drop */
+
+  async _onDragStart(event) {
+    this.#dragFromFav = !!event.currentTarget.closest?.("[data-fav]");
+    return super._onDragStart(event);
+  }
+
+  /**
+   * Drops of this Champion's own items:
+   * Favourites column → pin (and reorder); equipped slot → equip; Armor worn → wear;
+   * a Favourite dropped anywhere else on the sheet → unpin. Items from elsewhere are created as usual.
+   */
+  async _onDropItem(event, item) {
+    if (!this.actor.isOwner || !this.isEditable) return null;
+    const own = item.parent?.uuid === this.actor.uuid;
+    const zone = event.target.closest?.("[data-drop-zone], [data-eq-slot]");
+    const fromFav = this.#dragFromFav;
+    this.#dragFromFav = false;
+    if (!own) {
+      const created = await super._onDropItem(event, item);
+      if (created && zone) await this.#applyZone(zone, created, event);
+      return created;
+    }
+    if (zone) return this.#applyZone(zone, item, event);
+    if (fromFav) return item.update({ "system.favorite": false });
+    return super._onDropItem(event, item);
+  }
+
+  async #applyZone(zone, item, event) {
+    if (zone.dataset.dropZone === "favs") {
+      const favs = this.actor.items.filter(i => i.system.favorite && i.id !== item.id)
+        .sort((a, b) => (a.system.favoriteSort - b.system.favoriteSort) || bySort(a, b));
+      const overId = event.target.closest?.("[data-fav]")?.dataset.itemId;
+      const at = overId ? favs.findIndex(i => i.id === overId) : favs.length;
+      favs.splice(at < 0 ? favs.length : at, 0, item);
+      const updates = favs.map((i, n) => ({ _id: i.id, "system.favorite": true, "system.favoriteSort": n + 1 }));
+      return this.actor.updateEmbeddedDocuments("Item", updates);
+    }
+    if (zone.dataset.dropZone === "armor") {
+      if (item.type !== "armor") return ui.notifications.warn("TWS.Sheet.onlyArmor", { localize: true });
+      const others = this.actor.items.filter(i => i.type === "armor" && i.system.worn && i.id !== item.id).map(i => ({ _id: i.id, "system.worn": false }));
+      return this.actor.updateEmbeddedDocuments("Item", [...others, { _id: item.id, "system.worn": true }]);
+    }
+    if ("eqSlot" in zone.dataset) {
+      if (!["weapon", "gear"].includes(item.type)) return ui.notifications.warn("TWS.Sheet.onlyWeapons", { localize: true });
+      if (item.system.equipped) return null;
+      const count = this.actor.items.filter(i => ["weapon", "gear"].includes(i.type) && i.system.equipped).length;
+      if (count >= 3) return ui.notifications.warn("TWS.Sheet.slotsFull", { localize: true });
+      return item.update({ "system.equipped": true });
+    }
+    return null;
   }
 
   static async #onCollapseFavourites() {

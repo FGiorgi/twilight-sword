@@ -10,7 +10,8 @@ import { RollMessageData } from "./data/chat-roll.mjs";
 import { TwsActor } from "./documents/actor.mjs";
 import { TwsItem } from "./documents/item.mjs";
 import * as derive from "./data/derive.mjs";
-import { ChampionSheet } from "./sheets/champion-sheet.mjs";
+import { ChampionSheet, SHEET_PARTIALS } from "./sheets/champion-sheet.mjs";
+import { TwsItemSheet } from "./sheets/item-sheet.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -59,8 +60,20 @@ Hooks.once("init", () => {
     onChange: () => ChampionSheet.refreshAll()
   });
 
+  // Optional rule (core p. 72–73): weapon durability, tested with a D12.
+  game.settings.register(SYSTEM_ID, "durability", {
+    name: "TWS.Settings.durability.name", hint: "TWS.Settings.durability.hint",
+    scope: "world", config: true, type: Boolean, default: false,
+    onChange: () => ChampionSheet.refreshAll()
+  });
+
+  foundry.applications.handlebars.loadTemplates(SHEET_PARTIALS);
+
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, ChampionSheet, {
     types: ["champion"], makeDefault: true, label: "TWS.Sheet.championSheet"
+  });
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Item, SYSTEM_ID, TwsItemSheet, {
+    makeDefault: true, label: "TWS.Sheet.itemSheet"
   });
 
   game.system.api = globalThis.tws = { config: TWS, derive };

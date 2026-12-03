@@ -216,6 +216,10 @@
         "hint": "Come vedi le schede di Twilight Sword. Chiaro o scuro segue lo schema colori di Foundry.",
         "hud": "HUD (smalto notturno e oro)",
         "wood": "Legno e pergamena"
+      },
+      "durability": {
+        "name": "Durabilità delle armi (regola opzionale)",
+        "hint": "Le armi mostrano la durabilità e un pulsante per la prova con il D12."
       }
     },
     "Roll": {
@@ -282,7 +286,96 @@
       "editOn": "Modifica la scheda",
       "editOff": "Fine modifica",
       "changePortrait": "Cambia ritratto",
-      "rollsSoon": "I tiri arrivano nel prossimo passo."
+      "rollsSoon": "I tiri arrivano nel prossimo passo.",
+      "act": {
+        "attack": "Attacca",
+        "cast": "Lancia",
+        "use": "Usa"
+      },
+      "favourite": "Preferito",
+      "perX": "per {x}",
+      "slotOne": "{n} slot",
+      "slotMany": "{n} slot",
+      "ready": "Pronto",
+      "expended": "Consumato",
+      "active": "Attivo",
+      "passive": "Passivo",
+      "disSte": "Svant. FUR",
+      "disSteAgl": "Svant. FUR, AGL",
+      "unequipTip": "Equipaggiata: clicca per toglierla",
+      "unwearTip": "Indossata: clicca per toglierla",
+      "testDura": "Prova di durabilità (D12)",
+      "broken": "Rotta",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "details": "Mostra descrizione",
+      "weapArmor": "Armi e armature",
+      "gear": "Equipaggiamento",
+      "consumables": "Consumabili",
+      "ingredients": "Ingredienti e componenti",
+      "noSlots": "Non occupano slot.",
+      "none": "Ancora niente qui.",
+      "dragArmor": "Trascina qui un'armatura per indossarla",
+      "onlyArmor": "Qui si può indossare solo un'armatura.",
+      "onlyWeapons": "Si possono equipaggiare solo armi e oggetti.",
+      "slotsFull": "I tre slot equipaggiati sono pieni.",
+      "itemSheet": "Oggetto di Twilight Sword",
+      "changePicture": "Cambia immagine"
+    },
+    "Field": {
+      "description": "Descrizione",
+      "category": "Categoria",
+      "range": "Gittata",
+      "damage": "Danno",
+      "ability": "Caratteristica",
+      "abilityDefault": "Predefinita (dalla categoria)",
+      "traits": "Proprietà",
+      "element": "Elemento",
+      "damageBonus": "Bonus ai danni",
+      "durability": {
+        "value": "Durabilità",
+        "max": "Durabilità (massima)",
+        "enabled": "Traccia la durabilità"
+      },
+      "ammo": {
+        "uses": "Usa munizioni",
+        "itemId": "Id dell'oggetto munizione"
+      },
+      "slots": "Slot occupati",
+      "zin": "Prezzo (Zin)",
+      "equipped": "Equipaggiato",
+      "duration": "Durata",
+      "expended": "Consumato",
+      "effect": "Effetto",
+      "failure": "Se fallisce",
+      "critFailure": "Se fallisce in modo critico",
+      "source": "Origine",
+      "activation": "Attivazione",
+      "uses": {
+        "value": "Usi rimasti",
+        "max": "Usi",
+        "per": "Si ricarica per"
+      },
+      "bonuses": {
+        "hearts": "Cuori bonus",
+        "stamina": "Stamina bonus",
+        "slots": "Slot bonus"
+      },
+      "quantity": "Quantità",
+      "stack": "Quantità per slot",
+      "dice": "Dadi",
+      "apply": "Si applica a",
+      "value": "Valore armatura",
+      "worn": "Indossata",
+      "endure": {
+        "hot": "Resiste al caldo",
+        "cold": "Resiste al freddo"
+      },
+      "resist": "Resiste a",
+      "weak": "Debole a",
+      "group": "Gruppo",
+      "die": "Dado",
+      "properties": "Proprietà"
     }
   }
 }

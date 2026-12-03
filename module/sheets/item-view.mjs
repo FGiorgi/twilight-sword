@@ -1,0 +1,130 @@
+/**
+ * View models for item rows, equipped cards and Favourites on the Champion sheet (mock-up v4.3+ rules):
+ * clicking an item's icon uses it (attack / cast / use); every row has Edit, Delete and an expand arrow;
+ * Favourites show uses left (pips) and a spell's ready/expended pip.
+ */
+import { SYSTEM_ID } from "../config.mjs";
+import { itemSlots } from "../data/derive.mjs";
+
+/** Fallback icon per type when the item still has Foundry's default image. */
+const TYPE_ICON = {
+  weapon: "fa-khanda", armor: "fa-shirt", spell: "fa-wand-sparkles", feat: "fa-medal",
+  gear: "fa-toolbox", consumable: "fa-flask", ingredient: "fa-seedling"
+};
+const DEFAULT_IMGS = new Set(["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", ""]);
+
+const L = k => game.i18n.localize(k);
+const abbr = key => key ? L(`TWS.Ability.${key}.abbr`) : "";
+
+/** Is the optional Durability rule on (world setting)? */
+export const durabilityOn = () => !!game.settings.get(SYSTEM_ID, "durability");
+
+/** What clicking the icon does: "attack" | "cast" | "use" | null. Consumables are a later phase (greyed). */
+function actionOf(item) {
+  const s = item.system;
+  switch (item.type) {
+    case "weapon": return "attack";
+    case "spell": return "cast";
+    case "feat": return (s.activation || s.uses?.max) ? "use" : null;
+    case "gear": return (s.dice || s.apply) ? "use" : null;
+    case "consumable": return "use";
+    default: return null;
+  }
+}
+
+/** One short line under the name. */
+function metaOf(item) {
+  const s = item.system, parts = [];
+  switch (item.type) {
+    case "weapon":
+      parts.push(L(`TWS.WeaponCategory.${s.category}`));
+      if (s.category === "ranged" || s.traits?.has?.("thrown")) parts.push(L(`TWS.Range.${s.range}`));
+      parts.push(abbr(s.rollAbility));
+      if (s.damage) parts.push(s.damage.toUpperCase());
+      break;
+    case "armor":
+      parts.push(L(`TWS.ArmorCategory.${s.category}`), `${L("TWS.Sheet.armor")} ${s.value}`);
+      break;
+    case "spell":
+      parts.push(L(`TWS.SpellCategory.${s.category}`), abbr(s.ability));
+      if (s.range) parts.push(s.range);
+      if (s.damage) parts.push(s.damage.toUpperCase());
+      break;
+    case "feat":
+      parts.push(L(`TWS.FeatSource.${s.source}`));
+      if (s.uses?.max && s.uses.per !== "none") parts.push(game.i18n.format("TWS.Sheet.perX", { x: L(`TWS.UsesPer.${s.uses.per}`) }));
+      break;
+    case "gear":
+    case "consumable": {
+      const n = itemSlots({ type: item.type, system: s });
+      if (s.dice) parts.push(s.dice.toUpperCase());
+      parts.push(game.i18n.format(n === 1 ? "TWS.Sheet.slotOne" : "TWS.Sheet.slotMany", { n }));
+      break;
+    }
+    case "ingredient":
+      if (s.die && s.die !== "side") parts.push(L(`TWS.IngredientDie.${s.die}`));
+      for (const p of s.properties ?? []) parts.push(L(`TWS.IngredientProperty.${p}`));
+      if (!parts.length) parts.push(L(`TWS.IngredientGroup.${s.group}`));
+      break;
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
+/** Weapon traits as a short hint for equipped cards. */
+function traitsOf(item) {
+  return [...(item.system.traits ?? [])].map(t => L(`TWS.WeaponTrait.${t}`)).join(", ");
+}
+
+/**
+ * Build the view of one item.
+ * @param {Item} item
+ * @param {object} opts
+ * @param {Set<string>} opts.open  ids of rows whose description is expanded
+ * @param {boolean} opts.dura      Durability rule on
+ * @param {Function} opts.enrich   async (html) => enriched html
+ */
+export async function itemView(item, { open, dura, enrich }) {
+  const s = item.system, act = actionOf(item);
+  const img = DEFAULT_IMGS.has(item.img) ? null : item.img;
+  const desc = s.description ? await enrich(s.description) : "";
+  const v = {
+    id: item.id, uuid: item.uuid, type: item.type, name: item.name, img, icon: TYPE_ICON[item.type] ?? "fa-circle",
+    meta: metaOf(item), fav: !!s.favorite, act,
+    actLabel: act ? `${L(`TWS.Sheet.act.${act}`)} · ${item.name}` : "",
+    later: item.type === "consumable",
+    desc, open: open.has(item.id),
+    qty: ["gear", "consumable", "ingredient"].includes(item.type) ? s.quantity : null,
+    equipped: !!s.equipped, worn: !!s.worn,
+    marks: []
+  };
+  if (item.type === "spell") v.marks.push(s.expended ? { cls: "tws-used", text: L("TWS.Sheet.expended") } : { cls: "tws-ready", text: L("TWS.Sheet.ready") });
+  if (item.type === "feat") {
+    const active = !!(s.activation || s.uses?.max);
+    v.marks.push({ cls: active ? "tws-active" : "tws-passive", text: L(active ? "TWS.Sheet.active" : "TWS.Sheet.passive") });
+  }
+  if (item.type === "armor" && ["medium", "heavy"].includes(s.category) && s.worn) {
+    v.marks.push({ cls: "tws-warn", text: L(s.category === "heavy" ? "TWS.Sheet.disSteAgl" : "TWS.Sheet.disSte") });
+  }
+  // uses pips (feats with uses) or ready/expended pip (spells)
+  if (item.type === "feat" && s.uses?.max) {
+    v.pips = Array.from({ length: Math.min(s.uses.max, 8) }, (_, i) => ({ on: i < s.uses.value }));
+    v.pipTip = `${s.uses.value} / ${s.uses.max}${s.uses.per !== "none" ? ` ${game.i18n.format("TWS.Sheet.perX", { x: L(`TWS.UsesPer.${s.uses.per}`) })}` : ""}`;
+  } else if (item.type === "spell") {
+    v.pips = [{ on: !s.expended }];
+    v.pipTip = L(s.expended ? "TWS.Sheet.expended" : "TWS.Sheet.ready");
+  }
+  if (dura && item.type === "weapon" && s.durability.max > 0) {
+    v.dura = { value: s.durability.value, broken: s.durability.max > 0 && s.durability.value <= 0, tracked: s.durability.max > 0 };
+  }
+  if (item.type === "weapon") {
+    v.traits = traitsOf(item);
+    v.ring = item.system.category === "shield" ? "day" : "night";
+  }
+  // hover tooltip: name, meta, description
+  const esc = foundry.utils.escapeHTML ?? (t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`));
+  v.tip = `<div class="tws-tt">${esc(item.name)}</div><div class="tws-tm">${esc(v.meta)}</div>${desc ? `<div class="tws-td">${desc}</div>` : ""}`;
+  return v;
+}
+
+/** Sort helper: Foundry sort order, then name. */
+export const bySort = (a, b) => (a.sort - b.sort) || a.name.localeCompare(b.name);
