@@ -1,0 +1,162 @@
+<div class="tws-page">
+  {{#each corners}}<span class="tws-corner tws-c-{{this}}">{{{@root.corner}}}</span>{{/each}}
+  <span class="tws-stud tws-l"></span><span class="tws-stud tws-b"></span>
+
+  <div class="tws-grid {{#if collapsed}}tws-collapsed{{/if}}">
+
+    {{!-- ================= header ================= --}}
+    <div class="tws-blk tws-b-portrait">
+      <div class="tws-medal">
+        <span class="tws-medal-art">{{{medal}}}<span class="tws-disc">
+          <img src="{{document.img}}" alt="{{document.name}}" {{#if owner}}data-action="editImage" data-edit="img" data-tooltip="TWS.Sheet.changePortrait"{{/if}}>
+        </span></span>
+      </div>
+    </div>
+
+    <div class="tws-blk tws-b-name">
+      <div class="tws-nameb">
+        {{#if editing}}<input class="tws-cname" type="text" name="name" value="{{document.name}}" aria-label="{{localize 'Name'}}">
+        {{else}}<div class="tws-cname">{{document.name}}</div>{{/if}}
+        {{{flourish}}}
+      </div>
+    </div>
+
+    <div class="tws-blk tws-b-kin"><div class="tws-fact">
+      <span class="tws-lbl">{{localize "TWS.Sheet.kin"}}</span>
+      {{#if editing}}<select name="system.kin" aria-label="{{localize 'TWS.Sheet.kin'}}">{{selectOptions kinOptions selected=sys.kin}}</select>
+      {{else}}<b>{{kinLabel}}</b>{{/if}}
+    </div></div>
+
+    <div class="tws-blk tws-b-ways"><div class="tws-fact">
+      <span class="tws-lbl">{{localize "TWS.Sheet.ways"}}</span>
+      {{#if editing}}<span class="tws-pair">
+        <select name="system.ways.primary" aria-label="{{localize 'TWS.Sheet.wayPrimary'}}">{{selectOptions wayOptions selected=sys.ways.primary}}</select>
+        <select name="system.ways.secondary" aria-label="{{localize 'TWS.Sheet.waySecondary'}}">{{selectOptions wayOptions selected=sys.ways.secondary blank="—"}}</select>
+      </span>
+      {{else}}<b>{{waysLabel}}</b>{{/if}}
+    </div></div>
+
+    <div class="tws-blk tws-b-origin"><div class="tws-fact">
+      <span class="tws-lbl">{{localize "TWS.Sheet.origin"}}</span>
+      {{#if editing}}<input type="text" name="system.origin" value="{{sys.origin}}" aria-label="{{localize 'TWS.Sheet.origin'}}">
+      {{else}}<b>{{sys.origin}}</b>{{/if}}
+    </div></div>
+
+    {{!-- resources --}}
+    <div class="tws-blk tws-b-hearts"><div class="tws-resb">
+      <div class="tws-field tws-gold-frame">
+        <span class="tws-socket"><i class="fa-solid fa-heart tws-heart-ic" inert></i></span>
+        <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="-1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.minusHeart'}}" {{#unless owner}}disabled{{/unless}}>−</button>
+        <span class="tws-fval">
+          {{#if editing}}<input type="number" name="system.hearts.value" value="{{sys.hearts.value}}" min="0" aria-label="{{localize 'TWS.Sheet.hearts'}}">
+          {{else}}{{sys.hearts.value}}{{/if}}<small>/ {{sys.hearts.max}}</small>
+        </span>
+        {{#if editing}}
+          <label class="tws-tmpb tws-tmp-edit" data-tooltip="TWS.Sheet.tempTip"><i class="fa-solid fa-heart-circle-plus" inert></i>+<input type="number" name="system.hearts.temp" value="{{sys.hearts.temp}}" min="0" aria-label="{{localize 'TWS.Sheet.tempTip'}}"></label>
+        {{else if sys.hearts.temp}}
+          <span class="tws-tmpb" data-tooltip="TWS.Sheet.tempTip"><i class="fa-solid fa-heart-circle-plus" inert></i>+{{sys.hearts.temp}} {{localize "TWS.Sheet.temp"}}</span>
+        {{/if}}
+        <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.plusHeart'}}" {{#unless owner}}disabled{{/unless}}>+</button>
+        <span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.hearts"}}</span>
+      </div>
+    </div></div>
+
+    <div class="tws-blk tws-b-stamina"><div class="tws-resb">
+      <div class="tws-field tws-gold-frame">
+        <span class="tws-socket"><i class="fa-solid fa-bolt tws-bolt-ic" inert></i></span>
+        <button type="button" class="tws-pm" data-action="adjust" data-path="system.stamina.value" data-delta="-1" data-max="system.stamina.max" aria-label="{{localize 'TWS.Sheet.minusStamina'}}" {{#unless owner}}disabled{{/unless}}>−</button>
+        <span class="tws-dpips">{{#each stamina}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>
+        <button type="button" class="tws-pm" data-action="adjust" data-path="system.stamina.value" data-delta="1" data-max="system.stamina.max" aria-label="{{localize 'TWS.Sheet.plusStamina'}}" {{#unless owner}}disabled{{/unless}}>+</button>
+        <span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.stamina"}} {{sys.stamina.value}}/{{sys.stamina.max}}</span>
+      </div>
+    </div></div>
+
+    <div class="tws-blk tws-b-armor"><div class="tws-resb">
+      <div class="tws-plaque" data-tooltip="{{#if sys.armor.name}}{{sys.armor.name}}{{else}}{{localize 'TWS.Sheet.noArmor'}}{{/if}}"><i class="fa-solid fa-shield-halved" inert></i>{{sys.armor.value}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.armor"}}</span></div>
+    </div></div>
+    <div class="tws-blk tws-b-boon"><div class="tws-resb">
+      <div class="tws-plaque"><i class="fa-solid fa-clover" inert></i>{{#if editing}}<input type="number" name="system.boon.value" value="{{sys.boon.value}}" min="0" aria-label="{{localize 'TWS.Sheet.boon'}}">{{else}}{{sys.boon.value}}{{/if}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.boon"}}</span></div>
+    </div></div>
+    <div class="tws-blk tws-b-hope"><div class="tws-resb">
+      <div class="tws-plaque"><i class="fa-solid fa-sun" inert></i>{{#if editing}}<input type="number" name="system.hope.value" value="{{sys.hope.value}}" min="0" aria-label="{{localize 'TWS.Sheet.hope'}}">{{else}}{{sys.hope.value}}{{/if}}{{#if advReady}}<span class="tws-mark-next">{{localize "TWS.Sheet.advReady"}}</span>{{/if}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.hope"}}</span></div>
+    </div></div>
+
+    {{!-- abilities --}}
+    {{#each abilities}}
+    <div class="tws-blk tws-b-ab tws-b-ab-{{key}}">
+      <div class="tws-ab tws-gold-frame" data-ability="{{key}}" {{#unless @root.editing}}data-action="rollAbility" role="button" tabindex="0" data-tooltip="{{long}}"{{/unless}} aria-label="{{long}}">
+        {{#if adv}}<span class="tws-pip tws-adv" data-tooltip="{{advTip}}"></span>{{/if}}
+        {{#if dis}}<span class="tws-pip tws-dis" data-tooltip="{{disTip}}"></span>{{/if}}
+        <span class="tws-abbr">{{abbr}}</span>
+        {{#if @root.editing}}<input class="tws-n" type="number" name="system.abilities.{{key}}.value" value="{{value}}" min="0" max="20" aria-label="{{long}}">
+        {{else}}<span class="tws-n">{{value}}</span>{{/if}}
+      </div>
+    </div>
+    {{/each}}
+
+    {{!-- statuses --}}
+    <div class="tws-blk tws-b-statuses"><div class="tws-sts">
+      <span class="tws-lbl">{{localize "TWS.Sheet.statuses"}}</span>
+      {{#each statuses}}
+        <button type="button" class="tws-chip tws-gold-frame {{#if good}}tws-good{{else}}tws-bad{{/if}}" data-action="removeStatus" data-status="{{id}}" data-tooltip="TWS.Sheet.removeStatus" {{#unless @root.owner}}disabled{{/unless}}><i class="fa-solid {{icon}}" inert></i>{{label}}{{#if rounds}} <small>· {{rounds}}</small>{{/if}}</button>
+      {{/each}}
+      {{#if owner}}<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i>{{localize "TWS.Sheet.addStatus"}}</button></span>{{/if}}
+    </div></div>
+
+    {{!-- ================= section frame ================= --}}
+    <section class="tws-blk tws-b-content tws-content tws-gold-frame" data-section="{{section}}">
+      <div class="tws-ctitle"><div class="tws-lhead tws-night"><span>{{sectionTitle}}</span></div></div>
+
+      {{#if (eq section "combat")}}
+      <div class="tws-tabbody tws-tab-combat">
+        <button type="button" class="tws-abtn tws-gold tws-p-init" data-action="combat" data-kind="initiative"><i class="fa-solid fa-hourglass-half" inert></i>{{localize "TWS.Sheet.initiative"}}</button>
+        <button type="button" class="tws-abtn tws-p-unarmed" data-action="combat" data-kind="unarmed"><i class="fa-solid fa-hand-fist" inert></i>{{localize "TWS.Sheet.unarmed"}}</button>
+        <button type="button" class="tws-abtn tws-p-dodge" data-action="combat" data-kind="dodge" data-tooltip="{{localize 'TWS.Sheet.dodgeTip'}}"><i class="fa-solid fa-person-running" inert></i>{{localize "TWS.Sheet.dodge"}}</button>
+        <button type="button" class="tws-abtn tws-p-parry" data-action="combat" data-kind="parry" data-tooltip="{{localize 'TWS.Sheet.parryTip'}}"><i class="fa-solid fa-shield-halved" inert></i>{{localize "TWS.Sheet.parry"}}</button>
+        <span class="tws-p-srest" data-tooltip="TWS.Sheet.later"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mug-hot" inert></i>{{localize "TWS.Sheet.shortRest"}}</button></span>
+        <span class="tws-p-rest" data-tooltip="TWS.Sheet.later"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-campground" inert></i>{{localize "TWS.Sheet.rest"}}</button></span>
+        <span class="tws-p-craft" data-tooltip="TWS.Sheet.later"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mortar-pestle" inert></i>{{localize "TWS.Sheet.craft"}}</button></span>
+        <div class="tws-p-eqhead"><div class="tws-lhead tws-night"><span>{{localize "TWS.Sheet.equipped"}}</span><em>{{sys.equipped.count}} / {{sys.equipped.max}}</em></div></div>
+        <div class="tws-p-eq1 tws-eqc tws-empty"><i class="fa-solid fa-plus" inert></i><span class="tws-hint">{{localize "TWS.Sheet.emptySlot"}}<br>{{localize "TWS.Sheet.dragWeapon"}}</span></div>
+        <div class="tws-p-eq2 tws-eqc tws-empty"><i class="fa-solid fa-plus" inert></i><span class="tws-hint">{{localize "TWS.Sheet.emptySlot"}}<br>{{localize "TWS.Sheet.dragWeapon"}}</span></div>
+        <div class="tws-p-eq3 tws-eqc tws-empty"><i class="fa-solid fa-plus" inert></i><span class="tws-hint">{{localize "TWS.Sheet.emptySlot"}}<br>{{localize "TWS.Sheet.dragWeapon"}}</span></div>
+        <div class="tws-p-armor tws-sect"><div class="tws-lhead tws-day"><span>{{localize "TWS.Sheet.wornArmor"}}</span></div><div class="tws-rows"></div></div>
+      </div>
+      {{/if}}
+
+      {{#if (eq section "inventory")}}
+      <div class="tws-tabbody tws-tab-inventory">
+        <div class="tws-p-slots tws-inv-top"><span class="tws-lbl">{{localize "TWS.Sheet.slots"}}</span>
+          <span class="tws-mbar"><span class="tws-mbar-wrap"><span style="width:{{slotsPct}}%"></span></span></span><b>{{sys.slots.used}} / {{sys.slots.max}}</b></div>
+        <div class="tws-p-zin tws-zin"><span class="tws-lbl">Zin</span>
+          <label><i class="tws-coin tws-green" inert></i>{{#if editing}}<input type="number" name="system.zin.green" value="{{sys.zin.green}}" min="0" aria-label="{{localize 'TWS.Sheet.zinGreen'}}">{{else}}{{sys.zin.green}}{{/if}}</label>
+          <label><i class="tws-coin tws-blue" inert></i>{{#if editing}}<input type="number" name="system.zin.blue" value="{{sys.zin.blue}}" min="0" aria-label="{{localize 'TWS.Sheet.zinBlue'}}">{{else}}{{sys.zin.blue}}{{/if}}</label>
+          <label><i class="tws-coin tws-red" inert></i>{{#if editing}}<input type="number" name="system.zin.red" value="{{sys.zin.red}}" min="0" aria-label="{{localize 'TWS.Sheet.zinRed'}}">{{else}}{{sys.zin.red}}{{/if}}</label>
+        </div>
+        <div class="tws-p-invlist tws-sect tws-invcol"></div>
+      </div>
+      {{/if}}
+
+      {{#if (eq section "spells")}}<div class="tws-tabbody tws-tab-list"><div class="tws-p-list tws-sect"><div class="tws-rows"></div></div></div>{{/if}}
+      {{#if (eq section "feats")}}<div class="tws-tabbody tws-tab-list"><div class="tws-p-list tws-sect"><div class="tws-rows"></div></div></div>{{/if}}
+
+      {{#if (eq section "notes")}}
+      <div class="tws-tabbody tws-tab-notes">
+        <div class="tws-p-bio tws-sect"><div class="tws-lhead tws-day"><span>{{localize "TWS.Sheet.biography"}}</span></div>
+          {{#if owner}}<prose-mirror class="tws-parch tws-gold-frame" name="system.biography" value="{{sys.biography}}" toggled>{{{bioHTML}}}</prose-mirror>{{else}}<div class="tws-parch tws-gold-frame">{{{bioHTML}}}</div>{{/if}}</div>
+        <div class="tws-p-notes tws-sect"><div class="tws-lhead tws-day"><span>{{localize "TWS.Sheet.notes"}}</span></div>
+          {{#if owner}}<prose-mirror class="tws-parch tws-gold-frame" name="system.notes" value="{{sys.notes}}" toggled>{{{notesHTML}}}</prose-mirror>{{else}}<div class="tws-parch tws-gold-frame">{{{notesHTML}}}</div>{{/if}}</div>
+      </div>
+      {{/if}}
+    </section>
+
+    {{!-- ================= favourites ================= --}}
+    <aside class="tws-blk tws-b-sidebar"><div class="tws-side {{#if collapsed}}tws-collapsed{{/if}}">
+      <div class="tws-shead"><span>{{localize "TWS.Sheet.favourites"}}</span>
+        <button type="button" data-action="collapseFavourites" aria-label="{{#if collapsed}}{{localize 'TWS.Sheet.expand'}}{{else}}{{localize 'TWS.Sheet.collapse'}}{{/if}}" data-tooltip="{{#if collapsed}}TWS.Sheet.expand{{else}}TWS.Sheet.collapse{{/if}}"><i class="fa-solid fa-angles-{{#if collapsed}}left{{else}}right{{/if}}" inert></i></button></div>
+      <div class="tws-favs">{{{flourish}}}
+        <div class="tws-drop"><i class="fa-solid fa-thumbtack" inert></i><br>{{localize "TWS.Sheet.dropHere"}}</div>
+      </div>
+    </div></aside>
+  </div>
+</div>

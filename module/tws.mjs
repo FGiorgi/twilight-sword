@@ -10,6 +10,7 @@ import { RollMessageData } from "./data/chat-roll.mjs";
 import { TwsActor } from "./documents/actor.mjs";
 import { TwsItem } from "./documents/item.mjs";
 import * as derive from "./data/derive.mjs";
+import { ChampionSheet } from "./sheets/champion-sheet.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -49,6 +50,18 @@ Hooks.once("init", () => {
   CONFIG.specialStatusEffects.BLIND = "blind";
 
   CONFIG.Combat.initiative = { formula: "1d12", decimals: 0 };
+
+  // Per-player look for the sheets (user decision 2026-12-03): HUD (default) or Wood & parchment.
+  game.settings.register(SYSTEM_ID, "sheetLook", {
+    name: "TWS.Settings.sheetLook.name", hint: "TWS.Settings.sheetLook.hint",
+    scope: "client", config: true, type: String, default: "hud",
+    choices: { hud: "TWS.Settings.sheetLook.hud", wood: "TWS.Settings.sheetLook.wood" },
+    onChange: () => ChampionSheet.refreshAll()
+  });
+
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, ChampionSheet, {
+    types: ["champion"], makeDefault: true, label: "TWS.Sheet.championSheet"
+  });
 
   game.system.api = globalThis.tws = { config: TWS, derive };
   console.log(`${SYSTEM_ID} | init`);
