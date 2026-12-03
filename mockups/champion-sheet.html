@@ -138,8 +138,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .flsvg { display: block; color: var(--t-gold); }
 
 /* --- header */
-.medal { width: 100%; height: 100%; display: grid; place-items: center; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
-.medal > svg { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; overflow: visible; }
+/* portrait: the medallion is drawn larger than its block and slides under the parts around it; the picture disc stays clear */
+.blk[data-blk="portrait"] { z-index: 0; clip-path: inset(-4px -400px -400px -4px); }
+.medal { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
+.medal-art { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(1.4); transform-origin: 38% 38%; pointer-events: none; }
+.medal svg { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; overflow: visible; }
+.fact .lbl, .fact b, .cname, .fcap, .sts > .lbl { text-shadow: 0 0 2px var(--t-paper1), 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1), 0 0 10px var(--t-paper1); }
 .nameb { container-type: inline-size; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
 .cname { font: 700 clamp(18px, 11.5cqi, 30px)/1 var(--f-title); letter-spacing: .03em; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nameb .flsvg { width: 100%; height: 14px; }
@@ -154,7 +158,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .pm { width: 20px; text-align: center; font: 700 18px/1 var(--f-head); color: var(--t-inkSoft); border: 0; background: none; cursor: pointer; padding: 0; }
 .fval { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 3px; font: 700 20px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
 .fval small { font: 700 14px var(--f-head); color: var(--t-inkSoft); }
-.fval .tmp { font: 700 12px var(--f-head); color: var(--t-hearts); margin-left: 4px; }
+.tmpb { position: absolute; top: -9px; right: -6px; z-index: 2; display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 8px; white-space: nowrap;
+  font: 700 10.5px/16px var(--f-title); letter-spacing: .04em; background: var(--t-paper1); color: var(--t-hearts); box-shadow: 0 0 0 1.2px var(--t-hearts); }
+.tmpb svg, .tmpb i { font-size: 9px; }
 .fcap { position: absolute; left: 0; right: 0; bottom: -16px; text-align: center; white-space: nowrap; }
 .dpips { display: flex; gap: 5px; justify-content: center; flex: 1; }
 .dpips i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--t-goldLo); }
@@ -214,6 +220,16 @@ button, input, textarea { font: inherit; color: inherit; }
 .row:first-child { border-top: 0; }
 .row:hover { background: linear-gradient(90deg, rgb(208 162 77 / .28), rgb(208 162 77 / .06)); box-shadow: inset 3px 0 0 var(--t-gold); }
 .ricon { flex: none; width: 28px; height: 28px; border-radius: 50%; padding: 2px; background: conic-gradient(from 200deg, #fff1c2, #d0a24d, #85601f, #d0a24d, #fff1c2); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.ricon.use, .ring.use { border: 0; cursor: pointer; }
+.ring.use { padding: 0; background: none; }
+.ricon.use:hover, .ricon.use:focus-visible, .fav.can-use:hover .ricon { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
+.ring.use:hover, .ring.use:focus-visible { filter: drop-shadow(0 0 6px rgb(65 249 241 / .8)); }
+.rtools { flex: none; display: flex; gap: 1px; }
+.tbtn { width: 22px; height: 22px; border: 0; border-radius: 4px; padding: 0; background: none; color: var(--t-inkSoft); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
+.tbtn:hover, .tbtn:focus-visible { color: var(--t-ink); background: rgb(208 162 77 / .22); }
+.tbtn.del:hover, .tbtn.del:focus-visible { color: var(--t-dis); }
+.fav.can-use { cursor: pointer; }
+.fav .upips { margin-right: 2px; }
 .ricon span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--t-goldHi); }
 .rtext { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.15 var(--f-head); color: var(--t-ink); }
@@ -437,6 +453,7 @@ const T = {
     tabs: { combat: "Combat", inventory: "Inventory", spells: "Spells", feats: "Feats", notes: "Notes" },
     equipped: "Equipped", wornArmor: "Armor worn", initiative: "Initiative", unarmed: "Unarmed", shortRest: "Short Rest", rest: "Rest",
     dodge: "Dodge", parry: "Parry", craft: "Craft", craftTip: "Cook food or brew potions",
+    edit: "Edit", del: "Delete", tempTip: "Temporary Hearts", editMsg: "Opens the item sheet of {n}", delMsg: "Asks for confirmation, then deletes {n}",
     roll: "Roll", attack: "Attack", cast: "Cast", use: "Use", slots: "Slots", weapArmor: "Weapons & Armor", gear: "Gear", consumables: "Consumables",
     ingredients: "Ingredients & Components", noSlots: "These take no slots.", ready: "Ready", expended: "Expended", perRest: "per Rest",
     emptySlot: "Empty slot", dragWeapon: "Drag a weapon here", eqMark: "Equipped", worn: "Worn", active: "Active", passive: "Passive",
@@ -453,6 +470,7 @@ const T = {
     tabs: { combat: "Combattimento", inventory: "Inventario", spells: "Incantesimi", feats: "Tratti", notes: "Note" },
     equipped: "Equipaggiato", wornArmor: "Armatura indossata", initiative: "Iniziativa", unarmed: "A mani nude", shortRest: "Riposo Breve", rest: "Riposo",
     dodge: "Schiva", parry: "Para", craft: "Cucinare", craftTip: "Cucinare e distillare",
+    edit: "Modifica", del: "Elimina", tempTip: "Cuori temporanei", editMsg: "Apre la scheda di {n}", delMsg: "Chiede conferma, poi elimina {n}",
     roll: "Tira", attack: "Attacca", cast: "Lancia", use: "Usa", slots: "Slot", weapArmor: "Armi e armature", gear: "Equipaggiamento", consumables: "Consumabili",
     ingredients: "Ingredienti e componenti", noSlots: "Non occupano slot.", ready: "Pronto", expended: "Consumato", perRest: "per Riposo",
     emptySlot: "Slot libero", dragWeapon: "Trascina qui un'arma", eqMark: "Equipaggiata", worn: "Indossata", active: "Attivo", passive: "Passivo",
@@ -477,7 +495,8 @@ const ITEMS = [
     desc: { en: "Dented but dependable. A faded lighthouse is painted on the front.", it: "Ammaccato ma affidabile. Sul davanti è dipinto un faro sbiadito." } },
   { id: "bow", type: "weapon", icon: "fa-bullseye", name: "Shortbow", meta: l => `${T[l].ranged} · ${T[l].far} · ${ABIL[l][3]} · 1D6`, act: "attack", dura: 4,
     desc: { en: "Light and quick, carved from driftwood.", it: "Leggero e rapido, intagliato nel legno portato dal mare." } },
-  { id: "mail", type: "armor", icon: "fa-shirt", name: "Chainmail", meta: l => `${T[l].medium} · ${T[l].armor} 2`, worn: true, disSte: true },
+  { id: "mail", type: "armor", icon: "fa-shirt", name: "Chainmail", meta: l => `${T[l].medium} · ${T[l].armor} 2`, worn: true, disSte: true,
+    desc: { en: "Placeholder text: rings of iron that jingle with every step.", it: "Testo di prova: anelli di ferro che tintinnano a ogni passo." } },
   { id: "spark", type: "spell", icon: "fa-wand-sparkles", name: "Spark", meta: l => `${T[l].arcane} · ${ABIL[l][5]} · ${T[l].near} · 1D6`, act: "cast", state: "ready",
     desc: { en: "Placeholder text: a crackling mote of light leaps from your fingers toward a creature you can see.", it: "Testo di prova: una scintilla crepitante salta dalle tue dita verso una creatura che puoi vedere." } },
   { id: "mend", type: "spell", icon: "fa-hand-holding-heart", name: "Mend", meta: l => `${T[l].blessing} · ${ABIL[l][4]} · ${T[l].close}`, act: "cast", state: "expended",
@@ -488,12 +507,18 @@ const ITEMS = [
     desc: { en: "Placeholder text: you can tell who passed by from the scent they left.", it: "Testo di prova: capisci chi è passato di qui dall'odore che ha lasciato." } },
   { id: "lamp", type: "feat", icon: "fa-lightbulb", name: "Lamplighter", meta: l => T[l].way, act: null, active: false,
     desc: { en: "Placeholder text: your lamp never goes out, in wind or in rain.", it: "Testo di prova: la tua lanterna non si spegne mai, né con il vento né con la pioggia." } },
-  { id: "rope", type: "gear", icon: "fa-link", name: "Rope", meta: () => "1 SLOT", act: null, qty: "1" },
-  { id: "torch", type: "gear", icon: "fa-fire", name: "Torch", meta: () => "1 SLOT", act: "use", qty: "2" },
-  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion", meta: () => "1D8", act: "use", qty: "3" },
-  { id: "rice", type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball", meta: () => "1D6", act: "use", qty: "2" },
-  { id: "mush", type: "ingredient", icon: "fa-seedling", name: "Red Mushroom", meta: l => `D4 · ${T[l].healthy}`, act: null, qty: "5" },
-  { id: "fang", type: "ingredient", icon: "fa-tooth", name: "Monster Fang", meta: l => `D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, qty: "2" }
+  { id: "rope", type: "gear", icon: "fa-link", name: "Rope", meta: () => "1 SLOT", act: null, qty: "1",
+    desc: { en: "Placeholder text: thirty feet of sturdy hemp rope.", it: "Testo di prova: dieci metri di robusta corda di canapa." } },
+  { id: "torch", type: "gear", icon: "fa-fire", name: "Torch", meta: () => "1 SLOT", act: "use", qty: "2",
+    desc: { en: "Placeholder text: burns for about an hour.", it: "Testo di prova: brucia per circa un'ora." } },
+  { id: "potion", type: "consumable", icon: "fa-flask", name: "Health Potion", meta: () => "1D8", act: "use", qty: "3",
+    desc: { en: "Placeholder text: a red draught that smells of cherries.", it: "Testo di prova: un infuso rosso che profuma di ciliegia." } },
+  { id: "rice", type: "consumable", icon: "fa-bowl-rice", name: "Rice Ball", meta: () => "1D6", act: "use", qty: "2",
+    desc: { en: "Placeholder text: wrapped in a leaf, still warm.", it: "Testo di prova: avvolta in una foglia, ancora calda." } },
+  { id: "mush", type: "ingredient", icon: "fa-seedling", name: "Red Mushroom", meta: l => `D4 · ${T[l].healthy}`, act: null, qty: "5",
+    desc: { en: "Placeholder text: bright red cap, found near old stumps.", it: "Testo di prova: cappello rosso acceso, cresce vicino ai vecchi ceppi." } },
+  { id: "fang", type: "ingredient", icon: "fa-tooth", name: "Monster Fang", meta: l => `D6 · ${T[l].invigorating} / ${T[l].spicy}`, act: null, qty: "2",
+    desc: { en: "Placeholder text: a long fang taken from a defeated monster.", it: "Testo di prova: una lunga zanna presa a un mostro sconfitto." } }
 ];
 let favOrder = ["sword", "spark", "potion", "step"];
 ITEMS.forEach(i => (i.fav = favOrder.includes(i.id)));
@@ -616,9 +641,15 @@ const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
 
 /* ================= render sheet ================= */
 const P = (id, label) => `data-part="${id}" data-label="${esc(label)}"`;
-const ricon = it => `<span class="ricon"><span><i class="fa-solid ${it.icon}"></i></span></span>`;
+/* clicking an item's icon uses it (attack / cast / use); items without an action show a plain icon */
+const actLabel = (it, l) => it.act ? `${T[l][it.act]} · ${it.name}` : "";
+const ricon = (it, l) => it.act
+  ? `<button type="button" class="ricon use" data-use="${it.id}" title="${esc(actLabel(it, l))}" aria-label="${esc(actLabel(it, l))}"><span><i class="fa-solid ${it.icon}"></i></span></button>`
+  : `<span class="ricon"><span><i class="fa-solid ${it.icon}"></i></span></span>`;
 const star = it => `<button type="button" class="star ${it.fav ? "on" : ""}" data-star="${it.id}" aria-label="Favourite"><i class="fa-${it.fav ? "solid" : "regular"} fa-star"></i></button>`;
-const gem = (it, l) => it.act ? `<button type="button" class="gem-btn" aria-label="${T[l][it.act]}" title="${T[l][it.act]}"><b><i class="fa-solid fa-dice-d20"></i></b></button>` : "";
+const usePips = (it, l) => it.uses ? `<span class="upips" title="${it.uses[0]} / ${it.uses[1]} ${esc(T[l].perRest)}">${Array.from({ length: it.uses[1] }, (_, i) => `<i class="${i < it.uses[0] ? "on" : ""}"></i>`).join("")}</span>`
+  : it.state ? `<span class="upips" title="${it.state === "ready" ? T[l].ready : T[l].expended}"><i class="${it.state === "ready" ? "on" : ""}"></i></span>` : "";
+const editBtns = (it, l) => `<span class="rtools"><button type="button" class="tbtn" data-edit="${it.id}" title="${T[l].edit}" aria-label="${T[l].edit} · ${esc(it.name)}"><i class="fa-solid fa-pen"></i></button><button type="button" class="tbtn del" data-del-item="${it.id}" title="${T[l].del}" aria-label="${T[l].del} · ${esc(it.name)}"><i class="fa-solid fa-trash-can"></i></button></span>`;
 const duraBtn = (it, l) => state.dura === "on" && it.type === "weapon"
   ? `<button type="button" class="dura ${it.dura <= 0 ? "broken" : ""}" data-dura="${it.id}" title="${esc(T[l].testDura)}" aria-label="${esc(T[l].testDura)}"><i class="fa-solid fa-hammer"></i>${it.dura <= 0 ? T[l].broken : it.dura}</button>` : "";
 const tipAttr = it => it.desc ? `data-tip="${it.id}"` : "";
@@ -630,12 +661,12 @@ function row(it, l, ctx) {
   if (it.type === "feat") m.push(`<span class="mk ${it.active ? "active" : "passive"}">${it.active ? t.active : t.passive}</span>`);
   if (ctx === "inv" && (it.eq || it.worn)) m.push(`<span class="eqmark" title="${it.eq ? t.eqMark : t.worn}" aria-label="${it.eq ? t.eqMark : t.worn}"><i class="fa-solid fa-${it.eq ? "hand-fist" : "shirt"}"></i></span>`);
   if (it.disSte) m.push(`<span class="mk warn">${t.disSte}</span>`);
-  const uses = it.uses ? `<span class="upips">${Array.from({ length: it.uses[1] }, (_, i) => `<i class="${i < it.uses[0] ? "on" : ""}"></i>`).join("")}</span>` : "";
-  const canOpen = it.type === "spell" || it.type === "feat", open = state.open.has(it.id);
+  const uses = it.uses ? usePips(it, l) : "";
+  const canOpen = !!it.desc, open = state.open.has(it.id);
   const x = canOpen ? `<button type="button" class="xbtn" data-x="${it.id}" aria-expanded="${open}" aria-label="${esc(t.details)}" title="${esc(t.details)}"><i class="fa-solid fa-chevron-down"></i></button>` : "";
-  return `<div class="row" draggable="true" data-item="${it.id}" ${tipAttr(it)} ${P("row-" + it.id, "Row · " + it.name)}>${star(it)}${ricon(it)}
+  return `<div class="row" draggable="true" data-item="${it.id}" ${tipAttr(it)} ${P("row-" + it.id, "Row · " + it.name)}>${star(it)}${ricon(it, l)}
     <span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>
-    ${uses}${m.join("")}${it.qty ? `<span class="qty">×${it.qty}</span>` : ""}${duraBtn(it, l)}${x}${gem(it, l)}
+    ${uses}${m.join("")}${it.qty ? `<span class="qty">×${it.qty}</span>` : ""}${duraBtn(it, l)}${editBtns(it, l)}${x}
     ${canOpen && open ? `<div class="rdesc">${esc(it.desc[l])}</div>` : ""}</div>`;
 }
 const list = (f, l, ctx) => `<div class="rows">${ITEMS.filter(f).map(i => row(i, l, ctx)).join("")}</div>`;
@@ -644,9 +675,9 @@ function eqCard(slot, l) {
   const t = T[l], it = ITEMS.find(i => i.eq === slot);
   if (!it) return `<div class="eqc empty" ${P("cb-eq" + slot, "Equipped card · empty")}><i class="fa-solid fa-plus"></i><span class="hint">${t.emptySlot}<br>${t.dragWeapon}</span></div>`;
   return `<div class="eqc gold-frame" draggable="true" data-item="${it.id}" ${tipAttr(it)} ${P("cb-eq" + slot, "Equipped card · " + it.name)}>
-    <div class="ring">${ringSVG(it.ring)}<i class="fa-solid ${it.icon}"></i></div>
+    <button type="button" class="ring use" data-use="${it.id}" title="${esc(actLabel(it, l))}" aria-label="${esc(actLabel(it, l))}">${ringSVG(it.ring)}<i class="fa-solid ${it.icon}"></i></button>
     <span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span>
-    <span class="eq-btns"><span class="hint">${esc(it.sub(l))}</span>${duraBtn(it, l)}${gem(it, l)}</span></span></div>`;
+    <span class="eq-btns"><span class="hint">${esc(it.sub(l))}</span>${duraBtn(it, l)}</span></span></div>`;
 }
 function blockHTML(id, l) {
   const t = T[l];
@@ -655,13 +686,13 @@ function blockHTML(id, l) {
       <span class="pip adv" title="${t.favor}"></span>${i === 7 ? `<span class="pip dis" title="Chainmail"></span>` : ""}
       <span class="abbr">${ABIL[l][i]}</span><span class="n">${v}</span></div>`; }
   switch (id) {
-    case "portrait": return `<div class="medal" ${P("portrait", "Portrait medallion")}>${MEDAL}</div>`;
+    case "portrait": return `<div class="medal" ${P("portrait", "Portrait medallion")}><span class="medal-art">${MEDAL}</span></div>`;
     case "name": return `<div class="nameb" ${P("name", "Name")}><div class="cname">${esc(C.name)}</div>${FLOURISH}</div>`;
     case "kin": return `<div class="fact" ${P("kin", "Kin")}><span class="lbl">${t.kin}</span><b>${t.kedi}</b></div>`;
     case "ways": return `<div class="fact" ${P("ways", "Ways")}><span class="lbl">${t.ways}</span><b>${t.blade} · ${t.shadow}</b></div>`;
     case "origin": return `<div class="fact" ${P("origin", "Origin")}><span class="lbl">${t.origin}</span><b>${esc(t.originTxt)}</b></div>`;
     case "hearts": return `<div class="resb"><div class="field gold-frame" ${P("res-hearts", "Hearts")}><span class="socket"><i class="fa-solid fa-heart" style="color:#e2465b"></i></span>
-      <button type="button" class="pm">−</button><span class="fval">${C.hearts}<small>/ ${C.heartsMax}</small><span class="tmp">+${C.temp}</span></span><button type="button" class="pm">+</button>
+      <button type="button" class="pm">−</button><span class="fval">${C.hearts}<small>/ ${C.heartsMax}</small></span><span class="tmpb" title="${esc(t.tempTip)}"><i class="fa-solid fa-heart-circle-plus"></i>+${C.temp} ${t.temp}</span><button type="button" class="pm">+</button>
       <span class="fcap lbl">${t.hearts}</span></div></div>`;
     case "stamina": return `<div class="resb"><div class="field gold-frame" ${P("res-stamina", "Stamina")}><span class="socket"><i class="fa-solid fa-bolt" style="color:#3fd8cc"></i></span>
       <button type="button" class="pm">−</button><span class="dpips">${Array.from({ length: C.stamMax }, (_, i) => `<i class="${i < C.stam ? "on" : ""}"></i>`).join("")}</span><button type="button" class="pm">+</button>
@@ -679,11 +710,11 @@ function blockHTML(id, l) {
       return `<div class="side ${state.collapsed ? "collapsed" : ""}">
         <div class="shead" ${P("side-head", "Favourites · header")}><span>${t.favourites}</span>
           <button type="button" data-collapse aria-label="${state.collapsed ? t.expand : t.collapse}"><i class="fa-solid fa-angles-${state.collapsed ? "left" : "right"}"></i></button></div>
-        <div class="favs" id="favs">${FLOURISH}${favs.map(it => `<div class="fav" draggable="true" data-fav="${it.id}" ${tipAttr(it)} ${P("fav-" + it.id, "Favourites · " + it.name)}>
-            ${ricon(it)}<span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>${gem(it, l)}</div>`).join("")}
+        <div class="favs" id="favs">${FLOURISH}${favs.map(it => `<div class="fav ${it.act ? "can-use" : ""}" draggable="true" data-fav="${it.id}" ${it.act ? `data-use="${it.id}" role="button" tabindex="0" aria-label="${esc(actLabel(it, l))}"` : ""} ${tipAttr(it)} ${P("fav-" + it.id, "Favourites · " + it.name)}>
+            <span class="ricon"><span><i class="fa-solid ${it.icon}"></i></span></span><span class="rtext"><span class="rname">${esc(it.name)}</span><span class="rmeta">${esc(it.meta(l))}</span></span>${usePips(it, l)}</div>`).join("")}
           <div class="drop" ${P("side-drop", "Favourites · drop zone")}><i class="fa-solid fa-thumbtack"></i><br>${t.dropHere}</div></div></div>`;
     }
-    case "cb-init": return `<button type="button" class="abtn gold" ${P(id, "Initiative button")}><i class="fa-solid fa-hourglass-half"></i>${t.initiative} · D12</button>`;
+    case "cb-init": return `<button type="button" class="abtn gold" ${P(id, "Initiative button")}><i class="fa-solid fa-hourglass-half"></i>${t.initiative}</button>`;
     case "cb-unarmed": return `<button type="button" class="abtn" ${P(id, "Unarmed attack button")}><i class="fa-solid fa-hand-fist"></i>${t.unarmed}</button>`;
     case "cb-srest": return `<button type="button" class="abtn" ${P(id, "Short Rest button")}><i class="fa-solid fa-mug-hot"></i>${t.shortRest}</button>`;
     case "cb-rest": return `<button type="button" class="abtn" ${P(id, "Rest button")}><i class="fa-solid fa-campground"></i>${t.rest}</button>`;
@@ -894,6 +925,11 @@ $("#sheet").addEventListener("click", e => {
   if (st) { toggleFav(st.dataset.star); return; }
   const x = e.target.closest("[data-x]");
   if (x) { const id = x.dataset.x; state.open.has(id) ? state.open.delete(id) : state.open.add(id); hideTip(); renderSheet(); return; }
+  const ed = e.target.closest("[data-edit],[data-del-item]");
+  if (ed) { const it = item(ed.dataset.edit || ed.dataset.delItem), t = T[state.lang];
+    toast((ed.dataset.edit ? t.editMsg : t.delMsg).replace("{n}", it.name)); return; }
+  const us = e.target.closest("[data-use]");
+  if (us && !e.target.closest("[data-dura]")) { const it = item(us.dataset.use); if (it) { hideTip(); toast(actLabel(it, state.lang)); } return; }
   const du = e.target.closest("[data-dura]");
   if (du) { const it = item(du.dataset.dura); if (!it || it.dura <= 0) return;
     const r = 1 + Math.floor(Math.random() * 12), t = T[state.lang], v = it.dura;
@@ -1016,6 +1052,7 @@ $("#pop").addEventListener("click", async e => {
   else { state.notes.push(Object.assign({ id: "local" + Date.now() }, note)); drawPins(); renderPanel(); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { hidePop(); hideTip(); } });
+$("#sheet").addEventListener("keydown", e => { const f = e.target.closest(".fav[data-use]"); if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); f.click(); } });
 
 renderAll();
 connect();
