@@ -2,12 +2,20 @@
    Spec: the approved Champion mock-up (mockups/champion-sheet.html, v4.5.1). Two looks (HUD, Wood & parchment),
    each with a light and a dark palette; light/dark follows Foundry's colour scheme for the window. */
 
+/* =================================================================== fonts
+   Alegreya + Alegreya SC (SIL OFL 1.1, fonts/OFL.txt), shipped with the system under our own family names
+   so they never depend on (or clash with) another package's copy. */
+@font-face { font-family: "TWS Alegreya"; src: url("../fonts/Alegreya-wght.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "TWS Alegreya"; src: url("../fonts/Alegreya-Italic-wght.ttf") format("truetype"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "TWS Alegreya SC"; src: url("../fonts/AlegreyaSC-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "TWS Alegreya SC"; src: url("../fonts/AlegreyaSC-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+
 /* =================================================================== palettes */
 .tws-skin {
   --t-goldHi: #f8e2a2; --t-gold: #d0a24d; --t-goldLo: #85601f;
   --tws-f-ui: var(--font-body, "Signika"), "Segoe UI", system-ui, sans-serif;
-  --tws-f-title: "Alegreya SC", "Alegreya", Georgia, serif;
-  --tws-f-head: "Alegreya", Georgia, serif;
+  --tws-f-title: "TWS Alegreya SC", "TWS Alegreya", Georgia, serif;
+  --tws-f-head: "TWS Alegreya", Georgia, serif;
   /* light accents */
   --t-teal: #11968e; --t-tealLo: #0a5f5a; --t-tealInk: #0b6d67; --t-hearts: #b3263c; --t-stamina: #0a5f5a; --t-staminaHi: #41c9bf;
   --t-adv: #1d5fae; --t-dis: #b3261e;
@@ -432,9 +440,9 @@
   background: linear-gradient(180deg, var(--tt-paper1), var(--tt-paper2)) padding-box, linear-gradient(150deg, #f8e2a2, #d0a24d 30%, #85601f 55%, #f8e2a2 72%, #85601f 90%, #d0a24d) border-box;
   box-shadow: 0 0 0 1px #2a1606, 0 10px 24px rgb(0 0 0 / .45); color: var(--tt-ink); }
 body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-tooltip { --tt-paper1: #1d2846; --tt-paper2: #111a31; --tt-ink: #f3e6c4; --tt-teal: #62dcd2; --tt-line: #3c4b70; }
-.tws-tooltip .tws-tt { font: 700 16px/1.1 "Alegreya SC", "Alegreya", Georgia, serif; letter-spacing: .03em; }
-.tws-tooltip .tws-tm { margin-top: 3px; font: 700 11px/1.2 "Alegreya SC", "Alegreya", Georgia, serif; letter-spacing: .05em; color: var(--tt-teal); }
-.tws-tooltip .tws-td { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--tt-line); font: 400 14px/1.4 "Alegreya", Georgia, serif; }
+.tws-tooltip .tws-tt { font: 700 16px/1.1 "TWS Alegreya SC", "TWS Alegreya", Georgia, serif; letter-spacing: .03em; }
+.tws-tooltip .tws-tm { margin-top: 3px; font: 700 11px/1.2 "TWS Alegreya SC", "TWS Alegreya", Georgia, serif; letter-spacing: .05em; color: var(--tt-teal); }
+.tws-tooltip .tws-td { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--tt-line); font: 400 14px/1.4 "TWS Alegreya", Georgia, serif; }
 .tws-tooltip .tws-td p { margin: 0 0 .4em; }
 
 /* =================================================================== simple item sheet (phase 0.1; designed sheets in 0.2) */

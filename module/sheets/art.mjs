@@ -68,7 +68,7 @@ export function dieFaceSVG(n) {
   return `<defs><radialGradient id="g${u}" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#dccaa0"/></radialGradient><clipPath id="c${u}"><circle r="69"/></clipPath></defs>`
     + `<circle r="69" fill="url(#g${u})"/><g clip-path="url(#c${u})">${facets}</g>`
     + `<polygon points="${inner.map(pt).join(" ")}" fill="#fffbef" stroke="#8a6a3a" stroke-width="2.2"/>`
-    + `<text class="tws-die-n" y="12.6" text-anchor="middle" font-family="Alegreya, Georgia, serif" font-weight="700" font-size="36" fill="#2b2118" style="font-variant-numeric: lining-nums tabular-nums">${Number(n) || 0}</text>`;
+    + `<text class="tws-die-n" y="12.6" text-anchor="middle" font-family="'TWS Alegreya', Georgia, serif" font-weight="700" font-size="36" fill="#2b2118" style="font-variant-numeric: lining-nums tabular-nums">${Number(n) || 0}</text>`;
 }
 export function ringSVG(kind) {
   const u = `w${++UID}`, mm = kind === "night" ? NMETAL : METAL;
