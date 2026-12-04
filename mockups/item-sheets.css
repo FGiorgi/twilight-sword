@@ -101,3 +101,9 @@
 .tws-is-more[open] > summary i { transform: rotate(90deg); }
 .tws-is-more > summary:hover, .tws-is-more > summary:focus-visible { color: var(--t-ink); outline: none; }
 .tws-is-more > .tws-is-rows { margin-top: 10px; }
+
+/* duration: a number (rounds, minutes, hours only) + the unit; amount box for automated effects */
+.tws-is-dur { display: flex; align-items: center; gap: 6px; width: 100%; }
+.tws-app .tws-is-rows .tws-is-dur input[type=number] { flex: none; }
+.tws-app .tws-is-rows .tws-is-dur select { flex: 1; }
+.tws-app .tws-is-rows input.tws-is-amt { width: 120px; }
