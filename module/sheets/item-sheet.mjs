@@ -10,7 +10,7 @@ const { ItemSheetV2 } = foundry.applications.sheets;
 
 /** Label maps for fields with choices, per item type (field path → CONFIG map or "abilities"). */
 const CHOICES = {
-  weapon: { category: TWS.WEAPON_CATEGORIES, range: TWS.RANGES, ability: "abilities", traits: TWS.WEAPON_TRAITS, element: TWS.ELEMENTS },
+  weapon: { category: TWS.WEAPON_CATEGORIES, range: TWS.RANGES, ability: "abilities", traits: TWS.WEAPON_TRAITS, element: TWS.ELEMENTS, "durability.track": TWS.DURA_TRACK },
   spell: { category: TWS.SPELL_CATEGORIES, ability: "abilities" },
   feat: { source: TWS.FEAT_SOURCES, mode: TWS.FEAT_MODES, "uses.per": TWS.USES_PER },
   gear: { category: TWS.GEAR_CATEGORIES },
@@ -19,7 +19,7 @@ const CHOICES = {
   ingredient: { category: TWS.INGREDIENT_CATEGORIES, group: TWS.INGREDIENT_GROUPS, die: TWS.INGREDIENT_DICE, properties: TWS.INGREDIENT_PROPERTIES }
 };
 /** Fields not shown as plain inputs (description has its own editor; favourites are handled on the Champion sheet). */
-const SKIP = new Set(["description", "favorite", "favoriteSort"]);
+const SKIP = new Set(["description", "favorite", "favoriteSort", "ammo.itemId"]);
 
 export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
@@ -61,6 +61,10 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
           input.choices = Object.fromEntries(Object.entries(src).map(([k, v]) => [k, i18n.localize(v)]));
         }
         if (field instanceof foundry.data.fields.SetField) input.type = "checkboxes";
+        // a nullable number (durability: empty = not rolled yet) gets a plain box that can be left empty, not a slider
+        if (field instanceof foundry.data.fields.NumberField && field.nullable) {
+          input.input = (f, cfg) => foundry.applications.fields.createNumberInput({ ...cfg, min: f.min, max: f.max, step: 1 });
+        }
         const label = i18n.localize(`TWS.Field.${path}`);
         groups.push(field.toFormGroup({ label, classes: ["tws-field-row"] }, input).outerHTML);
       }

@@ -19,6 +19,12 @@ const abbr = key => key ? L(`TWS.Ability.${key}.abbr`) : "";
 /** Is the optional Durability rule on (world setting)? */
 export const durabilityOn = () => !!game.settings.get(SYSTEM_ID, "durability");
 
+/** Does this weapon track durability? Its own choice, or the world setting (user, 2026-12-04). */
+export function duraTracked(item) {
+  const t = item?.system?.durability?.track ?? "default";
+  return item?.type === "weapon" && (t === "on" || (t === "default" && durabilityOn()));
+}
+
 /** What clicking the icon does: "attack" | "cast" | "use" | null. Consumables are a later phase (greyed). */
 function actionOf(item) {
   const s = item.system;
@@ -115,12 +121,15 @@ export async function itemView(item, { open, dura, enrich }) {
     v.pips = [{ on: !s.expended }];
     v.pipTip = L(s.expended ? "TWS.Sheet.expended" : "TWS.Sheet.ready");
   }
-  if (dura && item.type === "weapon" && s.durability.max > 0) {
-    v.dura = { value: s.durability.value, broken: s.durability.max > 0 && s.durability.value <= 0, tracked: s.durability.max > 0 };
+  if (duraTracked(item)) {
+    const val = s.durability.value;
+    v.dura = { value: val ?? "?", broken: val === 0, unset: val == null };
   }
   if (item.type === "weapon") {
     v.traits = traitsOf(item);
     v.heavy = !!item.system.traits?.has?.("heavy");
+    // every quality, shown as tags when the row is expanded (user, 2026-12-04)
+    v.traitTags = [...(item.system.traits ?? [])].map(t => L(`TWS.WeaponTrait.${t}`)).sort((a, b) => a.localeCompare(b));
     v.ring = item.system.category === "shield" ? "day" : "night";
   }
   // no hover tooltips on the sheet (user, 2026-12-04): the description opens with the row's arrow

@@ -120,6 +120,16 @@ export function durabilityResult(roll, value) {
   return roll > v ? { broken: true, value: 0 } : { broken: false, value: Math.max(0, v - 1) };
 }
 
+/**
+ * Starting durability (p. 73): a D12 when the weapon is acquired; −1 small (also old, Monster loot), +1 heavy or shield
+ * (also bought at a shop), each side at most 3; the result stays 1–12. The system knows small, heavy and shield;
+ * the GM edits the number for the rest.
+ */
+export function durabilityStart(d12, { small = false, heavy = false, shield = false } = {}) {
+  const minus = Math.min(3, small ? 1 : 0), plus = Math.min(3, (heavy ? 1 : 0) + (shield ? 1 : 0));
+  return { mod: plus - minus, value: Math.max(1, Math.min(12, Number(d12) + plus - minus)) };
+}
+
 /** Critical hits double the damage of attacks, never of spells (p. 48). */
 export const damageMultiplier = (outcome, kind) => (outcome === "critical" && kind === "attack" ? 2 : 1);
 

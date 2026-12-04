@@ -87,6 +87,13 @@ test("initiative: lowest first, Champions win ties, unrolled last", () => {
   assert.deepEqual(list, ["m2", "c1", "m1", "c2"]);
 });
 
+test("durability start: D12, −1 small, +1 heavy and shield, kept 1–12", () => {
+  assert.deepEqual(r.durabilityStart(7), { mod: 0, value: 7 });
+  assert.deepEqual(r.durabilityStart(1, { small: true }), { mod: -1, value: 1 });
+  assert.deepEqual(r.durabilityStart(12, { heavy: true, shield: true }), { mod: 2, value: 12 });
+  assert.deepEqual(r.durabilityStart(5, { heavy: true, small: true }), { mod: 0, value: 5 });
+});
+
 test("durability: a D12 above the durability breaks the weapon, otherwise −1", () => {
   assert.deepEqual(r.durabilityResult(8, 7), { broken: true, value: 0 });
   assert.deepEqual(r.durabilityResult(7, 7), { broken: false, value: 6 });

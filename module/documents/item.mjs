@@ -1,5 +1,14 @@
 /** Twilight Sword Item. Every item stores its English name as flags.twilight-sword.key (EN/IT twins match). */
-import { rollAttack, castSpell, postItem } from "../dice/roll.mjs";
+import { rollAttack, castSpell, postItem, determineDurability } from "../dice/roll.mjs";
+import { duraTracked } from "../sheets/item-view.mjs";
+
+/** Chat line for a durability rolled during creation (the roll itself isn't kept, so show the result). */
+function postDurability(item) {
+  try {
+    const flavor = game.i18n.format("TWS.DuraWhy.flavor", { name: foundry.utils.escapeHTML(item.name), value: item.system.durability.value });
+    ChatMessage.create({ content: `<p>${flavor}</p>`, speaker: ChatMessage.getSpeaker({ actor: item.parent }) });
+  } catch (err) { console.error("twilight-sword | durability", err); }
+}
 
 export class TwsItem extends Item {
   async _preCreate(data, options, user) {
@@ -7,6 +16,16 @@ export class TwsItem extends Item {
     if (!foundry.utils.getProperty(data, "flags.twilight-sword.key")) {
       this.updateSource({ "flags.twilight-sword.key": data.name ?? this.name });
     }
+    // durability is rolled when a weapon without one lands on a Champion (p. 73; user, 2026-12-04)
+    if (this.type === "weapon" && this.parent?.type === "champion" && this.system.durability?.value == null) {
+      await determineDurability(this, { source: true });
+      options.twsDuraRolled = true;
+    }
+  }
+
+  _onCreate(data, options, userId) {
+    super._onCreate(data, options, userId);
+    if (options.twsDuraRolled && game.user.id === userId && duraTracked(this)) postDurability(this);
   }
 
   /**

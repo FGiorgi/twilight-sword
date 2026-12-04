@@ -11,5 +11,5 @@
   {{#if @root.owner}}<span class="tws-rtools"><button type="button" class="tws-tbtn" data-action="editItem" aria-label="{{localize 'TWS.Sheet.edit'}} · {{name}}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="tws-tbtn tws-del" data-action="deleteItem" aria-label="{{localize 'TWS.Sheet.delete'}} · {{name}}"><i class="fa-solid fa-trash-can" inert></i></button></span>{{/if}}
   {{!-- every row has the arrow (approved mock-up v4.3); an empty description says so --}}
   <button type="button" class="tws-xbtn" data-action="expand" aria-expanded="{{#if open}}true{{else}}false{{/if}}" aria-label="{{localize 'TWS.Sheet.details'}}"><i class="fa-solid fa-chevron-down" inert></i></button>
-  {{#if open}}<div class="tws-rdesc">{{#if desc}}{{{desc}}}{{else}}<em class="tws-nodesc">{{localize "TWS.Sheet.noDescription"}}</em>{{/if}}</div>{{/if}}
+  {{#if open}}<div class="tws-rdesc">{{#if traitTags.length}}<div class="tws-rtraits">{{#each traitTags}}<span class="tws-mk tws-passive">{{this}}</span>{{/each}}</div>{{/if}}{{#if desc}}{{{desc}}}{{else}}<em class="tws-nodesc">{{localize "TWS.Sheet.noDescription"}}</em>{{/if}}</div>{{/if}}
 </div>

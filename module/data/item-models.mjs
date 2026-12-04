@@ -1,6 +1,6 @@
 /** Item TypeDataModels: weapon, spell, feat, gear, armor, consumable, ingredient. */
 import {
-  RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER,
+  RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES
 } from "../config.mjs";
@@ -11,6 +11,18 @@ const abilityChoice = (keys, initial) => str(initial, { blank: false, choices: k
 
 export class WeaponData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Weapon"];
+
+  /** Before 2026-12-04 an unset durability was 0/0 and there was an unused "enabled" flag. */
+  static migrateData(source) {
+    const d = source?.durability;
+    // only old data (it has "enabled"): migrateData also sees partial updates, which must stay untouched
+    if (d && "enabled" in d) {
+      if (!d.value && !d.max) { d.value = null; d.max = null; }
+      d.track ??= "default";
+      delete d.enabled;
+    }
+    return super.migrateData(source);
+  }
   static defineSchema() {
     return {
       ...itemBase(),
@@ -22,7 +34,13 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       traits: setOf(WEAPON_TRAITS),
       element: choice(ELEMENTS, "none"),
       damageBonus: int(0),
-      durability: new fields.SchemaField({ value: nonNeg(0), max: nonNeg(0), enabled: bool(false) }),
+      /** value null = not rolled yet (rolled when the weapon lands on a Champion); 0 = broken. track: world setting, or on/off. */
+      durability: new fields.SchemaField({
+        value: new fields.NumberField({ required: true, nullable: true, integer: true, min: 0, max: 12, initial: null }),
+        max: new fields.NumberField({ required: true, nullable: true, integer: true, min: 0, max: 12, initial: null }),
+        track: choice(DURA_TRACK, "default")
+      }),
+      /** Uses ammunition: which one is picked on the Champion sheet (itemId, kept out of the item sheet). */
       ammo: new fields.SchemaField({ uses: bool(false), itemId: str("") }),
       slots: nonNeg(1),
       zin: nonNeg(0),

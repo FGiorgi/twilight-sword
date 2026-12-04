@@ -354,11 +354,10 @@
       "durability": {
         "value": "Durability",
         "max": "Durability (max)",
-        "enabled": "Track durability"
+        "track": "Track durability"
       },
       "ammo": {
-        "uses": "Uses ammunition",
-        "itemId": "Ammunition item id"
+        "uses": "Uses ammunition"
       },
       "slots": "Slots",
       "zin": "Price (Zin)",
@@ -462,6 +461,17 @@
       "free": "Cast without spending Stamina",
       "cast": "Cast",
       "cancel": "Cancel"
+    },
+    "DuraWhy": {
+      "flavor": "{name}: durability {value}",
+      "small": "small −1",
+      "heavy": "heavy +1",
+      "shield": "shield +1"
+    },
+    "DuraTrack": {
+      "default": "Follow the world setting",
+      "on": "Yes, always",
+      "off": "No, never"
     }
   }
 }

@@ -142,7 +142,8 @@ async function rollDamage(dmg, outcome, kind) {
 }
 
 /**
- * Use BOON on a roll card (core p. 34): the roll becomes a critical success. Damage is rolled again as a critical,
+ * Use BOON on a roll card (core p. 34): the roll becomes a critical success. Damage already rolled (a hit) is doubled,
+ * not rolled again (user, 2026-12-04); a miss or fumble had no damage, so it is rolled once as a critical.
  * a spell stays ready (as on a natural 1), the Champion's BOON goes to 0. The same card is updated.
  */
 export async function useBoon(message) {
@@ -152,7 +153,11 @@ export async function useBoon(message) {
   const s = message.system, x = s.extra ?? {};
   const update = { "system.outcome": "critical", "system.extra.boon": true };
   const dmg = x.dmgSpec ?? (s.damage?.formula ? { formula: s.damage.formula } : null);
-  if (dmg?.formula) {
+  const rolled = !!s.damage?.formula && Number(s.damage.total) > 0;
+  if (rolled && !s.damage.doubled) {
+    update["system.damage.total"] = Number(s.damage.total) * R.damageMultiplier("critical", s.kind);
+    update["system.damage.doubled"] = R.damageMultiplier("critical", s.kind) > 1;
+  } else if (!rolled && dmg?.formula) {
     const r = await rollDamage(dmg, "critical", s.kind);
     update["system.damage"] = r.damage;
     update["system.extra.damageParts"] = r.damageParts;
@@ -275,8 +280,29 @@ export async function rollInitiative(actor, { combatant = null } = {}) {
   return postCard(actor, system, [roll]);
 }
 
+/**
+ * Roll a weapon's starting durability (p. 73) for a weapon that has none. With `source` (during creation) it only fills
+ * the data; otherwise it updates the item. `post` shows the roll in chat.
+ */
+export async function determineDurability(item, { source = false, post = false } = {}) {
+  const roll = await new Roll("1d12").evaluate();
+  const t = item.system.traits;
+  const small = !!t?.has?.("small"), heavy = !!t?.has?.("heavy"), shield = item.system.category === "shield";
+  const res = R.durabilityStart(roll.total, { small, heavy, shield });
+  const data = { "system.durability.value": res.value, "system.durability.max": res.value };
+  if (source) item.updateSource(data); else await item.update(data);
+  if (post) {
+    const why = [small && "small", heavy && "heavy", shield && "shield"].filter(Boolean).map(k => game.i18n.localize(`TWS.DuraWhy.${k}`));
+    const flavor = game.i18n.format("TWS.DuraWhy.flavor", { name: foundry.utils.escapeHTML(item.name), value: res.value })
+      + (why.length ? ` (${why.join(", ")})` : "");
+    await roll.toMessage({ flavor, speaker: ChatMessage.getSpeaker({ actor: item.parent }) });
+  }
+  return res.value;
+}
+
 /** Durability test for a weapon (optional rule, p. 73). */
 export async function testDurability(actor, item) {
+  if (item.system.durability?.value == null) return determineDurability(item, { post: true });
   const before = Number(item.system.durability?.value) || 0;
   if (before <= 0) return ui.notifications.info("TWS.Sheet.broken", { localize: true });
   const roll = await new Roll("1d12").evaluate();

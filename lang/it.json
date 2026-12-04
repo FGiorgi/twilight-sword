@@ -354,11 +354,10 @@
       "durability": {
         "value": "Durabilità",
         "max": "Durabilità (massima)",
-        "enabled": "Traccia la durabilità"
+        "track": "Traccia la durabilità"
       },
       "ammo": {
-        "uses": "Usa munizioni",
-        "itemId": "Id dell'oggetto munizione"
+        "uses": "Usa munizioni"
       },
       "slots": "Slot occupati",
       "zin": "Prezzo (Zin)",
@@ -462,6 +461,17 @@
       "free": "Lancia senza spendere Stamina",
       "cast": "Lancia",
       "cancel": "Annulla"
+    },
+    "DuraWhy": {
+      "flavor": "{name}: durabilità {value}",
+      "small": "piccola −1",
+      "heavy": "pesante +1",
+      "shield": "scudo +1"
+    },
+    "DuraTrack": {
+      "default": "Come l'impostazione del mondo",
+      "on": "Sì, sempre",
+      "off": "No, mai"
     }
   }
 }

@@ -853,3 +853,12 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 /* Foundry draws its own checkbox with icon pseudo-elements: switch them off for ours */
 .tws-xpop .tws-xp-free input::before, .tws-xpop .tws-xp-free input:not(:checked)::after { content: none; }
 .tws-xpop .tws-xp-free input:checked::after { font: 0/0 a; color: transparent; }
+
+/* ------------------------------------------------------------------ fixes after play test 2 (user, 2026-12-04) */
+/* HOPE −/+ stay inside their plaque */
+.tws-app .tws-plaque.tws-plaque-pm { gap: 2px; padding: 0 4px; }
+.tws-app .tws-plaque.tws-plaque-pm .tws-pm { width: 16px; }
+/* roll pop-up: no Foundry focus ring (red) on the medallion; keyboard focus keeps the teal glow */
+.tws-popup .tws-rp-medal:focus { outline: none; box-shadow: none; }
+/* weapon qualities as tags at the top of the expanded row */
+.tws-rdesc .tws-rtraits { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
