@@ -1,0 +1,48 @@
+/* Batch B mock-up: dynamic equip slots, split card for a pair of small weapons, ammunition picker.
+   Same cards, rows, pills and menus as the sheet. If approved, merged into styles/tws.css. */
+
+/* the Equipped area is one block that grows: 3 cards per row, as many rows as the slots need; the tab scrolls */
+.tws-tab-combat.tws-eqgrow { overflow-y: auto; overflow-x: hidden; grid-template-rows: repeat(12, 10px) max-content minmax(80px, 1fr) 10px; scrollbar-width: thin; scrollbar-color: var(--t-goldLo) transparent; }
+.tws-tab-combat.tws-eqgrow .tws-p-eqarea { grid-column: 2 / span 16; grid-row: 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 70px; gap: 4px; padding-top: 4px; }
+.tws-tab-combat.tws-eqgrow .tws-p-armor { grid-row: 14; padding-top: 6px; }
+.tws-p-eqarea .tws-eqc.tws-eq-heavy { grid-column: span 2; }
+
+/* slot count in the Equipped head: plain number, an input in edit mode */
+.tws-lhead em:has(.tws-eqmax) { display: inline-flex; align-items: center; top: 50%; transform: translateY(-50%); }
+.tws-lhead em .tws-eqmax { width: 34px; height: 18px; min-height: 0; margin: 0 0 0 4px; line-height: 16px; padding: 0 2px; border-radius: 4px; text-align: center; font: 700 12px/1 var(--tws-f-head);
+  border: 1px solid var(--t-goldLine); background: var(--t-paper1); color: var(--t-ink); -moz-appearance: textfield; }
+.tws-lhead em .tws-eqmax::-webkit-inner-spin-button, .tws-lhead em .tws-eqmax::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tws-lhead em .tws-eqlbl { font-weight: 700; }
+
+/* two identical small weapons in one slot: one card split in two lines, each its own icon, name and buttons */
+.tws-eqc.tws-eq-split { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 2px 6px 2px 4px; }
+.tws-eq-split .tws-eqhalf { flex: 1; min-height: 0; display: flex; align-items: center; gap: 6px; }
+.tws-eq-split .tws-eqhalf + .tws-eqhalf { border-top: 1px solid color-mix(in srgb, var(--t-gold) 55%, transparent); }
+.tws-app .tws-eq-split .tws-ring { width: 27px; height: 27px; }
+.tws-eq-split .tws-ring > i { font-size: 10.5px; }
+.tws-eq-split .tws-rname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.tws-app .tws-eq-split .tws-dura { height: 19px; padding: 0 5px; font-size: 11.5px; }
+
+/* ammunition picker: a pill like the durability one; on equipped cards only icon + quantity, on rows the name too */
+.tws-app .tws-ammo { flex: none; width: auto; height: 22px; min-height: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 7px; border-radius: 11px; cursor: pointer; box-shadow: none;
+  border: 1.2px solid var(--t-goldLo); background: transparent; color: var(--t-ink); font: 700 12.5px/1 var(--tws-f-head); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.tws-ammo > i { font-size: 10px; color: var(--t-inkSoft); }
+.tws-ammo > i.tws-caret { font-size: 8.5px; margin-left: 1px; }
+.tws-app .tws-ammo:hover, .tws-app .tws-ammo:focus-visible { border-color: var(--t-teal); box-shadow: 0 0 6px rgb(65 249 241 / .45); }
+.tws-app .tws-ammo.tws-out { color: var(--t-dis); border-color: var(--t-dis); }
+.tws-app .tws-ammo.tws-out > i { color: var(--t-dis); }
+.tws-app .tws-ammo[aria-expanded=true] { border-color: var(--t-teal); }
+
+/* the list (same look as the "Add status" menu) */
+.tws-status-menu.tws-ammo-menu { width: 200px; }
+.tws-app .tws-ammo-menu button { justify-content: flex-start; }
+.tws-app .tws-ammo-menu button b { margin-left: auto; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.tws-app .tws-ammo-menu button[aria-checked=true] { background: color-mix(in srgb, var(--t-tealInk) 14%, transparent); }
+.tws-app .tws-ammo-menu button[aria-checked=true] i { color: var(--t-tealInk); }
+.tws-app .tws-ammo-menu button.tws-empty-ammo { color: var(--t-inkSoft); }
+.tws-app .tws-ammo-menu button.tws-empty-ammo b { color: var(--t-dis); }
+.tws-app .tws-ammo-menu .tws-ammo-none { border-top: 1px solid var(--t-paperLine); border-radius: 0 0 5px 5px; font-style: italic; }
+.tws-app .tws-ammo-menu .tws-ammo-hint { padding: 6px 8px 4px; font: italic 400 12.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
+
+/* card details: 2 lines at most */
+.tws-eqc .tws-rmeta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

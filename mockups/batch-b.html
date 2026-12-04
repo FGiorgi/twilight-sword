@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · equip slots and ammunition mock-up</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/batch-b.css">
+<style>
+/* VOICE: a working review board for one person approving one batch of sheet changes.
+   IDEA: the real Combat tab and inventory rows, with switches for each state.
+   PICTURE: per theme: the Combat tab (Equipped grows), weapon rows with the ammo pill, the open ammo list, the warnings.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate.
+   LAYOUT: switches on top, two theme bands, notes below. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px;display:flex;flex-wrap:wrap;gap:22px 26px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px}
+.frame{position:relative;width:520px;height:372px}
+.frame>.tws-content{position:absolute;inset:0}
+.rowsbox{position:relative;width:520px;padding:10px 12px 14px}
+.menubox{position:relative;width:520px;height:190px;padding:10px 12px}
+.rowsbox>.tws-sect,.menubox>.tws-sect{position:relative;height:auto}
+.menubox .tws-status-menu{left:auto;right:80px;top:52px}
+.toasts{width:520px;display:grid;gap:8px}
+.toast{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:6px;background:#3b2a0e;color:#ffe9b8;border:1px solid #b07f28;font:14px/1.35 "Segoe UI",system-ui,sans-serif}
+.toast i{color:#f3c252}
+.toast small{display:block;color:#d8c9a6;font-size:12px}
+.notes{max-width:980px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+.note table{border-collapse:collapse;width:100%;font-size:14px}
+.note td,.note th{border-top:1px solid #3a404b;padding:5px 8px;text-align:left;vertical-align:top}
+.note th{color:#b9b0a0;font-weight:600}
+</style></head><body>
+<div class="bar">
+  <h1>Equip slots &amp; ammunition · mock-up</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Equip slots</span><div class="seg" data-k="slots"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div></div>
+  <div class="grp"><span>Edit mode</span><div class="seg" data-k="edit"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+  <div class="grp"><span>Daggers</span><div class="seg" data-k="pair"><button data-v="1">Pair (2)</button><button data-v="0">One</button></div></div>
+  <div class="grp"><span>Bow's ammo</span><div class="seg" data-k="ammo"><button data-v="ok">Arrows ×12</button><button data-v="empty">Arrows ×0</button><button data-v="none">None chosen</button></div></div>
+</div>
+<section class="band light" data-th="light"><h2>Light</h2></section>
+<section class="band dark" data-th="dark"><h2>Dark</h2></section>
+<div class="notes">
+  <section class="note"><h3>Equip slots</h3><ol>
+    <li>Each Champion has an <b>Equip slots</b> number, <b>3</b> by default. In edit mode it's a small box in the Equipped heading ("2 / <u>3</u>"); out of edit mode it reads "2 / 3" as now.</li>
+    <li>The Equipped area shows that many slots, <b>3 per row</b>; a 4th slot opens a second row. The Armor worn list moves down and the Combat tab scrolls when it doesn't fit (try 5 or 6).</li>
+    <li>Card details (category · range · ability · damage) stop at 2 lines on a card, so a long Italian line can't push the name out; the full line is on the inventory row.</li>
+    <li>A heavy weapon still takes 2 slots side by side. Equipping past the limit is refused with a warning, as now.</li>
+    <li><b>Two identical small weapons</b> (same item, e.g. two Daggers) share one slot (book p. 62): they show as <b>one split card</b>, one line each with its own icon (click to attack), name and durability. Two different small weapons take a slot each.</li>
+  </ol></section>
+  <section class="note"><h3>Ammunition</h3><ol>
+    <li>A weapon with <b>Uses ammunition</b> ticked gets an ammo pill: on its equipped card (icon + quantity, the name is in the tooltip and the list) and on its inventory row (name + quantity).</li>
+    <li>Clicking the pill opens a list of the Champion's <b>Gear with category Ammunition</b>, with quantities (same look as the "Add status" list). Pick one; "None" clears it. Ammunition doesn't need to be equipped.</li>
+    <li>Each attack with the weapon uses <b>1</b> of the chosen ammunition (its quantity goes down by 1).</li>
+    <li>If none is chosen, or the chosen one is at 0, the pill turns red and the attack is <b>blocked</b> with a warning (bottom of each band).</li>
+    <li>Only the weapon needs to be equipped to attack; unequipped weapons show the pill on their row too so you can set it up in advance.</li>
+  </ol></section>
+  <section class="note"><h3>New text (EN / IT)</h3><table>
+    <tr><th>Key</th><th>EN</th><th>IT</th></tr>
+    <tr><td>TWS.Sheet.eqSlots</td><td>Equip slots</td><td>Slot equipaggiamento</td></tr>
+    <tr><td>TWS.Ammo.choose</td><td>Choose ammunition</td><td>Scegli le munizioni</td></tr>
+    <tr><td>TWS.Ammo.none</td><td>None</td><td>Nessuna</td></tr>
+    <tr><td>TWS.Ammo.noneOwned</td><td>No Ammunition in your gear.</td><td>Nessuna munizione nell'equipaggiamento.</td></tr>
+    <tr><td>TWS.Ammo.notChosen</td><td>{weapon}: choose its ammunition first.</td><td>{weapon}: scegli prima le munizioni.</td></tr>
+    <tr><td>TWS.Ammo.empty</td><td>{weapon}: no {ammo} left.</td><td>{weapon}: {ammo} esaurite.</td></tr>
+  </table></section>
+</div>
+<script type="module">
+import { ringSVG } from "../module/sheets/art.mjs";
+const T = {
+  en: { equipped: "Equipped", slotsLbl: "slots", armor: "Armor worn", init: "Initiative", unarmed: "Unarmed", dodge: "Dodge", parry: "Parry", srest: "Short Rest", rest: "Rest", craft: "Craft",
+    empty: "Empty slot", drag: "Drag a weapon here", heavy: "Heavy · 2 slots", weap: "Weapons & Armor", gear: "Gear", melee: "Melee", ranged: "Ranged", far: "Far", small: "Small", ammunition: "Ammunition", item: "Item",
+    choose: "Choose ammunition", none: "None", noneOwned: "No Ammunition in your gear.", notChosen: w => `${w}: choose its ammunition first.`, out: (w, a) => `${w}: no ${a} left.`,
+    caps: { combat: "Combat tab · Equipped", rows: "Inventory · rows", menu: "Ammo pill clicked: the list", warn: "Attack blocked (Foundry's own warning)" }, armorName: "Medium armor · Armor 2", foundry: "Foundry warning" },
+  it: { equipped: "Equipaggiato", slotsLbl: "slot", armor: "Armatura indossata", init: "Iniziativa", unarmed: "A mani nude", dodge: "Schiva", parry: "Para", srest: "Riposo Breve", rest: "Riposo", craft: "Cucinare",
+    empty: "Slot libero", drag: "Trascina qui un'arma", heavy: "Pesante · 2 slot", weap: "Armi e armature", gear: "Equipaggiamento", melee: "Mischia", ranged: "A distanza", far: "Lontano", small: "Piccola", ammunition: "Munizioni", item: "Oggetto",
+    choose: "Scegli le munizioni", none: "Nessuna", noneOwned: "Nessuna munizione nell'equipaggiamento.", notChosen: w => `${w}: scegli prima le munizioni.`, out: (w, a) => `${w}: ${a} esaurite.`,
+    caps: { combat: "Scheda Combattimento · Equipaggiato", rows: "Inventario · righe", menu: "Clic sulla pillola: la lista", warn: "Attacco bloccato (avviso di Foundry)" }, armorName: "Armatura media · Armatura 2", foundry: "Avviso di Foundry" }
+};
+const S = { lang: "en", slots: "3", edit: "0", pair: "1", ammo: "ok" };
+const R = { night: ringSVG("night"), day: ringSVG("day") };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function ammoPill(t, { full = false, open = false } = {}) {
+  const st = S.ammo, n = st === "ok" ? 12 : 0, out = st !== "ok";
+  const tip = st === "none" ? t.choose : `Arrows ×${n}`;
+  const label = st === "none" ? (full ? t.choose : "?") : (full ? `Arrows ×${n}` : `${n}`);
+  return `<button type="button" class="tws-ammo${out ? " tws-out" : ""}" aria-haspopup="menu" aria-expanded="${open}" aria-label="${esc(tip)}" title="${esc(tip)}"><i class="fa-solid fa-bullseye"></i>${esc(label)}<i class="fa-solid fa-caret-down tws-caret"></i></button>`;
+}
+const dura = (v, small) => `<button type="button" class="tws-dura" aria-label="Durability"><i class="fa-solid fa-hammer"></i>${v}</button>`;
+
+function card(t, it) {
+  if (!it) return `<div class="tws-eqc tws-empty"><i class="fa-solid fa-plus"></i><span class="tws-hint">${t.empty}<br>${t.drag}</span></div>`;
+  if (it.split) return `<div class="tws-eqc tws-gold-frame tws-eq-split">${[it.d1, it.d2].map(d => `<div class="tws-eqhalf"><button type="button" class="tws-ring tws-use" aria-label="${esc(d.name)}">${R.night}<i class="fa-solid fa-khanda"></i></button><span class="tws-rname">${esc(d.name)}</span>${dura(d.dura)}</div>`).join("")}</div>`;
+  return `<div class="tws-eqc tws-gold-frame${it.heavy ? " tws-eq-heavy" : ""}"><button type="button" class="tws-ring tws-use" aria-label="${esc(it.name)}">${R[it.ring ?? "night"]}<i class="fa-solid fa-khanda"></i></button>
+    <span class="tws-rtext"><span class="tws-rname">${esc(it.name)}</span><span class="tws-rmeta">${it.meta(t)}</span>
+    <span class="tws-eq-btns">${it.heavy ? `<span class="tws-mk tws-heavy">${t.heavy}</span>` : `<span class="tws-hint">${it.traits ? it.traits(t) : ""}</span>`}${it.ammo ? ammoPill(t) : ""}${dura(it.dura)}${it.heavy ? `<span class="tws-slotpips" aria-hidden="true"><i></i><i></i></span>` : ""}</span></span></div>`;
+}
+const BOW = { name: "Bow", ammo: true, dura: 6, meta: t => `${t.ranged} · ${t.far} · PER · 1D6` };
+const SWORD = { name: "Longsword", dura: 9, meta: t => `${t.melee} · STR · 1D8`, traits: () => "" };
+const DAGGER = n => ({ name: "Dagger", dura: n, meta: t => `${t.melee} · AGL · 1D4`, traits: t => t.small });
+const HAMMER = { name: "Warhammer", heavy: true, dura: 10, meta: t => `${t.melee} · STR · 1D10` };
+
+function equippedList() {
+  const max = +S.slots, list = [BOW, S.pair === "1" ? { split: true, d1: { name: "Dagger", dura: 5 }, d2: { name: "Dagger", dura: 8 } } : DAGGER(5), SWORD];
+  if (max >= 5) list.push(HAMMER);
+  const used = list.reduce((n, i) => n + (i.heavy ? 2 : 1), 0);
+  const cells = [...list]; for (let u = used; u < max; u++) cells.push(null);
+  return { used, max, cells };
+}
+
+function combat(t) {
+  const { used, max, cells } = equippedList();
+  const head = S.edit === "1"
+    ? `<em><b class="tws-eqlbl">${used} /</b><input class="tws-eqmax" type="number" min="1" max="12" value="${max}" aria-label="${t.equipped} · ${t.slotsLbl}"></em>`
+    : `<em>${used} / ${max}</em>`;
+  return `<section class="tws-content tws-gold-frame"><div class="tws-tabbody tws-tab-combat tws-eqgrow">
+    <button type="button" class="tws-abtn tws-gold tws-p-init"><i class="fa-solid fa-hourglass-half"></i>${t.init}</button>
+    <button type="button" class="tws-abtn tws-p-unarmed"><i class="fa-solid fa-hand-fist"></i>${t.unarmed}</button>
+    <button type="button" class="tws-abtn tws-p-dodge"><i class="fa-solid fa-person-running"></i>${t.dodge}</button>
+    <button type="button" class="tws-abtn tws-p-parry"><i class="fa-solid fa-shield-halved"></i>${t.parry}</button>
+    <span class="tws-p-srest"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mug-hot"></i>${t.srest}</button></span>
+    <span class="tws-p-rest"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-campground"></i>${t.rest}</button></span>
+    <span class="tws-p-craft"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mortar-pestle"></i>${t.craft}</button></span>
+    <div class="tws-p-eqhead"><div class="tws-lhead tws-night"><span>${t.equipped}</span>${head}</div></div>
+    <div class="tws-p-eqarea">${cells.map(c => card(t, c)).join("")}</div>
+    <div class="tws-p-armor tws-sect"><div class="tws-lhead tws-day"><span>${t.armor}</span></div><div class="tws-rows">${row({ name: "Chainmail", meta: t.armorName, icon: "fa-shirt", plain: true })}</div></div>
+  </div></section>`;
+}
+
+function row(o, t) {
+  return `<div class="tws-row"><button type="button" class="tws-star"><i class="fa-regular fa-star"></i></button>
+    <${o.plain ? "span" : "button type=\"button\""} class="tws-ricon${o.plain ? "" : " tws-use"}"><span><i class="fa-solid ${o.icon}"></i></span></${o.plain ? "span" : "button"}>
+    <span class="tws-rtext"><span class="tws-rname">${esc(o.name)}</span><span class="tws-rmeta">${o.meta}</span></span>
+    ${o.eq ? `<button type="button" class="tws-eqmark"><i class="fa-solid fa-hand-fist"></i></button>` : ""}${o.qty != null ? `<span class="tws-qty">×${o.qty}</span>` : ""}${o.ammo ? ammoPill(t, { full: true, open: o.open }) : ""}${o.dura ? dura(o.dura) : ""}
+    <span class="tws-rtools"><button type="button" class="tws-tbtn"><i class="fa-solid fa-pen"></i></button><button type="button" class="tws-tbtn tws-del"><i class="fa-solid fa-trash-can"></i></button></span>
+    <button type="button" class="tws-xbtn"><i class="fa-solid fa-chevron-down"></i></button></div>`;
+}
+function rows(t, { open = false } = {}) {
+  const arrows = S.ammo === "empty" ? 0 : 12;
+  return `<section class="tws-invgroup"><div class="tws-lhead tws-night"><span>${t.weap}</span></div><div class="tws-rows">
+      ${row({ name: "Bow", meta: `${t.ranged} · ${t.far} · PER · 1D6`, icon: "fa-khanda", eq: true, ammo: true, open, dura: 6 }, t)}
+      ${row({ name: "Longsword", meta: `${t.melee} · STR · 1D8`, icon: "fa-khanda", eq: true, dura: 9 }, t)}
+    </div></section>
+    <section class="tws-invgroup" style="margin-top:10px"><div class="tws-lhead tws-day"><span>${t.gear}</span></div><div class="tws-rows">
+      ${row({ name: "Arrows", meta: t.ammunition, icon: "fa-bullseye", qty: arrows }, t)}
+      ${row({ name: "Silver Arrows", meta: t.ammunition, icon: "fa-bullseye", qty: 3 }, t)}
+      ${row({ name: "Rope", meta: t.item, icon: "fa-box" }, t)}
+    </div></section>`;
+}
+function menu(t) {
+  const cur = S.ammo === "none" ? null : "Arrows", arrows = S.ammo === "empty" ? 0 : 12;
+  const opt = (name, n) => `<button type="button" role="menuitemradio" aria-checked="${cur === name}"${n ? "" : ' class="tws-empty-ammo"'}><i class="fa-solid ${cur === name ? "fa-circle-dot" : "fa-circle"}"></i>${esc(name)}<b>×${n}</b></button>`;
+  return `<div class="tws-status-menu tws-ammo-menu" role="menu" aria-label="${t.choose}">${opt("Arrows", arrows)}${opt("Silver Arrows", 3)}
+    <button type="button" role="menuitemradio" aria-checked="${cur == null}" class="tws-ammo-none"><i class="fa-solid fa-ban"></i>${t.none}</button></div>`;
+}
+
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th, skin = `tws-app tws-skin tws-champion tws-look-hud themed theme-${th}`;
+    band.querySelectorAll(".col").forEach(c => c.remove());
+    const warn = S.ammo === "none" ? t.notChosen("Bow") : S.ammo === "empty" ? t.out("Bow", "Arrows") : null;
+    band.insertAdjacentHTML("beforeend", `
+      <div class="col"><p class="cap">${t.caps.combat}</p><div class="frame ${skin}">${combat(t)}</div></div>
+      <div class="col"><p class="cap">${t.caps.rows}</p><div class="rowsbox tws-content tws-gold-frame ${skin}"><div class="tws-sect tws-invcol">${rows(t)}</div></div>
+        <p class="cap" style="margin-top:14px">${t.caps.menu}</p><div class="menubox tws-content tws-gold-frame ${skin}"><div class="tws-sect tws-invcol">${rows(t, { open: true }).split('<section class="tws-invgroup" style')[0]}</div>${menu(t)}</div>
+        <p class="cap" style="margin-top:14px">${t.caps.warn}</p><div class="toasts">${warn ? `<div class="toast"><i class="fa-solid fa-triangle-exclamation"></i><span>${esc(warn)}<small>${t.foundry}</small></span></div>` : `<div class="toast" style="opacity:.6"><i class="fa-solid fa-circle-info"></i><span>${S.lang === "it" ? "Con munizioni scelte e disponibili: nessun avviso, l'attacco parte e Arrows scende di 1." : "Ammo chosen and available: no warning, the attack rolls and Arrows goes down by 1."}</span></div>`}</div></div>`);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+for (const seg of document.querySelectorAll(".seg")) seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[seg.dataset.k] = b.dataset.v; render(); });
+render();
+</script>
+</body></html>
