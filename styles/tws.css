@@ -764,3 +764,17 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
   background: radial-gradient(circle at 40% 35%, #34588a, #0c1a36) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); transition: box-shadow .15s, transform .15s; }
 .tws-card .tws-cboon:hover, .tws-card .tws-cboon:focus-visible { outline: none; transform: scale(1.12); box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .tws-card .tws-cboon { transition: none; } }
+
+/* ------------------------------------------------------------------ usability fixes (user, 2026-12-04) */
+/* small buttons get an invisible 24 x 24 click area; the icons look the same */
+.tws-app :is(.tws-star, .tws-tbtn, .tws-xbtn, .tws-eqmark, .tws-pm, .tws-dura) { position: relative; }
+.tws-app :is(.tws-star, .tws-tbtn, .tws-xbtn, .tws-eqmark, .tws-pm, .tws-dura)::after { content: ""; position: absolute; left: 50%; top: 50%;
+  width: max(100%, 24px); height: max(100%, 24px); transform: translate(-50%, -50%); }
+/* no "open hand": rows expand on click, favourites use the item; dragging still works anywhere on them */
+.tws-app .tws-row.draggable { cursor: pointer; }
+.tws-app .tws-row .tws-rdesc { cursor: auto; }
+.tws-app .tws-fav.draggable, .tws-app .tws-eqc.draggable { cursor: default; }
+.tws-app .tws-fav.tws-can-use { cursor: pointer; }
+/* equip button: hover = teal outline + icon (no fill); equipped = solid teal; hover on equipped = soft glow */
+.tws-app .tws-eqmark.tws-off:hover, .tws-app .tws-eqmark.tws-off:focus-visible { color: var(--t-tealInk); background: transparent; box-shadow: inset 0 0 0 1.5px var(--t-tealInk); }
+.tws-app .tws-eqmark:not(.tws-off):hover:not(:disabled), .tws-app .tws-eqmark:not(.tws-off):focus-visible { box-shadow: 0 0 0 1.2px var(--t-gold), 0 0 0 2px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .6); }

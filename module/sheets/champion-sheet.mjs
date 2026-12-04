@@ -531,6 +531,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onExpand(event, target) {
+    // row click: leave the open description alone (text selection, links)
+    if (target.classList.contains("tws-row") && event.target.closest(".tws-rdesc, a, input, select, textarea")) return;
     const item = this.#itemFrom(target);
     if (!item) return;
     if (this.open.has(item.id)) this.open.delete(item.id); else this.open.add(item.id);
