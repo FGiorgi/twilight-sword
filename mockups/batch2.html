@@ -269,6 +269,7 @@ document.querySelectorAll(".seg").forEach(g => g.addEventListener("click", e => 
 }));
 $("#reset").addEventListener("click", () => { Object.assign(S, { boon: 1, stamina: 0, spent: false, on: null, pop: false, sec: "combat" }); refresh(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.pop) { S.pop = false; refresh(); } });
+document.addEventListener("pointerdown", e => { if (S.pop && !e.target.closest(".tws-boonpop, #boonbtn")) { S.pop = false; refresh(); } }, true);
 const ro = new ResizeObserver(() => fit()); ro.observe(box);
 refresh();
 }
