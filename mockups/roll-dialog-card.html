@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Signika:wght@400;600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js"></script>
 <style>
-/* Mock-up v1: roll dialog (Shift-click) and chat cards. Same two looks and palettes as the approved Champion sheet (v4.5.1).
+/* Mock-up v2: roll dialog (Shift-click) and chat cards. Same two looks and palettes as the approved Champion sheet (v4.5.1).
    The chat column imitates Foundry's own chat sidebar (light or dark) so the card can be judged where it will live. */
 :root {
   --pg-bg: #f3f1ee; --pg-panel: #ffffff; --pg-fg: #221d2e; --pg-muted: #5b546a; --pg-line: #dcd6e6;
@@ -71,75 +71,54 @@ button, input { font: inherit; color: inherit; }
 .sk.st-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
 .sk.st-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
 
-/* =================================================================== roll dialog window */
-.dlg { position: relative; width: 420px; display: flex; flex-direction: column; }
-.sk.st-hud.dlg { border-radius: 12px; border: 3px solid transparent;
+/* =================================================================== roll pop-up: medallion with the die on top, panel below */
+.rp { position: relative; width: 450px; padding-top: 222px; font-family: var(--f-head); }
+.rp-medal { position: absolute; left: 50%; top: 0; width: 336px; height: 336px; margin-left: -168px; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 0 7px rgb(65 249 241 / .75)) drop-shadow(0 0 16px rgb(65 249 241 / .35)); transition: filter .15s; }
+.rp-medal:hover { filter: drop-shadow(0 0 9px rgb(65 249 241 / .95)) drop-shadow(0 0 22px rgb(65 249 241 / .55)); }
+.rp-medal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rp-panel { position: relative; z-index: 2; border-radius: 12px; border: 2.5px solid transparent; padding: 32px 18px 14px; display: grid; gap: 11px; justify-items: center;
   background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
-  box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 0 4px color-mix(in srgb, var(--t-gold) 70%, transparent), 0 0 0 5px var(--t-goldLine), 0 16px 38px rgb(0 0 0 / .5); }
-.sk.st-wood.dlg { border-radius: 12px; padding: 0 9px 9px; background: var(--surf);
-  box-shadow: 0 0 0 1px #1a0d04, inset 0 1px 0 rgb(255 225 170 / .25), 0 16px 38px rgb(0 0 0 / .55); }
-.bar { position: relative; height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--on-surf);
-  font: 700 15px/1 var(--f-title); letter-spacing: .08em; text-shadow: var(--surf-ts); }
-.st-hud .bar { border-radius: 9px 9px 0 0; background: var(--surf); border-bottom: 2px solid var(--t-gold); margin-bottom: 4px; }
-.st-hud .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 4px; background: var(--twilight); }
-.bar .x { position: absolute; right: 12px; font: 400 13px var(--f-ui); opacity: .9; }
-.bar .dm { font-size: 8px; color: var(--t-gold); }
-.st-wood .bar .dm { color: #41f9f1; }
-.dbody { position: relative; padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
-.st-wood .dbody { border-radius: 5px; border: 2px solid transparent;
-  background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box; box-shadow: inset 0 0 14px rgb(70 40 10 / .3); }
-.st-hud .dbody::before { content: ""; position: absolute; inset: 6px; border: 1.5px solid var(--t-gold); border-radius: 6px; pointer-events: none; }
-.st-wood .dbody::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 3px; pointer-events: none; }
-
-/* target medallion: ability + target number */
-.dtop { display: flex; align-items: center; gap: 14px; }
-.tn { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 1px;
-  border: 3px solid transparent; background: var(--surf) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35);
-  color: var(--on-surf); text-shadow: var(--surf-ts); }
-.tn small { font: 700 11px/1 var(--f-title); letter-spacing: .1em; }
-.tn b { font: 700 26px/1 var(--f-head); }
-.dtop .what { min-width: 0; }
-.dtop .what b { display: block; font: 700 19px/1.15 var(--f-title); letter-spacing: .03em; }
-.dtop .what span { font: 400 14px/1.3 var(--f-head); color: var(--t-inkSoft); }
-.lbl { font: 700 11.5px/1.1 var(--f-title); letter-spacing: .09em; color: var(--t-tealInk); text-transform: uppercase; }
-
-/* sources already counted */
-.srcs { border: 1px solid var(--t-paperLine); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; background: color-mix(in srgb, var(--t-paper1) 60%, transparent); }
-.src { display: flex; align-items: center; gap: 8px; font: 400 14px/1.3 var(--f-head); }
-.src i.pp { flex: none; width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .6); }
-.src.adv i.pp { background: var(--t-adv); } .src.dis i.pp { background: var(--t-dis); }
-.src.adv b { color: var(--t-adv); } .src.dis b { color: var(--t-dis); }
-
-/* edge segmented control */
-.edge { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 8px; overflow: hidden; border: 2px solid transparent;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 12px 28px rgb(0 0 0 / .45); }
+.st-wood .rp-panel { border-width: 7px; background: var(--tex) padding-box, var(--paper) padding-box, var(--surf) border-box;
+  box-shadow: 0 0 0 1px #1a0d04, inset 0 0 0 1.5px var(--t-gold), inset 0 0 14px rgb(70 40 10 / .3), 0 12px 28px rgb(0 0 0 / .5); }
+.st-wood .rp-panel::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 6px; pointer-events: none; }
+/* ribbon title across the panel's top edge */
+.ribw { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.rib { padding: 2px 0; background: var(--metal); white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); }
+.rib span { display: block; padding: 7px 38px 6px; font: 700 17px/1 var(--f-title); letter-spacing: .07em; color: #fff6e2; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
+  background: linear-gradient(180deg, #13908a, #0b6d67 55%, #08514c);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%); }
+.st-wood .rib span { background: linear-gradient(180deg, rgb(0 0 0 / .2), transparent 30%, transparent 70%, rgb(0 0 0 / .28)), linear-gradient(90deg, #6b2f26, #8a3d30 50%, #6b2f26); box-shadow: inset 0 3px 0 -2px rgb(240 210 140 / .6), inset 0 -3px 0 -2px rgb(240 210 140 / .6); }
+/* modifier */
+.modr { display: flex; align-items: center; gap: 9px; }
+.modr .lb { font: 700 16px/1 var(--f-title); letter-spacing: .08em; color: var(--t-inkSoft); margin-right: 4px; }
+.rnd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font: 700 18px/1 var(--f-ui); border: 2px solid transparent;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .35); }
+.rnd.minus { background: var(--surf) padding-box, var(--metal) border-box; color: var(--on-surf); }
+.rnd.plus { background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); }
+.modv { width: 82px; height: 32px; border-radius: 16px; display: grid; place-items: center; font: 600 17px/1 var(--f-ui); color: var(--t-ink); font-variant-numeric: tabular-nums;
+  border: 2px solid transparent; background: linear-gradient(var(--t-paper1), var(--t-paper1)) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
+/* edge */
+.edge { justify-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 9px; overflow: hidden; border: 2px solid transparent;
   background: var(--paper) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
-.edge button { border: 0; background: transparent; padding: 7px 4px; cursor: pointer; font: 700 14px/1 var(--f-head); color: var(--t-ink); display: flex; gap: 6px; align-items: center; justify-content: center; }
-.edge button + button { border-left: 1px solid var(--t-paperLine); }
-.edge button[aria-pressed="true"] { background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); }
-.edge button .pp { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .6); }
-.edge .a .pp { background: var(--t-adv); } .edge .d .pp { background: var(--t-dis); }
-
-.row2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; align-items: start; }
-.stack { display: grid; gap: 5px; }
-.step { display: flex; align-items: center; height: 36px; border-radius: 18px; border: 2px solid transparent;
-  background: var(--paper) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
-.step button { width: 30px; height: 100%; border: 0; background: none; cursor: pointer; font: 700 18px/1 var(--f-head); color: var(--t-inkSoft); }
-.step output { flex: 1; text-align: center; font: 700 19px/1 var(--f-head); font-variant-numeric: tabular-nums; }
-.stam { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer;
-  border: 1.5px solid var(--t-paperLine); font: 700 14px/1.1 var(--f-head); }
-.stam[aria-checked="true"] { border-color: var(--t-teal); box-shadow: 0 0 0 1px var(--t-teal) inset; }
-.stam .box { flex: none; width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--t-goldLo); display: grid; place-items: center; font-size: 11px; color: transparent; }
-.stam[aria-checked="true"] .box { background: var(--t-stamina); border-color: var(--t-stamina); color: #fff; }
-.sk.th-dark .stam[aria-checked="true"] .box { color: #0c1a36; }
-.stam small { display: block; font: 400 12.5px/1.2 var(--f-head); color: var(--t-inkSoft); }
-.dtxt { height: 34px; border-radius: 7px; border: 1.5px solid var(--t-paperLine); background: transparent; padding: 0 10px; font: 400 14px var(--f-head); color: var(--t-ink); width: 100%; }
-.dtxt::placeholder { color: var(--t-inkSoft); opacity: 1; }
-.sum { text-align: center; font: 400 14.5px/1.35 var(--f-head); color: var(--t-inkSoft); }
-.sum b { color: var(--t-ink); }
-.btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
-.btn { height: 38px; border-radius: 8px; cursor: pointer; font: 700 15px/1 var(--f-title); letter-spacing: .06em; display: flex; gap: 8px; align-items: center; justify-content: center; }
-.btn.go { border: 2px solid transparent; background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 5px rgb(0 0 0 / .3); }
-.btn.no { border: 1.5px solid var(--t-paperLine); background: transparent; color: var(--t-ink); }
+.edge button { border: 0; background: transparent; padding: 8px 4px; cursor: pointer; font: 400 16px/1 var(--f-head); color: var(--t-ink); }
+.edge button + button { border-left: 1.5px solid var(--t-gold); }
+.edge button[aria-pressed="true"] { font-weight: 700; background: color-mix(in srgb, var(--t-gold) 26%, var(--t-paper1)); box-shadow: inset 0 1px 3px rgb(0 0 0 / .18); }
+.edge button.d[aria-pressed="true"] { color: var(--t-dis); }
+.edge button.a[aria-pressed="true"] { color: var(--t-adv); }
+.from { display: flex; align-items: center; gap: 8px; font: 400 15.5px/1.3 var(--f-head); color: var(--t-inkSoft); text-align: center; }
+.from i, .from svg { color: var(--t-tealInk); font-size: 15px; }
+.from .a { color: var(--t-adv); } .from .d { color: var(--t-dis); }
+.rp hr { justify-self: stretch; border: 0; border-top: 1px solid var(--t-paperLine); margin: 0; }
+.stam { display: inline-flex; align-items: center; gap: 9px; padding: 7px 22px; border-radius: 9px; cursor: pointer; background: transparent;
+  border: 2px solid var(--t-gold); box-shadow: 0 0 0 1px var(--t-goldLine); font: 400 15.5px/1 var(--f-head); color: var(--t-inkSoft); }
+.stam b { font-weight: 700; color: var(--t-ink); font-size: 16.5px; }
+.stam i, .stam svg { color: var(--t-tealInk); font-size: 17px; }
+.stam[aria-pressed="true"] { background: linear-gradient(180deg, #13908a, #0b6d67 55%, #08514c); border-color: var(--t-gold); color: #e8fffb; }
+.stam[aria-pressed="true"] b, .stam[aria-pressed="true"] i, .stam[aria-pressed="true"] svg { color: #fff; }
+.hint { display: flex; align-items: center; gap: 8px; font: italic 400 15.5px/1.2 var(--f-head); color: var(--t-tealInk); }
 
 /* =================================================================== Foundry-like chat sidebar */
 .chat { width: 316px; padding: 10px 8px; border-radius: 8px; display: grid; gap: 10px; font-family: var(--f-ui); }
@@ -203,8 +182,8 @@ button, input { font: inherit; color: inherit; }
 </style>
 
 <div class="pg-head">
-  <h1>Roll Dialog &amp; Chat Cards: Mock-up v1</h1>
-  <p>Shift-click opens the dialog; a plain click rolls straight away and posts the same card. Same looks and palettes as the approved Champion sheet.</p>
+  <h1>Roll Pop-up &amp; Chat Cards: Mock-up v2</h1>
+  <p>Shift-click opens the roll pop-up; a plain click rolls straight away and posts the same card. Same looks and palettes as the approved Champion sheet.</p>
 </div>
 
 <div class="toolbar" role="toolbar" aria-label="Preview options">
@@ -215,47 +194,23 @@ button, input { font: inherit; color: inherit; }
 </div>
 
 <div class="work">
-  <!-- ============ dialog -->
+  <!-- ============ roll pop-up -->
   <div class="col">
-    <h2>Roll dialog (Shift-click STR)</h2>
-    <div class="sk dlg st-hud th-light" data-skin>
-      <div class="bar"><span class="dm">◆</span><span>Strength</span><span class="dm">◆</span><span class="x"><i class="fa-solid fa-xmark"></i></span></div>
-      <div class="dbody">
-        <div class="dtop">
-          <div class="tn"><small>STR</small><b>5</b></div>
-          <div class="what"><b>Strength check</b><span>Roll a D12: equal to or under 5 succeeds. 1 is a critical, 12 a fumble.</span></div>
+    <h2>Roll pop-up (Shift-click)</h2>
+    <div class="sk rp st-hud th-light" data-skin>
+      <button class="rp-medal" id="medal" title="Roll" aria-label="Roll"></button>
+      <div class="rp-panel">
+        <div class="ribw"><div class="rib"><span>Longsword · attack</span></div></div>
+        <div class="modr"><span class="lb">Modifier</span><button class="rnd minus" id="mm" aria-label="Lower">−</button><output class="modv" id="mv">0</output><button class="rnd plus" id="mp" aria-label="Raise">+</button></div>
+        <div class="edge" role="radiogroup" id="edge">
+          <button class="d" aria-pressed="false" data-e="-1">Disadvantage</button>
+          <button aria-pressed="true" data-e="0">Neutral</button>
+          <button class="a" aria-pressed="false" data-e="1">Advantage</button>
         </div>
-        <div class="stack">
-          <span class="lbl">Already counted</span>
-          <div class="srcs">
-            <div class="src adv"><i class="pp"></i><span><b>Advantage</b> · Favor</span></div>
-            <div class="src dis"><i class="pp"></i><span><b>Disadvantage</b> · Chainmail (medium armor)</span></div>
-          </div>
-        </div>
-        <div class="stack">
-          <span class="lbl">Extra edge</span>
-          <div class="edge" role="radiogroup" id="edge">
-            <button class="a" aria-pressed="false" data-e="1"><span class="pp"></span>Advantage</button>
-            <button aria-pressed="true" data-e="0">Normal</button>
-            <button class="d" aria-pressed="false" data-e="-1"><span class="pp"></span>Disadvantage</button>
-          </div>
-        </div>
-        <div class="row2">
-          <div class="stack">
-            <span class="lbl">Modifier</span>
-            <div class="step"><button id="mm" aria-label="Lower">−</button><output id="mv">+1</output><button id="mp" aria-label="Raise">+</button></div>
-          </div>
-          <div class="stack">
-            <span class="lbl">Stamina</span>
-            <div class="stam" role="checkbox" aria-checked="false" tabindex="0" id="stam"><span class="box"><i class="fa-solid fa-check"></i></span><span>Spend 1 for Advantage<small>3 / 4 left</small></span></div>
-          </div>
-        </div>
-        <div class="stack">
-          <span class="lbl">Reason (optional)</span>
-          <input class="dtxt" placeholder="e.g. lift the portcullis">
-        </div>
-        <div class="sum" id="sum"></div>
-        <div class="btns"><button class="btn no">Cancel</button><button class="btn go"><i class="fa-solid fa-dice-d20"></i>Roll</button></div>
+        <div class="from"><i class="fa-solid fa-scroll"></i><span>From the sheet: <span class="a">Advantage</span> (Favor) · <span class="d">Disadvantage</span> (Chainmail)</span></div>
+        <hr>
+        <button class="stam" id="stam" aria-pressed="false"><i class="fa-solid fa-bolt"></i><b>Spend Stamina</b><span id="stl">· 3 left</span></button>
+        <div class="hint"><i class="fa-solid fa-dice-d20"></i>Click the die to roll · click outside to close</div>
       </div>
     </div>
   </div>
@@ -352,13 +307,13 @@ button, input { font: inherit; color: inherit; }
     <div class="panel">
       <h3>What you see</h3>
       <ul>
-        <li><b>Dialog</b>: target number in the medallion; Advantage/Disadvantage sources already counted by the sheet; an extra edge; modifier −3…+3 (total capped ±3); spend 1 Stamina (= Advantage); optional reason. The line above the buttons says what will be rolled.</li>
+        <li><b>Pop-up</b>: the die in the medallion shows the target number and updates with the modifier; click it to roll. Ribbon = what is rolled. Modifier −3…+3 (total capped ±3), an extra edge, what the sheet already counts, Spend Stamina (= Advantage). Click outside to close.</li>
         <li><b>Card</b>: title + what it is, both dice when there is an edge (the dropped one is faded and crossed), roll vs target, the reasons, then the result ribbon. Attacks add target and damage.</li>
         <li>Crit = gold ribbon, damage doubled. Fumble = dark ribbon.</li>
         <li>Initiative card: just the number.</li>
       </ul>
-      <h3>Not in 0.1</h3>
-      <ul><li>No "Apply damage" / Dodge / Parry buttons on cards yet (later phase with Monsters).</li></ul>
+      <h3>Later (Monster phase)</h3>
+      <ul><li>"Apply damage", Dodge and Parry buttons on the cards: required, added with Monsters.</li></ul>
     </div>
   </div>
 </div>
@@ -378,21 +333,73 @@ function seg(id, set) {
 }
 seg("segLook", v => look = v); seg("segTheme", v => theme = v);
 
-// dialog: live summary
-let edge = 0, mod = 1, stam = false;
-const autoAdv = 1, autoDis = 1, base = 5;
+// medallion (same art as the sheet's portrait medallion) with a D12 face showing the target number
+const NIGHT = { hi: "#4a6a9a", mid: "#22406a", lo: "#0a1428", deep: "#13254a" };
+const GOLDC = { hi: "#fff1c2", mid: "#e6bf63", dk: "#c08a2e", lo: "#7a5216" };
+const TWILIGHT = [[0, "#0a1428"], [.28, "#13254a"], [.40, "#22406a"], [.49, "#6f6a5e"], [.57, "#c09a4e"], [.67, "#d9b25e"], [.84, "#f8e2a2"], [1, "#d0a24d"]];
+const METAL = [[0, "#fff6d6"], [.2, "#ecc970"], [.42, "#b07f28"], [.6, "#f4d98e"], [.82, "#86591a"], [1, "#d9ad55"]];
+const OUTLINE = "#241204", RAD = Math.PI / 180;
+const pol = (r, a) => [r * Math.sin(a * RAD), -r * Math.cos(a * RAD)];
+const pt = p => p[0].toFixed(2) + "," + p[1].toFixed(2);
+const stops = list => list.map(([o, c]) => '<stop offset="' + o + '" stop-color="' + c + '"/>').join("");
+function medalSVG(center) {
+  const u = "m1", d = [], o = [];
+  d.push('<linearGradient id="tw' + u + '" gradientUnits="userSpaceOnUse" x1="-95" y1="0" x2="95" y2="0">' + stops(TWILIGHT) + '</linearGradient>');
+  d.push('<linearGradient id="mt' + u + '" gradientUnits="userSpaceOnUse" x1="-105" y1="-105" x2="105" y2="105">' + stops(METAL) + '</linearGradient>');
+  d.push('<linearGradient id="mi' + u + '" gradientUnits="userSpaceOnUse" x1="80" y1="80" x2="-80" y2="-80">' + stops(METAL) + '</linearGradient>');
+  d.push('<radialGradient id="tb' + u + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="93"><stop offset=".815" stop-color="#000" stop-opacity=".6"/><stop offset=".86" stop-color="#000" stop-opacity=".12"/><stop offset=".91" stop-color="#fff" stop-opacity=".26"/><stop offset=".96" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>');
+  d.push('<radialGradient id="ps' + u + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="69"><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>');
+  d.push('<radialGradient id="bd' + u + '" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#e3b85c"/><stop offset="1" stop-color="#5e3d0e"/></radialGradient>');
+  d.push('<radialGradient id="st' + u + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#9fd9ff"/><stop offset=".7" stop-color="#1b5d9a"/><stop offset="1" stop-color="#0a1f3c"/></radialGradient>');
+  const spikes = [...[0, 90, 180, 270].map(a => [a, 175, 20]), ...[45, 135, 225, 315].map(a => [a, 148, 15]), ...[22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5].map(a => [a, 126, 9])].sort((a, b) => b[1] - a[1]);
+  spikes.forEach(([a, ln, hw], i) => {
+    const tip = pol(ln, a), mid = pol(92, a);
+    const b1 = [mid[0] + hw * Math.sin((a - 90) * RAD), mid[1] - hw * Math.cos((a - 90) * RAD)];
+    const b2 = [mid[0] + hw * Math.sin((a + 90) * RAD), mid[1] - hw * Math.cos((a + 90) * RAD)];
+    const night = a > 180 && a < 360;
+    let facets;
+    if (a === 0 || a === 180) { const [lb, rb] = a === 0 ? [b1, b2] : [b2, b1]; facets = [[lb, NIGHT.hi, NIGHT.deep], [rb, GOLDC.hi, GOLDC.mid]]; }
+    else { const c = night ? NIGHT : GOLDC; facets = [[b1, c.hi, c.mid], [b2, c.dk ?? c.deep, c.lo]]; }
+    facets.forEach(([b, c0, c1], j) => {
+      const gid = "sp" + u + "_" + i + "_" + j;
+      d.push('<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + mid[0].toFixed(1) + '" y1="' + mid[1].toFixed(1) + '" x2="' + tip[0].toFixed(1) + '" y2="' + tip[1].toFixed(1) + '"><stop offset="0" stop-color="' + c0 + '"/><stop offset="1" stop-color="' + c1 + '"/></linearGradient>');
+      o.push('<polygon points="' + pt(tip) + ' ' + pt(b) + ' ' + pt(mid) + '" fill="url(#' + gid + ')"/>');
+    });
+    o.push('<polygon points="' + pt(tip) + ' ' + pt(b1) + ' ' + pt(b2) + '" fill="none" stroke="' + OUTLINE + '" stroke-width="2.2" stroke-linejoin="round"/>');
+  });
+  o.push('<circle r="105" fill="' + OUTLINE + '"/>', '<circle r="103" fill="url(#mt' + u + ')"/>');
+  for (let k = 0; k < 60; k++) { const p = pol(96.5, k * 6), q = pol(101.5, k * 6); o.push('<line x1="' + p[0].toFixed(2) + '" y1="' + p[1].toFixed(2) + '" x2="' + q[0].toFixed(2) + '" y2="' + q[1].toFixed(2) + '" stroke="#5e3d0e" stroke-opacity=".55" stroke-width="1.1"/>'); }
+  o.push('<circle r="94.5" fill="' + OUTLINE + '"/>', '<circle r="93" fill="url(#tw' + u + ')"/><circle r="93" fill="url(#tb' + u + ')"/>');
+  o.push('<circle r="76.5" fill="' + OUTLINE + '"/><circle r="75.5" fill="url(#mi' + u + ')"/>');
+  for (let a = 0; a < 360; a += 12) { const p = pol(72.6, a); o.push('<circle cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="2.1" fill="url(#bd' + u + ')"/>'); }
+  o.push('<circle r="70" fill="' + OUTLINE + '"/>', center, '<circle r="69" fill="url(#ps' + u + ')"/>');
+  for (const a of [45, 315]) { const [x, y] = pol(84.2, a); o.push('<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="6.2" fill="' + OUTLINE + '"/><circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="4.9" fill="url(#' + (a > 180 ? "st" : "bd") + u + ')"/>'); }
+  return '<svg viewBox="-180 -180 360 360" aria-hidden="true"><defs>' + d.join("") + '</defs>' + o.join("") + '</svg>';
+}
+function dieFace() {
+  const inner = [0, 72, 144, 216, 288].map(a => pol(30, a)), outer = [0, 72, 144, 216, 288].map(a => pol(69, a));
+  const facets = [0, 1, 2, 3, 4].map(i => { const j = (i + 1) % 5, m = pol(69, i * 72 + 36);
+    return '<polygon points="' + pt(inner[i]) + ' ' + pt(outer[i]) + ' ' + pt(m) + ' ' + pt(outer[j]) + ' ' + pt(inner[j]) + '" fill="' + (i % 2 ? "#efe2c2" : "#f7eed6") + '" stroke="#8a6a3a" stroke-width="2"/>'; }).join("");
+  return '<defs><radialGradient id="dg" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#dccaa0"/></radialGradient><clipPath id="dc"><circle r="69"/></clipPath></defs>'
+    + '<circle r="69" fill="url(#dg)"/><g clip-path="url(#dc)">' + facets + '</g>'
+    + '<polygon points="' + inner.map(pt).join(" ") + '" fill="#fffbef" stroke="#8a6a3a" stroke-width="2.2"/>'
+    + '<text id="dieN" y="2" text-anchor="middle" dominant-baseline="central" font-family="Alegreya, Georgia, serif" font-weight="700" font-size="64" fill="#2b2118">5</text>';
+}
+document.getElementById("medal").innerHTML = medalSVG(dieFace());
+
+// pop-up: modifier, edge, stamina; the die shows the target number
+let edge = 0, mod = 0, stam = false;
+const base = 5;
 function sum() {
-  const net = autoAdv + (edge > 0 ? 1 : 0) + (stam ? 1 : 0) - autoDis - (edge < 0 ? 1 : 0);
-  const how = net > 0 ? "2D12, keep the lowest" : net < 0 ? "2D12, keep the highest" : "1D12";
-  document.getElementById("sum").innerHTML = `Roll <b>${how}</b> · succeed on <b>${base + mod}</b> or less`;
+  document.getElementById("dieN").textContent = base + mod;
   document.getElementById("mv").textContent = (mod > 0 ? "+" : mod < 0 ? "−" : "") + Math.abs(mod);
+  document.getElementById("stl").textContent = stam ? "· Advantage" : "· 3 left";
 }
 document.getElementById("edge").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   edge = +b.dataset.e; for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b)); sum(); });
 document.getElementById("mm").onclick = () => { mod = Math.max(-3, mod - 1); sum(); };
 document.getElementById("mp").onclick = () => { mod = Math.min(3, mod + 1); sum(); };
 const st = document.getElementById("stam");
-const tog = () => { stam = !stam; st.setAttribute("aria-checked", String(stam)); sum(); };
-st.onclick = tog; st.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tog(); } };
+st.onclick = () => { stam = !stam; st.setAttribute("aria-pressed", String(stam)); sum(); };
 apply(); sum();
 </script>
