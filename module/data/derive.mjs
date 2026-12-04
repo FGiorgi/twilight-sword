@@ -93,8 +93,9 @@ export function advancement(hope, made) {
  * @param {string|null} p.armorCategory  worn armor category
  * @param {boolean} p.encumbered
  * @param {Set<string>} p.statuses       active status ids
+ * @param {{type:"adv"|"dis", targets:string[], label:string}[]} [p.edges]  Advantage/Disadvantage from Active Effects
  */
-export function edgeSources({ armorCategory = null, encumbered = false, statuses = new Set() } = {}) {
+export function edgeSources({ armorCategory = null, encumbered = false, statuses = new Set(), edges = [] } = {}) {
   const out = Object.fromEntries(ABILITY_KEYS.map(k => [k, { adv: [], dis: [] }]));
   for (const k of ARMOR_DISADVANTAGE[armorCategory] ?? []) out[k].dis.push(`TWS.ArmorCategory.${armorCategory}`);
   if (encumbered) for (const k of ABILITY_KEYS) out[k].dis.push("TWS.Derived.encumbered");
@@ -102,7 +103,10 @@ export function edgeSources({ armorCategory = null, encumbered = false, statuses
   for (const [status, keys] of Object.entries(STATUS_DISADVANTAGE)) {
     if (statuses.has(status)) for (const k of keys) out[k].dis.push(`TWS.Status.${status}`);
   }
-  if (statuses.has("favor")) for (const k of ABILITY_KEYS) out[k].adv.push("TWS.Status.favor");
-  if (statuses.has("invisible")) out.ste.adv.push("TWS.Status.invisible");
+  // Active Effects aimed at "all" abilities or at one ability
+  for (const e of edges) {
+    const keys = e.targets.includes("all") ? ABILITY_KEYS : ABILITY_KEYS.filter(k => e.targets.includes(k));
+    for (const k of keys) out[k][e.type === "adv" ? "adv" : "dis"].push(e.label);
+  }
   return out;
 }

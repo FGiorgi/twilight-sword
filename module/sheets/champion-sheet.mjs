@@ -22,9 +22,8 @@ export const SECTIONS = {
 const STATUS_ICON = {
   poison: "fa-skull-crossbones", stun: "fa-star-half-stroke", confusion: "fa-spiral", wound: "fa-droplet", fear: "fa-ghost",
   freeze: "fa-snowflake", blind: "fa-eye-slash", silence: "fa-comment-slash", burn: "fa-fire", ko: "fa-bed", prone: "fa-person-falling",
-  favor: "fa-feather", invisible: "fa-user-secret", aim: "fa-crosshairs", dead: "fa-skull"
+  dead: "fa-skull"
 };
-const GOOD_STATUSES = new Set(["favor", "invisible", "aim"]);
 
 let MEDAL = null;
 const CORNERS = {};
@@ -55,6 +54,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       favourite: ChampionSheet.#onFavourite,
       useItem: ChampionSheet.#onUseItem,
       unequip: ChampionSheet.#onUnequip,
+      equip: ChampionSheet.#onEquip,
       durability: ChampionSheet.#onDurability,
       editItem: ChampionSheet.#onEditItem,
       deleteItem: ChampionSheet.#onDeleteItem,
@@ -79,6 +79,34 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   #dragFromFav = false;
 
   /** Window title: just the Champion name (the mock-up has no type prefix). */
+  /**
+   * Shrink to fit when the sheet opens (user, 2026-12-04): if the full-size sheet doesn't fit the screen,
+   * the whole window is scaled down (position.scale), never below 60% and never above 100%.
+   * Measured like Foundry's own hotbar/chat: viewport ÷ Interface Scale, leaving the sidebar and a margin free.
+   */
+  _configureRenderOptions(options) {
+    super._configureRenderOptions(options);
+    // every time the sheet opens (the sheet object is reused between openings)
+    if (options.isFirstRender) {
+      try {
+        // opens at the normal size, scaled down to fit; a manual resize lasts until the sheet is closed
+        const { width, height } = this.constructor.DEFAULT_OPTIONS.position;
+        const pos = options.position ?? (options.position = {});
+        Object.assign(pos, { width, height, left: undefined, top: undefined, scale: ChampionSheet.fitScale(width, height) });
+      } catch (err) { console.error("twilight-sword | sheet scale", err); }
+    }
+  }
+
+  /** Scale (0.6–1) at which a width × height window fits the free part of the screen. */
+  static fitScale(width, height) {
+    const ui0 = game.settings.get("core", "uiConfig")?.uiScale || 1;
+    const sidebar = (ui.sidebar?.element?.getBoundingClientRect?.().width ?? 0) / ui0;
+    const freeW = window.innerWidth / ui0 - sidebar - 24;
+    const freeH = window.innerHeight / ui0 - 24;
+    const s = Math.min(1, freeW / (Number(width) || 900), freeH / (Number(height) || 884));
+    return Math.round(Math.max(0.6, s) * 100) / 100;
+  }
+
   get title() {
     return this.actor.name;
   }
@@ -149,9 +177,20 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (!STATUS_ICON[id]) continue;
         const d = effect.duration ?? {};
         const rounds = d.units === "rounds" && d.value ? d.value : (d.rounds || 0);
-        statuses.push({ id, label: i18n.localize(`TWS.Status.${id}`), icon: STATUS_ICON[id], good: GOOD_STATUSES.has(id),
+        statuses.push({ id, label: i18n.localize(`TWS.Status.${id}`), icon: STATUS_ICON[id], good: false,
           rounds: rounds ? i18n.format("TWS.Sheet.rounds", { n: rounds }) : "" });
       }
+    }
+    // other effects on the Champion (content: spells, Way abilities…) show as chips too; teal when they only help
+    const edges = sys.edges ?? [];
+    for (const effect of actor.effects) {
+      if (!effect.active || [...effect.statuses].some(id => STATUS_ICON[id])) continue;
+      const mine = edges.filter(e => e.uuid === effect.uuid);
+      if (!effect.isTemporary && !mine.length) continue;
+      const d = effect.duration ?? {};
+      const rounds = d.units === "rounds" && d.value ? d.value : (d.rounds || 0);
+      statuses.push({ effectId: effect.id, label: effect.name, img: effect.img, good: mine.length > 0 && mine.every(e => e.type === "adv"),
+        rounds: rounds ? i18n.format("TWS.Sheet.rounds", { n: rounds }) : "" });
     }
 
     const enrich = html => foundry.applications.ux.TextEditor.implementation.enrichHTML(html ?? "", { secrets: actor.isOwner, relativeTo: actor });
@@ -216,7 +255,6 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       lock.classList.toggle("fa-lock", !context.editing);
       lock.classList.toggle("fa-lock-open", context.editing);
       const tip = game.i18n.localize(context.editing ? "TWS.Sheet.editOff" : "TWS.Sheet.editOn");
-      lock.dataset.tooltip = tip;
       lock.setAttribute("aria-label", tip);
       lock.setAttribute("aria-pressed", String(context.editing));
     }
@@ -290,7 +328,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "menuitem");
-      b.className = GOOD_STATUSES.has(id) ? "good" : "bad";
+      b.className = "bad";
       b.innerHTML = `<i class="fa-solid ${STATUS_ICON[id]}" inert></i>`;
       b.append(game.i18n.localize(`TWS.Status.${id}`));
       b.addEventListener("click", async ev => {
@@ -312,6 +350,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onRemoveStatus(event, target) {
     if (!this.isEditable) return;
+    if (target.dataset.effect) return this.actor.effects.get(target.dataset.effect)?.delete();
     const id = target.dataset.status;
     if (id) await this.actor.toggleStatusEffect(id, { active: false });
   }
@@ -355,6 +394,26 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.#itemFrom(target);
     if (!item || !this.isEditable) return;
     await item.update(item.type === "armor" ? { "system.worn": false } : { "system.equipped": false });
+  }
+
+  /** Equip a weapon/gear (max 3, else a warning) or wear an armor (the one worn before comes off). */
+  static async #onEquip(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    return this.#equip(item);
+  }
+
+  /** Shared by the Equip button and drops on the equipped slots / Armor worn. */
+  async #equip(item) {
+    if (item.type === "armor") {
+      const others = this.actor.items.filter(i => i.type === "armor" && i.system.worn && i.id !== item.id).map(i => ({ _id: i.id, "system.worn": false }));
+      return this.actor.updateEmbeddedDocuments("Item", [...others, { _id: item.id, "system.worn": true }]);
+    }
+    if (!["weapon", "gear"].includes(item.type)) return ui.notifications.warn("TWS.Sheet.onlyWeapons", { localize: true });
+    if (item.system.equipped) return null;
+    const count = this.actor.items.filter(i => ["weapon", "gear"].includes(i.type) && i.system.equipped).length;
+    if (count >= 3) return ui.notifications.warn("TWS.Sheet.slotsFull", { localize: true });
+    return item.update({ "system.equipped": true });
   }
 
   /** Durability test (optional rule, p. 73): D12 above the durability breaks the weapon, otherwise −1. */
@@ -421,15 +480,11 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     if (zone.dataset.dropZone === "armor") {
       if (item.type !== "armor") return ui.notifications.warn("TWS.Sheet.onlyArmor", { localize: true });
-      const others = this.actor.items.filter(i => i.type === "armor" && i.system.worn && i.id !== item.id).map(i => ({ _id: i.id, "system.worn": false }));
-      return this.actor.updateEmbeddedDocuments("Item", [...others, { _id: item.id, "system.worn": true }]);
+      return this.#equip(item);
     }
     if ("eqSlot" in zone.dataset) {
       if (!["weapon", "gear"].includes(item.type)) return ui.notifications.warn("TWS.Sheet.onlyWeapons", { localize: true });
-      if (item.system.equipped) return null;
-      const count = this.actor.items.filter(i => ["weapon", "gear"].includes(i.type) && i.system.equipped).length;
-      if (count >= 3) return ui.notifications.warn("TWS.Sheet.slotsFull", { localize: true });
-      return item.update({ "system.equipped": true });
+      return this.#equip(item);
     }
     return null;
   }

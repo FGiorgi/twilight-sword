@@ -60,11 +60,12 @@ test("worn armor: highest value wins", () => {
   assert.equal(d.wornArmor([]), null);
 });
 
-test("Adv/Dis sources: armor, encumbrance, Favor, Invisible", () => {
-  const s = d.edgeSources({ armorCategory: "heavy", encumbered: true, statuses: new Set(["favor", "invisible"]) });
+test("Adv/Dis sources: armor, encumbrance, effect edges", () => {
+  const s = d.edgeSources({ armorCategory: "heavy", encumbered: true,
+    edges: [{ type: "adv", targets: ["all"], label: "Blessing" }, { type: "adv", targets: ["ste"], label: "Shadow cloak" }] });
   assert.deepEqual(s.ste.dis, ["TWS.ArmorCategory.heavy", "TWS.Derived.encumbered"]);
   assert.deepEqual(s.agl.dis, ["TWS.ArmorCategory.heavy", "TWS.Derived.encumbered"]);
   assert.deepEqual(s.str.dis, ["TWS.Derived.encumbered"]);
-  assert.deepEqual(s.ste.adv, ["TWS.Status.favor", "TWS.Status.invisible"]);
+  assert.deepEqual(s.ste.adv, ["Blessing", "Shadow cloak"]);
   assert.deepEqual(d.edgeSources({ armorCategory: "medium" }).ste.dis, ["TWS.ArmorCategory.medium"]);
 });

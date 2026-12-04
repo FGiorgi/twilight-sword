@@ -94,7 +94,8 @@ export class RollPopup extends HandlebarsApplicationMixin(ApplicationV2) {
     document.removeEventListener("keydown", this.#keys, true);
     this.#resolve?.(null);
     this.#resolve = null;
-    return super.close(options);
+    // no fade-out: the pop-up must disappear the moment the player clicks (user, 2026-12-04)
+    return super.close({ ...options, animate: false });
   }
 
   static #onRoll() {

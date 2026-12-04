@@ -79,6 +79,8 @@
 .tws-app::before { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 12px; pointer-events: none; }
 .tws-app > .window-header, .tws-app > .window-content { position: relative; z-index: 1; }
 .tws-app > .window-resize-handle { z-index: 2; }
+/* the sheet opens scaled to fit (position.scale); Foundry's 100vh cap is applied before scaling and would crop it */
+.tws-app.tws-champion { max-height: none !important; }
 .tws-app.minimized .tws-ribbons { display: none; }
 
 .tws-app > .window-header {
@@ -218,7 +220,12 @@
   color: var(--on-surf); font: 700 20px/1 var(--tws-f-head); text-shadow: var(--surf-ts); }
 .tws-plaque::before, .tws-plaque::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; transform: rotate(45deg); background: var(--metal); box-shadow: 0 0 0 1px var(--t-goldLine); }
 .tws-plaque::before { left: 4px; } .tws-plaque::after { right: 4px; }
-.tws-plaque > i { font-size: 14px; }
+.tws-plaque > i, .tws-plaque .tws-pv > i { font-size: 14px; }
+.tws-plaque.tws-plaque-pm { justify-content: space-between; padding: 0 9px; }
+.tws-plaque .tws-pv { display: inline-flex; align-items: center; gap: 7px; }
+.tws-app .tws-plaque .tws-pm { color: var(--on-surf); text-shadow: var(--surf-ts); }
+.tws-app .tws-plaque .tws-pm:hover:not(:disabled), .tws-app .tws-plaque .tws-pm:focus-visible { color: var(--on-surf); transform: scale(1.15); }
+.tws-app .tws-plaque .tws-pm:disabled { visibility: hidden; }
 .tws-plaque .tws-fcap { text-shadow: 0 0 2px var(--t-paper1), 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1), 0 0 10px var(--t-paper1); }
 .tws-app .tws-plaque input { width: 2em; font: inherit; color: var(--on-surf); border-bottom-color: var(--on-surf); text-shadow: none; }
 .tws-mark-next { position: absolute; top: -9px; right: -6px; z-index: 2; font: 700 9.5px/15px var(--tws-f-title); letter-spacing: .06em; padding: 0 5px; border-radius: 3px;
@@ -240,6 +247,7 @@
 .tws-app .tws-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; min-height: 0; padding: 0 11px; border-radius: 14px; font: 700 14px/1 var(--tws-f-head); cursor: pointer; width: auto; }
 .tws-app .tws-chip.tws-good { color: var(--t-tealInk); } .tws-app .tws-chip.tws-bad { color: var(--t-dis); }
 .tws-chip small { font-weight: 400; color: var(--t-inkSoft); }
+.tws-app .tws-chip > img { width: 18px; height: 18px; border: 0; border-radius: 3px; object-fit: cover; flex: none; }
 .tws-app .tws-chip.tws-add { color: var(--t-inkSoft); border: 1.5px dashed var(--t-paperLine); background: transparent; box-shadow: none; }
 .tws-app .tws-chip.tws-add:hover { color: var(--t-ink); border-color: var(--t-gold); }
 .tws-add-wrap { position: relative; }
@@ -390,6 +398,8 @@
 .tws-mk.tws-warn { background: transparent; color: var(--t-dis); box-shadow: inset 0 0 0 1.2px var(--t-dis); }
 .tws-app .tws-eqmark { flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; font-size: 9px; color: #fff; cursor: pointer;
   background: linear-gradient(135deg, #14a59c, #0a5f5a); box-shadow: 0 0 0 1.2px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+.tws-app .tws-eqmark.tws-off { background: transparent; color: var(--t-inkSoft); box-shadow: inset 0 0 0 1.2px var(--t-inkSoft); }
+.tws-app .tws-eqmark.tws-off:hover, .tws-app .tws-eqmark.tws-off:focus-visible { color: #fff; background: linear-gradient(135deg, #14a59c, #0a5f5a); box-shadow: 0 0 0 1.2px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
 .tws-rtools { flex: none; display: flex; gap: 1px; }
 .tws-app .tws-tbtn { width: 22px; height: 22px; min-height: 0; border: 0; border-radius: 4px; padding: 0; background: none; box-shadow: none; color: var(--t-inkSoft); cursor: pointer; display: grid; place-items: center; font-size: 11px; }
 .tws-app .tws-tbtn:hover, .tws-app .tws-tbtn:focus-visible { color: var(--t-ink); background: rgb(208 162 77 / .22); }

@@ -7,6 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import * as R from "./rules.mjs";
 import { RollPopup } from "../apps/roll-popup.mjs";
 import { cardHTML } from "./card.mjs";
+import { collectEdges, consumeOnce } from "../data/effects.mjs";
 
 const L = k => game.i18n.localize(k);
 
@@ -29,10 +30,12 @@ const L = k => game.i18n.localize(k);
 /** Sources of an ability + the action, de-duplicated. */
 function gatherSources(actor, spec) {
   const ab = actor.system.abilities?.[spec.ability] ?? {};
-  const act = R.actionSources(spec.action === "unarmed" ? "attack" : spec.action, actor.statuses ?? new Set(), { ranged: spec.ranged });
+  const act = R.actionSources(spec.action === "unarmed" ? "attack" : spec.action, actor.statuses ?? new Set());
+  const fx = R.effectSources(actor.system.edges ?? collectEdges(actor), { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
   return {
-    adv: R.uniq([...(ab.advSources ?? []), ...act.adv, ...(spec.adv ?? [])]),
-    dis: R.uniq([...(ab.disSources ?? []), ...act.dis, ...(spec.dis ?? [])])
+    adv: R.uniq([...(ab.advSources ?? []), ...act.adv, ...fx.adv, ...(spec.adv ?? [])]),
+    dis: R.uniq([...(ab.disSources ?? []), ...act.dis, ...fx.dis, ...(spec.dis ?? [])]),
+    once: fx.once
   };
 }
 
@@ -104,8 +107,8 @@ export async function rollFor(actor, spec, o = {}) {
     damage = { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: spec.damage.element ?? "", doubled: mult > 1 };
   }
 
-  // Aim is used up by the ranged attack it helped
-  if (spec.ranged && spec.kind === "attack" && actor.statuses?.has("aim")) await actor.toggleStatusEffect("aim", { active: false });
+  // effects marked "once" are used up by the roll they applied to
+  if (sources.once?.length) await consumeOnce(sources.once);
 
   const targets = spec.kind === "attack" || spec.kind === "spell" ? [...game.user.targets] : [];
   const system = {

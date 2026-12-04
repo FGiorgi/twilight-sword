@@ -19,7 +19,8 @@ export const WAYS = labels("Way", ["blade", "magic", "light", "wild", "shadow", 
 
 /** Statuses (Active Effects with `statuses`). `helper` = not a rules status, but tracked the same way. */
 export const STATUS_KEYS = ["poison", "stun", "confusion", "wound", "fear", "freeze", "blind", "silence", "burn", "ko", "prone"];
-export const HELPER_STATUS_KEYS = ["favor", "invisible", "aim", "dead"];
+/** Only rules statuses ship with the system; spell/Way effects (e.g. Advantage) are content and come as Active Effects. */
+export const HELPER_STATUS_KEYS = ["dead"];
 export const STATUSES = labels("Status", [...STATUS_KEYS, ...HELPER_STATUS_KEYS]);
 
 export const RANGES = labels("Range", ["close", "near", "far"]);

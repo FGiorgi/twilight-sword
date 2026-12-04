@@ -34,10 +34,9 @@ test("roll-under outcome: 1 critical, 12 fumble, K.O. always fails", () => {
   assert.ok(r.isSuccess("critical") && r.isSuccess("success") && !r.isSuccess("fumble"));
 });
 
-test("action sources: Blind/Prone on attacks, Aim on ranged attacks only, Blind on dodge, Prone on parry", () => {
-  const s = new Set(["blind", "prone", "aim"]);
+test("action sources: Blind/Prone on attacks, Blind on dodge, Prone on parry", () => {
+  const s = new Set(["blind", "prone"]);
   assert.deepEqual(r.actionSources("attack", s), { adv: [], dis: ["TWS.Status.blind", "TWS.Status.prone"] });
-  assert.deepEqual(r.actionSources("attack", s, { ranged: true }).adv, ["TWS.Status.aim"]);
   assert.deepEqual(r.actionSources("dodge", s).dis, ["TWS.Status.blind"]);
   assert.deepEqual(r.actionSources("parry", s).dis, ["TWS.Status.prone"]);
   assert.deepEqual(r.actionSources("check", s), { adv: [], dis: [] });
@@ -92,4 +91,22 @@ test("durability: a D12 above the durability breaks the weapon, otherwise −1",
   assert.deepEqual(r.durabilityResult(8, 7), { broken: true, value: 0 });
   assert.deepEqual(r.durabilityResult(7, 7), { broken: false, value: 6 });
   assert.deepEqual(r.durabilityResult(1, 4), { broken: false, value: 3 });
+});
+
+test("effect edges: targets, ability-level vs action-level, once", () => {
+  assert.deepEqual(r.parseTargets(" STR, ranged ;dodge"), ["str", "ranged", "dodge"]);
+  assert.ok(r.edgeMatches(["all"], { ability: "agl", action: "check" }));
+  assert.ok(!r.edgeMatches(["all"], { ability: "", action: "check" }));
+  assert.ok(r.edgeMatches(["ranged"], { ability: "per", action: "attack", ranged: true }));
+  assert.ok(!r.edgeMatches(["ranged"], { ability: "str", action: "attack", ranged: false }));
+  assert.ok(r.edgeMatches(["attack"], { ability: "str", action: "unarmed" }));
+  assert.ok(r.edgeMatches(["parry"], { ability: "str", action: "parry" }));
+  const edges = [
+    { type: "adv", targets: ["all"], label: "Blessing", once: true, uuid: "A" },
+    { type: "adv", targets: ["ranged"], label: "Steady", once: true, uuid: "B" },
+    { type: "dis", targets: ["dodge"], label: "Slowed", uuid: "C" }
+  ];
+  // "all" is already on the ability, so only the action-level ones are listed here; both "once" are used up
+  assert.deepEqual(r.effectSources(edges, { ability: "per", action: "attack", ranged: true }), { adv: ["Steady"], dis: [], once: ["A", "B"] });
+  assert.deepEqual(r.effectSources(edges, { ability: "agl", action: "dodge" }), { adv: [], dis: ["Slowed"], once: ["A"] });
 });

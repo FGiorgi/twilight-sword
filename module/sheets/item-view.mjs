@@ -95,6 +95,8 @@ export async function itemView(item, { open, dura, enrich }) {
     desc, open: open.has(item.id),
     qty: ["gear", "consumable", "ingredient"].includes(item.type) ? s.quantity : null,
     equipped: !!s.equipped, worn: !!s.worn,
+    canEquip: (item.type === "weapon" || item.type === "gear") && !s.equipped,
+    canWear: item.type === "armor" && !s.worn,
     marks: []
   };
   if (item.type === "spell") v.marks.push(s.expended ? { cls: "tws-used", text: L("TWS.Sheet.expended") } : { cls: "tws-ready", text: L("TWS.Sheet.ready") });
@@ -120,9 +122,7 @@ export async function itemView(item, { open, dura, enrich }) {
     v.traits = traitsOf(item);
     v.ring = item.system.category === "shield" ? "day" : "night";
   }
-  // hover tooltip: name, meta, description
-  const esc = foundry.utils.escapeHTML ?? (t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`));
-  v.tip = `<div class="tws-tt">${esc(item.name)}</div><div class="tws-tm">${esc(v.meta)}</div>${desc ? `<div class="tws-td">${desc}</div>` : ""}`;
+  // no hover tooltips on the sheet (user, 2026-12-04): the description opens with the row's arrow
   return v;
 }
 

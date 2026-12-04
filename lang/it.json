@@ -75,6 +75,10 @@
       "hammer": "Martello",
       "shield": "Scudo"
     },
+    "Effect": {
+      "advantage": "Vantaggio (Twilight Sword)",
+      "disadvantage": "Svantaggio (Twilight Sword)"
+    },
     "Status": {
       "poison": "Veleno",
       "stun": "Stordimento",
@@ -87,9 +91,6 @@
       "burn": "Ustione",
       "ko": "K.O.",
       "prone": "Prono",
-      "favor": "Favore",
-      "invisible": "Invisibile",
-      "aim": "Mira",
       "dead": "Sconfitto"
     },
     "Range": {
@@ -315,6 +316,10 @@
       "disSteAgl": "Svant. FUR, AGL",
       "unequipTip": "Equipaggiata: clicca per toglierla",
       "unwearTip": "Indossata: clicca per toglierla",
+      "minusHope": "Togli 1 SPERANZA",
+      "plusHope": "Aggiungi 1 SPERANZA",
+      "equipTip": "Equipaggia",
+      "wearTip": "Indossa",
       "testDura": "Prova di durabilità (D12)",
       "broken": "Rotta",
       "edit": "Modifica",

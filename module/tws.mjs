@@ -16,12 +16,13 @@ import { TwsCombat } from "./documents/combat.mjs";
 import { onRenderChatMessage, restyleCards } from "./dice/card.mjs";
 import * as rolls from "./dice/roll.mjs";
 import * as rules from "./dice/rules.mjs";
+import { registerEdgeChangeTypes } from "./data/effects.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
   poison: "poison", stun: "daze", confusion: "stoned", wound: "blood", fear: "terror", freeze: "frozen",
   blind: "blind", silence: "silenced", burn: "fire", ko: "unconscious", prone: "falling",
-  favor: "angel", invisible: "invisible", aim: "target", dead: "skull"
+  dead: "skull"
 };
 
 Hooks.once("init", () => {
@@ -52,10 +53,12 @@ Hooks.once("init", () => {
     ...(id === "dead" ? { overlay: true } : {})
   }));
   CONFIG.specialStatusEffects.DEFEATED = "dead";
-  CONFIG.specialStatusEffects.INVISIBLE = "invisible";
   CONFIG.specialStatusEffects.BLIND = "blind";
 
   CONFIG.Combat.initiative = { formula: "1d12", decimals: 0 };
+
+  // Generic Advantage / Disadvantage effect changes (effects themselves are content).
+  registerEdgeChangeTypes();
 
   // Per-player look for the sheets (user decision 2026-12-03): HUD (default) or Wood & parchment.
   game.settings.register(SYSTEM_ID, "sheetLook", {

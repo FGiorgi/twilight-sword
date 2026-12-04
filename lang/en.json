@@ -75,6 +75,10 @@
       "hammer": "Hammer",
       "shield": "Shield"
     },
+    "Effect": {
+      "advantage": "Advantage (Twilight Sword)",
+      "disadvantage": "Disadvantage (Twilight Sword)"
+    },
     "Status": {
       "poison": "Poison",
       "stun": "Stun",
@@ -87,9 +91,6 @@
       "burn": "Burn",
       "ko": "K.O.",
       "prone": "Prone",
-      "favor": "Favor",
-      "invisible": "Invisible",
-      "aim": "Aim",
       "dead": "Defeated"
     },
     "Range": {
@@ -315,6 +316,10 @@
       "disSteAgl": "Dis STE, AGL",
       "unequipTip": "Equipped: click to unequip",
       "unwearTip": "Worn: click to take off",
+      "minusHope": "Remove 1 HOPE",
+      "plusHope": "Add 1 HOPE",
+      "equipTip": "Equip",
+      "wearTip": "Wear",
       "testDura": "Test durability (D12)",
       "broken": "Broken",
       "edit": "Edit",

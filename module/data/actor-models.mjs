@@ -2,6 +2,7 @@
 import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ELEMENTS, DISPOSITIONS, ABILITY_KEYS } from "../config.mjs";
 import { int, nonNeg, str, choice, bool, html, pool, abilities, zin } from "./fields.mjs";
 import * as derive from "./derive.mjs";
+import { collectEdges } from "./effects.mjs";
 
 const { fields } = foundry.data;
 
@@ -29,8 +30,9 @@ function prepareCreature(model, { withAdvancement }) {
   model.encumbered = sl.encumbered;
   model.equipped = derive.equippedCount(items);
 
+  model.edges = actor ? collectEdges(actor) : [];
   const sources = derive.edgeSources({ armorCategory: model.armor.category, encumbered: model.encumbered,
-    statuses: actor?.statuses ?? new Set() });
+    statuses: actor?.statuses ?? new Set(), edges: model.edges });
   for (const k of ABILITY_KEYS) {
     ab[k].advSources = sources[k].adv;
     ab[k].disSources = sources[k].dis;

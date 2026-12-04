@@ -42,18 +42,54 @@ export const uniq = list => [...new Set(list)];
  * @param {"check"|"attack"|"dodge"|"parry"|"cast"} action
  * @param {Set<string>} statuses
  * @param {object} [o]
- * @param {boolean} [o.ranged]  ranged or thrown attack (Aim applies)
  */
-export function actionSources(action, statuses = new Set(), { ranged = false } = {}) {
+export function actionSources(action, statuses = new Set()) {
   const adv = [], dis = [];
   if (action === "attack") {
     if (statuses.has("blind")) dis.push("TWS.Status.blind");
     if (statuses.has("prone")) dis.push("TWS.Status.prone");
-    if (ranged && statuses.has("aim")) adv.push("TWS.Status.aim");
   }
   if (action === "dodge" && statuses.has("blind")) dis.push("TWS.Status.blind");
   if (action === "parry" && statuses.has("prone")) dis.push("TWS.Status.prone");
   return { adv, dis };
+}
+
+/**
+ * Advantage / Disadvantage from Active Effects (generic hook; the effects themselves are content).
+ * An effect change of type "twsAdvantage" / "twsDisadvantage" names its targets in the key:
+ * "all" (every ability roll), an ability key, "attack", "ranged", "dodge", "parry" (several: space or comma).
+ * Value "once": the effect is removed after the next roll it applied to.
+ */
+export const EDGE_ACTION_TARGETS = ["attack", "ranged", "dodge", "parry"];
+export const parseTargets = key => String(key ?? "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
+
+/**
+ * Does an edge with these targets apply to this roll?
+ * @param {string[]} targets
+ * @param {{ability?:string, action?:string, ranged?:boolean}} roll
+ */
+export function edgeMatches(targets, { ability = "", action = "check", ranged = false } = {}) {
+  const attack = action === "attack" || action === "unarmed";
+  return targets.some(t => (t === "all" && !!ability) || (ability && t === ability)
+    || (t === "attack" && attack) || (t === "ranged" && attack && ranged)
+    || (t === "dodge" && action === "dodge") || (t === "parry" && action === "parry"));
+}
+
+/**
+ * Effect sources for a roll that are not already counted on the ability (attack / ranged / dodge / parry),
+ * plus the uuids of "once" effects that this roll uses up.
+ * @param {{type:"adv"|"dis", targets:string[], label:string, once?:boolean, uuid?:string}[]} edges
+ */
+export function effectSources(edges = [], roll = {}) {
+  const adv = [], dis = [], once = [];
+  for (const e of edges) {
+    if (!edgeMatches(e.targets, roll)) continue;
+    if (e.once && e.uuid) once.push(e.uuid);
+    // "all" / the rolled ability are already listed on the ability (derive.edgeSources)
+    if (roll.ability && e.targets.some(t => t === "all" || t === roll.ability)) continue;
+    (e.type === "adv" ? adv : dis).push(e.label);
+  }
+  return { adv, dis, once: [...new Set(once)] };
 }
 
 /**
