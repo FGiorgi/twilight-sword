@@ -325,6 +325,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "details": "Show description",
+      "noDescription": "No description.",
       "weapArmor": "Weapons & Armor",
       "gear": "Gear",
       "consumables": "Consumables",
@@ -334,7 +335,7 @@
       "dragArmor": "Drag an armor here to wear it",
       "onlyArmor": "Only armor can be worn here.",
       "onlyWeapons": "Only weapons and gear can be equipped.",
-      "slotsFull": "All three equipped slots are taken.",
+      "slotsFull": "Not enough free equipped slots (3 in all; a heavy weapon takes 2).",
       "itemSheet": "Twilight Sword item",
       "changePicture": "Change picture"
     },

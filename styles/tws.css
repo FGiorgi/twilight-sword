@@ -413,6 +413,7 @@
 .tws-app .tws-dura:hover { border-color: var(--t-teal); box-shadow: 0 0 6px rgb(65 249 241 / .45); }
 .tws-app .tws-dura.tws-broken { color: var(--t-dis); border-color: var(--t-dis); }
 .tws-rdesc { flex: 0 0 calc(100% - 54px); margin: 2px 0 4px 54px; padding: 6px 10px; border-left: 2px solid var(--t-gold); font: 400 14px/1.45 var(--tws-f-head); color: var(--t-ink); background: rgb(208 162 77 / .08); overflow-x: hidden; }
+.tws-rdesc .tws-nodesc { color: var(--t-inkSoft); }
 .tws-rdesc p { margin: 0 0 .4em; } .tws-rdesc p:last-child { margin-bottom: 0; }
 .tws-upips { flex: none; display: flex; gap: 4px; }
 .tws-upips i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.2px solid var(--t-goldLo); }

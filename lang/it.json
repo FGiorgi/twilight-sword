@@ -325,6 +325,7 @@
       "edit": "Modifica",
       "delete": "Elimina",
       "details": "Mostra descrizione",
+      "noDescription": "Nessuna descrizione.",
       "weapArmor": "Armi e armature",
       "gear": "Equipaggiamento",
       "consumables": "Consumabili",
@@ -334,7 +335,7 @@
       "dragArmor": "Trascina qui un'armatura per indossarla",
       "onlyArmor": "Qui si può indossare solo un'armatura.",
       "onlyWeapons": "Si possono equipaggiare solo armi e oggetti.",
-      "slotsFull": "I tre slot equipaggiati sono pieni.",
+      "slotsFull": "Non ci sono abbastanza slot equipaggiati liberi (3 in tutto; un'arma pesante ne occupa 2).",
       "itemSheet": "Oggetto di Twilight Sword",
       "changePicture": "Cambia immagine"
     },

@@ -9,6 +9,7 @@ import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS } 
 import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
 import { itemView, durabilityOn, bySort } from "./item-view.mjs";
 import { testDurability } from "../dice/roll.mjs";
+import { equippedCount } from "../data/derive.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -411,8 +412,10 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     if (!["weapon", "gear"].includes(item.type)) return ui.notifications.warn("TWS.Sheet.onlyWeapons", { localize: true });
     if (item.system.equipped) return null;
-    const count = this.actor.items.filter(i => ["weapon", "gear"].includes(i.type) && i.system.equipped).length;
-    if (count >= 3) return ui.notifications.warn("TWS.Sheet.slotsFull", { localize: true });
+    // book rule: a heavy weapon counts as two equipped weapons, two identical small weapons as one
+    const after = equippedCount([...this.actor.items.filter(i => i.id !== item.id).map(i => ({ type: i.type, name: i.name, key: i.flags?.["twilight-sword"]?.key, system: i.system })),
+      { type: item.type, name: item.name, key: item.flags?.["twilight-sword"]?.key, system: { ...item.system, traits: item.system.traits, equipped: true } }]);
+    if (after.over) return ui.notifications.warn("TWS.Sheet.slotsFull", { localize: true });
     return item.update({ "system.equipped": true });
   }
 
