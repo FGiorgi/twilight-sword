@@ -140,3 +140,7 @@
 .tws-app .tws-plaque.tws-boonbtn { width: 100%; min-height: 0; padding: 0; cursor: pointer; }
 .tws-app .tws-plaque.tws-boonbtn:hover, .tws-app .tws-plaque.tws-boonbtn:focus-visible, .tws-app .tws-plaque.tws-boonbtn[aria-expanded="true"] {
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
+
+/* ------------------------------------------------------------------ compact width (user, 2026-12-04): narrower window, smaller medallion */
+.tws-page { min-width: 0; }
+.tws-medal-art { transform: translate(-9px, -3px) scale(1.65); }

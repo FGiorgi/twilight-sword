@@ -88,3 +88,13 @@
 .tws-card .tws-die .tws-clv { position: absolute; right: -5px; top: -4px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 8px;
   background: linear-gradient(180deg, #0e7a75, #08514c); color: #fff; box-shadow: 0 0 0 1px var(--t-gold); }
 .tws-cmsg .tws-card .tws-die.tws-drop { opacity: .72; }
+
+/* BOON: once per session (book rule); the GM clears it at the start of a session */
+.tws-boonpop .tws-bp-sess { width: 100%; display: flex; align-items: center; gap: 7px; font: 400 13.5px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-boonpop .tws-bp-sess i { font-size: 11px; color: var(--t-inkSoft); }
+.tws-boonpop .tws-bp-sess span { flex: 1; }
+.tws-boonpop .tws-bp-sess.tws-spent { color: var(--t-ink); font-weight: 700; }
+.tws-boonpop .tws-bp-sess.tws-spent i { color: var(--t-tealInk); }
+.tws-boonpop .tws-bp-sess button { flex: none; min-height: 0; height: 22px; padding: 0 9px; border-radius: 11px; cursor: pointer; font: 700 12.5px/1 var(--tws-f-head);
+  border: 1.2px solid var(--t-goldLo); background: transparent; color: var(--t-ink); }
+.tws-boonpop .tws-bp-sess button:hover, .tws-boonpop .tws-bp-sess button:focus-visible { border-color: var(--t-teal); box-shadow: 0 0 6px rgb(65 249 241 / .45); }

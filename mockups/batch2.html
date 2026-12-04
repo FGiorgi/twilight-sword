@@ -73,7 +73,6 @@ body.theme-light .table{background:radial-gradient(ellipse at 40% 30%,#8f8a7f,#5
 <div class="bar" role="toolbar" aria-label="Mock-up controls">
   <h1>Batch 2 mock-up</h1>
   <div class="grp"><span>Version</span><div class="seg" data-k="ver"><button data-v="today">Today</button><button data-v="slim">Slim (new)</button></div></div>
-  <div class="grp"><span>Look</span><div class="seg" data-k="look"><button data-v="hud">HUD</button><button data-v="wood">Wood &amp; parchment</button></div></div>
   <div class="grp"><span>Theme</span><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
   <div class="grp"><span>Chat seen by</span><div class="seg" data-k="viewer"><button data-v="roller">The roller</button><button data-v="other">Another player</button><button data-v="gm">GM</button></div></div>
   <button class="reset" id="reset" type="button">Reset demo</button>
@@ -86,16 +85,18 @@ body.theme-light .table{background:radial-gradient(ellipse at 40% 30%,#8f8a7f,#5
 
   <div class="notes">
     <section class="note"><h3>What to try</h3><ol>
-      <li><b>Slim (new)</b> vs <b>Today</b>: same colours and buttons; thinner lines, frames and heads, less padding. Window 850 × 800 (today 900 × 884). Shrink-to-fit still applies on top in Foundry.</li>
-      <li>Click the <b>BOON</b> box (Slim only): one button opens the BOON pop-up. − / + give or take it (GM and owner, max 1). <b>Use BOON: recover all Stamina</b> fills the Stamina pips and sets BOON to 0.</li>
-      <li>In the chat, the failed <b>Hammer</b> attack has <b>Use BOON</b>: click it. The card becomes a CRITICAL HIT, damage is rolled and doubled, BOON goes to 0 on the sheet.</li>
-      <li>Switch <b>Chat seen by</b>: another player sees no Use BOON and no delete on your cards; the GM sees delete on every card.</li>
+      <li><b>Slim (new)</b> vs <b>Today</b>: same colours and buttons; thinner lines, frames and heads, less padding. Window 760 × 800 (today 900 × 884); the medallion is 10% smaller and no longer covers Kin. Shrink-to-fit still applies on top in Foundry.</li>
+      <li>Click the <b>BOON</b> box (Slim only): one button opens the BOON pop-up. − / + give or take it (GM and owner, max 1). <b>Use BOON: recover all Stamina</b> fills the Stamina pips and sets BOON to 0. BOON can be used <b>once per session</b>: the pop-up shows it, and the GM clears it with <b>New session</b> (try Chat seen by: GM).</li>
+      <li>In the chat, every one of your rolls that isn't already critical has <b>Use BOON</b> (successes too). Click it on the failed <b>Hammer</b> attack: the same card becomes a CRITICAL HIT, damage is rolled and doubled, BOON goes to 0 and is marked used this session.</li>
+      <li>Switch <b>Chat seen by</b>: another player sees no Use BOON and no delete on your cards; the GM sees Use BOON (owner of every actor) and delete on every card.</li>
       <li>Combat section: the heavy <b>Hammer</b> now takes two of the three slot cards (today it showed an empty slot at 3 / 3).</li>
       <li>The section ribbons on the right switch Combat / Inventory.</li>
+      <li>The Wood &amp; parchment look is gone: only this look from now on.</li>
     </ol></section>
     <section class="note"><h3>Sizes: today → slim</h3><table>
       <tr><th>Part</th><th>Today</th><th>Slim</th></tr>
-      <tr><td>Window</td><td>900 × 884</td><td>850 × 800</td></tr>
+      <tr><td>Window</td><td>900 × 884</td><td>760 × 800</td></tr>
+      <tr><td>Medallion</td><td>100%</td><td>90%</td></tr>
       <tr><td>Title bar</td><td>40 px</td><td>32 px</td></tr>
       <tr><td>Window rim</td><td>3 px + double ring</td><td>2 px + thin ring</td></tr>
       <tr><td>Grid rows / gaps / padding</td><td>10 / 4 / 14 px</td><td>9 / 3 / 10 px</td></tr>
@@ -115,7 +116,10 @@ body.theme-light .table{background:radial-gradient(ellipse at 40% 30%,#8f8a7f,#5
       <tr><td>Use BOON: recover all Stamina</td><td>Usa FAVORE: recupera tutta la Stamina</td></tr>
       <tr><td>On a roll card: Use BOON to make it a critical success.</td><td>Su una carta di tiro: usa FAVORE per renderlo un successo critico.</td></tr>
       <tr><td>Use BOON · critical success</td><td>Usa FAVORE · successo critico</td></tr>
-      <tr><td>BOON · failure turned into a critical success</td><td>FAVORE · fallimento trasformato in successo critico</td></tr>
+      <tr><td>BOON · critical success</td><td>FAVORE · successo critico</td></tr>
+      <tr><td>Once per session</td><td>Una volta per sessione</td></tr>
+      <tr><td>Not used this session / Used this session</td><td>Non usato in questa sessione / Usato in questa sessione</td></tr>
+      <tr><td>New session</td><td>Nuova sessione</td></tr>
       <tr><td>Heavy · 2 slots</td><td>Pesante · 2 slot</td></tr>
       <tr><td>Delete message</td><td>Elimina messaggio</td></tr>
     </table><p class="muted">The mock-up shows English only; the build ships both.</p></section>
@@ -125,7 +129,7 @@ body.theme-light .table{background:radial-gradient(ellipse at 40% 30%,#8f8a7f,#5
 <script>
 {
 const CAP = JSON.parse(document.getElementById("cap").textContent);
-const S = { ver: "slim", look: "hud", theme: "light", viewer: "roller", sec: "combat", boon: 1, stamina: 0, used: false, pop: false };
+const S = { ver: "slim", look: "hud", theme: "light", viewer: "roller", sec: "combat", boon: 1, stamina: 0, spent: false, on: null, pop: false };
 const $ = (s, r = document) => r.querySelector(s);
 const table = $("#table"), chat = $("#chat"), stage = $("#stage"), box = $("#stagebox");
 const DIE = '<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"/></svg>';
@@ -143,7 +147,7 @@ function renderSheet() {
   app.classList.remove("tws-look-hud", "tws-look-wood");
   app.classList.add("tws-look-" + S.look);
   const slim = S.ver === "slim";
-  const w = slim ? 850 : 900, h = slim ? 800 : 884;
+  const q = new URLSearchParams(location.search); const w = slim ? (+q.get("w") || 760) : 900, h = slim ? (+q.get("h") || 800) : 884;
   app.style.width = w + "px"; app.style.height = h + "px";
   $("#sizetag").textContent = (slim ? "Slim: " : "Today: ") + w + " × " + h;
   // stamina pips and boon value from the demo state
@@ -194,39 +198,42 @@ function renderPop(app) {
     + '<span class="tws-bp-val"><i class="fa-solid fa-clover" inert></i>' + S.boon + '<small>/ 1</small></span>'
     + '<button type="button" class="tws-rnd tws-plus" id="bpp" aria-label="Give BOON"' + (S.boon >= 1 ? " disabled" : "") + '>+</button></div>'
     + '<span class="tws-bp-who">− / + : GM and owner only</span><hr>'
-    + '<button type="button" class="tws-bp-use" id="bpu"' + (S.boon < 1 ? " disabled" : "") + '><i class="fa-solid fa-bolt" inert></i><span>Use BOON: <b>recover all Stamina</b></span></button>'
-    + '<p class="tws-bp-hint" style="margin:0"><i class="fa-solid fa-dice-d20" inert></i><span>On a roll card: <b>Use BOON</b> to make it a critical success.</span></p></div>';
+    + '<div class="tws-bp-sess' + (S.spent ? ' tws-spent' : '') + '"><i class="fa-solid ' + (S.spent ? 'fa-circle-check' : 'fa-circle') + '" inert></i><span>' + (S.spent ? 'Used this session' : 'Not used this session') + '</span>'
+    + (S.viewer === "gm" && S.spent ? '<button type="button" id="bpn">New session</button>' : '') + '</div>'
+    + '<button type="button" class="tws-bp-use" id="bpu"' + (S.boon < 1 || S.spent ? " disabled" : "") + '><i class="fa-solid fa-bolt" inert></i><span>Use BOON: <b>recover all Stamina</b></span></button>'
+    + '<p class="tws-bp-hint" style="margin:0"><i class="fa-solid fa-dice-d20" inert></i><span>On a roll card: <b>Use BOON</b> to make it a critical success. Once per session.</span></p></div>';
   // under the plaque, centred (positions in stage pixels)
   p.style.left = ((br.left + br.width / 2 - tr.left) / k - 143) + "px";
   p.style.top = ((br.bottom - tr.top) / k + 4) + "px";
   table.append(p);
   $("#bpm").onclick = () => { S.boon = 0; refresh(); };
   $("#bpp").onclick = () => { S.boon = 1; refresh(); };
-  $("#bpu").onclick = () => { S.boon = 0; S.stamina = 4; S.pop = false; refresh(); };
+  $("#bpu").onclick = () => { S.boon = 0; S.stamina = 4; S.spent = true; refresh(); };
+  const n = $("#bpn"); if (n) n.onclick = () => { S.spent = false; refresh(); };
 }
 
 /* ---------------- chat ---------------- */
 const MSGS = [
   { id: "m1", who: "Test Champion", own: true, time: "6m ago", title: "Strength", sub: "Check", icon: "fa-hand-fist",
-    dice: [[2, ""]], r: 2, t: 5, edge: "Neutral", res: ["tws-ok", "SUCCESS"] },
+    dice: [[2, ""]], r: 2, t: 5, edge: "Neutral", res: ["tws-ok", "SUCCESS"], crit: "CRITICAL SUCCESS" },
   { id: "m2", who: "Bryn", own: false, time: "4m ago", title: "Initiative", sub: "Lowest acts first · Champions win ties", icon: "fa-hourglass-half", init: 4 },
   { id: "m3", who: "Test Champion", own: true, time: "2m ago", title: "Hammer", sub: "Attack · STR", icon: "fa-khanda", target: "Test Monster",
-    dice: [[9, ""]], r: 9, t: 7, edge: "Neutral", res: ["tws-fail", "FAILURE"], boonable: true },
+    dice: [[9, ""]], r: 9, t: 7, edge: "Neutral", res: ["tws-fail", "FAILURE"], crit: "CRITICAL HIT", dmg: true },
   { id: "m4", who: "Test Champion", own: true, time: "just now", title: "Dodge", sub: "Check · AGL", icon: "fa-person-running",
-    dice: [[3, ""], [11, "tws-drop"]], r: 3, t: 6, edge: "Advantage: keep the lowest", reasons: ['<span class="tws-adv"><b>Advantage</b> · spent 1 Stamina</span>'], res: ["tws-ok", "SUCCESS"] }
+    dice: [[3, ""], [11, "tws-drop"]], r: 3, t: 6, edge: "Advantage: keep the lowest", reasons: ['<span class="tws-adv"><b>Advantage</b> · spent 1 Stamina</span>'], res: ["tws-ok", "SUCCESS"], crit: "CRITICAL SUCCESS" }
 ];
 
 function cardBody(m) {
   if (m.init != null) return '<div class="tws-cb"><div class="tws-init"><div class="tws-dice">' + dieH(m.init) + '</div><div class="tws-vs">Initiative <b>' + m.init + '</b></div></div></div>';
-  const used = m.boonable && S.used;
+  const used = S.on === m.id;
   let dice = m.dice.map(([v, c], i) => dieH(v, c, used && i === 0 ? '<span class="tws-clv" aria-hidden="true"><i class="fa-solid fa-clover" inert></i></span>' : "")).join("");
   const reasons = [...(m.reasons ?? [])];
-  if (used) reasons.push('<span class="tws-boonr"><b>BOON</b> · failure turned into a critical success</span>');
-  const res = used ? '<div class="tws-res tws-crit">CRITICAL HIT</div>' : '<div class="tws-res ' + m.res[0] + '">' + m.res[1] + '</div>';
+  if (used) reasons.push('<span class="tws-boonr"><b>BOON</b> · critical success</span>');
+  const res = used ? '<div class="tws-res tws-crit">' + m.crit + '</div>' : '<div class="tws-res ' + m.res[0] + '">' + m.res[1] + '</div>';
   const tgt = m.target ? '<div class="tws-tgt"><i class="fa-solid fa-crosshairs" inert></i> Target: <b>' + m.target + '</b></div>' : "";
-  const canBoon = m.boonable && !used && S.boon > 0 && S.ver === "slim" && (S.viewer === "roller" || S.viewer === "gm");
+  const canBoon = m.own && m.crit && !used && S.boon > 0 && !S.spent && S.ver === "slim" && (S.viewer === "roller" || S.viewer === "gm");
   const boonBtn = canBoon ? '<button type="button" class="tws-useboon" data-boon="' + m.id + '"><i class="fa-solid fa-clover" inert></i>Use BOON · critical success</button>' : "";
-  const dmg = used ? '<div class="tws-dmg"><span class="tws-h">Damage</span><b>8</b><span class="tws-grow">1D6 (4) × 2 critical</span></div>' : "";
+  const dmg = used && m.dmg ? '<div class="tws-dmg"><span class="tws-h">Damage</span><b>8</b><span class="tws-grow">1D6 (4) × 2 critical</span></div>' : "";
   return '<div class="tws-cb">' + tgt + '<div class="tws-rl"><div class="tws-dice">' + dice + '</div><div class="tws-vs">Rolled <b>' + m.r + '</b> vs <b>' + m.t + '</b><span class="tws-edge-t">' + m.edge + '</span></div></div>'
     + (reasons.length ? '<div class="tws-reasons">' + reasons.join("") + '</div>' : "") + res + boonBtn + dmg + '</div>';
 }
@@ -247,7 +254,7 @@ function renderChat() {
     return '<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-' + S.look + '">' + row + head + body + '</div></li>';
   }).join("");
   chat.innerHTML = '<h2>Chat · ' + (slim ? "slim cards (new)" : "today: Foundry frame around our card") + '</h2><ol>' + items + '</ol>';
-  chat.querySelectorAll("[data-boon]").forEach(b => b.addEventListener("click", () => { S.used = true; S.boon = 0; S.pop = false; refresh(); }));
+  chat.querySelectorAll("[data-boon]").forEach(b => b.addEventListener("click", () => { S.on = b.dataset.boon; S.boon = 0; S.spent = true; S.pop = false; refresh(); }));
 }
 
 /* ---------------- shell ---------------- */
@@ -262,7 +269,7 @@ function refresh() {
 document.querySelectorAll(".seg").forEach(g => g.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; S[g.dataset.k] = b.dataset.v; if (g.dataset.k !== "viewer") S.pop = false; refresh();
 }));
-$("#reset").addEventListener("click", () => { Object.assign(S, { boon: 1, stamina: 0, used: false, pop: false, sec: "combat" }); refresh(); });
+$("#reset").addEventListener("click", () => { Object.assign(S, { boon: 1, stamina: 0, spent: false, on: null, pop: false, sec: "combat" }); refresh(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.pop) { S.pop = false; refresh(); } });
 const ro = new ResizeObserver(() => fit()); ro.observe(box);
 refresh();
