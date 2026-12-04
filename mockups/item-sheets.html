@@ -64,7 +64,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 </div>
 <script type="module">
 import { ringSVG } from "../module/sheets/art.mjs";
-const LANG = { en: await (await fetch("../lang/en.json")).json(), it: await (await fetch("../lang/it.json")).json() };
+import LANG from "../mockups/item-sheets-lang.mjs";
 const NEW = {
   en: { more: "More options", auto: "Auto", notRolled: "Empty = rolled when it reaches a Champion · 0 = broken", whenUsed: "When used", elements: "Elements", weather: "Weather",
     bonuses: "Bonuses", outcome: "Outcome", clothingNote: "Only clothing lets you cast spells.", lightNote: "No Disadvantage; no spells in armor.", mediumNote: "Disadvantage on STE rolls; no spells in armor.", heavyNote: "Disadvantage on STE and AGL rolls; no spells in armor.", ammoNote: "Weapons that use ammunition pick it on the Champion sheet.",
