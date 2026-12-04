@@ -144,3 +144,5 @@
 /* ------------------------------------------------------------------ compact width (user, 2026-12-04): narrower window, smaller medallion */
 .tws-page { min-width: 0; }
 .tws-medal-art { transform: translate(-9px, -3px) scale(1.65); }
+.tws-p-slots { grid-column: 2 / span 8; }
+.tws-p-zin { grid-column: 10 / span 8; justify-content: flex-end; }

@@ -78,23 +78,14 @@
 .tws-cmsg .tws-card .tws-dmg .tws-grow { font-size: 12.5px; }
 .tws-cmsg .tws-card .tws-tgt { font-size: 12.5px; }
 
-/* Use BOON on a roll card (only the roller and the GM see it) */
-.tws-card .tws-useboon { width: 100%; height: 26px; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; border-radius: 6px; cursor: pointer;
-  border: 1.5px solid transparent; background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); text-shadow: var(--day-ts);
-  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .3); font: 700 13px/1 var(--tws-f-head); }
-.tws-card .tws-useboon i { font-size: 12px; }
-.tws-card .tws-useboon:hover, .tws-card .tws-useboon:focus-visible { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); outline: none; }
 .tws-card .tws-reasons .tws-boonr b { color: var(--t-tealInk); }
 .tws-card .tws-die .tws-clv { position: absolute; right: -5px; top: -4px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 8px;
   background: linear-gradient(180deg, #0e7a75, #08514c); color: #fff; box-shadow: 0 0 0 1px var(--t-gold); }
 .tws-cmsg .tws-card .tws-die.tws-drop { opacity: .72; }
 
-/* BOON: once per session (book rule); the GM clears it at the start of a session */
-.tws-boonpop .tws-bp-sess { width: 100%; display: flex; align-items: center; gap: 7px; font: 400 13.5px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
-.tws-boonpop .tws-bp-sess i { font-size: 11px; color: var(--t-inkSoft); }
-.tws-boonpop .tws-bp-sess span { flex: 1; }
-.tws-boonpop .tws-bp-sess.tws-spent { color: var(--t-ink); font-weight: 700; }
-.tws-boonpop .tws-bp-sess.tws-spent i { color: var(--t-tealInk); }
-.tws-boonpop .tws-bp-sess button { flex: none; min-height: 0; height: 22px; padding: 0 9px; border-radius: 11px; cursor: pointer; font: 700 12.5px/1 var(--tws-f-head);
-  border: 1.2px solid var(--t-goldLo); background: transparent; color: var(--t-ink); }
-.tws-boonpop .tws-bp-sess button:hover, .tws-boonpop .tws-bp-sess button:focus-visible { border-color: var(--t-teal); box-shadow: 0 0 6px rgb(65 249 241 / .45); }
+/* Use BOON: a small clover in the card header's corner, only for the roller and the GM while the Champion has BOON */
+.tws-card .tws-cboon { order: 3; flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin-left: auto; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  font-size: 10px; color: #f8e2a2; text-shadow: none; border: 1.5px solid transparent;
+  background: radial-gradient(circle at 40% 35%, #34588a, #0c1a36) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); transition: box-shadow .15s, transform .15s; }
+.tws-card .tws-cboon:hover, .tws-card .tws-cboon:focus-visible { outline: none; transform: scale(1.12); box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .tws-card .tws-cboon { transition: none; } }
