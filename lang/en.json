@@ -436,6 +436,14 @@
       "none": "No BOON left.",
       "staminaDone": "BOON used: all Stamina recovered.",
       "cantUse": "This roll can no longer use BOON."
+    },
+    "Msg": {
+      "whisperTo": "Whisper to {names}",
+      "ooc": "OOC",
+      "blind": "Blind roll · GM only",
+      "private": "Private roll · GM only",
+      "self": "Self roll · roller only",
+      "hidden": "Hidden roll"
     }
   }
 }

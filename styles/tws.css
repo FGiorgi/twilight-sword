@@ -778,3 +778,53 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 /* equip button: hover = teal outline + icon (no fill); equipped = solid teal; hover on equipped = soft glow */
 .tws-app .tws-eqmark.tws-off:hover, .tws-app .tws-eqmark.tws-off:focus-visible { color: var(--t-tealInk); background: transparent; box-shadow: inset 0 0 0 1.5px var(--t-tealInk); }
 .tws-app .tws-eqmark:not(.tws-off):hover:not(:disabled), .tws-app .tws-eqmark:not(.tws-off):focus-visible { box-shadow: 0 0 0 1.2px var(--t-gold), 0 0 0 2px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .6); }
+
+/* ------------------------------------------------------------------ message cards: every chat message in the system card (approved mock-up mockups/messages.html) */
+/* body of a plain message */
+.tws-card .tws-mb { padding: 7px 10px 8px; font: 400 14.5px/1.4 var(--tws-f-head); color: var(--t-ink); overflow-wrap: anywhere; }
+.tws-card .tws-mb p { margin: 0 0 .4em; }
+.tws-card .tws-mb p:last-child { margin-bottom: 0; }
+.tws-card .tws-mb a { color: var(--t-tealInk); }
+
+/* in character: a faint quote mark, the words read as speech */
+.tws-card.tws-ic .tws-mb { position: relative; padding-left: 24px; }
+.tws-card.tws-ic .tws-mb::before { content: "\201C"; position: absolute; left: 7px; top: 2px; font: 700 26px/1 var(--tws-f-head); color: var(--t-goldLo); }
+
+/* out of character: the player's colour dot instead of a portrait, and an OOC tag */
+.tws-card .tws-cm .tws-udot { width: 11px; height: 11px; border-radius: 50%; flex: none; background: var(--u); box-shadow: 0 0 0 1px var(--t-goldLo); }
+.tws-card .tws-cm .tws-tag { flex: none; font: 700 9.5px/15px var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px;
+  background: var(--t-paperLine); color: var(--t-ink); }
+.tws-card.tws-ooc .tws-mb { font-family: var(--tws-f-ui); font-size: 13.5px; }
+
+/* emote: one italic line, centred between two small gold rules */
+.tws-card.tws-emote .tws-mb { display: flex; align-items: center; gap: 8px; font-style: italic; text-align: center; }
+.tws-card.tws-emote .tws-mb::before, .tws-card.tws-emote .tws-mb::after { content: ""; flex: 1 1 14px; min-width: 14px; height: 1px; background: var(--t-goldLo); opacity: .7; }
+
+/* whisper / blind / private: a teal band under the slim row and a teal edge on the left */
+.tws-card.tws-whisp { box-shadow: 0 0 0 1px var(--t-goldLine), inset 3px 0 0 var(--t-tealInk), 0 1px 4px rgb(0 0 0 / .28); }
+.tws-card .tws-wb { display: flex; align-items: center; gap: 6px; padding: 3px 10px; font: italic 400 12.5px/1.2 var(--tws-f-head); color: var(--t-tealInk);
+  background: color-mix(in srgb, var(--t-tealInk) 9%, transparent); border-bottom: 1px solid var(--t-paperLine); }
+.tws-card .tws-wb i { font-size: 10.5px; font-style: normal; }
+.tws-card .tws-wb b { font-style: normal; font-weight: 700; }
+.tws-card .tws-hidden { font-style: italic; color: var(--t-inkSoft); }
+
+/* Foundry dice roll (/r): flavour line, formula with the dice, the total in a gold-framed box */
+.tws-card .tws-fr { display: grid; gap: 5px; }
+.tws-card .tws-ff { font: 700 13px/1.2 var(--tws-f-title); letter-spacing: .04em; color: var(--t-tealInk); }
+.tws-card .tws-fr .tws-frow { display: flex; align-items: center; gap: 8px; }
+.tws-card .tws-fr .tws-fx { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font: 700 13.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-fr .tws-fx code { font: inherit; }
+.tws-card .tws-fr .tws-fd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 4px; font: 700 12.5px/1 var(--tws-f-head);
+  font-variant-numeric: lining-nums tabular-nums; background: var(--t-paper2); color: var(--t-ink); box-shadow: inset 0 0 0 1px var(--t-paperLine); }
+.tws-card .tws-fr .tws-fd.tws-max { box-shadow: inset 0 0 0 1.5px var(--t-tealInk); color: var(--t-tealInk); }
+.tws-card .tws-fr .tws-fd.tws-min { box-shadow: inset 0 0 0 1.5px var(--t-dis); color: var(--t-dis); }
+.tws-card .tws-fr .tws-ftot { flex: none; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 7px; display: grid; place-items: center; border: 1.5px solid transparent;
+  background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); box-shadow: 0 0 0 1px var(--t-goldLine);
+  font: 700 19px/1 var(--tws-f-head); font-variant-numeric: lining-nums tabular-nums; }
+
+/* other modules' messages: their own HTML inside our frame, only basic tidying */
+.tws-card .tws-mb.tws-ext h3 { margin: 0 0 4px; font: 700 15px/1.2 var(--tws-f-title); letter-spacing: .04em; color: var(--t-ink); border: 0; }
+.tws-card .tws-mb.tws-ext button { font: 700 12.5px/1 var(--tws-f-ui); padding: 6px 10px; margin-top: 6px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--t-paperLine); background: var(--t-paper2); color: var(--t-ink); }
+.tws-card .tws-fr .tws-fd.tws-drop { text-decoration: line-through; }
+.tws-card .tws-mb.tws-ext .tws-ff { margin-bottom: 4px; }

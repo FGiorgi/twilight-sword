@@ -110,22 +110,27 @@ export function canUseBoon(message) {
 }
 
 /** Slim row: speaker, whisper mark, time (kept up to date by Foundry's ChatLog), delete (ChatLog's own action). */
-function metaHTML(message) {
+function metaHTML(message, o = {}) {
   const actor = speakerActor(message);
   const img = actor?.img ?? message.author?.avatar ?? "";
   const who = message.alias || actor?.name || message.author?.name || "";
+  const pic = (o.dot || (!actor && !message.speaker?.token)) && message.author
+    ? `<i class="tws-udot" style="--u:${esc(message.author.color?.css ?? "#888")}"></i>` : (img ? `<img src="${esc(img)}" alt="">` : "");
+  const tag = o.tag ? `<span class="tws-tag">${esc(o.tag)}</span>` : "";
   const whisper = message.whisper?.length
     ? `<i class="fa-solid fa-user-secret tws-whisper" aria-label="${esc(message.whisper.map(id => game.users.get(id)?.name).filter(Boolean).join(", "))}"></i>` : "";
   const del = message.canUserModify(game.user, "delete")
     ? `<button type="button" class="tws-cdel" data-action="deleteMessage" aria-label="${esc(loc("TWS.Card.deleteMessage"))}"><i class="fa-solid fa-trash-can" inert></i></button>` : "";
-  return `<div class="tws-cm"><span class="tws-who">${img ? `<img src="${esc(img)}" alt="">` : ""}${esc(who)}</span>${whisper}`
+  return `<div class="tws-cm"><span class="tws-who">${pic}${esc(who)}</span>${tag}${o.band ? "" : whisper}`
     + `<time class="message-timestamp">${esc(foundry.utils.timeSince(message.timestamp))}</time>${del}</div>`;
 }
 
 /** Hook: our card becomes the whole message for this viewer. Never throws. */
 export function onRenderChatMessage(message, html) {
   try {
-    if (message?.type !== "roll" || !message.isContentVisible || !html) return;
+    if (!message || !html) return;
+    if (message.type !== "roll") return messageCard(message, html);
+    if (!message.isContentVisible) return;
     const wrap = document.createElement("div");
     wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message), boon: canUseBoon(message) });
     html.classList.add("tws-cmsg");
@@ -137,6 +142,75 @@ export function onRenderChatMessage(message, html) {
       catch (err) { console.error("twilight-sword | use BOON", err); }
     });
   } catch (err) { console.error("twilight-sword | chat card", err); }
+}
+
+/* ---------------------------------------- every other message (approved mock-up mockups/messages.html) */
+
+const STYLE = () => CONST.CHAT_MESSAGE_STYLES ?? { OTHER: 0, OOC: 1, IC: 2, EMOTE: 3 };
+
+/** Whisper / blind / private / self band, or "". */
+function bandHTML(message) {
+  const w = message.whisper ?? [];
+  if (!w.length && !message.blind) return "";
+  let text;
+  if (message.isRoll && message.blind) text = esc(loc("TWS.Msg.blind"));
+  else if (message.isRoll && w.length === 1 && w[0] === message.author?.id) text = esc(loc("TWS.Msg.self"));
+  else if (message.isRoll && w.every(id => game.users.get(id)?.isGM)) text = esc(loc("TWS.Msg.private"));
+  else text = fmt("TWS.Msg.whisperTo", { names: `<b>${esc(w.map(id => game.users.get(id)?.name).filter(Boolean).join(", "))}</b>` });
+  return `<div class="tws-wb"><i class="fa-solid fa-user-secret" inert></i><span>${text}</span></div>`;
+}
+
+/** A Foundry dice roll (/r): flavour, formula with each die (highest teal, lowest red, dropped struck), total in a gold box. */
+function foundryRollHTML(message) {
+  const flav = message.flavor ? `<div class="tws-ff">${message.flavor}</div>` : "";
+  const rows = (message.rolls ?? []).map(r => {
+    const dice = (r.dice ?? []).flatMap(d => (d.results ?? []).map(x => {
+      const c = ["tws-fd"];
+      if (x.discarded || x.active === false) c.push("tws-drop");
+      else if (x.result === d.faces) c.push("tws-max");
+      else if (x.result === 1) c.push("tws-min");
+      return `<span class="${c.join(" ")}">${esc(x.result)}</span>`;
+    })).join("");
+    return `<div class="tws-frow"><span class="tws-fx"><code>${esc(r.formula)}</code>${dice}</span><b class="tws-ftot">${esc(r.total)}</b></div>`;
+  }).join("");
+  return `<div class="tws-mb tws-fr">${flav}${rows}</div>`;
+}
+
+/** Is this the plain Foundry roll render (no custom content from a module)? */
+function plainRoll(message, html) {
+  if (!message.isRoll || !message.rolls?.length) return false;
+  const c = html.querySelector(".message-content");
+  return !!c && [...c.children].length > 0 && [...c.children].every(e => e.classList.contains("dice-roll"));
+}
+
+/** Put any non-roll-card message in the system card. The message's own content nodes move in (listeners kept). Never throws. */
+function messageCard(message, html) {
+  try {
+    if (html.classList.contains("tws-cmsg")) return;
+    const S = STYLE(), style = message.style;
+    const kind = !message.isContentVisible ? "hidden"
+      : plainRoll(message, html) ? "roll"
+      : style === S.EMOTE ? "emote" : style === S.IC ? "ic" : style === S.OOC ? "ooc" : "ext";
+    const band = bandHTML(message);
+    const cls = ["tws-card", "tws-skin", "tws-look-hud", "tws-msg", `tws-${kind}`];
+    if (band) cls.push("tws-whisp");
+    const card = document.createElement("div");
+    card.className = cls.join(" ");
+    card.dataset.twsCard = "";
+    card.innerHTML = metaHTML(message, { band: !!band, dot: kind === "ooc", tag: kind === "ooc" ? loc("TWS.Msg.ooc") : "" }) + band;
+    if (kind === "hidden") card.insertAdjacentHTML("beforeend", `<div class="tws-mb tws-hidden">${esc(loc("TWS.Msg.hidden"))}</div>`);
+    else if (kind === "roll") card.insertAdjacentHTML("beforeend", foundryRollHTML(message));
+    else {
+      const body = document.createElement("div");
+      body.className = `tws-mb message-content${kind === "ext" ? " tws-ext" : ""}`;
+      const src = html.querySelector(".message-content");
+      if (message.flavor && kind === "ext") body.insertAdjacentHTML("beforeend", `<div class="tws-ff">${message.flavor}</div>`);
+      if (src) body.append(...src.childNodes);
+      card.append(body);
+    }
+    html.classList.add("tws-cmsg");
+    html.replaceChildren(card);
+  } catch (err) { console.error("twilight-sword | message card", err); }
 }
 
 /** BOON changed on a Champion: redraw their recent cards so the clovers appear or go. */

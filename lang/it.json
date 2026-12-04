@@ -436,6 +436,14 @@
       "none": "Nessun FAVORE rimasto.",
       "staminaDone": "FAVORE usato: tutta la Stamina recuperata.",
       "cantUse": "Questo tiro non può più usare il FAVORE."
+    },
+    "Msg": {
+      "whisperTo": "Sussurro a {names}",
+      "ooc": "Fuori gioco",
+      "blind": "Tiro alla cieca · solo GM",
+      "private": "Tiro privato · solo GM",
+      "self": "Tiro personale · solo chi tira",
+      "hidden": "Tiro nascosto"
     }
   }
 }
