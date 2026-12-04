@@ -240,6 +240,17 @@ Mock-up **v3.1 approved** (`mockups/batch2.html`, `batch2-slim.css`, `batch2-new
 - **Fix (user test):** blind sheet rolls fell back to Foundry's look for the roller (our hook returned when the content was hidden). Now they get the message card (band + "Hidden roll"), and visible roll cards that are whispered/blind/private/self get the teal band too.
 - **Note:** the time ("37s ago") comes from Foundry's own `timeSince`, in English unless Foundry's core is translated.
 
+### 11.6 First play test by the user (2026-12-04)
+| # | Decision / built |
+|---|---|
+| 1 | **Feats: Active / Passive field** (`system.mode`) on the feat sheet. Feats made before keep their old guess (activation or uses → active) through `FeatData.migrateData`. Only Active feats can be used from their icon. |
+| 2 | **Expended spells ask before casting** (mock-up `mockups/expended.html` approved, private Artifact https://claude.ai/artifact/R6z7RUUE9tMbSp6zFXCzt2): a small frameless pop-up under the clicked icon says it costs 1 Stamina (with Stamina left), offers "Cast without spending Stamina", Cast and Cancel (click outside / Esc = cancel). With no Stamina, Cast is disabled until the box is ticked. A free cast stores `paidExpended: false` (no refund on a crit). Shift-click still opens the roll pop-up after it. IT uses the glossary word "consumato" (the mock-up said "esaurito"). |
+| 3 | **Sheet minimum size:** `.tws-page` keeps 696 × 705 (the 710 × 750 window); smaller windows scroll instead of squashing (batch 2 had set the minimum width to 0 by mistake). |
+| 4 | **System theme** client setting (`theme`: auto / light / dark, reloads): forced themes put `themed theme-x` on the Champion sheet, item sheets and roll pop-up (`_initializeApplicationOptions`, replacing Foundry's per-sheet theme), and `theme-x` on chat cards and the expended pop-up (`module/theme.mjs`). CSS: `.themed.theme-dark .tws-card:not(.theme-light)` so a light card stays light in a dark chat. Chat cards follow the system theme. |
+
+- **Verified in `tws-dev` (GM):** feat mode switch updates the tag and the icon action; sheet at 520 × 600 keeps 696 px content and scrolls; forced Light in dark Foundry and forced Dark in light Foundry (sheet, item sheet, roll pop-up, cards), contrast min 4.81; expended pop-up: pay (−1), free (no cost), Esc, outside click, no-Stamina state, on top of the sheet; no console errors.
+- **Pitfalls:** pop-ups appended to `body` need a z-index above Foundry windows (9000). Foundry draws checkboxes with Font Awesome pseudo-elements: a custom checkbox must switch off `::before`/`::after`.
+
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
 - **Verified in `tws-dev`:** loads with zero console errors/warnings in EN and IT (GM). Created a Champion + items, Monster, NPC, Party, `roll` message: derived values correct. Player login and sheets not tested yet (no sheets exist).
