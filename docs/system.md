@@ -251,6 +251,19 @@ Mock-up **v3.1 approved** (`mockups/batch2.html`, `batch2-slim.css`, `batch2-new
 - **Verified in `tws-dev` (GM):** feat mode switch updates the tag and the icon action; sheet at 520 × 600 keeps 696 px content and scrolls; forced Light in dark Foundry and forced Dark in light Foundry (sheet, item sheet, roll pop-up, cards), contrast min 4.81; expended pop-up: pay (−1), free (no cost), Esc, outside click, no-Stamina state, on top of the sheet; no console errors.
 - **Pitfalls:** pop-ups appended to `body` need a z-index above Foundry windows (9000). Foundry draws checkboxes with Font Awesome pseudo-elements: a custom checkbox must switch off `::before`/`::after`.
 
+### 11.7 Play test 2, batch A (user, 2026-12-04, commit `d227ce2`)
+| # | Decision / build |
+|---|---|
+| 1 | **BOON on a hit doubles the damage already rolled** (no reroll, `damage.doubled`). On a miss or fumble the damage is rolled once and doubled. |
+| 2 | **Durability rolled on placement:** a weapon's durability starts empty (`null` = not rolled; 0 = broken). When a weapon with empty durability is created on a Champion, `Item._preCreate` rolls D12, small −1, heavy +1, shield +1, kept 1–12 (`R.durabilityStart`). The GM types a number for old/loot/shop items; a typed value is never re-rolled. Testing a "?" weapon rolls its starting durability. Chat line only when the weapon is tracked. |
+| 3 | **Per-weapon "Track durability":** Follow the world setting / Yes, always / No, never (`durability.track`). Old `enabled` flag dropped by `migrateData`. |
+| 4 | Weapon qualities as tags in the expanded row. Ammunition on the weapon sheet = the "Uses ammunition" tick only (`ammo.itemId` kept for batch B, hidden). |
+| 5 | HOPE −/+ fit inside the plaque; Favourites show item names on hover only when collapsed; no focus ring on the roll pop-up medallion. |
+
+- **Next:** batch B (mock-up first): dynamic equip slots (count on the Champion, default 3, split card for two small weapons) and the ammunition dropdown (category "Ammunition" gear, 1 per shot, attack blocked with a warning if none). Batch C: item sheets designed together.
+- **Verified in `tws-dev` (GM, EN):** durability rolled on drop with world setting on/off and item Yes/No (card only when tracked), typed value kept, empty / 0 / 9 saved from the item sheet, "?" test rolls it (shield +1 shown); BOON hit 4 → 8 with no new roll, miss rolled once ×2; tags, HOPE buttons inside, tooltips only collapsed, no medallion outline. No console errors. `npm test`: 23 pass.
+- **Pitfalls:** `TypeDataModel.migrateData` also runs on partial update data: a migration must only touch real old data (check a key only old data has), or it overwrites fields in updates. A NumberField with min and max renders as a `range-picker`, which can't be empty: use `createNumberInput` (`inputConfig.input`) for nullable numbers.
+
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
 - **Verified in `tws-dev`:** loads with zero console errors/warnings in EN and IT (GM). Created a Champion + items, Monster, NPC, Party, `roll` message: derived values correct. Player login and sheets not tested yet (no sheets exist).
