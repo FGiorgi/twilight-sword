@@ -118,10 +118,55 @@ export async function rollFor(actor, spec, o = {}) {
     extra: {
       action: spec.action, title: spec.title, sub: spec.sub ?? [], icon: spec.icon ?? "", img: spec.img ?? "",
       dice, mods, damageParts, ko, cancelled: adv.length > 0 && dis.length > 0,
-      targetNames: targets.map(t => t.name), ...(spec.extra ?? {})
+      targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, ...(spec.extra ?? {})
     }
   };
   return postCard(actor, system, rolls);
+}
+
+/** Roll the damage of a spec for an outcome: { damage, damageParts, rolls }. */
+async function rollDamage(dmg, outcome, kind) {
+  const rolls = [], damageParts = [];
+  const main = await new Roll(dmg.formula).evaluate();
+  rolls.push(main);
+  damageParts.push({ formula: dmg.formula, total: main.total });
+  let total = main.total;
+  if (dmg.elemental) {
+    const el = await new Roll(dmg.elemental).evaluate();
+    rolls.push(el);
+    damageParts.push({ formula: dmg.elemental, total: el.total, element: dmg.element ?? "" });
+    total += el.total;
+  }
+  const mult = R.damageMultiplier(outcome, kind);
+  return { rolls, damageParts, damage: { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: dmg.element ?? "", doubled: mult > 1 } };
+}
+
+/**
+ * Use BOON on a roll card (core p. 34): the roll becomes a critical success. Damage is rolled again as a critical,
+ * a spell stays ready (as on a natural 1), the Champion's BOON goes to 0. The same card is updated.
+ */
+export async function useBoon(message) {
+  const { canUseBoon, speakerActor } = await import("./card.mjs");
+  if (!canUseBoon(message)) return ui.notifications.warn("TWS.Boon.cantUse", { localize: true });
+  const actor = speakerActor(message);
+  const s = message.system, x = s.extra ?? {};
+  const update = { "system.outcome": "critical", "system.extra.boon": true };
+  const dmg = x.dmgSpec ?? (s.damage?.formula ? { formula: s.damage.formula } : null);
+  if (dmg?.formula) {
+    const r = await rollDamage(dmg, "critical", s.kind);
+    update["system.damage"] = r.damage;
+    update["system.extra.damageParts"] = r.damageParts;
+    try { game.dice3d?.showForRoll?.(r.rolls[0], game.user, true); } catch {}
+    foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, false);
+  }
+  await message.update(update);
+  await actor.update({ "system.boon.value": 0 });
+  if (s.kind === "spell") {
+    const item = s.itemUuid ? await fromUuid(s.itemUuid) : null;
+    if (x.paidExpended) await actor.update({ "system.stamina.value": (Number(actor.system.stamina?.value) || 0) + 1 });
+    else if (item?.system?.expended) await item.update({ "system.expended": false });
+  }
+  return message;
 }
 
 /** Create the chat message (content = card in the roller's language, re-drawn per viewer on render). */

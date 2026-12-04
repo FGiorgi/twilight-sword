@@ -212,12 +212,6 @@
       "encumbered": "Sovraccarico"
     },
     "Settings": {
-      "sheetLook": {
-        "name": "Aspetto della scheda",
-        "hint": "Come vedi le schede di Twilight Sword. Chiaro o scuro segue lo schema colori di Foundry.",
-        "hud": "HUD (smalto notturno e oro)",
-        "wood": "Legno e pergamena"
-      },
       "durability": {
         "name": "Durabilità delle armi (regola opzionale)",
         "hint": "Le armi mostrano la durabilità e un pulsante per la prova con il D12."
@@ -337,7 +331,8 @@
       "onlyWeapons": "Si possono equipaggiare solo armi e oggetti.",
       "slotsFull": "Non ci sono abbastanza slot equipaggiati liberi (3 in tutto; un'arma pesante ne occupa 2).",
       "itemSheet": "Oggetto di Twilight Sword",
-      "changePicture": "Cambia immagine"
+      "changePicture": "Cambia immagine",
+      "heavy2": "Pesante · 2 slot"
     },
     "Field": {
       "description": "Descrizione",
@@ -423,7 +418,24 @@
         "critHit": "COLPO CRITICO",
         "broken": "SI ROMPE",
         "worn": "DURABILITÀ {n}"
-      }
+      },
+      "deleteMessage": "Elimina messaggio"
+    },
+    "Boon": {
+      "title": "FAVORE",
+      "give": "Dai FAVORE",
+      "remove": "Togli FAVORE",
+      "who": "− / + : solo GM e proprietario",
+      "useA": "Usa FAVORE:",
+      "useB": "recupera tutta la Stamina",
+      "hintA": "Su una carta di tiro: il",
+      "hintB": "nell'angolo la rende un successo critico.",
+      "use": "Usa FAVORE: rendilo un successo critico",
+      "reason": "successo critico",
+      "open": "FAVORE {n} su 1. Apri le opzioni del FAVORE",
+      "none": "Nessun FAVORE rimasto.",
+      "staminaDone": "FAVORE usato: tutta la Stamina recuperata.",
+      "cantUse": "Questo tiro non può più usare il FAVORE."
     }
   }
 }

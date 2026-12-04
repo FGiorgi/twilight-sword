@@ -27,7 +27,9 @@ const STATUS_ICON = {
 };
 
 let MEDAL = null;
-const CORNERS = {};
+let CORNER = null;
+/** Grid lines (start, end) of the three equipped slot cards: same as .tws-p-eq1..3 in tws.css. */
+const EQ_COLS = [[2, 7], [7, 12], [12, 18]];
 const RINGS = {};
 
 /** Handlebars partials used by the sheet (registered once at init). */
@@ -39,8 +41,8 @@ export const SHEET_PARTIALS = {
 
 export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["tws-app", "tws-skin", "tws-champion"],
-    position: { width: 900, height: 884 },
+    classes: ["tws-app", "tws-skin", "tws-champion", "tws-look-hud"],
+    position: { width: 710, height: 750 },
     window: { resizable: true, icon: "fa-solid fa-user-shield" },
     form: { submitOnChange: true },
     actions: {
@@ -59,7 +61,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       durability: ChampionSheet.#onDurability,
       editItem: ChampionSheet.#onEditItem,
       deleteItem: ChampionSheet.#onDeleteItem,
-      expand: ChampionSheet.#onExpand
+      expand: ChampionSheet.#onExpand,
+      boon: ChampionSheet.#onBoon
     }
   };
 
@@ -104,17 +107,12 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const sidebar = (ui.sidebar?.element?.getBoundingClientRect?.().width ?? 0) / ui0;
     const freeW = window.innerWidth / ui0 - sidebar - 24;
     const freeH = window.innerHeight / ui0 - 24;
-    const s = Math.min(1, freeW / (Number(width) || 900), freeH / (Number(height) || 884));
+    const s = Math.min(1, freeW / (Number(width) || 710), freeH / (Number(height) || 750));
     return Math.round(Math.max(0.6, s) * 100) / 100;
   }
 
   get title() {
     return this.actor.name;
-  }
-
-  /** The look ("hud" | "wood") from the per-player setting. */
-  get look() {
-    return game.settings.get(SYSTEM_ID, "sheetLook") === "wood" ? "wood" : "hud";
   }
 
   /* ---------------------------------------- frame */
@@ -156,9 +154,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const actor = this.actor, sys = actor.system, i18n = game.i18n;
-    const look = this.look;
     MEDAL ??= medalSVG("");
-    CORNERS[look] ??= cornerSVG(look === "wood");
+    CORNER ??= cornerSVG();
 
     const abilities = ABILITY_KEYS.map(key => {
       const a = sys.abilities[key];
@@ -208,12 +205,20 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       worn: of("armor").filter(v => v.worn),
       spells: of("spell"), feats: of("feat")
     };
-    const eq = [...actor.items].filter(i => (i.type === "weapon" || i.type === "gear") && i.system.equipped).sort(bySort).slice(0, 3);
-    const eqSlots = [0, 1, 2].map(n => {
-      const item = eq[n] ? views.get(eq[n].id) : null;
-      const kind = item?.ring ?? "day";
-      return { item, cls: `tws-p-eq${n + 1}`, ring: item ? (RINGS[kind] ??= ringSVG(kind)) : "" };
-    });
+    // three slot cards; a heavy weapon takes two of them (book rule), the rest stay empty slots
+    const eq = [...actor.items].filter(i => (i.type === "weapon" || i.type === "gear") && i.system.equipped).sort(bySort);
+    const eqSlots = [];
+    let unit = 0;
+    for (const it of eq) {
+      const item = views.get(it.id);
+      const width = item?.heavy ? 2 : 1;
+      if (!item || unit + width > 3) continue;
+      const kind = item.ring ?? "day";
+      eqSlots.push({ item, cls: `tws-p-eq${unit + 1}${width > 1 ? " tws-eq-heavy" : ""}`,
+        style: width > 1 ? `grid-column: ${EQ_COLS[unit][0]} / ${EQ_COLS[unit + 1][1]}` : "", ring: RINGS[kind] ??= ringSVG(kind) });
+      unit += width;
+    }
+    for (; unit < 3; unit++) eqSlots.push({ item: null, cls: `tws-p-eq${unit + 1}`, style: "", ring: "" });
     const invGroups = [
       { title: i18n.localize("TWS.Sheet.weapArmor"), kind: "tws-night", items: of("weapon", "armor") },
       { title: i18n.localize("TWS.Sheet.gear"), kind: "tws-day", items: of("gear") },
@@ -224,8 +229,9 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       .sort((a, b) => (a.system.favoriteSort - b.system.favoriteSort) || bySort(a, b)).map(i => views.get(i.id));
 
     Object.assign(context, {
-      look, editing: this.editing && this.isEditable, owner: this.isEditable,
-      medal: MEDAL, corner: CORNERS[look], flourish: FLOURISH,
+      editing: this.editing && this.isEditable, owner: this.isEditable,
+      boonLabel: i18n.format("TWS.Boon.open", { n: Number(sys.boon?.value) || 0 }),
+      medal: MEDAL, corner: CORNER, flourish: FLOURISH,
       corners: ["tl", "tr", "bl", "br"],
       sys, abilities, statuses, stamina,
       kinLabel: i18n.localize(KINS[sys.kin] ?? ""),
@@ -246,8 +252,6 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     const el = this.element;
-    el.classList.toggle("tws-look-hud", context.look === "hud");
-    el.classList.toggle("tws-look-wood", context.look === "wood");
     el.classList.toggle("tws-editing", context.editing);
 
     // Edit toggle icon
@@ -279,9 +283,99 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         return b;
       }));
     }
+
+    // an open BOON pop-up follows the new values
+    this.#drawBoon();
   }
 
-  /** Re-render on look change (setting onChange calls this for open sheets). */
+  /* ---------------------------------------- BOON pop-up (approved mock-up batch2 v3.1)
+     Frameless panel under the BOON box, kept on the window (outside the re-rendered content).
+     − / + give or take BOON (max 1); "Use BOON: recover all Stamina". Click outside or Esc closes. */
+
+  #boonOpen = false;
+  #boonOutside = null;
+  #boonKeys = null;
+
+  /** Draw (or remove) the BOON pop-up to match #boonOpen. Never throws. */
+  #drawBoon() {
+    try {
+      const el = this.element;
+      el?.querySelector(":scope > .tws-boonpop")?.remove();
+      const anchor = el?.querySelector(".tws-boonbtn");
+      if (!this.#boonOpen || !anchor || !this.isEditable) { this.#unbindBoon(); return; }
+      anchor.setAttribute("aria-expanded", "true");
+      const L = k => game.i18n.localize(k);
+      const boon = Number(this.actor.system.boon?.value) || 0;
+      const p = document.createElement("div");
+      p.className = "tws-boonpop tws-skin tws-look-hud";
+      p.setAttribute("role", "dialog");
+      p.setAttribute("aria-label", L("TWS.Boon.title"));
+      p.innerHTML = `<div class="tws-bp"><div class="tws-bp-ribw"><div class="tws-bp-rib"><span><i class="fa-solid fa-clover" inert></i>${L("TWS.Boon.title")}</span></div></div>
+        <div class="tws-bp-row">
+          <button type="button" class="tws-rnd tws-minus" data-bp="remove" aria-label="${L("TWS.Boon.remove")}"${boon < 1 ? " disabled" : ""}>−</button>
+          <span class="tws-bp-val"><i class="fa-solid fa-clover" inert></i>${boon}<small>/ 1</small></span>
+          <button type="button" class="tws-rnd tws-plus" data-bp="give" aria-label="${L("TWS.Boon.give")}"${boon >= 1 ? " disabled" : ""}>+</button></div>
+        <span class="tws-bp-who">${L("TWS.Boon.who")}</span><hr>
+        <button type="button" class="tws-bp-use" data-bp="stamina"${boon < 1 ? " disabled" : ""}><i class="fa-solid fa-bolt" inert></i><span>${L("TWS.Boon.useA")} <b>${L("TWS.Boon.useB")}</b></span></button>
+        <p class="tws-bp-hint" style="margin:0"><i class="fa-solid fa-dice-d20" inert></i><span>${L("TWS.Boon.hintA")} <b><i class="fa-solid fa-clover" inert></i></b> ${L("TWS.Boon.hintB")}</span></p></div>`;
+      // under the BOON box, centred; the window may be scaled (shrink-to-fit)
+      const scale = this.position?.scale || 1;
+      const er = el.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+      p.style.left = `${(ar.left + ar.width / 2 - er.left) / scale - 143}px`;
+      p.style.top = `${(ar.bottom - er.top) / scale + 2}px`;
+      el.append(p);
+      p.addEventListener("click", ev => this.#onBoonPopClick(ev));
+      if (!this.#boonOutside) {
+        this.#boonOutside = ev => { if (!ev.target.closest?.(".tws-boonpop, .tws-boonbtn")) this.#closeBoon(); };
+        this.#boonKeys = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); this.#closeBoon(); } };
+        document.addEventListener("pointerdown", this.#boonOutside, true);
+        document.addEventListener("keydown", this.#boonKeys, true);
+      }
+    } catch (err) { console.error("twilight-sword | BOON pop-up", err); }
+  }
+
+  #closeBoon() {
+    this.#boonOpen = false;
+    this.element?.querySelector(".tws-boonbtn")?.setAttribute("aria-expanded", "false");
+    this.#drawBoon();
+  }
+
+  #unbindBoon() {
+    if (this.#boonOutside) document.removeEventListener("pointerdown", this.#boonOutside, true);
+    if (this.#boonKeys) document.removeEventListener("keydown", this.#boonKeys, true);
+    this.#boonOutside = this.#boonKeys = null;
+  }
+
+  async #onBoonPopClick(ev) {
+    const b = ev.target.closest("button[data-bp]");
+    if (!b || b.disabled || !this.isEditable) return;
+    const sys = this.actor.system;
+    const boon = Number(sys.boon?.value) || 0;
+    switch (b.dataset.bp) {
+      case "give": if (boon < 1) await this.actor.update({ "system.boon.value": 1 }); break;
+      case "remove": if (boon > 0) await this.actor.update({ "system.boon.value": 0 }); break;
+      case "stamina":
+        if (boon < 1) return ui.notifications.warn("TWS.Boon.none", { localize: true });
+        await this.actor.update({ "system.boon.value": 0, "system.stamina.value": Number(sys.stamina?.max) || 0 });
+        ui.notifications.info("TWS.Boon.staminaDone", { localize: true });
+        this.#closeBoon();
+        break;
+    }
+  }
+
+  static #onBoon() {
+    if (!this.isEditable) return;
+    this.#boonOpen = !this.#boonOpen;
+    this.#drawBoon();
+  }
+
+  _onClose(options) {
+    this.#boonOpen = false;
+    this.#unbindBoon();
+    super._onClose(options);
+  }
+
+  /** Re-render open sheets (world setting onChange). */
   static refreshAll() {
     for (const app of foundry.applications.instances.values()) if (app instanceof ChampionSheet && app.rendered) app.render();
   }

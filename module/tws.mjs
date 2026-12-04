@@ -13,7 +13,7 @@ import * as derive from "./data/derive.mjs";
 import { ChampionSheet, SHEET_PARTIALS } from "./sheets/champion-sheet.mjs";
 import { TwsItemSheet } from "./sheets/item-sheet.mjs";
 import { TwsCombat } from "./documents/combat.mjs";
-import { onRenderChatMessage, restyleCards } from "./dice/card.mjs";
+import { onRenderChatMessage, refreshBoonCards } from "./dice/card.mjs";
 import * as rolls from "./dice/roll.mjs";
 import * as rules from "./dice/rules.mjs";
 import { registerEdgeChangeTypes } from "./data/effects.mjs";
@@ -60,14 +60,6 @@ Hooks.once("init", () => {
   // Generic Advantage / Disadvantage effect changes (effects themselves are content).
   registerEdgeChangeTypes();
 
-  // Per-player look for the sheets (user decision 2026-12-03): HUD (default) or Wood & parchment.
-  game.settings.register(SYSTEM_ID, "sheetLook", {
-    name: "TWS.Settings.sheetLook.name", hint: "TWS.Settings.sheetLook.hint",
-    scope: "client", config: true, type: String, default: "hud",
-    choices: { hud: "TWS.Settings.sheetLook.hud", wood: "TWS.Settings.sheetLook.wood" },
-    onChange: () => { ChampionSheet.refreshAll(); restyleCards(); }
-  });
-
   // Optional rule (core p. 72–73): weapon durability, tested with a D12.
   game.settings.register(SYSTEM_ID, "durability", {
     name: "TWS.Settings.durability.name", hint: "TWS.Settings.durability.hint",
@@ -88,8 +80,12 @@ Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | init`);
 });
 
-// Chat cards are redrawn for each viewer (language, look); must never throw.
+// Chat cards are redrawn for each viewer (language); must never throw.
 Hooks.on("renderChatMessageHTML", onRenderChatMessage);
+// clovers on roll cards follow the Champion's BOON
+Hooks.on("updateActor", (actor, changes) => {
+  if (foundry.utils.hasProperty(changes, "system.boon")) refreshBoonCards(actor);
+});
 
 Hooks.once("ready", () => {
   console.log(`${SYSTEM_ID} | ready`);

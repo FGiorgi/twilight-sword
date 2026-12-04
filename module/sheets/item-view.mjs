@@ -70,9 +70,9 @@ function metaOf(item) {
   return parts.filter(Boolean).join(" · ");
 }
 
-/** Weapon traits as a short hint for equipped cards. */
+/** Weapon traits as a short hint for equipped cards (Heavy has its own mark there). */
 function traitsOf(item) {
-  return [...(item.system.traits ?? [])].map(t => L(`TWS.WeaponTrait.${t}`)).join(", ");
+  return [...(item.system.traits ?? [])].filter(t => t !== "heavy").map(t => L(`TWS.WeaponTrait.${t}`)).join(", ");
 }
 
 /**
@@ -120,6 +120,7 @@ export async function itemView(item, { open, dura, enrich }) {
   }
   if (item.type === "weapon") {
     v.traits = traitsOf(item);
+    v.heavy = !!item.system.traits?.has?.("heavy");
     v.ring = item.system.category === "shield" ? "day" : "night";
   }
   // no hover tooltips on the sheet (user, 2026-12-04): the description opens with the row's arrow

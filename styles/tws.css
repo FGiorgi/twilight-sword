@@ -1,6 +1,6 @@
 /* Twilight Sword system styles. Prefix: tws-. Palettes live on .tws-skin (sheet windows, roll pop-up, chat cards); Foundry loads this file in layer(system).
-   Spec: the approved Champion mock-up (mockups/champion-sheet.html, v4.5.1). Two looks (HUD, Wood & parchment),
-   each with a light and a dark palette; light/dark follows Foundry's colour scheme for the window. */
+   Spec: the approved Champion mock-up (mockups/champion-sheet.html, v4.5.1) made slimmer by the batch 2 mock-up
+   (mockups/batch2.html, v3.1). One look (HUD; Wood & parchment was cut on 2026-12-04) with a light and a dark palette; light/dark follows Foundry's colour scheme for the window. */
 
 /* =================================================================== fonts
    Alegreya + Alegreya SC (SIL OFL 1.1, fonts/OFL.txt), shipped with the system under our own family names
@@ -25,12 +25,7 @@
   --t-goldLine: #2a1606; --t-nightHi: #34588a; --t-night: #1a3360; --t-nightLo: #0c1a36; --t-onNight: #fff6e2;
   --t-paper1: #fbf6e8; --t-paper2: #efe3c6; --t-paperLine: #cdb48a; --t-ink: #2b2118; --t-inkSoft: #5e4b37;
 }
-/* Wood light */
-.tws-skin.tws-look-wood {
-  --t-goldLine: #2a1606; --t-nightHi: #9a6a40; --t-night: #7a4e2d; --t-nightLo: #3e2614; --t-onNight: #fff6e2;
-  --t-paper1: #fbf4e2; --t-paper2: #efe3c6; --t-paperLine: #cdb48a; --t-ink: #2b2118; --t-inkSoft: #5e4b37;
-}
-/* dark accents (both looks) */
+/* dark accents */
 .tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card {
   --t-teal: #2fc4b9; --t-tealLo: #0a5f5a; --t-tealInk: #62dcd2; --t-hearts: #ff8b9a; --t-stamina: #2fc4b9; --t-staminaHi: #7ff3ea;
   --t-adv: #8fbcff; --t-dis: #ff8a80;
@@ -39,11 +34,6 @@
 .tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud {
   --t-goldLine: #050a16; --t-nightHi: #fbecc0; --t-night: #ecd08c; --t-nightLo: #cfa95a; --t-onNight: #0c1a36;
   --t-paper1: #1d2846; --t-paper2: #111a31; --t-paperLine: #3c4b70; --t-ink: #f3e6c4; --t-inkSoft: #cbb993;
-}
-/* Wood dark: light wood, dark parchment */
-.tws-skin.tws-look-wood.theme-dark, body.theme-dark .tws-skin.tws-look-wood:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-wood {
-  --t-goldLine: #120a04; --t-nightHi: #f3e2c2; --t-night: #e2c89c; --t-nightLo: #c09a66; --t-onNight: #2b1a0c;
-  --t-paper1: #33261b; --t-paper2: #241a12; --t-paperLine: #5e4630; --t-ink: #f3e6c4; --t-inkSoft: #d1bd98;
 }
 
 /* shared surfaces */
@@ -54,11 +44,10 @@
   --tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .10 0'/></filter><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .22 -.08'/></filter><rect width='100%' height='100%' filter='url(%23s)'/><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.2' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.17  0 0 0 0 0.08  0 0 0 2.2 -0.7'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
   --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 55%, rgb(110 70 25 / .2));
-  /* text on surfaces: light theme = light text on dark enamel/wood; dark theme = inverted */
+  /* text on surfaces: light theme = light text on dark enamel; dark theme = inverted */
   --on-surf: var(--t-goldHi); --surf-ts: 0 1px 2px #000;
   --day: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); --day-ink: #2b2118; --day-ts: 0 1px 0 rgb(255 255 255 / .55);
 }
-.tws-skin.tws-look-wood { --on-surf: var(--t-onNight); }
 .tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card {
   --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 50%, rgb(0 0 0 / .4));
   --on-surf: var(--t-onNight); --surf-ts: 0 1px 0 rgb(255 255 255 / .45);
@@ -66,7 +55,6 @@
 }
 .tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud { --day: linear-gradient(180deg, #2c4c7e, #13254a 55%, #0c1a36); }
 .tws-skin.tws-look-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
-.tws-skin.tws-look-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
 
 /* =================================================================== window
    The window look is drawn on ::before so the section ribbons (z-index -1) can sit outside the window, under its edge. */
@@ -96,10 +84,8 @@
 .tws-app .tws-fl { flex: none; width: 70px; height: 12px; color: var(--t-gold); }
 .tws-app .tws-fl.tws-r { transform: scaleX(-1); }
 .tws-app .tws-dm { font-size: 9px; color: var(--on-surf); }
-.tws-app.tws-look-wood .tws-dm { color: #41f9f1; }
 .tws-app .tws-edit-toggle { margin-left: auto; }
 .tws-app.tws-editing .tws-edit-toggle { color: #41f9f1; }
-.tws-app.tws-look-wood.tws-editing .tws-edit-toggle { color: var(--t-tealInk); }
 
 /* HUD window: gold metal rim, night title bar with the twilight band, parchment page with an inner gold rule */
 .tws-app.tws-look-hud::before { border: 3px solid transparent;
@@ -108,34 +94,20 @@
 .tws-app.tws-look-hud > .window-header { margin: 3px 3px 4px; border-radius: 9px 9px 0 0; background: var(--surf); border-bottom: 2px solid var(--t-gold); flex-basis: 37px; }
 .tws-app.tws-look-hud > .window-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 4px; background: var(--twilight); box-shadow: 0 1px 0 var(--t-goldLine); pointer-events: none; }
 .tws-app.tws-look-hud > .window-content { margin: 0 3px 3px; }
-/* Wood window: a carved wood frame around the parchment page */
-.tws-app.tws-look-wood::before { background: var(--surf);
-  box-shadow: 0 0 0 1px #1a0d04, inset 0 1px 0 rgb(255 225 170 / .25), inset 0 0 0 2px rgb(0 0 0 / .25), 0 16px 38px rgb(0 0 0 / .55); }
-.tws-app.tws-look-wood > .window-header { background: none; padding: 0 16px; }
-.tws-app.tws-look-wood > .window-content { padding: 0 10px 10px; }
 
 .tws-app > .window-content { padding: 0; background: none; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--t-goldLo) transparent; }
 .tws-page { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 790px; min-width: 840px; }
 .tws-look-hud .tws-page::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid var(--t-gold); border-radius: 6px; pointer-events: none;
   box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--t-gold) 45%, transparent); }
-.tws-look-wood .tws-page { border-radius: 5px; border: 2px solid transparent;
-  background: var(--vignette) padding-box, var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
-  box-shadow: 0 0 0 1px #1a0d04, inset 0 0 14px rgb(70 40 10 / .35); }
-.tws-look-wood .tws-page::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 3px; pointer-events: none; }
 
 /* filigree corners and studs */
 .tws-corner { position: absolute; z-index: 0; width: 46px; height: 46px; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .45)); }
 .tws-corner svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tws-c-tl { left: 3px; top: 3px; } .tws-c-tr { right: 3px; top: 3px; transform: scaleX(-1); }
 .tws-c-bl { left: 3px; bottom: 3px; transform: scaleY(-1); } .tws-c-br { right: 3px; bottom: 3px; transform: scale(-1, -1); }
-.tws-look-wood .tws-corner { width: 54px; height: 54px; }
-.tws-look-wood .tws-c-tl { left: -14px; top: -14px; } .tws-look-wood .tws-c-tr { right: -14px; top: -14px; }
-.tws-look-wood .tws-c-bl { left: -14px; bottom: -14px; } .tws-look-wood .tws-c-br { right: -14px; bottom: -14px; }
 .tws-stud { position: absolute; z-index: 3; width: 12px; height: 12px; transform: rotate(45deg); pointer-events: none;
   background: radial-gradient(circle at 35% 30%, #fff, #9fd9ff 30%, #1b5d9a 70%, #0a1f3c); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
 .tws-stud.tws-l { left: -8px; top: 50%; } .tws-stud.tws-b { left: 50%; bottom: -8px; }
-.tws-look-wood .tws-stud { transform: none; border-radius: 50%; width: 9px; height: 9px; background: radial-gradient(circle at 35% 30%, #fff6d6, #d0a24d 50%, #5e3d0e); box-shadow: 0 1px 1px rgb(0 0 0 / .6); }
-.tws-look-wood .tws-stud.tws-l { left: 1px; } .tws-look-wood .tws-stud.tws-b { bottom: 0; }
 
 /* =================================================================== grid (24 columns, 10px rows; the last row takes the rest) */
 .tws-grid { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; padding: 14px; gap: 4px;
@@ -143,7 +115,6 @@
 .tws-grid.tws-collapsed { grid-template-columns: repeat(18, minmax(0, 1fr)) repeat(6, 6px); }
 .tws-blk { position: relative; z-index: 1; min-width: 0; min-height: 0; }
 .tws-b-portrait { grid-column: 1 / span 6; grid-row: 1 / span 17; z-index: 0; clip-path: inset(-4px -400px -400px 0); }
-.tws-look-wood .tws-b-portrait { clip-path: inset(-14px -400px -400px -14px); }
 .tws-b-name { grid-column: 7 / span 7; grid-row: 1 / span 4; }
 .tws-b-kin { grid-column: 7 / span 2; grid-row: 5 / span 3; }
 .tws-b-ways { grid-column: 9 / span 4; grid-row: 5 / span 3; }
@@ -273,7 +244,6 @@
 .tws-lhead.tws-night { color: var(--on-surf); text-shadow: var(--surf-ts); }
 .tws-lhead.tws-day { color: var(--day-ink); text-shadow: var(--day-ts); }
 .tws-lhead.tws-day span::before, .tws-lhead.tws-day span::after { background: radial-gradient(circle at 35% 30%, #9fd9ff, #1b5d9a 60%, #0a1f3c); }
-.tws-look-wood .tws-lhead.tws-night span::before, .tws-look-wood .tws-lhead.tws-night span::after { background: #41f9f1; border-color: #0a5f5a; }
 .tws-lhead em { position: absolute; right: 18px; font: 700 12px/1 var(--tws-f-head); font-style: normal; letter-spacing: 0; }
 
 /* tab bodies: an 18-column grid laid over the section frame (same columns as the sheet grid) */
@@ -366,11 +336,6 @@
 .tws-look-hud .tws-rib::after { content: ""; position: absolute; left: 6px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; transform: rotate(45deg); background: var(--metal); }
 .tws-look-hud .tws-rib[aria-selected="true"]::before { background: linear-gradient(180deg, #14a59c, #0a5f5a); }
 .tws-look-hud .tws-rib[aria-selected="true"] { color: #fff; }
-.tws-look-wood .tws-rib { color: #f6ead0; background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .3)), linear-gradient(90deg, #6b2f26, #8a3d30); }
-.tws-look-wood .tws-rib:nth-child(3n+2) { background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .3)), linear-gradient(90deg, #2f4a3a, #3e6450); }
-.tws-look-wood .tws-rib:nth-child(3n) { background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .3)), linear-gradient(90deg, #5a4524, #7c5f30); }
-.tws-look-wood .tws-rib::after { content: ""; position: absolute; inset: 4px 14px 4px 0; border-top: 1px dashed rgb(240 210 140 / .6); border-bottom: 1px dashed rgb(240 210 140 / .6); pointer-events: none; }
-.tws-look-wood .tws-rib[aria-selected="true"] { color: #fff; background: linear-gradient(180deg, rgb(0 0 0 / .2), transparent 30%, transparent 70%, rgb(0 0 0 / .25)), linear-gradient(90deg, #0f7d76, #17a89f); }
 @media (prefers-reduced-motion: reduce) { .tws-app .tws-rib { transition: none; } }
 
 /* =================================================================== item rows */
@@ -487,14 +452,11 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-popup .tws-rp-panel { position: relative; z-index: 2; border-radius: 12px; border: 2.5px solid transparent; padding: 27px 16px 11px; display: grid; gap: 8px; justify-items: center;
   background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 12px 28px rgb(0 0 0 / .45); }
-.tws-popup.tws-look-wood .tws-rp-panel::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 6px; pointer-events: none; }
 .tws-popup .tws-ribw { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); max-width: 420px; }
 .tws-popup .tws-rib { padding: 2px 0; background: var(--metal); white-space: nowrap; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); }
 .tws-popup .tws-rib span { display: block; padding: 7px 38px 6px; font: 700 17px/1 var(--tws-f-title); letter-spacing: .07em; color: #fff6e2; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
   overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #0e7a75, #0b6d67 55%, #08514c);
   clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%); }
-.tws-popup.tws-look-wood .tws-rib span { background: linear-gradient(180deg, rgb(0 0 0 / .2), transparent 30%, transparent 70%, rgb(0 0 0 / .28)), linear-gradient(90deg, #6b2f26, #8a3d30 50%, #6b2f26);
-  box-shadow: inset 0 3px 0 -2px rgb(240 210 140 / .6), inset 0 -3px 0 -2px rgb(240 210 140 / .6); }
 .tws-popup .tws-modr { display: flex; align-items: center; gap: 9px; }
 .tws-popup .tws-lb { font: 700 16px/1 var(--tws-f-title); letter-spacing: .08em; color: var(--t-inkSoft); margin-right: 4px; }
 .tws-popup .tws-rnd { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font: 700 18px/1 var(--tws-f-ui); border: 2px solid transparent;
@@ -536,10 +498,8 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-card .tws-ch { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); }
 .tws-card.tws-look-hud .tws-ch { border-bottom: 2px solid var(--t-gold); margin-bottom: 3px; }
 .tws-card.tws-look-hud .tws-ch::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; background: var(--twilight); }
-.tws-card.tws-look-wood .tws-ch { border-bottom: 2px solid var(--t-goldLo); }
 .tws-card .tws-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: 13px;
   border: 2px solid transparent; background: radial-gradient(circle at 40% 35%, #34588a, #0c1a36) padding-box, var(--metal) border-box; color: #f8e2a2; text-shadow: none; }
-.tws-card.tws-look-wood .tws-ico { background: radial-gradient(circle at 40% 35%, #9a6a40, #3e2614) padding-box, var(--metal) border-box; }
 .tws-card .tws-ico img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 50%; }
 .tws-card .tws-tt { min-width: 0; flex: 1; }
 .tws-card .tws-tt b { display: block; font: 700 16px/1.1 var(--tws-f-title); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -577,3 +537,230 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-card .tws-tgt b { color: var(--t-ink); }
 .tws-card .tws-desc { font: 400 14px/1.4 var(--tws-f-head); color: var(--t-ink); }
 .tws-card .tws-desc p { margin: 0 0 .4em; }
+
+/* =================================================================== batch 2: slim layer (approved mock-up mockups/batch2.html v3.1)
+   Same colours and buttons; thinner lines, frames and heads, less padding; window 710 x 750. Overrides the values above. */
+
+/* ------------------------------------------------------------------ window */
+.tws-app { --header-height: 32px; }
+.tws-app .tws-wt { font-size: 15px; gap: 8px; }
+.tws-app .tws-fl { width: 56px; height: 10px; }
+.tws-app > .window-header { padding: 0 10px; gap: 8px; }
+.tws-app.tws-look-hud::before { border-width: 2px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 0 2.5px color-mix(in srgb, var(--t-gold) 70%, transparent), 0 0 0 3.5px var(--t-goldLine), 0 12px 30px rgb(0 0 0 / .45); }
+.tws-app.tws-look-hud > .window-header { margin: 2px 2px 3px; border-radius: 10px 10px 0 0; border-bottom-width: 1.5px; flex-basis: 30px; }
+.tws-app.tws-look-hud > .window-header::after { bottom: -4px; height: 2.5px; }
+.tws-app.tws-look-hud > .window-content { margin: 0 2px 2px; }
+.tws-page { min-height: 720px; min-width: 790px; }
+.tws-look-hud .tws-page::before { inset: 5px; border-width: 1px; box-shadow: none; }
+.tws-corner { width: 34px; height: 34px; }
+.tws-c-tl { left: 2px; top: 2px; } .tws-c-tr { right: 2px; top: 2px; } .tws-c-bl { left: 2px; bottom: 2px; } .tws-c-br { right: 2px; bottom: 2px; }
+.tws-stud { width: 9px; height: 9px; box-shadow: 0 0 0 1px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+.tws-stud.tws-l { left: -6px; } .tws-stud.tws-b { bottom: -6px; }
+
+/* ------------------------------------------------------------------ grid: 9px rows, 3px gaps, 10px padding */
+.tws-grid { padding: 10px; gap: 3px; grid-template-rows: repeat(28, 9px) minmax(0, 1fr); }
+
+/* shared frames: one thin metal line instead of a double rim */
+.tws-gold-frame { border-width: 1.5px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 4px rgb(0 0 0 / .25), inset 0 0 0 1.5px var(--t-paper1), inset 0 0 0 2.5px color-mix(in srgb, var(--t-gold) 40%, transparent); }
+.tws-app .tws-lbl { font-size: 10.5px; }
+
+/* header */
+.tws-app .tws-cname { font-size: clamp(17px, 10.5cqi, 26px); }
+.tws-nameb { gap: 2px; }
+.tws-nameb .tws-flsvg { height: 11px; }
+.tws-app .tws-fact b, .tws-app .tws-fact input, .tws-app .tws-fact select { font-size: 15px; }
+.tws-fact { gap: 1px; }
+
+/* resources */
+.tws-resb { padding-top: 11px; }
+.tws-field { height: 30px; border-radius: 15px; padding: 0 6px; }
+.tws-socket { width: 21px; height: 21px; top: -12px; font-size: 10.5px; border-width: 1.5px; }
+.tws-app .tws-pm { height: 20px; font-size: 16px; }
+.tws-fval { font-size: 17px; } .tws-fval small { font-size: 12.5px; }
+.tws-fcap { bottom: -14px; }
+.tws-dpips { gap: 4px; } .tws-dpips i { width: 9px; height: 9px; border-width: 1.2px; }
+.tws-plaque { height: 30px; border-radius: 7px; border-width: 1.5px; gap: 6px; font-size: 17px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 4px rgb(0 0 0 / .3), inset 0 0 0 1px rgb(255 255 255 / .1); }
+.tws-plaque::before, .tws-plaque::after { width: 5px; height: 5px; margin-top: -2.5px; }
+.tws-plaque > i, .tws-plaque .tws-pv > i { font-size: 12px; }
+.tws-plaque.tws-plaque-pm { padding: 0 7px; }
+.tws-mark-next { top: -8px; font-size: 9px; line-height: 13px; }
+.tws-tmpb { top: -8px; line-height: 14px; font-size: 10px; }
+
+/* abilities */
+.tws-ab { border-radius: 7px; gap: 1px; }
+.tws-ab .tws-abbr { font-size: 11px; }
+.tws-app .tws-ab .tws-n { font-size: 21px; }
+.tws-ab::after { width: 6px; height: 6px; margin-left: -3px; bottom: -4px; }
+.tws-pip { width: 10px; height: 10px; top: -5px; border-width: 1.2px; }
+
+/* statuses */
+.tws-sts { gap: 6px; }
+.tws-app .tws-chip { height: 23px; padding: 0 9px; border-radius: 12px; font-size: 13px; gap: 5px; }
+.tws-app .tws-chip > img { width: 15px; height: 15px; }
+
+/* section frame and banner heads */
+.tws-ctitle { top: 6px; width: min(56%, 320px); }
+.tws-lhead { height: 20px; font-size: 11.5px; letter-spacing: .11em;
+  clip-path: polygon(0 50%, 9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%); }
+.tws-lhead::before { inset: 1.5px; clip-path: polygon(0 50%, 8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%); }
+.tws-lhead span { gap: 7px; }
+.tws-lhead span::before, .tws-lhead span::after { width: 5px; height: 5px; }
+.tws-lhead em { right: 14px; font-size: 11px; }
+
+/* tab bodies follow the 9px / 3px rhythm */
+.tws-tabbody { column-gap: 3px; row-gap: 3px; }
+.tws-tab-combat { grid-template-rows: repeat(21, 9px) minmax(70px, 1fr) 9px; }
+.tws-tab-inventory { grid-template-rows: repeat(5, 9px) minmax(0, 1fr) 9px; }
+.tws-tab-list { grid-template-rows: repeat(3, 9px) minmax(0, 1fr) 9px; }
+.tws-tab-notes { grid-template-rows: repeat(3, 9px) minmax(0, 11fr) 9px minmax(0, 12fr) 9px; }
+.tws-rows { margin-top: 2px; }
+
+/* combat buttons and equipped cards */
+.tws-app .tws-abtn { border-width: 1.5px; border-radius: 7px; gap: 6px; font-size: 12.5px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .15); }
+.tws-abtn i { font-size: 12px; }
+.tws-eqc { border-radius: 8px; gap: 7px; padding: 3px 7px 3px 5px; }
+.tws-eqc.tws-empty { border-width: 1.2px; }
+.tws-app .tws-ring { width: 34px; height: 34px; }
+.tws-ring > i { font-size: 13px; }
+.tws-ring > img { width: 23px; height: 23px; }
+
+/* a heavy weapon takes two of the three slot cards */
+.tws-eq-btns .tws-mk.tws-heavy { background: transparent; color: var(--t-tealInk); box-shadow: inset 0 0 0 1.2px var(--t-tealInk); }
+.tws-eqc.tws-eq-heavy .tws-slotpips { display: inline-flex; gap: 3px; margin-left: auto; }
+.tws-slotpips i { width: 8px; height: 8px; transform: rotate(45deg); background: linear-gradient(135deg, #fff1c2, #c08a2e); box-shadow: 0 0 0 1px var(--t-goldLo); }
+
+/* inventory top */
+.tws-inv-top { gap: 8px; }
+.tws-mbar { height: 10px; padding: 1px; }
+.tws-inv-top b { font-size: 15px; }
+.tws-zin { font-size: 14px; gap: 10px; }
+.tws-coin { width: 12px; height: 12px; box-shadow: 0 0 0 1px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+
+/* favourites sidebar */
+.tws-side { padding: 1.5px; border-radius: 8px; box-shadow: 0 0 0 1px var(--t-goldLine), 0 4px 10px rgb(0 0 0 / .3); }
+.tws-shead { height: 26px; border-radius: 6px 6px 0 0; border-bottom-width: 1.5px; font-size: 12px; }
+.tws-app .tws-shead button { top: 3px; right: 4px; width: 20px; height: 20px; font-size: 10px; }
+.tws-favs .tws-flsvg { height: 10px; margin: 4px auto 0; }
+.tws-fav { padding: 4px 5px 4px 6px; gap: 6px; }
+.tws-fav .tws-rname { font-size: 13.5px; }
+.tws-drop { margin: 6px; padding: 9px 6px; font-size: 13px; }
+
+/* section ribbons */
+.tws-ribbons { top: 78px; gap: 6px; left: calc(100% - 12px); }
+.tws-app .tws-rib { width: 50px; height: 32px; padding: 0 12px; font-size: 14px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+.tws-look-hud .tws-rib::before { inset: 1.5px 1.5px 1.5px 0; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }
+.tws-app .tws-rib[aria-selected="true"] { transform: translateX(10px); }
+
+/* item rows */
+.tws-row { min-height: 30px; padding: 1px 4px; gap: 6px; }
+.tws-app .tws-ricon { width: 24px; height: 24px; padding: 1.5px; }
+.tws-app .tws-ricon > span { font-size: 10px; }
+.tws-rtext { gap: 1px; }
+.tws-rname { font-size: 14px; }
+.tws-rmeta { font-size: 10.5px; }
+.tws-app .tws-eqmark { width: 18px; height: 18px; font-size: 8.5px; }
+.tws-app .tws-tbtn, .tws-app .tws-xbtn { width: 20px; height: 20px; }
+.tws-rdesc { flex-basis: calc(100% - 46px); margin: 1px 0 3px 46px; padding: 5px 9px; font-size: 13.5px; border-left-width: 1.5px; }
+
+/* ------------------------------------------------------------------ BOON plaque: one button that opens the BOON pop-up */
+.tws-app .tws-plaque.tws-boonbtn { width: 100%; min-height: 0; padding: 0; cursor: pointer; }
+.tws-app .tws-plaque.tws-boonbtn:hover, .tws-app .tws-plaque.tws-boonbtn:focus-visible, .tws-app .tws-plaque.tws-boonbtn[aria-expanded="true"] {
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
+
+/* ------------------------------------------------------------------ compact width (user, 2026-12-04): narrower window, smaller medallion */
+.tws-page { min-width: 0; }
+.tws-medal-art { transform: translate(-9px, -3px) scale(1.65); }
+.tws-p-slots { grid-column: 2 / span 8; }
+.tws-p-zin { grid-column: 10 / span 8; justify-content: flex-end; }
+
+/* =================================================================== batch 2: BOON pop-up, slim chat cards (our card is the whole message), Use BOON clover */
+
+/* ------------------------------------------------------------------ BOON pop-up (frameless, opens under the BOON plaque) */
+.tws-boonpop { position: absolute; z-index: 50; width: 286px; color: var(--t-ink); font-family: var(--tws-f-head); }
+.tws-boonpop .tws-bp { position: relative; margin-top: 16px; border-radius: 10px; border: 2px solid transparent; padding: 22px 14px 11px; display: grid; gap: 9px; justify-items: center;
+  background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 10px 24px rgb(0 0 0 / .45); }
+.tws-boonpop .tws-bp::after { content: ""; position: absolute; top: -8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg);
+  background: var(--metal); box-shadow: -1px -1px 0 0 var(--t-goldLine); }
+.tws-boonpop .tws-bp-ribw { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); }
+.tws-boonpop .tws-bp-rib { padding: 1.5px 0; background: var(--metal); white-space: nowrap; clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%, 11px 50%); }
+.tws-boonpop .tws-bp-rib span { display: flex; align-items: center; gap: 7px; padding: 5px 28px 5px; font: 700 14px/1 var(--tws-f-title); letter-spacing: .1em; color: #fff6e2; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
+  background: linear-gradient(180deg, #0e7a75, #0b6d67 55%, #08514c); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
+/* the value row: − [ clover 1 / 1 ] +   (− and + only for the GM and the owner) */
+.tws-boonpop .tws-bp-row { display: flex; align-items: center; gap: 9px; }
+.tws-boonpop .tws-rnd { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font: 700 17px/1 var(--tws-f-ui);
+  border: 1.5px solid transparent; box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .35); }
+.tws-boonpop .tws-minus { background: var(--surf) padding-box, var(--metal) border-box; color: var(--on-surf); }
+.tws-boonpop .tws-plus { background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); }
+.tws-boonpop .tws-rnd:disabled { opacity: .4; cursor: not-allowed; }
+.tws-boonpop .tws-bp-val { min-width: 96px; height: 32px; padding: 0 12px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1.5px solid transparent; background: linear-gradient(var(--t-paper1), var(--t-paper1)) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine);
+  font: 700 19px/1 var(--tws-f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
+.tws-boonpop .tws-bp-val i { font-size: 14px; color: var(--t-tealInk); }
+.tws-boonpop .tws-bp-val small { font: 700 14px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-boonpop .tws-bp-who { font: italic 400 13px/1.2 var(--tws-f-head); color: var(--t-inkSoft); margin-top: -3px; }
+.tws-boonpop hr { width: 100%; border: 0; border-top: 1px solid var(--t-paperLine); margin: 0; }
+.tws-boonpop .tws-bp-use { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 10px; border-radius: 8px; cursor: pointer; min-height: 0; height: auto;
+  border: 1.5px solid transparent; background: linear-gradient(180deg, #0e7a75, #0b6d67 55%, #08514c) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .3);
+  font: 400 14.5px/1.15 var(--tws-f-head); color: #e8fffb; text-shadow: 0 1px 1px rgb(0 0 0 / .45); }
+.tws-boonpop .tws-bp-use b { font-weight: 700; color: #fff; }
+.tws-boonpop .tws-bp-use i { color: #fff; font-size: 14px; }
+.tws-boonpop .tws-bp-use:hover:not(:disabled), .tws-boonpop .tws-bp-use:focus-visible { box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
+.tws-boonpop .tws-bp-use:disabled { opacity: .5; cursor: not-allowed; filter: saturate(.5); }
+.tws-boonpop .tws-bp-hint { display: flex; gap: 7px; align-items: flex-start; font: italic 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: left; }
+.tws-boonpop .tws-bp-hint i { color: var(--t-tealInk); font-size: 12px; margin-top: 2px; font-style: normal; }
+.tws-boonpop .tws-bp-hint b { color: var(--t-ink); font-style: normal; }
+.tws-boonpop button:focus-visible { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ slim chat cards: our card IS the whole message */
+/* Foundry's li keeps its place in the log; its frame, header and background are hidden for our messages */
+.tws-cmsg { list-style: none; margin: 0 0 6px; padding: 0; border: 0; background: none; box-shadow: none; }
+.tws-cmsg .tws-card { border-width: 1.5px; border-radius: 7px; box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 4px rgb(0 0 0 / .28); }
+/* the slim row: speaker, time, delete */
+.tws-card .tws-cm { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 4px 0 7px; font: 400 12.5px/1 var(--tws-f-head); color: var(--t-inkSoft);
+  background: color-mix(in srgb, var(--t-paper2) 70%, transparent); border-bottom: 1px solid var(--t-paperLine); }
+.tws-card .tws-cm .tws-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; font-weight: 700; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tws-card .tws-cm .tws-who img { width: 15px; height: 15px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--t-goldLo); }
+.tws-card .tws-cm time { flex: none; white-space: nowrap; }
+.tws-card .tws-cm .tws-cdel { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; display: grid; place-items: center; color: var(--t-inkSoft); font-size: 10.5px; cursor: pointer; }
+.tws-card .tws-cm .tws-cdel:hover, .tws-card .tws-cm .tws-cdel:focus-visible { color: var(--t-dis); background: rgb(208 162 77 / .22); }
+.tws-card .tws-cm .tws-whisper { flex: none; font-size: 10.5px; color: var(--t-tealInk); }
+/* slimmer header and body */
+.tws-cmsg .tws-card .tws-ch { gap: 7px; padding: 4px 8px 4px 6px; }
+.tws-cmsg .tws-card.tws-look-hud .tws-ch { border-bottom-width: 1.5px; margin-bottom: 2px; }
+.tws-cmsg .tws-card.tws-look-hud .tws-ch::after { bottom: -4px; height: 2.5px; }
+.tws-cmsg .tws-card .tws-ico { width: 25px; height: 25px; font-size: 11px; border-width: 1.5px; }
+.tws-cmsg .tws-card .tws-tt b { font-size: 14.5px; }
+.tws-cmsg .tws-card .tws-tt span { font-size: 12.5px; }
+.tws-cmsg .tws-card .tws-cb { padding: 7px 8px 7px; gap: 6px; }
+.tws-cmsg .tws-card .tws-rl { gap: 9px; }
+.tws-cmsg .tws-card .tws-dice { gap: 4px; }
+.tws-cmsg .tws-card .tws-die { width: 32px; height: 32px; font-size: 16px; }
+.tws-cmsg .tws-card .tws-die polygon { stroke-width: 2; }
+.tws-cmsg .tws-card .tws-vs { font-size: 13.5px; line-height: 1.25; }
+.tws-cmsg .tws-card .tws-vs b { font-size: 19px; }
+.tws-cmsg .tws-card .tws-edge-t { font-size: 12.5px; }
+.tws-cmsg .tws-card .tws-reasons { font-size: 12.5px; padding-top: 5px; }
+.tws-cmsg .tws-card .tws-res { height: 22px; font-size: 12.5px; letter-spacing: .14em;
+  clip-path: polygon(0 50%, 10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%); }
+.tws-cmsg .tws-card .tws-res.tws-crit { box-shadow: inset 0 0 0 1.5px var(--t-gold); }
+.tws-cmsg .tws-card .tws-dmg { padding: 4px 8px; gap: 8px; border-width: 1px; border-radius: 6px; }
+.tws-cmsg .tws-card .tws-dmg b { font-size: 20px; }
+.tws-cmsg .tws-card .tws-dmg .tws-grow { font-size: 12.5px; }
+.tws-cmsg .tws-card .tws-tgt { font-size: 12.5px; }
+
+.tws-card .tws-reasons .tws-boonr b { color: var(--t-tealInk); }
+.tws-card .tws-die .tws-clv { position: absolute; right: -5px; top: -4px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-size: 8px;
+  background: linear-gradient(180deg, #0e7a75, #08514c); color: #fff; box-shadow: 0 0 0 1px var(--t-gold); }
+.tws-cmsg .tws-card .tws-die.tws-drop { opacity: .72; }
+
+/* Use BOON: a small clover in the card header's corner, only for the roller and the GM while the Champion has BOON */
+.tws-card .tws-cboon { order: 3; flex: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin-left: auto; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  font-size: 10px; color: #f8e2a2; text-shadow: none; border: 1.5px solid transparent;
+  background: radial-gradient(circle at 40% 35%, #34588a, #0c1a36) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); transition: box-shadow .15s, transform .15s; }
+.tws-card .tws-cboon:hover, .tws-card .tws-cboon:focus-visible { outline: none; transform: scale(1.12); box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .tws-card .tws-cboon { transition: none; } }

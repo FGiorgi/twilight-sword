@@ -75,7 +75,8 @@
       <div class="tws-plaque"><i class="fa-solid fa-shield-halved" inert></i>{{sys.armor.value}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.armor"}}</span></div>
     </div></div>
     <div class="tws-blk tws-b-boon"><div class="tws-resb">
-      <div class="tws-plaque"><i class="fa-solid fa-clover" inert></i>{{#if editing}}<input type="number" name="system.boon.value" value="{{sys.boon.value}}" min="0" aria-label="{{localize 'TWS.Sheet.boon'}}">{{else}}{{sys.boon.value}}{{/if}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.boon"}}</span></div>
+      {{#if editing}}<div class="tws-plaque"><i class="fa-solid fa-clover" inert></i><input type="number" name="system.boon.value" value="{{sys.boon.value}}" min="0" max="1" aria-label="{{localize 'TWS.Sheet.boon'}}"><span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.boon"}}</span></div>
+      {{else}}<button type="button" class="tws-plaque tws-boonbtn" data-action="boon" aria-haspopup="dialog" aria-expanded="false" aria-label="{{boonLabel}}" {{#unless owner}}disabled{{/unless}}><i class="fa-solid fa-clover" inert></i>{{sys.boon.value}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.boon"}}</span></button>{{/if}}
     </div></div>
     <div class="tws-blk tws-b-hope"><div class="tws-resb">
       <div class="tws-plaque{{#unless editing}} tws-plaque-pm{{/unless}}">{{#if editing}}<i class="fa-solid fa-sun" inert></i><input type="number" name="system.hope.value" value="{{sys.hope.value}}" min="0" aria-label="{{localize 'TWS.Sheet.hope'}}">{{else}}<button type="button" class="tws-pm" data-action="adjust" data-path="system.hope.value" data-delta="-1" aria-label="{{localize 'TWS.Sheet.minusHope'}}" {{#unless owner}}disabled{{/unless}}>−</button><span class="tws-pv"><i class="fa-solid fa-sun" inert></i>{{sys.hope.value}}</span><button type="button" class="tws-pm" data-action="adjust" data-path="system.hope.value" data-delta="1" aria-label="{{localize 'TWS.Sheet.plusHope'}}" {{#unless owner}}disabled{{/unless}}>+</button>{{/if}}{{#if advReady}}<span class="tws-mark-next">{{localize "TWS.Sheet.advReady"}}</span>{{/if}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.hope"}}</span></div>
@@ -117,7 +118,7 @@
         <span class="tws-p-rest"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-campground" inert></i>{{localize "TWS.Sheet.rest"}}</button></span>
         <span class="tws-p-craft"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mortar-pestle" inert></i>{{localize "TWS.Sheet.craft"}}</button></span>
         <div class="tws-p-eqhead"><div class="tws-lhead tws-night"><span>{{localize "TWS.Sheet.equipped"}}</span><em>{{sys.equipped.count}} / {{sys.equipped.max}}</em></div></div>
-        {{#each eqSlots}}{{> "tws-eq-card" item=item ring=ring cls=cls}}{{/each}}
+        {{#each eqSlots}}{{> "tws-eq-card" item=item ring=ring cls=cls style=style}}{{/each}}
         <div class="tws-p-armor tws-sect" data-drop-zone="armor"><div class="tws-lhead tws-day"><span>{{localize "TWS.Sheet.wornArmor"}}</span></div><div class="tws-rows">{{#each lists.worn}}{{> "tws-item-row"}}{{else}}<p class="tws-hint tws-empty-hint">{{localize "TWS.Sheet.dragArmor"}}</p>{{/each}}</div></div>
       </div>
       {{/if}}

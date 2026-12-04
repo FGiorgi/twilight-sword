@@ -86,22 +86,18 @@ export function ringSVG(kind) {
   o.push(`<path d="M${pt(p1)} A45,45 0 0 1 ${pt(p2)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`);
   return `<svg viewBox="-51 -51 102 102" aria-hidden="true"><defs>${d}</defs>${o.join("")}</svg>`;
 }
-/* filigree corner: double gold bracket, two scroll curls, a blue gem (HUD) or brass nails (Wood) */
-export function cornerSVG(wood) {
+/* filigree corner: double gold bracket, two scroll curls, a blue gem */
+export function cornerSVG() {
   const u = `k${++UID}`;
   const g = `<linearGradient id="g${u}" x1="0" y1="0" x2="1" y2="1">${stops(METAL)}</linearGradient>
     <radialGradient id="b${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#9fd9ff"/><stop offset=".7" stop-color="#1b5d9a"/><stop offset="1" stop-color="#0a1f3c"/></radialGradient>
     <radialGradient id="n${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#d0a24d"/><stop offset="1" stop-color="#5e3d0e"/></radialGradient>`;
-  const paths = wood
-    ? [["M2 58 V12 Q2 2 12 2 H58 V14 H18 Q14 14 14 18 V58 Z", 0]]
-    : [["M3 58 V16 C3 8 8 3 16 3 H58", 4], ["M10 58 V21 C10 14 14 10 21 10 H58", 1.4],
+  const paths = [["M3 58 V16 C3 8 8 3 16 3 H58", 4], ["M10 58 V21 C10 14 14 10 21 10 H58", 1.4],
        ["M10 38 C17 38 21 33 21 28 C21 23 17 22 15 24 C13 26 15 29 17 28", 1.6], ["M38 10 C38 17 33 21 28 21 C23 21 22 17 24 15 C26 13 29 15 28 17", 1.6]];
   const body = paths.map(([p, w]) => w
     ? `<path d="${p}" fill="none" stroke="#241204" stroke-width="${w + 1.6}" stroke-linecap="round"/><path d="${p}" fill="none" stroke="url(#g${u})" stroke-width="${w}" stroke-linecap="round"/>`
     : `<path d="${p}" fill="url(#g${u})" stroke="#241204" stroke-width="1.4"/>`).join("");
-  const studs = wood
-    ? [[8, 8], [36, 8], [8, 36]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="url(#n${u})" stroke="#241204" stroke-width=".8"/>`).join("")
-    : `<circle cx="16" cy="16" r="5.2" fill="#241204"/><circle cx="16" cy="16" r="4" fill="url(#b${u})"/>`;
+  const studs = `<circle cx="16" cy="16" r="5.2" fill="#241204"/><circle cx="16" cy="16" r="4" fill="url(#b${u})"/>`;
   return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs>${g}</defs>${body}${studs}</svg>`;
 }
 /* flourish divider: rule, scroll, diamond, mirrored */

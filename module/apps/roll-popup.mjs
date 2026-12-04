@@ -3,7 +3,6 @@
  * a ribbon title, Modifier, Disadvantage / Advantage toggles (Neutral by default), what the sheet already counts,
  * Spend Stamina. Click the die to roll; click outside or press Esc to close.
  */
-import { SYSTEM_ID } from "../config.mjs";
 import { capMod } from "../dice/rules.mjs";
 import { medalSVG, dieFaceSVG } from "../sheets/art.mjs";
 
@@ -14,7 +13,7 @@ const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n
 export class RollPopup extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     tag: "div",
-    classes: ["tws-skin", "tws-popup"],
+    classes: ["tws-skin", "tws-popup", "tws-look-hud"],
     window: { frame: false, positioned: true },
     position: { width: 450, height: "auto" },
     actions: {
@@ -76,9 +75,6 @@ export class RollPopup extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _onRender(context, options) {
     super._onRender(context, options);
-    const look = (() => { try { return game.settings.get(SYSTEM_ID, "sheetLook") === "wood" ? "wood" : "hud"; } catch { return "hud"; } })();
-    this.element.classList.remove("tws-look-hud", "tws-look-wood");
-    this.element.classList.add(`tws-look-${look}`);
     if (!this.#outside) {
       // a click outside closes; Esc closes
       this.#outside = ev => { if (!this.element?.contains(ev.target)) this.close(); };

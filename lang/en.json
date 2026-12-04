@@ -212,12 +212,6 @@
       "encumbered": "Encumbered"
     },
     "Settings": {
-      "sheetLook": {
-        "name": "Sheet look",
-        "hint": "How Twilight Sword sheets look for you. Light or dark follows Foundry's colour scheme.",
-        "hud": "HUD (night enamel and gold)",
-        "wood": "Wood & parchment"
-      },
       "durability": {
         "name": "Weapon durability (optional rule)",
         "hint": "Weapons show their durability and a D12 test button."
@@ -337,7 +331,8 @@
       "onlyWeapons": "Only weapons and gear can be equipped.",
       "slotsFull": "Not enough free equipped slots (3 in all; a heavy weapon takes 2).",
       "itemSheet": "Twilight Sword item",
-      "changePicture": "Change picture"
+      "changePicture": "Change picture",
+      "heavy2": "Heavy · 2 slots"
     },
     "Field": {
       "description": "Description",
@@ -423,7 +418,24 @@
         "critHit": "CRITICAL HIT",
         "broken": "BROKEN",
         "worn": "DURABILITY {n}"
-      }
+      },
+      "deleteMessage": "Delete message"
+    },
+    "Boon": {
+      "title": "BOON",
+      "give": "Give BOON",
+      "remove": "Remove BOON",
+      "who": "− / + : GM and owner only",
+      "useA": "Use BOON:",
+      "useB": "recover all Stamina",
+      "hintA": "On a roll card: the",
+      "hintB": "in the corner makes it a critical success.",
+      "use": "Use BOON: make it a critical success",
+      "reason": "critical success",
+      "open": "BOON {n} of 1. Open BOON options",
+      "none": "No BOON left.",
+      "staminaDone": "BOON used: all Stamina recovered.",
+      "cantUse": "This roll can no longer use BOON."
     }
   }
 }
