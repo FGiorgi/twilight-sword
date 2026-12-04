@@ -129,10 +129,12 @@ function metaHTML(message, o = {}) {
 export function onRenderChatMessage(message, html) {
   try {
     if (!message || !html) return;
-    if (message.type !== "roll") return messageCard(message, html);
-    if (!message.isContentVisible) return;
+    // other messages, and our rolls this viewer may not see (blind): the message card ("Hidden roll")
+    if (message.type !== "roll" || !message.isContentVisible) return messageCard(message, html);
+    const band = bandHTML(message);
     const wrap = document.createElement("div");
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message), boon: canUseBoon(message) });
+    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message) });
+    if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
     html.querySelector("[data-tws-boon]")?.addEventListener("click", async ev => {
