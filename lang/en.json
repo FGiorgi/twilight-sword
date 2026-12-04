@@ -215,6 +215,13 @@
       "durability": {
         "name": "Weapon durability (optional rule)",
         "hint": "Weapons show their durability and a D12 test button."
+      },
+      "theme": {
+        "name": "System theme",
+        "hint": "Light or dark for the Twilight Sword sheets, pop-ups and chat cards, whatever Foundry uses. Reloads Foundry.",
+        "auto": "Follow Foundry",
+        "light": "Light",
+        "dark": "Dark"
       }
     },
     "Roll": {
@@ -362,6 +369,7 @@
       "failure": "On failure",
       "critFailure": "On critical failure",
       "source": "Source",
+      "mode": "Active or passive",
       "activation": "Activation",
       "uses": {
         "value": "Uses left",

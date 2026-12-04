@@ -215,6 +215,13 @@
       "durability": {
         "name": "Durabilità delle armi (regola opzionale)",
         "hint": "Le armi mostrano la durabilità e un pulsante per la prova con il D12."
+      },
+      "theme": {
+        "name": "Tema del sistema",
+        "hint": "Chiaro o scuro per schede, finestre e carte in chat di Twilight Sword, qualunque tema usi Foundry. Ricarica Foundry.",
+        "auto": "Come Foundry",
+        "light": "Chiaro",
+        "dark": "Scuro"
       }
     },
     "Roll": {
@@ -362,6 +369,7 @@
       "failure": "Se fallisce",
       "critFailure": "Se fallisce in modo critico",
       "source": "Origine",
+      "mode": "Attivo o passivo",
       "activation": "Attivazione",
       "uses": {
         "value": "Usi rimasti",

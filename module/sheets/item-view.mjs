@@ -25,7 +25,7 @@ function actionOf(item) {
   switch (item.type) {
     case "weapon": return "attack";
     case "spell": return "cast";
-    case "feat": return (s.activation || s.uses?.max) ? "use" : null;
+    case "feat": return s.mode === "active" ? "use" : null;
     case "gear": return (s.dice || s.apply) ? "use" : null;
     case "consumable": return "use";
     default: return null;
@@ -101,7 +101,7 @@ export async function itemView(item, { open, dura, enrich }) {
   };
   if (item.type === "spell") v.marks.push(s.expended ? { cls: "tws-used", text: L("TWS.Sheet.expended") } : { cls: "tws-ready", text: L("TWS.Sheet.ready") });
   if (item.type === "feat") {
-    const active = !!(s.activation || s.uses?.max);
+    const active = s.mode === "active";
     v.marks.push({ cls: active ? "tws-active" : "tws-passive", text: L(active ? "TWS.Sheet.active" : "TWS.Sheet.passive") });
   }
   if (item.type === "armor" && ["medium", "heavy"].includes(s.category) && s.worn) {

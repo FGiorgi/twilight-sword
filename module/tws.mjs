@@ -61,6 +61,12 @@ Hooks.once("init", () => {
   registerEdgeChangeTypes();
 
   // Optional rule (core p. 72–73): weapon durability, tested with a D12.
+  game.settings.register(SYSTEM_ID, "theme", {
+    name: "TWS.Settings.theme.name", hint: "TWS.Settings.theme.hint",
+    scope: "client", config: true, type: String, default: "auto", requiresReload: true,
+    choices: { auto: "TWS.Settings.theme.auto", light: "TWS.Settings.theme.light", dark: "TWS.Settings.theme.dark" }
+  });
+
   game.settings.register(SYSTEM_ID, "durability", {
     name: "TWS.Settings.durability.name", hint: "TWS.Settings.durability.hint",
     scope: "world", config: true, type: Boolean, default: false,

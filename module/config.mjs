@@ -33,6 +33,7 @@ export const WEAPON_ABILITIES = ["str", "agl", "per", "kno"];
 
 export const SPELL_CATEGORIES = labels("SpellCategory", ["arcane", "blessing", "common"]);
 export const FEAT_SOURCES = labels("FeatSource", ["way", "kin", "patron", "other"]);
+export const FEAT_MODES = { active: "TWS.Sheet.active", passive: "TWS.Sheet.passive" };
 export const USES_PER = labels("UsesPer", ["none", "rest", "shortRest", "fight", "day"]);
 export const GEAR_CATEGORIES = labels("GearCategory", ["item", "accessory", "magic", "ammunition", "other"]);
 export const ARMOR_CATEGORIES = labels("ArmorCategory", ["clothing", "light", "medium", "heavy"]);
@@ -63,7 +64,7 @@ export const STATUS_DISADVANTAGE = { confusion: ["kno", "ste"], wound: ["str", "
 
 export const TWS = {
   ABILITY_KEYS, ABILITIES, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS, STATUSES, RANGES, ELEMENTS,
-  WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, USES_PER,
+  WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, MONSTER_ACTION_MODES, ACTION_KINDS, DISPOSITIONS, LIMITS,
   ARMOR_DISADVANTAGE

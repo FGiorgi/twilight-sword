@@ -1,6 +1,6 @@
 /** Item TypeDataModels: weapon, spell, feat, gear, armor, consumable, ingredient. */
 import {
-  RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, USES_PER,
+  RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES
 } from "../config.mjs";
@@ -57,10 +57,17 @@ export class SpellData extends foundry.abstract.TypeDataModel {
 
 export class FeatData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Feat"];
+
+  /** Feats made before the Active/Passive choice (2026-12-04): active if they had an activation or uses. */
+  static migrateData(source) {
+    if (source && source.mode === undefined) source.mode = (source.activation || source.uses?.max) ? "active" : "passive";
+    return super.migrateData(source);
+  }
   static defineSchema() {
     return {
       ...itemBase(),
       source: choice(FEAT_SOURCES, "way"),
+      mode: choice(FEAT_MODES, "passive"),
       activation: str(""),
       uses: new fields.SchemaField({ value: nonNeg(0), max: nonNeg(0), per: choice(USES_PER, "none") }),
       bonuses: new fields.SchemaField({ hearts: int(0), stamina: int(0), slots: int(0) })

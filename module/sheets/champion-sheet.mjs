@@ -10,6 +10,7 @@ import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
 import { itemView, durabilityOn, bySort } from "./item-view.mjs";
 import { testDurability } from "../dice/roll.mjs";
 import { equippedCount } from "../data/derive.mjs";
+import { themeClasses } from "../theme.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -65,6 +66,13 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       boon: ChampionSheet.#onBoon
     }
   };
+
+  /** The player's System theme setting wins over Foundry's (see module/theme.mjs). */
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = themeClasses(o.classes);
+    return o;
+  }
 
   static PARTS = {
     sheet: { template: `systems/${SYSTEM_ID}/templates/actor/champion.hbs` }

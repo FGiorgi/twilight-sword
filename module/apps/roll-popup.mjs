@@ -4,6 +4,7 @@
  * Spend Stamina. Click the die to roll; click outside or press Esc to close.
  */
 import { capMod } from "../dice/rules.mjs";
+import { themeClasses } from "../theme.mjs";
 import { medalSVG, dieFaceSVG } from "../sheets/art.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -23,6 +24,13 @@ export class RollPopup extends HandlebarsApplicationMixin(ApplicationV2) {
       stamina: RollPopup.#onStamina
     }
   };
+
+  /** The player's System theme setting wins over Foundry's (see module/theme.mjs). */
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = themeClasses(o.classes);
+    return o;
+  }
 
   static PARTS = { main: { template: "systems/twilight-sword/templates/apps/roll-popup.hbs" } };
 

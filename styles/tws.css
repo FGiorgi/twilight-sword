@@ -26,12 +26,12 @@
   --t-paper1: #fbf6e8; --t-paper2: #efe3c6; --t-paperLine: #cdb48a; --t-ink: #2b2118; --t-inkSoft: #5e4b37;
 }
 /* dark accents */
-.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card {
+.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card:not(.theme-light) {
   --t-teal: #2fc4b9; --t-tealLo: #0a5f5a; --t-tealInk: #62dcd2; --t-hearts: #ff8b9a; --t-stamina: #2fc4b9; --t-staminaHi: #7ff3ea;
   --t-adv: #8fbcff; --t-dis: #ff8a80;
 }
 /* HUD dark: blue and gold */
-.tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud {
+.tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud:not(.theme-light) {
   --t-goldLine: #050a16; --t-nightHi: #fbecc0; --t-night: #ecd08c; --t-nightLo: #cfa95a; --t-onNight: #0c1a36;
   --t-paper1: #1d2846; --t-paper2: #111a31; --t-paperLine: #3c4b70; --t-ink: #f3e6c4; --t-inkSoft: #cbb993;
 }
@@ -48,12 +48,12 @@
   --on-surf: var(--t-goldHi); --surf-ts: 0 1px 2px #000;
   --day: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); --day-ink: #2b2118; --day-ts: 0 1px 0 rgb(255 255 255 / .55);
 }
-.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card {
+.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card:not(.theme-light) {
   --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 50%, rgb(0 0 0 / .4));
   --on-surf: var(--t-onNight); --surf-ts: 0 1px 0 rgb(255 255 255 / .45);
   --day: linear-gradient(180deg, #4a3a1c, #2e2412 55%, #1c150a); --day-ink: var(--t-goldHi); --day-ts: 0 1px 2px #000;
 }
-.tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud { --day: linear-gradient(180deg, #2c4c7e, #13254a 55%, #0c1a36); }
+.tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud:not(.theme-light) { --day: linear-gradient(180deg, #2c4c7e, #13254a 55%, #0c1a36); }
 .tws-skin.tws-look-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
 
 /* =================================================================== window
@@ -494,7 +494,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
   position: relative; border-radius: 8px; border: 2px solid transparent; overflow: hidden; color: var(--t-ink); font-family: var(--tws-f-head);
   background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .3); }
-.themed.theme-dark .tws-card { --t-failBg: #9c241d; }
+.themed.theme-dark .tws-card:not(.theme-light) { --t-failBg: #9c241d; }
 .tws-card .tws-ch { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); }
 .tws-card.tws-look-hud .tws-ch { border-bottom: 2px solid var(--t-gold); margin-bottom: 3px; }
 .tws-card.tws-look-hud .tws-ch::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; background: var(--twilight); }
@@ -673,7 +673,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
 
 /* ------------------------------------------------------------------ compact width (user, 2026-12-04): narrower window, smaller medallion */
-.tws-page { min-width: 0; }
+.tws-page { min-width: 696px; min-height: 705px; } /* the 710 x 750 window: smaller windows scroll instead of squashing (user, 2026-12-04) */
 .tws-medal-art { transform: translate(-9px, -3px) scale(1.65); }
 .tws-p-slots { grid-column: 2 / span 8; }
 .tws-p-zin { grid-column: 10 / span 8; justify-content: flex-end; }

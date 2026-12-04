@@ -3,6 +3,7 @@
  * built from the data model. The designed item sheets come in phase 0.2.
  */
 import { SYSTEM_ID, TWS } from "../config.mjs";
+import { themeClasses } from "../theme.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -11,7 +12,7 @@ const { ItemSheetV2 } = foundry.applications.sheets;
 const CHOICES = {
   weapon: { category: TWS.WEAPON_CATEGORIES, range: TWS.RANGES, ability: "abilities", traits: TWS.WEAPON_TRAITS, element: TWS.ELEMENTS },
   spell: { category: TWS.SPELL_CATEGORIES, ability: "abilities" },
-  feat: { source: TWS.FEAT_SOURCES, "uses.per": TWS.USES_PER },
+  feat: { source: TWS.FEAT_SOURCES, mode: TWS.FEAT_MODES, "uses.per": TWS.USES_PER },
   gear: { category: TWS.GEAR_CATEGORIES },
   armor: { category: TWS.ARMOR_CATEGORIES, resist: TWS.ELEMENTS, weak: TWS.ELEMENTS },
   consumable: { category: TWS.CONSUMABLE_CATEGORIES },
@@ -27,6 +28,13 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     window: { resizable: true },
     form: { submitOnChange: true }
   };
+
+  /** The player's System theme setting wins over Foundry's (see module/theme.mjs). */
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = themeClasses(o.classes);
+    return o;
+  }
 
   static PARTS = {
     sheet: { template: `systems/${SYSTEM_ID}/templates/item/item-sheet.hbs`, scrollable: [".tws-item-body"] }

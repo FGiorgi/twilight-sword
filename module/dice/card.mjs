@@ -5,6 +5,8 @@
  * A small clover in the header's corner uses BOON (roller and GM only, while the Champion has BOON).
  */
 
+import { themeCls } from "../theme.mjs";
+
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
 const fmt = (k, d) => game.i18n.format(k, d);
@@ -59,7 +61,7 @@ function damageHTML(s, x) {
 export function cardHTML(s, o = {}) {
   const x = s?.extra ?? {};
   const look = "hud"; // one look since 2026-12-04 (Wood cut)
-  const open = `<div class="tws-card tws-skin tws-look-${look}" data-tws-card>`;
+  const open = `<div class="tws-card tws-skin tws-look-${look}${themeCls()}" data-tws-card>`;
   const head = (o.meta ?? "") + headerHTML(x, o);
 
   if (s.kind === "initiative") {
@@ -197,7 +199,7 @@ function messageCard(message, html) {
     const cls = ["tws-card", "tws-skin", "tws-look-hud", "tws-msg", `tws-${kind}`];
     if (band) cls.push("tws-whisp");
     const card = document.createElement("div");
-    card.className = cls.join(" ");
+    card.className = cls.join(" ") + themeCls();
     card.dataset.twsCard = "";
     card.innerHTML = metaHTML(message, { band: !!band, dot: kind === "ooc", tag: kind === "ooc" ? loc("TWS.Msg.ooc") : "" }) + band;
     if (kind === "hidden") card.insertAdjacentHTML("beforeend", `<div class="tws-mb tws-hidden">${esc(loc("TWS.Msg.hidden"))}</div>`);
