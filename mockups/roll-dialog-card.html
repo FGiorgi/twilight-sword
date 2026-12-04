@@ -73,7 +73,7 @@ button, input { font: inherit; color: inherit; }
 
 /* =================================================================== roll pop-up: medallion with the die on top, panel below */
 .rp { position: relative; width: 450px; padding-top: 222px; font-family: var(--f-head); }
-.rp-medal { position: absolute; left: 50%; top: 13px; width: 336px; height: 336px; margin-left: -168px; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer;
+.rp-medal { position: absolute; left: 50%; top: 19px; width: 336px; height: 336px; margin-left: -168px; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer;
   filter: drop-shadow(0 0 7px rgb(65 249 241 / .75)) drop-shadow(0 0 16px rgb(65 249 241 / .35)); transition: filter .15s; }
 .rp-medal:hover { filter: drop-shadow(0 0 9px rgb(65 249 241 / .95)) drop-shadow(0 0 22px rgb(65 249 241 / .55)); }
 .rp-medal svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -151,7 +151,7 @@ button, input { font: inherit; color: inherit; }
 .cb { padding: 10px 10px 9px; display: grid; gap: 8px; }
 .rl { display: flex; align-items: center; gap: 10px; }
 .dice { display: flex; gap: 6px; }
-.die { position: relative; width: 38px; height: 38px; display: grid; place-items: center; font: 700 19px/1 var(--f-head); color: var(--t-ink); }
+.die { position: relative; width: 38px; height: 38px; display: grid; place-items: center; font: 700 19px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
 .die svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .die svg polygon { fill: var(--t-paper1); stroke: var(--t-goldLo); stroke-width: 2.4; }
 .die span { position: relative; }
@@ -160,7 +160,7 @@ button, input { font: inherit; color: inherit; }
 .die.crit svg polygon { fill: color-mix(in srgb, var(--t-teal) 22%, var(--t-paper1)); stroke: var(--t-teal); }
 .die.fum svg polygon { fill: color-mix(in srgb, var(--t-dis) 18%, var(--t-paper1)); stroke: var(--t-dis); }
 .vs { font: 400 14.5px/1.3 var(--f-head); color: var(--t-inkSoft); }
-.vs b { font: 700 22px/1 var(--f-head); color: var(--t-ink); }
+.vs b { font: 700 22px/1 var(--f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
 .vs .edge-t { display: block; font: italic 400 13px/1.2 var(--f-head); }
 .reasons { display: grid; gap: 2px; font: 400 13px/1.3 var(--f-head); color: var(--t-inkSoft); border-top: 1px solid var(--t-paperLine); padding-top: 6px; }
 .reasons .adv b { color: var(--t-adv); } .reasons .dis b { color: var(--t-dis); } .reasons .mod b { color: var(--t-ink); }
@@ -174,7 +174,7 @@ button, input { font: inherit; color: inherit; }
 .sk.th-dark .res.fail { background: #9c241d; }
 .dmg { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; border: 1.5px solid var(--t-paperLine); }
 .dmg .h { font: 700 11.5px/1 var(--f-title); letter-spacing: .09em; color: var(--t-tealInk); text-transform: uppercase; }
-.dmg b { font: 700 24px/1 var(--f-head); color: var(--t-hearts); }
+.dmg b { font: 700 24px/1 var(--f-head); color: var(--t-hearts); font-variant-numeric: lining-nums tabular-nums; }
 .dmg span { font: 400 13px/1.3 var(--f-head); color: var(--t-inkSoft); }
 .dmg .grow { flex: 1; }
 .tgt { font: 400 13px/1.3 var(--f-head); color: var(--t-inkSoft); display: flex; gap: 6px; align-items: center; }
@@ -184,7 +184,7 @@ button, input { font: inherit; color: inherit; }
 </style>
 
 <div class="pg-head">
-  <h1>Roll Pop-up &amp; Chat Cards: Mock-up v4</h1>
+  <h1>Roll Pop-up &amp; Chat Cards: Mock-up v5</h1>
   <p>Shift-click opens the roll pop-up; a plain click rolls straight away and posts the same card. Same looks and palettes as the approved Champion sheet.</p>
 </div>
 
@@ -380,13 +380,13 @@ function medalSVG(center) {
   return '<svg viewBox="-180 -180 360 360" aria-hidden="true"><defs>' + d.join("") + '</defs>' + o.join("") + '</svg>';
 }
 function dieFace() {
-  const inner = [0, 72, 144, 216, 288].map(a => pol(30, a)), outer = [0, 72, 144, 216, 288].map(a => pol(69, a));
+  const inner = [0, 72, 144, 216, 288].map(a => pol(33, a)), outer = [0, 72, 144, 216, 288].map(a => pol(69, a));
   const facets = [0, 1, 2, 3, 4].map(i => { const j = (i + 1) % 5, m = pol(69, i * 72 + 36);
     return '<polygon points="' + pt(inner[i]) + ' ' + pt(outer[i]) + ' ' + pt(m) + ' ' + pt(outer[j]) + ' ' + pt(inner[j]) + '" fill="' + (i % 2 ? "#efe2c2" : "#f7eed6") + '" stroke="#8a6a3a" stroke-width="2"/>'; }).join("");
   return '<defs><radialGradient id="dg" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#dccaa0"/></radialGradient><clipPath id="dc"><circle r="69"/></clipPath></defs>'
     + '<circle r="69" fill="url(#dg)"/><g clip-path="url(#dc)">' + facets + '</g>'
     + '<polygon points="' + inner.map(pt).join(" ") + '" fill="#fffbef" stroke="#8a6a3a" stroke-width="2.2"/>'
-    + '<text id="dieN" y="2" text-anchor="middle" dominant-baseline="central" font-family="Alegreya, Georgia, serif" font-weight="700" font-size="32" fill="#2b2118">5</text>';
+    + '<text id="dieN" y="12.6" text-anchor="middle" font-family="Alegreya, Georgia, serif" font-weight="700" font-size="36" fill="#2b2118" style="font-variant-numeric: lining-nums tabular-nums">5</text>';
 }
 document.getElementById("medal").innerHTML = medalSVG(dieFace());
 
