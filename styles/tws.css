@@ -925,3 +925,16 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-eqc .tws-rmeta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tws-ammo-pop { width: 0; height: 0; }
 .tws-ammo-pop .tws-status-menu { top: 4px; }
+
+/* equipped cards are narrow: ammo + durability pills compact so both fit (user, 2026-12-04) */
+.tws-eqc .tws-eq-btns { gap: 4px; min-width: 0; }
+.tws-app .tws-eqc .tws-ammo, .tws-app .tws-eqc .tws-dura { padding: 0 5px; gap: 3px; }
+.tws-eqc .tws-ammo .tws-caret { display: none; }
+
+/* split card: the pair's qualities (identical weapons, so one line) under the two names (user, 2026-12-04) */
+.tws-eq-split .tws-eqhalf { flex: 1 1 0; }
+.tws-app .tws-eq-split .tws-ring { width: 24px; height: 24px; }
+.tws-eq-split .tws-ring > i { font-size: 9.5px; }
+.tws-eq-split .tws-ring > img { width: 16px; height: 16px; }
+.tws-eq-split .tws-eqtraits { flex: none; padding: 1px 0 1px 30px; font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-top: 1px solid color-mix(in srgb, var(--t-gold) 55%, transparent); }

@@ -4,6 +4,7 @@
     <button type="button" class="tws-ring tws-use" data-action="useItem" aria-label="{{actLabel}}">{{{../ring}}}{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}</button>
     <span class="tws-rname">{{name}}</span>{{#if ammo}}{{> "tws-ammo-pill" ammo=ammo short=true}}{{/if}}{{#if dura}}<button type="button" class="tws-dura {{#if dura.broken}}tws-broken{{/if}}" data-action="durability" aria-label="{{localize 'TWS.Sheet.testDura'}}"><i class="fa-solid fa-hammer" inert></i>{{#if dura.broken}}{{localize "TWS.Sheet.broken"}}{{else}}{{dura.value}}{{/if}}</button>{{/if}}
   </div>{{/each}}
+  {{#with (lookup pair 0)}}{{#if traits}}<span class="tws-hint tws-eqtraits" data-tooltip="{{traits}}">{{traits}}</span>{{/if}}{{/with}}
 </div>
 {{else if item}}
 <div class="tws-eqc tws-gold-frame draggable {{cls}}" data-item-id="{{item.id}}" data-eq-slot>
