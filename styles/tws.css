@@ -931,10 +931,11 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app .tws-eqc .tws-ammo, .tws-app .tws-eqc .tws-dura { padding: 0 5px; gap: 3px; }
 .tws-eqc .tws-ammo .tws-caret { display: none; }
 
-/* split card: the pair's qualities (identical weapons, so one line) under the two names (user, 2026-12-04) */
+/* split card: the pair's details (category · range · ability · damage, like the other cards; identical weapons, so one line) under the two names (user, 2026-12-04) */
 .tws-eq-split .tws-eqhalf { flex: 1 1 0; }
 .tws-app .tws-eq-split .tws-ring { width: 24px; height: 24px; }
 .tws-eq-split .tws-ring > i { font-size: 9.5px; }
 .tws-eq-split .tws-ring > img { width: 16px; height: 16px; }
-.tws-eq-split .tws-eqtraits { flex: none; padding: 1px 0 1px 30px; font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.tws-eq-split .tws-eqtraits { flex: none; padding: 2px 0 1px 30px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   border-top: 1px solid color-mix(in srgb, var(--t-gold) 55%, transparent); }
+.tws-eqc .tws-rmeta.tws-eqtraits { display: block; }
