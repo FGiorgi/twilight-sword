@@ -856,8 +856,10 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 
 /* ------------------------------------------------------------------ fixes after play test 2 (user, 2026-12-04) */
 /* HOPE −/+ stay inside their plaque */
-.tws-app .tws-plaque.tws-plaque-pm { gap: 2px; padding: 0 4px; }
-.tws-app .tws-plaque.tws-plaque-pm .tws-pm { width: 16px; }
+/* HOPE −/+ sit between the plaque's corner diamonds (4–9 px from each edge) */
+.tws-app .tws-plaque.tws-plaque-pm { gap: 0; padding: 0 13px; }
+.tws-app .tws-plaque.tws-plaque-pm .tws-pm { width: 11px; }
+.tws-app .tws-plaque.tws-plaque-pm .tws-pv { gap: 3px; }
 /* roll pop-up: no Foundry focus ring (red) on the medallion; keyboard focus keeps the teal glow */
 .tws-popup .tws-rp-medal:focus { outline: none; box-shadow: none; }
 /* weapon qualities as tags at the top of the expanded row */

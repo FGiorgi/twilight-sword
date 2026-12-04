@@ -92,6 +92,7 @@ test("durability start: D12, −1 small, +1 heavy and shield, kept 1–12", () =
   assert.deepEqual(r.durabilityStart(1, { small: true }), { mod: -1, value: 1 });
   assert.deepEqual(r.durabilityStart(12, { heavy: true, shield: true }), { mod: 2, value: 12 });
   assert.deepEqual(r.durabilityStart(5, { heavy: true, small: true }), { mod: 0, value: 5 });
+  assert.deepEqual(r.durabilityStart(5, { small: true, old: true }), { mod: -2, value: 3 });
 });
 
 test("durability: a D12 above the durability breaks the weapon, otherwise −1", () => {

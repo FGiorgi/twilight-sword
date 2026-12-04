@@ -125,8 +125,8 @@ export function durabilityResult(roll, value) {
  * (also bought at a shop), each side at most 3; the result stays 1–12. The system knows small, heavy and shield;
  * the GM edits the number for the rest.
  */
-export function durabilityStart(d12, { small = false, heavy = false, shield = false } = {}) {
-  const minus = Math.min(3, small ? 1 : 0), plus = Math.min(3, (heavy ? 1 : 0) + (shield ? 1 : 0));
+export function durabilityStart(d12, { small = false, old = false, heavy = false, shield = false } = {}) {
+  const minus = Math.min(3, (small ? 1 : 0) + (old ? 1 : 0)), plus = Math.min(3, (heavy ? 1 : 0) + (shield ? 1 : 0));
   return { mod: plus - minus, value: Math.max(1, Math.min(12, Number(d12) + plus - minus)) };
 }
 

@@ -287,12 +287,12 @@ export async function rollInitiative(actor, { combatant = null } = {}) {
 export async function determineDurability(item, { source = false, post = false } = {}) {
   const roll = await new Roll("1d12").evaluate();
   const t = item.system.traits;
-  const small = !!t?.has?.("small"), heavy = !!t?.has?.("heavy"), shield = item.system.category === "shield";
-  const res = R.durabilityStart(roll.total, { small, heavy, shield });
+  const small = !!t?.has?.("small"), old = !!item.system.durability?.old, heavy = !!t?.has?.("heavy"), shield = item.system.category === "shield";
+  const res = R.durabilityStart(roll.total, { small, old, heavy, shield });
   const data = { "system.durability.value": res.value, "system.durability.max": res.value };
   if (source) item.updateSource(data); else await item.update(data);
   if (post) {
-    const why = [small && "small", heavy && "heavy", shield && "shield"].filter(Boolean).map(k => game.i18n.localize(`TWS.DuraWhy.${k}`));
+    const why = [small && "small", old && "old", heavy && "heavy", shield && "shield"].filter(Boolean).map(k => game.i18n.localize(`TWS.DuraWhy.${k}`));
     const flavor = game.i18n.format("TWS.DuraWhy.flavor", { name: foundry.utils.escapeHTML(item.name), value: res.value })
       + (why.length ? ` (${why.join(", ")})` : "");
     await roll.toMessage({ flavor, speaker: ChatMessage.getSpeaker({ actor: item.parent }) });

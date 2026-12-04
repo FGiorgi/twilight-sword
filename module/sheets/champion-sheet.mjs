@@ -403,6 +403,14 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } catch (err) { console.error("twilight-sword | keep scroll", err); }
   }
 
+  /**
+   * Close at once (user, 2026-12-04). Foundry's close animation measures the scaled window, sets that as its size and
+   * waits up to 1 s for a max-height transition the sheet's minimum size blocks: a shrunken empty frame lingered.
+   */
+  close(options = {}) {
+    return super.close({ ...options, animate: false });
+  }
+
   _onClose(options) {
     this.#boonOpen = false;
     this.#unbindBoon();

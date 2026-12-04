@@ -354,7 +354,8 @@
       "durability": {
         "value": "Durability",
         "max": "Durability (max)",
-        "track": "Track durability"
+        "track": "Track durability",
+        "old": "Old weapon"
       },
       "ammo": {
         "uses": "Uses ammunition"
@@ -465,6 +466,7 @@
     "DuraWhy": {
       "flavor": "{name}: durability {value}",
       "small": "small −1",
+      "old": "old −1",
       "heavy": "heavy +1",
       "shield": "shield +1"
     },

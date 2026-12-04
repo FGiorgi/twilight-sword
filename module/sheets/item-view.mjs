@@ -130,6 +130,7 @@ export async function itemView(item, { open, dura, enrich }) {
     v.heavy = !!item.system.traits?.has?.("heavy");
     // every quality, shown as tags when the row is expanded (user, 2026-12-04)
     v.traitTags = [...(item.system.traits ?? [])].map(t => L(`TWS.WeaponTrait.${t}`)).sort((a, b) => a.localeCompare(b));
+    if (item.system.durability?.old) v.traitTags.push(L("TWS.Field.durability.old")); // so the table knows it's old (user, 2026-12-04)
     v.ring = item.system.category === "shield" ? "day" : "night";
   }
   // no hover tooltips on the sheet (user, 2026-12-04): the description opens with the row's arrow

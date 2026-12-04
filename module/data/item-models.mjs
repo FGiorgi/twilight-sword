@@ -38,7 +38,9 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       durability: new fields.SchemaField({
         value: new fields.NumberField({ required: true, nullable: true, integer: true, min: 0, max: 12, initial: null }),
         max: new fields.NumberField({ required: true, nullable: true, integer: true, min: 0, max: 12, initial: null }),
-        track: choice(DURA_TRACK, "default")
+        track: choice(DURA_TRACK, "default"),
+        /** an old weapon: −1 when its durability is rolled (p. 73) */
+        old: bool(false)
       }),
       /** Uses ammunition: which one is picked on the Champion sheet (itemId, kept out of the item sheet). */
       ammo: new fields.SchemaField({ uses: bool(false), itemId: str("") }),

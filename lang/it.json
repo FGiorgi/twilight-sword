@@ -354,7 +354,8 @@
       "durability": {
         "value": "Durabilità",
         "max": "Durabilità (massima)",
-        "track": "Traccia la durabilità"
+        "track": "Traccia la durabilità",
+        "old": "Arma vecchia"
       },
       "ammo": {
         "uses": "Usa munizioni"
@@ -465,6 +466,7 @@
     "DuraWhy": {
       "flavor": "{name}: durabilità {value}",
       "small": "piccola −1",
+      "old": "vecchia −1",
       "heavy": "pesante +1",
       "shield": "scudo +1"
     },
