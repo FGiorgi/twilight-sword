@@ -118,14 +118,14 @@ Every Item and Actor gets `flags.twilight-sword.key` = English name, so EN/IT tw
 Statuses are **Active Effects with `statuses`** (CONFIG.statusEffects replaced with the TS list): `poison stun confusion wound fear freeze blind silence burn ko prone` + helpers `favor invisible aim dead`. The sheet reads `actor.statuses`. This gives token HUD icons, durations (v14 `{value, units: "rounds", expiry: "roundStart"}`) and DFreds/Token Tooltips compatibility for free. No boolean `st_*` fields.
 
 ## 4. Rules engine (core.md §5, rulebook p. 38–39)
-- `TwsRoll` (extends `Roll`): `1d12` / `2d12kl` (Adv) / `2d12kh` (Dis). Adv and Dis cancel. Target = ability + modifiers, total modifier capped ±3. 1 = critical success (always succeeds, damage doubled); 12 = critical failure. K.O. → automatic failure.
-- One function, `actor.rollCheck(abilityKey, {mod, edge, spendStamina, reason})`, gathers every Adv/Dis source and modifier and **lists the reasons on the card**. Spend 1 Stamina = Advantage.
-- `item.roll()`: weapon attack (ability by category/finesse, Accurate +1, ranged-at-Close Dis unless Small, damage roll + elemental 1D4, crit doubles), spell cast, feat/gear use.
+- Plain `Roll`: `1d12` / `2d12kl` (Adv) / `2d12kh` (Dis). **Adv and Dis never stack: any Advantage together with any Disadvantage = Neutral** (user rule 2026-12-04; the book, p. 38, says each Advantage cancels one Disadvantage). Target = ability + modifiers, total modifier capped ±3. 1 = critical success (always succeeds, damage doubled); 12 = critical failure. K.O. → automatic failure.
+- Pure rules in `module/dice/rules.mjs` (unit-tested); roll flow in `module/dice/roll.mjs` (`rollFor`). `actor.rollCheck(abilityKey, {reason, dialog, event})` gathers every Adv/Dis source and modifier and **lists the reasons on the card**. Spend 1 Stamina = Advantage.
+- `item.use()`: weapon attack (ability by category/finesse, Accurate +1, ranged-at-Close Dis unless Small, damage roll + elemental 1D4, crit doubles), spell cast, feat/gear use.
 - Monster: `actor.useAction(id)`; with a to-hit → D12 vs to-hit; without → auto damage and the card offers the target Dodge (AGL) / Parry (STR) buttons (red = no Parry, blue = no Dodge). Stamina actions cost 1 Monster Stamina. Rotation/action die in phase 0.3.
 - Initiative: D12, lowest first, Champions win ties (custom `TwsCombat` turn sort).
 
 ## 5. Chat cards
-Own template `templates/chat/roll-card.hbs`, classes `tws-card …`, same information as the legacy contract (title, roll line, Adv/Dis reasons, result ok/fail/crit/fumble, damage) and machine-readable data in `message.system` (ChatMessage TypeDataModel `roll`) instead of a hidden span. Fixed text through i18n; item/actor names never translated. Speaker via `ChatMessage.getSpeaker({actor, token})`, targets stored on the message.
+Built in JS (`module/dice/card.mjs`) from `message.system` in the `renderChatMessageHTML` hook, so **every viewer sees each card in their own language, look and light/dark** (titles and abbreviations are stored as i18n keys). Classes `tws-card …`, same information as the legacy contract (title, roll line, Adv/Dis reasons, result ok/fail/crit/fumble, damage) and machine-readable data in `message.system` (ChatMessage TypeDataModel `roll`) instead of a hidden span. Fixed text through i18n; item/actor names never translated. Speaker via `ChatMessage.getSpeaker({actor, token})`, targets stored on the message.
 *(Later, if HUD/GM Tools get a "native mode", they read `message.system`, not HTML.)*
 
 ## 6. Sheets & look
@@ -185,6 +185,16 @@ Own template `templates/chat/roll-card.hbs`, classes `tws-card …`, same inform
 | 8 | Ribbons outside the window; if Foundry clips them, show the user the inside-the-edge fallback before shipping. |
 | 9 | Roll dialog and chat card get light + dark mock-ups approved before they are coded. |
 
+### 11.2 Rolls build (user, 2026-12-04)
+| # | Decision |
+|---|---|
+| 1 | Roll pop-up + chat card mock-up **v5 approved** (`mockups/roll-dialog-card.html`, private Artifact https://claude.ai/artifact/9frd9DHkBWniuY3fjW7eY9). Pop-up: frameless, opens at the click; medallion with the D12 face showing the target; ribbon title "Longsword · attack" (teal in HUD, red stitched cloth in Wood); Modifier −/+; Disadvantage/Advantage toggles (neutral by default, click again to unselect, pressed = red/blue with a check); "From the sheet" line; Spend Stamina; click the die to roll, click outside or Esc to close. No explanation line, no "Roll: Neutral" line. |
+| 2 | Adv/Dis never stack (see §4). The pop-up's own choice and Spend Stamina count as sources too. |
+| 3 | A plain click never spends Stamina. |
+| 4 | Each player sees cards in their own look (client setting) and theme. |
+| 5 | Apply damage / Dodge / Parry buttons on cards are **required**; they come with Monster actions (0.2/0.3). |
+| 6 | v5.1: ribbon and pressed-Stamina teal darkened to `#0e7a75` (white text was 3.6–3.9:1; now ≥4.8:1). |
+
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
 - **Verified in `tws-dev`:** loads with zero console errors/warnings in EN and IT (GM). Created a Champion + items, Monster, NPC, Party, `roll` message: derived values correct. Player login and sheets not tested yet (no sheets exist).
@@ -201,3 +211,7 @@ Own template `templates/chat/roll-card.hbs`, classes `tws-card …`, same inform
   - Small changes: publish with `edit_version` (server-side text edits from `git diff -U0`), no need to resend the whole page.
 - **Local dev notes:** Foundry local build is **14.371** (newer than Sqyre's 14.369/14.370; `verified` = 14.371). Claude starts it via `.claude/launch.json` (git-ignored); the preview may land on port 30001 if 30000 is busy. `tws-dev` users: Gamemaster, Player2 (no passwords, local only). A world made by hand (world.json only) has no users: always create worlds from the setup screen.
 - **Pitfall:** a stale `Config/options.json.lock` after stopping Foundry blocks a restart for ~10 s.
+- **Rolls built (2026-12-04, commits `ef5bcc7`, `0773c91`):** checks, Dodge/Parry, weapon attacks (Accurate, Elemental 1D4, damage bonus, crit ×2), Unarmed (1D2 / 1D4 at STR 8+), spells (no cast under Silence or in armour other than clothing; first cast expends unless crit; expended costs 1 Stamina, refunded on a crit), feat/gear cards, Initiative card + `TwsCombat` (lowest first, Champions win ties), Durability test. Status Disadvantages (Confusion KNO/STE, Wound STR/AGL, Fear WIL/CHA, Blind PER + attacks + Dodge, Prone attacks + Parry), Favor/Invisible/Aim Advantages (Aim removed after a ranged attack). `npm test`: 21 pass.
+- **Verified in `tws-dev`:** as Player2 (EN): every roll type, pop-up, Stamina spend, spell rules, durability, no console errors. As GM: combat via tracker "roll all" orders correctly (a real 5–5 tie put the Champion first), cards in IT with zero English leftovers, pop-up + cards in HUD/Wood × light/dark, contrast measured in the browser on 72 texts per combo plus pressed states: min 4.76:1. No console errors.
+- **Known gaps (later phases):** durability 0 shows as broken; no Versatile two-hand toggle; a fumble doesn't trigger the durability test by itself; Favor isn't consumed after use; Alegreya fonts not shipped yet (Georgia fallback; needs the user's OK to download).
+- **Pitfalls learned:** `Combat#_sortCombatants` is called unbound (no `this`); a frameless ApplicationV2 gets no theme class (use body.theme-*); the chat log has its own `.themed.theme-*` (interface theme) so cards follow that; palette vars live on `.tws-skin` (sheet, pop-up, cards), window chrome on `.tws-app`; use `font-variant-numeric: lining-nums` or digits sit at different heights; Foundry buttons fade colours, and a background tab pauses the fade, so disable transitions before measuring contrast.
