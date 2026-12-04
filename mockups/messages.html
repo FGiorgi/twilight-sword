@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · message cards mock-up</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/batch2-new.css">
+<link rel="stylesheet" href="../mockups/messages.css">
+<style>
+/* VOICE: a working review board for one person approving a chat restyle.
+   IDEA: Foundry's chat column itself, twice: light and dark side by side.
+   PICTURE: the two chat logs with every kind of message in the system card.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate.
+   LAYOUT: toggles on top, the two columns, notes below. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 12px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:2px}
+.cols{display:flex;flex-wrap:wrap;gap:18px;padding:16px;justify-content:center}
+.chat{width:316px;border-radius:10px;padding:10px 8px}
+.chat.theme-light{background:#e8e1d2;box-shadow:inset 0 0 0 1px #c5b9a3}
+.chat.theme-dark{background:#1d2129;box-shadow:inset 0 0 0 1px #3a404b}
+.chat h2{margin:0 4px 8px;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.chat.theme-light h2{color:#3d362c}.chat.theme-dark h2{color:#c9c1b2}
+.chat ol{margin:0;padding:0}
+.notes{max-width:900px;margin:0 auto;padding:0 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+.note table{border-collapse:collapse;width:100%;font-size:14px}
+.note td,.note th{border-top:1px solid #3a404b;padding:5px 8px;text-align:left;vertical-align:top}
+.note th{color:#b9b0a0;font-weight:600}
+</style></head><body>
+<div class="bar">
+  <h1>Message cards · mock-up</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Seen by</span><div class="seg" data-k="view"><button data-v="gm">GM</button><button data-v="pl">Player2</button></div></div>
+</div>
+<div class="cols">
+  <aside class="chat themed theme-light" aria-label="Chat, light"><h2>Light</h2><ol class="log"></ol></aside>
+  <aside class="chat themed theme-dark" aria-label="Chat, dark"><h2>Dark</h2><ol class="log"></ol></aside>
+</div>
+<div class="notes">
+  <section class="note"><h3>What changes</h3><ol>
+    <li>Every chat message gets the same card as the rolls: same frame, same slim row with portrait (or the player's colour dot), name, time and delete. Foundry's own frame and header are gone for all messages.</li>
+    <li><b>In character</b>: the character's portrait and name, a faint gold quote mark before the words.</li>
+    <li><b>Out of character</b>: the player's colour dot and name, a small <b>OOC</b> tag, plain UI font.</li>
+    <li><b>Emote</b>: one italic line centred between two thin gold rules.</li>
+    <li><b>Whisper</b>: a teal band "Whisper to …" under the slim row and a teal edge on the left. Blind and private rolls use the same band; a player who can't see the result reads "Hidden roll".</li>
+    <li><b>Foundry dice rolls</b> (<code>/r 2d6+1</code>): flavour line, formula with each die (highest teal, lowest red), the total in a gold box.</li>
+    <li><b>Messages from other modules</b> keep their own content inside our frame (headings and buttons tidied, nothing else touched).</li>
+    <li>Delete follows Foundry: the GM sees it on every card, players only where Foundry lets them.</li>
+  </ol></section>
+  <section class="note"><h3>New text (EN / IT)</h3><table>
+    <tr><th>Key</th><th>EN</th><th>IT</th></tr>
+    <tr><td>TWS.Msg.whisperTo</td><td>Whisper to {names}</td><td>Sussurro a {names}</td></tr>
+    <tr><td>TWS.Msg.ooc</td><td>OOC</td><td>Fuori gioco</td></tr>
+    <tr><td>TWS.Msg.blind</td><td>Blind roll · GM only</td><td>Tiro alla cieca · solo GM</td></tr>
+    <tr><td>TWS.Msg.private</td><td>Private roll · GM only</td><td>Tiro privato · solo GM</td></tr>
+    <tr><td>TWS.Msg.hidden</td><td>Hidden roll</td><td>Tiro nascosto</td></tr>
+  </table></section>
+</div>
+<script>
+{
+const face = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#3b4a66"/><circle cx="16" cy="12" r="6" fill="#d8cfb8"/><path d="M5 30c1-7 6-10 11-10s10 3 11 10z" fill="#d8cfb8"/></svg>');
+const T = {
+  en: { ago: n => n + "m ago", now: "Now", del: "Delete message", wt: "Whisper to", ooc: "OOC", blind: "Blind roll · GM only", priv: "Private roll · GM only", hidden: "Hidden roll",
+    ic: "Keep your voice down. Something is moving in the reeds.", oocT: "brb 5 min, grabbing a coffee", emote: "Test Champion draws the hammer and steps forward.",
+    w1: "Can I sneak behind the cart without the guards noticing?", w2: "You notice fresh tracks in the mud, heading north.", weather: "Weather", ext: ["Rest summary", "Test Champion recovered 4 Stamina."], extB: "Undo",
+    roll: ["Attack · Melee · STR", "Rolled", "vs", "Neutral", "SUCCESS", "Damage"] },
+  it: { ago: n => n + " min fa", now: "Ora", del: "Elimina messaggio", wt: "Sussurro a", ooc: "Fuori gioco", blind: "Tiro alla cieca · solo GM", priv: "Tiro privato · solo GM", hidden: "Tiro nascosto",
+    ic: "Abbassa la voce. Qualcosa si muove tra le canne.", oocT: "torno tra 5 min, prendo un caffè", emote: "Test Champion impugna il martello e fa un passo avanti.",
+    w1: "Posso passare dietro il carro senza che le guardie mi notino?", w2: "Noti delle impronte fresche nel fango, verso nord.", weather: "Tempo atmosferico", ext: ["Riepilogo del riposo", "Test Champion ha recuperato 4 Stamina."], extB: "Annulla",
+    roll: ["Attacco · Mischia · FOR", "Tirato", "contro", "Neutro", "SUCCESSO", "Danni"] }
+};
+const st = { lang: "en", view: "gm" };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function meta(t, who, o = {}) {
+  const pic = o.dot ? `<i class="tws-udot" style="--u:${o.dot}"></i>` : `<img src="${face}" alt="">`;
+  const del = st.view === "gm" ? `<button type="button" class="tws-cdel" aria-label="${esc(t.del)}"><i class="fa-solid fa-trash-can"></i></button>` : "";
+  return `<div class="tws-cm"><span class="tws-who">${pic}${esc(who)}</span>${o.tag ? `<span class="tws-tag">${esc(o.tag)}</span>` : ""}<time>${esc(o.time)}</time>${del}</div>`;
+}
+const band = (txt, to) => `<div class="tws-wb"><i class="fa-solid fa-user-secret"></i><span>${esc(txt)}${to ? ` <b>${esc(to)}</b>` : ""}</span></div>`;
+const card = (cls, inner) => `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud tws-msg ${cls}">${inner}</div></li>`;
+function render() {
+  const t = T[st.lang], gm = st.view === "gm";
+  const r = t.roll;
+  const rollCard = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud">${meta(t, "Test Champion", { time: t.ago(9) })}<div class="tws-ch"><span class="tws-ico"><i class="fa-solid fa-khanda"></i></span><span class="tws-tt"><b>Hammer</b><span>${esc(r[0])}</span></span></div><div class="tws-cb"><div class="tws-rl"><div class="tws-dice"><span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>4</span></span></div><div class="tws-vs">${esc(r[1])} <b>4</b> ${esc(r[2])} <b>5</b><span class="tws-edge-t">${esc(r[3])}</span></div></div><div class="tws-res tws-ok">${esc(r[4])}</div><div class="tws-dmg"><span class="tws-h">${esc(r[5])}</span><b>3</b><span class="tws-grow">1D6 (3)</span></div></div></div></li>`;
+  const froll = (flav, dice, mod, total) => `<div class="tws-mb tws-fr">${flav ? `<div class="tws-ff">${esc(flav)}</div>` : ""}<div class="tws-frow"><span class="tws-fx"><code>2d6 + ${mod}</code>${dice.map(d => `<span class="tws-fd ${d === 6 ? "tws-max" : d === 1 ? "tws-min" : ""}">${d}</span>`).join("")}</span><b class="tws-ftot">${total}</b></div></div>`;
+  const items = [
+    rollCard,
+    card("tws-ic", meta(t, "Test Champion", { time: t.ago(8) }) + `<div class="tws-mb">${esc(t.ic)}</div>`),
+    card("tws-ooc", meta(t, "Player2", { time: t.ago(7), dot: "#28cc53", tag: t.ooc }) + `<div class="tws-mb">${esc(t.oocT)}</div>`),
+    card("tws-emote", meta(t, "Test Champion", { time: t.ago(6) }) + `<div class="tws-mb">${esc(t.emote)}</div>`),
+    card("tws-ic tws-whisp", meta(t, "Test Champion", { time: t.ago(5) }) + band(t.wt, "Gamemaster") + `<div class="tws-mb">${esc(t.w1)}</div>`),
+    card("tws-ic tws-whisp", meta(t, "Gamemaster", { time: t.ago(4), dot: "#3bcc28" }) + band(t.wt, "Player2") + `<div class="tws-mb">${esc(t.w2)}</div>`),
+    card("tws-roll", meta(t, "Gamemaster", { time: t.ago(3), dot: "#3bcc28" }) + froll(t.weather, [4, 3], 1, 8)),
+    card("tws-roll tws-whisp", meta(t, "Gamemaster", { time: t.ago(2), dot: "#3bcc28" }) + band(t.blind) + (gm ? froll("", [6, 1], 2, 9) : `<div class="tws-mb tws-hidden">${esc(t.hidden)}</div>`)),
+    card("", meta(t, "Test Champion", { time: t.now }) + `<div class="tws-mb tws-ext"><h3>${esc(t.ext[0])}</h3><p>${esc(t.ext[1])}</p><button type="button">${esc(t.extB)}</button></div>`)
+  ];
+  // a player doesn't see the GM's whisper to someone else: here Player2 is the recipient, so both whispers show
+  for (const ol of document.querySelectorAll(".log")) ol.innerHTML = items.join("");
+  document.documentElement.lang = st.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.children) b.setAttribute("aria-pressed", String(st[seg.dataset.k] === b.dataset.v));
+}
+for (const seg of document.querySelectorAll(".seg")) seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st[seg.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
