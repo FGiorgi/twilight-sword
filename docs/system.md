@@ -1,7 +1,7 @@
 # Twilight Sword — native Foundry system (`twilight-sword`)
 
 Design doc for the native game system that will, over time, replace Custom System Builder + templates + Automation.
-Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). Phase 0.1 in progress.
+Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. Phase 0.1 in progress.
 Legacy stack reference (CSB + modules): `docs/legacy/core.md`. Rules page map: `docs/rules_index.md`.
 
 ## 0. Decisions already taken (user, 2026-11-28/30)
@@ -175,7 +175,7 @@ Built in JS (`module/dice/card.mjs`) from `message.system` in the `renderChatMes
 ### 11.1 Champion sheet build decisions (user, 2026-12-03)
 | # | Decision |
 |---|---|
-| 1 | Ship **both looks** (HUD, Wood & parchment): a per-player client setting, default HUD. |
+| 1 | ~~Ship both looks (HUD, Wood & parchment)~~ **Superseded 2026-12-04 (§11.4): Wood cut, HUD is the only look; the `sheetLook` setting is gone.** |
 | 2 | **Fixed layout** exactly as the approved mock-up; no "move parts" mode in the real sheet. |
 | 3 | The sheet is **resizable** like normal Foundry sheets (resize behaviour: see open question below). |
 | 4 | Fixed palettes from the mock-up; no colour editor. |
@@ -208,6 +208,23 @@ Built in JS (`module/dice/card.mjs`) from `message.system` in the `renderChatMes
 | 8 | Fixes after the user's test: every item row has the **expand arrow** again (approved mock-up v4.3; it was hidden when the description was empty, now it opens to "No description."). **Equipped slots follow the book (p. 62–63): 3 in all, a Heavy weapon counts as 2, two identical Small weapons count as 1** (`derive.equippedCount`, unit-tested); the Equip button and slot drops now use it (they used to count items, which let a 4/3 happen). |
 | 9 | **Requirements kept for later:** the HOPE "advancement ready" mark (every 4 HOPE) must become a button that opens the Advancement system when that is built. BOON gets its pop-up in batch 2; until then BOON is set in edit mode. Equipped cards: show a Heavy weapon taking two of the three slots (batch 2 mock-up). |
 | 10 | Batch 2 (mock-up first): slimmer sheet redrawn at about 850×800, slim chat cards that replace Foundry's whole message (speaker/time/delete in a slim row), BOON pop-up from the BOON box (give/remove, recover all Stamina; save from K.O. in 0.3), "Use BOON" on own failed roll cards → critical. |
+
+### 11.4 Batch 2 (user, 2026-12-04)
+Mock-up **v3.1 approved** (`mockups/batch2.html`, `batch2-slim.css`, `batch2-new.css`; private Artifact https://claude.ai/artifact/DYwJyEstrFdJyPyLjVAeQL). It is the spec.
+| # | Decision / built |
+|---|---|
+| 1 | **Wood & parchment look cut completely** ("from now on we only work on the basic version"). All `.tws-look-wood` CSS, the Wood corner art and the `sheetLook` setting removed. The `tws-look-hud` class stays on the sheet, pop-up and cards. |
+| 2 | **Slim sheet:** same colours and buttons; thinner lines, frames and heads, less padding (9px grid rows, 3px gaps, 10px padding, 20px banner heads, 30px plaques, 1.5px gold frames). Window **710 × 750**, shrink-to-fit kept. Medallion 10% smaller (scale 1.65) so its spikes don't cover Kin. |
+| 3 | **BOON pop-up** (frameless, inside the sheet element, under the BOON plaque): − / + (GM and owner, max 1), "Use BOON: recover all Stamina" (Stamina to max, BOON to 0, closes). Click outside or Esc closes it. Edit mode keeps the number input (max 1). |
+| 4 | **No once-per-session check** ("players will remember"). |
+| 5 | **Slim chat cards:** our card is the whole message (li gets `tws-cmsg`, children replaced in `renderChatMessageHTML`). A slim row in the card: speaker portrait + name, whisper icon, `time.message-timestamp` (Foundry keeps it updated), delete (`data-action="deleteMessage"`, only if `canUserModify(user,"delete")`, same as Foundry). |
+| 6 | **Use BOON on cards = a small clover in the header corner** (not a big button). Shown on own check/attack/spell rolls that aren't critical (success, failure, fumble), not durability/initiative, while the Champion has BOON; visible to the roller and the GM. Click: the same message becomes a critical (`extra.boon`), attack damage is rerolled and doubled (`extra.dmgSpec` stored at roll time), BOON → 0, a spell stays ready (expended cost refunded). An `updateActor` hook on `system.boon` re-renders that actor's last 60 cards so clovers appear/disappear. |
+| 7 | **Heavy weapon takes two of the three equipped slot cards** (`grid-column` from `EQ_COLS`), with a "Heavy · 2 slots" mark and two slot pips. |
+| 8 | Later: BOON saving a Champion from K.O. comes with K.O. automation (0.3). |
+
+- **Verified in `tws-dev` (2026-12-04):** Player2: sheet 710 × 750, heavy Hammer spans two slots, pop-up give/use Stamina, click outside closes, clover on a failed Hammer attack → CRITICAL HIT, damage 1D6 ×2, BOON 0, every clover gone. GM: clovers on the player's cards, delete on every card. IT + light and EN + dark: contrast measured in Foundry on the pop-up and all cards, min 4.85:1 / 4.96:1, nothing under 4.5. No console errors (only Foundry's small-window warning from the test pane). `npm test`: 22 pass.
+- **Fix during test:** the Italian "Use BOON" label wraps on two lines; the button had Foundry's fixed height, now `height: auto`.
+- **Pitfalls:** sheet rules like `.tws-app .tws-rib` also hit anything appended inside `.tws-app` (the pop-up ribbon got squashed): pop-up parts use their own class names (`tws-bp-*`). Not tested: the whisper icon on a real whisper, a spell card with Use BOON.
 
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
