@@ -28,7 +28,7 @@ function dieHTML(d, outcome, single) {
 function headerHTML(x) {
   const pic = x.img && !/item-bag|mystery-man/.test(x.img) ? `<img src="${esc(x.img)}" alt="">` : `<i class="fa-solid ${esc(x.icon || "fa-dice-d20")}" inert></i>`;
   const sub = (x.sub ?? []).map(loc).filter(Boolean).join(" · ");
-  return `<div class="tws-ch"><span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(x.title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
+  return `<div class="tws-ch"><span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(loc(x.title))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
 }
 
 /** Edge line under "Rolled X vs Y". */
@@ -98,10 +98,10 @@ export function onRenderChatMessage(message, html) {
   } catch (err) { console.error("twilight-sword | chat card", err); }
 }
 
-/** When the viewer changes look, restyle cards already in the chat. */
+/** When the viewer changes look, restyle cards already in the chat and an open roll pop-up. */
 export function restyleCards() {
   const look = currentLook();
-  for (const c of document.querySelectorAll(".tws-card")) {
+  for (const c of document.querySelectorAll(".tws-card, .tws-popup")) {
     c.classList.remove("tws-look-hud", "tws-look-wood");
     c.classList.add(`tws-look-${look}`);
   }

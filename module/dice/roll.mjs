@@ -58,7 +58,8 @@ export async function rollFor(actor, spec, o = {}) {
   if (o.dialog) {
     // ribbon: "Longsword · attack", "Strength · check" (mock-up v5)
     const kindLabel = spec.sub?.[0] && game.i18n.has(spec.sub[0]) ? game.i18n.localize(spec.sub[0]).toLocaleLowerCase(game.i18n.lang) : "";
-    const title = kindLabel ? `${spec.title} · ${kindLabel}` : spec.title;
+    const name = game.i18n.has(spec.title) ? game.i18n.localize(spec.title) : spec.title;
+    const title = kindLabel ? `${name} · ${kindLabel}` : name;
     opts = await RollPopup.prompt({ actor, title, base, sheetMod, mods: spec.mods ?? [], sources, stamina, event: o.event });
     if (!opts) return null;
   }
@@ -134,15 +135,15 @@ export async function postCard(actor, system, rolls = []) {
 
 /* ------------------------------------------------------------------ what the sheet calls */
 
-const abbr = k => L(`TWS.Ability.${k}.abbr`);
+const abbr = k => `TWS.Ability.${k}.abbr`; // key: each viewer reads it in their own language
 const ABILITY_ICON = { str: "fa-hand-fist", agl: "fa-feather", vit: "fa-heart-pulse", per: "fa-eye", wil: "fa-brain", kno: "fa-book-open", cha: "fa-comments", ste: "fa-user-ninja" };
 
 /** Ability check, Dodge (AGL) or Parry (STR). */
 export function rollCheck(actor, ability, { reason = "", ...o } = {}) {
   const action = ["dodge", "parry"].includes(reason) ? reason : "check";
   const spec = action === "check"
-    ? { kind: "check", action, ability, title: L(`TWS.Ability.${ability}.long`), sub: ["TWS.Card.check"], icon: ABILITY_ICON[ability] }
-    : { kind: "check", action, ability, title: L(`TWS.Sheet.${action}`), sub: ["TWS.Card.check", abbr(ability)], icon: action === "dodge" ? "fa-person-running" : "fa-shield-halved" };
+    ? { kind: "check", action, ability, title: `TWS.Ability.${ability}.long`, sub: ["TWS.Card.check"], icon: ABILITY_ICON[ability] }
+    : { kind: "check", action, ability, title: `TWS.Sheet.${action}`, sub: ["TWS.Card.check", abbr(ability)], icon: action === "dodge" ? "fa-person-running" : "fa-shield-halved" };
   return rollFor(actor, spec, o);
 }
 
@@ -162,7 +163,7 @@ export function rollAttack(actor, item, o = {}) {
 export function rollUnarmed(actor, o = {}) {
   const str = Number(actor.system.abilities?.str?.value) || 0;
   return rollFor(actor, {
-    kind: "attack", action: "unarmed", ability: "str", title: L("TWS.Sheet.unarmed"), sub: ["TWS.Card.attack", abbr("str")],
+    kind: "attack", action: "unarmed", ability: "str", title: "TWS.Sheet.unarmed", sub: ["TWS.Card.attack", abbr("str")],
     icon: "fa-hand-fist", damage: { formula: R.unarmedDamage(str) }
   }, o);
 }
@@ -213,7 +214,7 @@ export async function rollInitiative(actor, { combatant = null } = {}) {
   const roll = await new Roll("1d12").evaluate();
   combatant ??= game.combat?.combatants.find(c => c.actor?.id === actor.id) ?? null;
   if (combatant) await combatant.update({ initiative: roll.total });
-  const system = { kind: "initiative", result: roll.total, extra: { action: "initiative", title: L("TWS.Sheet.initiative"),
+  const system = { kind: "initiative", result: roll.total, extra: { action: "initiative", title: "TWS.Sheet.initiative",
     sub: ["TWS.Card.initiativeRule"], icon: "fa-hourglass-half", dice: [{ v: roll.total, kept: true }] } };
   return postCard(actor, system, [roll]);
 }

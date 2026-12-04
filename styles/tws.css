@@ -472,7 +472,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-popup .tws-ribw { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); max-width: 420px; }
 .tws-popup .tws-rib { padding: 2px 0; background: var(--metal); white-space: nowrap; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); }
 .tws-popup .tws-rib span { display: block; padding: 7px 38px 6px; font: 700 17px/1 var(--tws-f-title); letter-spacing: .07em; color: #fff6e2; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
-  overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #13908a, #0b6d67 55%, #08514c);
+  overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #0e7a75, #0b6d67 55%, #08514c);
   clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%); }
 .tws-popup.tws-look-wood .tws-rib span { background: linear-gradient(180deg, rgb(0 0 0 / .2), transparent 30%, transparent 70%, rgb(0 0 0 / .28)), linear-gradient(90deg, #6b2f26, #8a3d30 50%, #6b2f26);
   box-shadow: inset 0 3px 0 -2px rgb(240 210 140 / .6), inset 0 -3px 0 -2px rgb(240 210 140 / .6); }
@@ -501,7 +501,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
   border: 2px solid var(--t-gold); box-shadow: 0 0 0 1px var(--t-goldLine); font: 400 15.5px/1 var(--tws-f-head); color: var(--t-inkSoft); }
 .tws-popup .tws-stam b { font-weight: 700; color: var(--t-ink); font-size: 16.5px; }
 .tws-popup .tws-stam i { color: var(--t-tealInk); font-size: 17px; }
-.tws-popup .tws-stam[aria-pressed="true"] { background: linear-gradient(180deg, #13908a, #0b6d67 55%, #08514c); border-color: var(--t-gold); color: #e8fffb; }
+.tws-popup .tws-stam[aria-pressed="true"] { background: linear-gradient(180deg, #0e7a75, #0b6d67 55%, #08514c); border-color: var(--t-gold); color: #e8fffb; }
 .tws-popup .tws-stam[aria-pressed="true"] b, .tws-popup .tws-stam[aria-pressed="true"] i { color: #fff; }
 .tws-popup .tws-stam:disabled { opacity: .55; cursor: default; }
 .tws-popup .tws-hint { display: flex; align-items: center; gap: 8px; font: italic 400 15.5px/1.2 var(--tws-f-head); color: var(--t-tealInk); }
