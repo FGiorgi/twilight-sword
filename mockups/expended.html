@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · expended spell mock-up</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/expended.css">
+<style>
+/* VOICE: a working review board for one person approving one small pop-up.
+   IDEA: the pop-up as it opens under a spell row, in each state, light and dark.
+   PICTURE: three pop-ups per theme: Stamina left, cast for free, no Stamina.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate.
+   LAYOUT: toggles on top, two theme bands, notes below. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 12px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.band{padding:16px;display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2{color:#3d362c}.band.dark h2{color:#c9c1b2}
+.stage{position:relative;width:310px;height:250px}
+.stage .cap{position:absolute;left:0;right:0;bottom:0;font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light .cap{color:#3d362c}.band.dark .cap{color:#c9c1b2}
+.stage .tws-boonpop{left:5px;top:0}
+.notes{max-width:900px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+.note table{border-collapse:collapse;width:100%;font-size:14px}
+.note td,.note th{border-top:1px solid #3a404b;padding:5px 8px;text-align:left;vertical-align:top}
+.note th{color:#b9b0a0;font-weight:600}
+</style></head><body>
+<div class="bar">
+  <h1>Expended spell · mock-up</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+</div>
+<section class="band light" data-th="light"><h2>Light</h2></section>
+<section class="band dark" data-th="dark"><h2>Dark</h2></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li>Clicking an <b>expended</b> spell (its icon on the sheet or in Favourites) opens this small pop-up under the icon, instead of casting straight away. A ready spell still casts at once, as now.</li>
+    <li>It says the spell is expended and that casting it again costs <b>1 Stamina</b>, with the Stamina left.</li>
+    <li><b>Cast without spending Stamina</b>: tick it and the cast costs nothing (for the GM's rulings, feats, house rules). The Cast button changes to say so.</li>
+    <li><b>Cast</b> rolls the spell as usual (Shift-click on the spell still opens the roll pop-up after this). A critical refunds the Stamina, as now.</li>
+    <li>With <b>no Stamina left</b>, Cast stays disabled until you tick "without spending Stamina".</li>
+    <li><b>Cancel</b>, a click outside or Esc closes it and nothing happens.</li>
+  </ol></section>
+  <section class="note"><h3>New text (EN / IT)</h3><table>
+    <tr><th>Key</th><th>EN</th><th>IT</th></tr>
+    <tr><td>TWS.Expended.title</td><td>Expended spell</td><td>Incantesimo esaurito</td></tr>
+    <tr><td>TWS.Expended.what</td><td>{name} is expended.</td><td>{name} è esaurito.</td></tr>
+    <tr><td>TWS.Expended.cost</td><td>Casting it again costs</td><td>Lanciarlo di nuovo costa</td></tr>
+    <tr><td>TWS.Expended.left</td><td>{n} left</td><td>ne restano {n}</td></tr>
+    <tr><td>TWS.Expended.none</td><td>you have none left</td><td>non ne hai più</td></tr>
+    <tr><td>TWS.Expended.free</td><td>Cast without spending Stamina</td><td>Lancia senza spendere Stamina</td></tr>
+    <tr><td>TWS.Expended.cast</td><td>Cast · 1 Stamina / Cast</td><td>Lancia · 1 Stamina / Lancia</td></tr>
+    <tr><td>TWS.Expended.cancel</td><td>Cancel</td><td>Annulla</td></tr>
+  </table></section>
+</div>
+<script>
+{
+const T = {
+  en: { title: "Expended spell", what: n => `<b>${n}</b> is expended.`, cost: "Casting it again costs", left: n => `${n} left`, none: "you have none left",
+    free: "Cast without spending Stamina", cast: "Cast", pay: "1 Stamina", cancel: "Cancel", caps: ["4 Stamina left", "Ticked: free cast", "No Stamina left"] },
+  it: { title: "Incantesimo esaurito", what: n => `<b>${n}</b> è esaurito.`, cost: "Lanciarlo di nuovo costa", left: n => `ne restano ${n}`, none: "non ne hai più",
+    free: "Lancia senza spendere Stamina", cast: "Lancia", pay: "1 Stamina", cancel: "Annulla", caps: ["4 Stamina rimaste", "Spuntato: lancio gratuito", "Nessuna Stamina"] }
+};
+let lang = "en";
+const states = [{ st: 4, free: false }, { st: 4, free: true }, { st: 0, free: false }];
+function pop(t, s, i, th) {
+  const id = `f-${th}-${i}`;
+  const cost = s.st > 0 ? `<span>${t.cost}</span><span class="tws-xp-pill"><i class="fa-solid fa-bolt"></i>1</span><span>· ${t.left(s.st)}</span>`
+    : `<span>${t.cost}</span><span class="tws-xp-pill"><i class="fa-solid fa-bolt"></i>1</span><span class="tws-xp-none">· ${t.none}</span>`;
+  const can = s.free || s.st > 0;
+  return `<div class="tws-boonpop tws-xpop" role="dialog" aria-label="${t.title}"><div class="tws-bp">
+    <div class="tws-bp-ribw"><div class="tws-bp-rib"><span><i class="fa-solid fa-hourglass-end"></i>${t.title}</span></div></div>
+    <div class="tws-xp-what">${t.what("Test Spell")}</div>
+    <div class="tws-xp-cost">${cost}</div>
+    <label class="tws-xp-free" for="${id}"><input type="checkbox" id="${id}" data-i="${i}" ${s.free ? "checked" : ""}><span>${t.free}</span></label>
+    <div class="tws-xp-btns"><button type="button" class="tws-bp-use"${can ? "" : " disabled"}><i class="fa-solid fa-wand-sparkles"></i><span><b>${t.cast}</b>${s.free ? "" : ` · ${t.pay}`}</span></button>
+    <button type="button" class="tws-xp-cancel">${t.cancel}</button></div>
+  </div></div>`;
+}
+function render() {
+  const t = T[lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th;
+    band.querySelectorAll(".stage").forEach(s => s.remove());
+    band.insertAdjacentHTML("beforeend", states.map((s, i) => `<div class="stage tws-skin tws-look-hud ${th === "dark" ? "theme-dark" : "theme-light"}">${pop(t, s, i, th)}<div class="cap">${t.caps[i]}</div></div>`).join(""));
+  }
+  document.documentElement.lang = lang;
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.v === lang));
+}
+document.addEventListener("change", e => { const i = e.target.dataset?.i; if (i == null) return; states[i].free = e.target.checked; render(); });
+document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; lang = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
