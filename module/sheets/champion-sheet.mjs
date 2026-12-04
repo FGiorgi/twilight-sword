@@ -251,6 +251,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this.#shownSection = this.section;
     const el = this.element;
     el.classList.toggle("tws-editing", context.editing);
 
@@ -367,6 +368,31 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!this.isEditable) return;
     this.#boonOpen = !this.#boonOpen;
     this.#drawBoon();
+  }
+
+  /* ---------------------------------------- keep every list where it was on re-render */
+
+  /** Scrolling lists inside the sheet (several share a class, so Foundry's `scrollable` can't cover them). */
+  /** The section the sheet showed at its last render. */
+  #shownSection = null;
+
+  static SCROLLERS = ".tws-rows, .tws-invcol, .tws-favs, .tws-parch";
+
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState(partId, newElement, priorElement, state);
+    try { state.twsSection = this.#shownSection; state.twsScroll = [...priorElement.querySelectorAll(ChampionSheet.SCROLLERS)].map(el => [el.className, el.scrollTop]); }
+    catch (err) { state.twsScroll = []; }
+  }
+
+  _syncPartState(partId, newElement, priorElement, state) {
+    super._syncPartState(partId, newElement, priorElement, state);
+    try {
+      const same = state.twsSection === this.section;
+      this.#shownSection = this.section;
+      if (!same) return; // a new section opens at the top
+      const now = [...newElement.querySelectorAll(ChampionSheet.SCROLLERS)];
+      (state.twsScroll ?? []).forEach(([cls, top], i) => { const el = now[i]; if (el && el.className === cls && top) el.scrollTop = top; });
+    } catch (err) { console.error("twilight-sword | keep scroll", err); }
   }
 
   _onClose(options) {
