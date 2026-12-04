@@ -40,9 +40,9 @@
 .tws-rnameline .tws-rname { flex: 0 1 auto; }
 .tws-app .tws-rnameline .tws-ammo { height: 19px; padding: 0 5px 0 6px; font-size: 11.5px; }
 
-/* dark theme: red on blue reads badly, so an empty ammo pill is amber instead (user, 2026-12-04) */
-.tws-skin.theme-dark .tws-ammo.tws-out { color: #1a1006; border-color: #f0b54a; background: #f0b54a; }
-.tws-skin.theme-dark .tws-ammo.tws-out > i { color: #1a1006; }
+/* dark theme: red on blue reads badly, so an empty ammo pill has an amber outline and text instead (outline only, like light) (user, 2026-12-04) */
+.tws-skin.theme-dark .tws-ammo.tws-out { color: #f0b54a; border-color: #f0b54a; background: transparent; }
+.tws-skin.theme-dark .tws-ammo.tws-out > i { color: #f0b54a; }
 .tws-skin.theme-dark .tws-ammo-menu button.tws-empty-ammo b { color: #f0b54a; }
 
 /* the list (same look as the "Add status" menu) */
