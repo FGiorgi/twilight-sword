@@ -3,9 +3,11 @@
 
 /* the Equipped area is one block that grows: 3 cards per row, as many rows as the slots need; the tab scrolls */
 .tws-tab-combat.tws-eqgrow { overflow-y: auto; overflow-x: hidden; grid-template-rows: repeat(12, 10px) max-content minmax(80px, 1fr) 10px; scrollbar-width: thin; scrollbar-color: var(--t-goldLo) transparent; }
-.tws-tab-combat.tws-eqgrow .tws-p-eqarea { grid-column: 2 / span 16; grid-row: 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 70px; gap: 4px; padding-top: 4px; }
+/* 3 per row; a row that isn't full is centred (user, 2026-12-04) */
+.tws-tab-combat.tws-eqgrow .tws-p-eqarea { grid-column: 2 / span 16; grid-row: 13; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding-top: 4px; }
+.tws-p-eqarea > .tws-eqc { flex: 0 0 calc((100% - 8px) / 3); height: 70px; }
 .tws-tab-combat.tws-eqgrow .tws-p-armor { grid-row: 14; padding-top: 6px; }
-.tws-p-eqarea .tws-eqc.tws-eq-heavy { grid-column: span 2; }
+.tws-p-eqarea > .tws-eqc.tws-eq-heavy { flex-basis: calc((100% - 8px) / 3 * 2 + 4px); }
 
 /* slot count in the Equipped head: plain number, an input in edit mode */
 .tws-lhead em:has(.tws-eqmax) { display: inline-flex; align-items: center; top: 50%; transform: translateY(-50%); }
@@ -32,6 +34,16 @@
 .tws-app .tws-ammo.tws-out { color: var(--t-dis); border-color: var(--t-dis); }
 .tws-app .tws-ammo.tws-out > i { color: var(--t-dis); }
 .tws-app .tws-ammo[aria-expanded=true] { border-color: var(--t-teal); }
+
+/* on inventory rows the pill sits right after the name */
+.tws-rnameline { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tws-rnameline .tws-rname { flex: 0 1 auto; }
+.tws-app .tws-rnameline .tws-ammo { height: 19px; padding: 0 5px 0 6px; font-size: 11.5px; }
+
+/* dark theme: red on blue reads badly, so an empty ammo pill is amber instead (user, 2026-12-04) */
+.tws-skin.theme-dark .tws-ammo.tws-out { color: #1a1006; border-color: #f0b54a; background: #f0b54a; }
+.tws-skin.theme-dark .tws-ammo.tws-out > i { color: #1a1006; }
+.tws-skin.theme-dark .tws-ammo-menu button.tws-empty-ammo b { color: #f0b54a; }
 
 /* the list (same look as the "Add status" menu) */
 .tws-status-menu.tws-ammo-menu { width: 200px; }

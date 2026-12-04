@@ -31,7 +31,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .rowsbox{position:relative;width:520px;padding:10px 12px 14px}
 .menubox{position:relative;width:520px;height:190px;padding:10px 12px}
 .rowsbox>.tws-sect,.menubox>.tws-sect{position:relative;height:auto}
-.menubox .tws-status-menu{left:auto;right:80px;top:52px}
+.menubox .tws-status-menu{left:84px;top:52px}
 .toasts{width:520px;display:grid;gap:8px}
 .toast{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:6px;background:#3b2a0e;color:#ffe9b8;border:1px solid #b07f28;font:14px/1.35 "Segoe UI",system-ui,sans-serif}
 .toast i{color:#f3c252}
@@ -57,22 +57,22 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <div class="notes">
   <section class="note"><h3>Equip slots</h3><ol>
     <li>Each Champion has an <b>Equip slots</b> number, <b>3</b> by default. In edit mode it's a small box in the Equipped heading ("2 / <u>3</u>"); out of edit mode it reads "2 / 3" as now.</li>
-    <li>The Equipped area shows that many slots, <b>3 per row</b>; a 4th slot opens a second row. The Armor worn list moves down and the Combat tab scrolls when it doesn't fit (try 5 or 6).</li>
+    <li>The Equipped area shows that many slots, <b>3 per row</b>; a 4th slot opens a second row, <b>centred</b> when it isn't full. The Armor worn list moves down and the Combat tab scrolls when it doesn't fit (try 5 or 6).</li>
     <li>Card details (category · range · ability · damage) stop at 2 lines on a card, so a long Italian line can't push the name out; the full line is on the inventory row.</li>
     <li>A heavy weapon still takes 2 slots side by side. Equipping past the limit is refused with a warning, as now.</li>
     <li><b>Two identical small weapons</b> (same item, e.g. two Daggers) share one slot (book p. 62): they show as <b>one split card</b>, one line each with its own icon (click to attack), name and durability. Two different small weapons take a slot each.</li>
   </ol></section>
   <section class="note"><h3>Ammunition</h3><ol>
-    <li>A weapon with <b>Uses ammunition</b> ticked gets an ammo pill: on its equipped card (icon + quantity, the name is in the tooltip and the list) and on its inventory row (name + quantity).</li>
+    <li>A weapon with <b>Uses ammunition</b> ticked gets an ammo pill: on its inventory row <b>right after the name</b> (the chosen ammo and quantity, or just "Ammunition" when none is chosen), and on its equipped card next to durability (icon + quantity only, the card is narrow).</li>
     <li>Clicking the pill opens a list of the Champion's <b>Gear with category Ammunition</b>, with quantities (same look as the "Add status" list). Pick one; "None" clears it. Ammunition doesn't need to be equipped.</li>
     <li>Each attack with the weapon uses <b>1</b> of the chosen ammunition (its quantity goes down by 1).</li>
-    <li>If none is chosen, or the chosen one is at 0, the pill turns red and the attack is <b>blocked</b> with a warning (bottom of each band).</li>
+    <li>If none is chosen, or the chosen one is at 0, the pill turns red (light theme) or amber (dark theme) and the attack is <b>blocked</b> with a warning (bottom of each band).</li>
     <li>Only the weapon needs to be equipped to attack; unequipped weapons show the pill on their row too so you can set it up in advance.</li>
   </ol></section>
   <section class="note"><h3>New text (EN / IT)</h3><table>
     <tr><th>Key</th><th>EN</th><th>IT</th></tr>
     <tr><td>TWS.Sheet.eqSlots</td><td>Equip slots</td><td>Slot equipaggiamento</td></tr>
-    <tr><td>TWS.Ammo.choose</td><td>Choose ammunition</td><td>Scegli le munizioni</td></tr>
+    <tr><td>TWS.Ammo.label</td><td>Ammunition</td><td>Munizioni</td></tr>
     <tr><td>TWS.Ammo.none</td><td>None</td><td>Nessuna</td></tr>
     <tr><td>TWS.Ammo.noneOwned</td><td>No Ammunition in your gear.</td><td>Nessuna munizione nell'equipaggiamento.</td></tr>
     <tr><td>TWS.Ammo.notChosen</td><td>{weapon}: choose its ammunition first.</td><td>{weapon}: scegli prima le munizioni.</td></tr>
@@ -97,8 +97,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 function ammoPill(t, { full = false, open = false } = {}) {
   const st = S.ammo, n = st === "ok" ? 12 : 0, out = st !== "ok";
-  const tip = st === "none" ? t.choose : `Arrows ×${n}`;
-  const label = st === "none" ? (full ? t.choose : "?") : (full ? `Arrows ×${n}` : `${n}`);
+  const tip = st === "none" ? t.ammunition : `Arrows ×${n}`;
+  const label = st === "none" ? (full ? t.ammunition : "?") : (full ? `Arrows ×${n}` : `${n}`);
   return `<button type="button" class="tws-ammo${out ? " tws-out" : ""}" aria-haspopup="menu" aria-expanded="${open}" aria-label="${esc(tip)}" title="${esc(tip)}"><i class="fa-solid fa-bullseye"></i>${esc(label)}<i class="fa-solid fa-caret-down tws-caret"></i></button>`;
 }
 const dura = (v, small) => `<button type="button" class="tws-dura" aria-label="Durability"><i class="fa-solid fa-hammer"></i>${v}</button>`;
@@ -145,8 +145,8 @@ function combat(t) {
 function row(o, t) {
   return `<div class="tws-row"><button type="button" class="tws-star"><i class="fa-regular fa-star"></i></button>
     <${o.plain ? "span" : "button type=\"button\""} class="tws-ricon${o.plain ? "" : " tws-use"}"><span><i class="fa-solid ${o.icon}"></i></span></${o.plain ? "span" : "button"}>
-    <span class="tws-rtext"><span class="tws-rname">${esc(o.name)}</span><span class="tws-rmeta">${o.meta}</span></span>
-    ${o.eq ? `<button type="button" class="tws-eqmark"><i class="fa-solid fa-hand-fist"></i></button>` : ""}${o.qty != null ? `<span class="tws-qty">×${o.qty}</span>` : ""}${o.ammo ? ammoPill(t, { full: true, open: o.open }) : ""}${o.dura ? dura(o.dura) : ""}
+    <span class="tws-rtext"><span class="tws-rnameline"><span class="tws-rname">${esc(o.name)}</span>${o.ammo ? ammoPill(t, { full: true, open: o.open }) : ""}</span><span class="tws-rmeta">${o.meta}</span></span>
+    ${o.eq ? `<button type="button" class="tws-eqmark"><i class="fa-solid fa-hand-fist"></i></button>` : ""}${o.qty != null ? `<span class="tws-qty">×${o.qty}</span>` : ""}${o.dura ? dura(o.dura) : ""}
     <span class="tws-rtools"><button type="button" class="tws-tbtn"><i class="fa-solid fa-pen"></i></button><button type="button" class="tws-tbtn tws-del"><i class="fa-solid fa-trash-can"></i></button></span>
     <button type="button" class="tws-xbtn"><i class="fa-solid fa-chevron-down"></i></button></div>`;
 }
