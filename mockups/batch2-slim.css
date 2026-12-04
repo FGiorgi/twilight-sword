@@ -1,0 +1,142 @@
+/* Batch 2 mock-up: the "slim" layer laid over styles/tws.css.
+   Same colours, same buttons; thinner lines, borders and heads, less padding; window 850 x 800.
+   If approved, these rules get merged into tws.css (replacing the values they override). */
+
+/* ------------------------------------------------------------------ window */
+.tws-app { --header-height: 32px; }
+.tws-app .tws-wt { font-size: 15px; gap: 8px; }
+.tws-app .tws-fl { width: 56px; height: 10px; }
+.tws-app > .window-header { padding: 0 10px; gap: 8px; }
+.tws-app.tws-look-hud::before { border-width: 2px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 0 2.5px color-mix(in srgb, var(--t-gold) 70%, transparent), 0 0 0 3.5px var(--t-goldLine), 0 12px 30px rgb(0 0 0 / .45); }
+.tws-app.tws-look-hud > .window-header { margin: 2px 2px 3px; border-radius: 10px 10px 0 0; border-bottom-width: 1.5px; flex-basis: 30px; }
+.tws-app.tws-look-hud > .window-header::after { bottom: -4px; height: 2.5px; }
+.tws-app.tws-look-hud > .window-content { margin: 0 2px 2px; }
+.tws-app.tws-look-wood > .window-header { padding: 0 12px; }
+.tws-app.tws-look-wood > .window-content { padding: 0 7px 7px; }
+.tws-page { min-height: 720px; min-width: 790px; }
+.tws-look-hud .tws-page::before { inset: 5px; border-width: 1px; box-shadow: none; }
+.tws-look-wood .tws-page { border-width: 1.5px; }
+.tws-look-wood .tws-page::before { inset: 4px; }
+.tws-corner { width: 34px; height: 34px; }
+.tws-c-tl { left: 2px; top: 2px; } .tws-c-tr { right: 2px; top: 2px; } .tws-c-bl { left: 2px; bottom: 2px; } .tws-c-br { right: 2px; bottom: 2px; }
+.tws-look-wood .tws-corner { width: 42px; height: 42px; }
+.tws-look-wood .tws-c-tl { left: -11px; top: -11px; } .tws-look-wood .tws-c-tr { right: -11px; top: -11px; }
+.tws-look-wood .tws-c-bl { left: -11px; bottom: -11px; } .tws-look-wood .tws-c-br { right: -11px; bottom: -11px; }
+.tws-stud { width: 9px; height: 9px; box-shadow: 0 0 0 1px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+.tws-stud.tws-l { left: -6px; } .tws-stud.tws-b { bottom: -6px; }
+
+/* ------------------------------------------------------------------ grid: 9px rows, 3px gaps, 10px padding */
+.tws-grid { padding: 10px; gap: 3px; grid-template-rows: repeat(28, 9px) minmax(0, 1fr); }
+
+/* shared frames: one thin metal line instead of a double rim */
+.tws-gold-frame { border-width: 1.5px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 4px rgb(0 0 0 / .25), inset 0 0 0 1.5px var(--t-paper1), inset 0 0 0 2.5px color-mix(in srgb, var(--t-gold) 40%, transparent); }
+.tws-app .tws-lbl { font-size: 10.5px; }
+
+/* header */
+.tws-app .tws-cname { font-size: clamp(17px, 10.5cqi, 26px); }
+.tws-nameb { gap: 2px; }
+.tws-nameb .tws-flsvg { height: 11px; }
+.tws-app .tws-fact b, .tws-app .tws-fact input, .tws-app .tws-fact select { font-size: 15px; }
+.tws-fact { gap: 1px; }
+
+/* resources */
+.tws-resb { padding-top: 11px; }
+.tws-field { height: 30px; border-radius: 15px; padding: 0 6px; }
+.tws-socket { width: 21px; height: 21px; top: -12px; font-size: 10.5px; border-width: 1.5px; }
+.tws-app .tws-pm { height: 20px; font-size: 16px; }
+.tws-fval { font-size: 17px; } .tws-fval small { font-size: 12.5px; }
+.tws-fcap { bottom: -14px; }
+.tws-dpips { gap: 4px; } .tws-dpips i { width: 9px; height: 9px; border-width: 1.2px; }
+.tws-plaque { height: 30px; border-radius: 7px; border-width: 1.5px; gap: 6px; font-size: 17px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 4px rgb(0 0 0 / .3), inset 0 0 0 1px rgb(255 255 255 / .1); }
+.tws-plaque::before, .tws-plaque::after { width: 5px; height: 5px; margin-top: -2.5px; }
+.tws-plaque > i, .tws-plaque .tws-pv > i { font-size: 12px; }
+.tws-plaque.tws-plaque-pm { padding: 0 7px; }
+.tws-mark-next { top: -8px; font-size: 9px; line-height: 13px; }
+.tws-tmpb { top: -8px; line-height: 14px; font-size: 10px; }
+
+/* abilities */
+.tws-ab { border-radius: 7px; gap: 1px; }
+.tws-ab .tws-abbr { font-size: 11px; }
+.tws-app .tws-ab .tws-n { font-size: 21px; }
+.tws-ab::after { width: 6px; height: 6px; margin-left: -3px; bottom: -4px; }
+.tws-pip { width: 10px; height: 10px; top: -5px; border-width: 1.2px; }
+
+/* statuses */
+.tws-sts { gap: 6px; }
+.tws-app .tws-chip { height: 23px; padding: 0 9px; border-radius: 12px; font-size: 13px; gap: 5px; }
+.tws-app .tws-chip > img { width: 15px; height: 15px; }
+
+/* section frame and banner heads */
+.tws-ctitle { top: 6px; width: min(56%, 320px); }
+.tws-lhead { height: 20px; font-size: 11.5px; letter-spacing: .11em;
+  clip-path: polygon(0 50%, 9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%); }
+.tws-lhead::before { inset: 1.5px; clip-path: polygon(0 50%, 8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%); }
+.tws-lhead span { gap: 7px; }
+.tws-lhead span::before, .tws-lhead span::after { width: 5px; height: 5px; }
+.tws-lhead em { right: 14px; font-size: 11px; }
+
+/* tab bodies follow the 9px / 3px rhythm */
+.tws-tabbody { column-gap: 3px; row-gap: 3px; }
+.tws-tab-combat { grid-template-rows: repeat(21, 9px) minmax(70px, 1fr) 9px; }
+.tws-tab-inventory { grid-template-rows: repeat(5, 9px) minmax(0, 1fr) 9px; }
+.tws-tab-list { grid-template-rows: repeat(3, 9px) minmax(0, 1fr) 9px; }
+.tws-tab-notes { grid-template-rows: repeat(3, 9px) minmax(0, 11fr) 9px minmax(0, 12fr) 9px; }
+.tws-rows { margin-top: 2px; }
+
+/* combat buttons and equipped cards */
+.tws-app .tws-abtn { border-width: 1.5px; border-radius: 7px; gap: 6px; font-size: 12.5px;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .15); }
+.tws-abtn i { font-size: 12px; }
+.tws-eqc { border-radius: 8px; gap: 7px; padding: 3px 7px 3px 5px; }
+.tws-eqc.tws-empty { border-width: 1.2px; }
+.tws-app .tws-ring { width: 34px; height: 34px; }
+.tws-ring > i { font-size: 13px; }
+.tws-ring > img { width: 23px; height: 23px; }
+
+/* a heavy weapon takes two of the three slot cards */
+.tws-eqc.tws-eq-heavy { grid-column: 2 / span 10; }
+.tws-eq-btns .tws-mk.tws-heavy { background: transparent; color: var(--t-tealInk); box-shadow: inset 0 0 0 1.2px var(--t-tealInk); }
+.tws-eqc.tws-eq-heavy .tws-slotpips { display: inline-flex; gap: 3px; margin-left: auto; }
+.tws-slotpips i { width: 8px; height: 8px; transform: rotate(45deg); background: linear-gradient(135deg, #fff1c2, #c08a2e); box-shadow: 0 0 0 1px var(--t-goldLo); }
+
+/* inventory top */
+.tws-inv-top { gap: 8px; }
+.tws-mbar { height: 10px; padding: 1px; }
+.tws-inv-top b { font-size: 15px; }
+.tws-zin { font-size: 14px; gap: 10px; }
+.tws-coin { width: 12px; height: 12px; box-shadow: 0 0 0 1px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+
+/* favourites sidebar */
+.tws-side { padding: 1.5px; border-radius: 8px; box-shadow: 0 0 0 1px var(--t-goldLine), 0 4px 10px rgb(0 0 0 / .3); }
+.tws-shead { height: 26px; border-radius: 6px 6px 0 0; border-bottom-width: 1.5px; font-size: 12px; }
+.tws-app .tws-shead button { top: 3px; right: 4px; width: 20px; height: 20px; font-size: 10px; }
+.tws-favs .tws-flsvg { height: 10px; margin: 4px auto 0; }
+.tws-fav { padding: 4px 5px 4px 6px; gap: 6px; }
+.tws-fav .tws-rname { font-size: 13.5px; }
+.tws-drop { margin: 6px; padding: 9px 6px; font-size: 13px; }
+
+/* section ribbons */
+.tws-ribbons { top: 78px; gap: 6px; left: calc(100% - 12px); }
+.tws-app .tws-rib { width: 50px; height: 32px; padding: 0 12px; font-size: 14px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+.tws-look-hud .tws-rib::before { inset: 1.5px 1.5px 1.5px 0; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }
+.tws-app .tws-rib[aria-selected="true"] { transform: translateX(10px); }
+
+/* item rows */
+.tws-row { min-height: 30px; padding: 1px 4px; gap: 6px; }
+.tws-app .tws-ricon { width: 24px; height: 24px; padding: 1.5px; }
+.tws-app .tws-ricon > span { font-size: 10px; }
+.tws-rtext { gap: 1px; }
+.tws-rname { font-size: 14px; }
+.tws-rmeta { font-size: 10.5px; }
+.tws-app .tws-eqmark { width: 18px; height: 18px; font-size: 8.5px; }
+.tws-app .tws-tbtn, .tws-app .tws-xbtn { width: 20px; height: 20px; }
+.tws-rdesc { flex-basis: calc(100% - 46px); margin: 1px 0 3px 46px; padding: 5px 9px; font-size: 13.5px; border-left-width: 1.5px; }
+
+/* ------------------------------------------------------------------ BOON plaque: one button that opens the BOON pop-up */
+.tws-app .tws-plaque.tws-boonbtn { width: 100%; min-height: 0; padding: 0; cursor: pointer; }
+.tws-app .tws-plaque.tws-boonbtn:hover, .tws-app .tws-plaque.tws-boonbtn:focus-visible, .tws-app .tws-plaque.tws-boonbtn[aria-expanded="true"] {
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 9px 2px rgb(65 249 241 / .45); }
