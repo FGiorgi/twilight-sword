@@ -1,9 +1,9 @@
-/* Twilight Sword system styles. Prefix: tws-. Foundry loads this file in layer(system).
+/* Twilight Sword system styles. Prefix: tws-. Palettes live on .tws-skin (sheet windows, roll pop-up, chat cards); Foundry loads this file in layer(system).
    Spec: the approved Champion mock-up (mockups/champion-sheet.html, v4.5.1). Two looks (HUD, Wood & parchment),
    each with a light and a dark palette; light/dark follows Foundry's colour scheme for the window. */
 
 /* =================================================================== palettes */
-.tws-app {
+.tws-skin {
   --t-goldHi: #f8e2a2; --t-gold: #d0a24d; --t-goldLo: #85601f;
   --tws-f-ui: var(--font-body, "Signika"), "Segoe UI", system-ui, sans-serif;
   --tws-f-title: "Alegreya SC", "Alegreya", Georgia, serif;
@@ -13,33 +13,33 @@
   --t-adv: #1d5fae; --t-dis: #b3261e;
 }
 /* HUD light */
-.tws-app.tws-look-hud {
+.tws-skin.tws-look-hud {
   --t-goldLine: #2a1606; --t-nightHi: #34588a; --t-night: #1a3360; --t-nightLo: #0c1a36; --t-onNight: #fff6e2;
   --t-paper1: #fbf6e8; --t-paper2: #efe3c6; --t-paperLine: #cdb48a; --t-ink: #2b2118; --t-inkSoft: #5e4b37;
 }
 /* Wood light */
-.tws-app.tws-look-wood {
+.tws-skin.tws-look-wood {
   --t-goldLine: #2a1606; --t-nightHi: #9a6a40; --t-night: #7a4e2d; --t-nightLo: #3e2614; --t-onNight: #fff6e2;
   --t-paper1: #fbf4e2; --t-paper2: #efe3c6; --t-paperLine: #cdb48a; --t-ink: #2b2118; --t-inkSoft: #5e4b37;
 }
 /* dark accents (both looks) */
-.tws-app.theme-dark, body.theme-dark .tws-app:not(.theme-light) {
+.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card {
   --t-teal: #2fc4b9; --t-tealLo: #0a5f5a; --t-tealInk: #62dcd2; --t-hearts: #ff8b9a; --t-stamina: #2fc4b9; --t-staminaHi: #7ff3ea;
   --t-adv: #8fbcff; --t-dis: #ff8a80;
 }
 /* HUD dark: blue and gold */
-.tws-app.tws-look-hud.theme-dark, body.theme-dark .tws-app.tws-look-hud:not(.theme-light) {
+.tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud {
   --t-goldLine: #050a16; --t-nightHi: #fbecc0; --t-night: #ecd08c; --t-nightLo: #cfa95a; --t-onNight: #0c1a36;
   --t-paper1: #1d2846; --t-paper2: #111a31; --t-paperLine: #3c4b70; --t-ink: #f3e6c4; --t-inkSoft: #cbb993;
 }
 /* Wood dark: light wood, dark parchment */
-.tws-app.tws-look-wood.theme-dark, body.theme-dark .tws-app.tws-look-wood:not(.theme-light) {
+.tws-skin.tws-look-wood.theme-dark, body.theme-dark .tws-skin.tws-look-wood:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-wood {
   --t-goldLine: #120a04; --t-nightHi: #f3e2c2; --t-night: #e2c89c; --t-nightLo: #c09a66; --t-onNight: #2b1a0c;
   --t-paper1: #33261b; --t-paper2: #241a12; --t-paperLine: #5e4630; --t-ink: #f3e6c4; --t-inkSoft: #d1bd98;
 }
 
 /* shared surfaces */
-.tws-app {
+.tws-skin {
   --metal: linear-gradient(150deg, var(--t-goldHi), var(--t-gold) 30%, var(--t-goldLo) 55%, var(--t-goldHi) 72%, var(--t-goldLo) 90%, var(--t-gold));
   --twilight: linear-gradient(90deg, #0a1428, #13254a 28%, #22406a 40%, #6f6a5e 49%, #c09a4e 57%, #d9b25e 67%, #f8e2a2 84%, #d0a24d);
   --paper: linear-gradient(180deg, var(--t-paper1), var(--t-paper2));
@@ -50,15 +50,15 @@
   --on-surf: var(--t-goldHi); --surf-ts: 0 1px 2px #000;
   --day: linear-gradient(180deg, #fff3cc, #efcd7a 45%, #d3a245); --day-ink: #2b2118; --day-ts: 0 1px 0 rgb(255 255 255 / .55);
 }
-.tws-app.tws-look-wood { --on-surf: var(--t-onNight); }
-.tws-app.theme-dark, body.theme-dark .tws-app:not(.theme-light) {
+.tws-skin.tws-look-wood { --on-surf: var(--t-onNight); }
+.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light, .tws-card), .themed.theme-dark .tws-card {
   --vignette: radial-gradient(ellipse 75% 65% at 50% 40%, transparent 50%, rgb(0 0 0 / .4));
   --on-surf: var(--t-onNight); --surf-ts: 0 1px 0 rgb(255 255 255 / .45);
   --day: linear-gradient(180deg, #4a3a1c, #2e2412 55%, #1c150a); --day-ink: var(--t-goldHi); --day-ts: 0 1px 2px #000;
 }
-.tws-app.tws-look-hud.theme-dark, body.theme-dark .tws-app.tws-look-hud:not(.theme-light) { --day: linear-gradient(180deg, #2c4c7e, #13254a 55%, #0c1a36); }
-.tws-app.tws-look-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
-.tws-app.tws-look-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
+.tws-skin.tws-look-hud.theme-dark, body.theme-dark .tws-skin.tws-look-hud:not(.theme-light, .tws-card), .themed.theme-dark .tws-card.tws-look-hud { --day: linear-gradient(180deg, #2c4c7e, #13254a 55%, #0c1a36); }
+.tws-skin.tws-look-hud { --surf: linear-gradient(180deg, var(--t-nightHi), var(--t-night) 50%, var(--t-nightLo)); }
+.tws-skin.tws-look-wood { --surf: var(--grain), linear-gradient(180deg, var(--t-night), color-mix(in srgb, var(--t-night) 60%, var(--t-nightLo)) 55%, var(--t-nightLo)); }
 
 /* =================================================================== window
    The window look is drawn on ::before so the section ribbons (z-index -1) can sit outside the window, under its edge. */
@@ -455,3 +455,106 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app .tws-grid .tws-fval input { width: 2em; font: 700 20px/1 var(--tws-f-head); }
 .tws-app .tws-grid .tws-plaque input { width: 2em; font: 700 18px/1 var(--tws-f-head); color: var(--on-surf); border-bottom-color: var(--on-surf); background: transparent; }
 .tws-app .tws-grid .tws-zin input { width: 2.6em; font: 700 15px/1 var(--tws-f-head); }
+
+/* =================================================================== roll pop-up (approved mock-up v5)
+   Frameless window: medallion with the D12 face on top, parchment panel below with a ribbon title across its edge. */
+.tws-popup { position: fixed; z-index: 9000; width: 450px; color: var(--t-ink); font-family: var(--tws-f-head); color-scheme: light; }
+.tws-popup button { font-family: inherit; }
+.tws-popup .tws-rp { position: relative; width: 450px; padding-top: 222px; }
+.tws-popup .tws-rp-medal { position: absolute; left: 50%; top: 19px; width: 336px; height: 336px; margin-left: -168px; z-index: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  filter: drop-shadow(0 0 7px rgb(65 249 241 / .75)) drop-shadow(0 0 16px rgb(65 249 241 / .35)); transition: filter .15s; }
+.tws-popup .tws-rp-medal:hover, .tws-popup .tws-rp-medal:focus-visible { outline: none; filter: drop-shadow(0 0 9px rgb(65 249 241 / .95)) drop-shadow(0 0 22px rgb(65 249 241 / .55)); box-shadow: none; }
+.tws-popup .tws-rp-medal svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.tws-popup .tws-rp-panel { position: relative; z-index: 2; border-radius: 12px; border: 2.5px solid transparent; padding: 27px 16px 11px; display: grid; gap: 8px; justify-items: center;
+  background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 12px 28px rgb(0 0 0 / .45); }
+.tws-popup.tws-look-wood .tws-rp-panel::before { content: ""; position: absolute; inset: 5px; border: 1px dashed color-mix(in srgb, var(--t-goldLo) 60%, transparent); border-radius: 6px; pointer-events: none; }
+.tws-popup .tws-ribw { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45)); max-width: 420px; }
+.tws-popup .tws-rib { padding: 2px 0; background: var(--metal); white-space: nowrap; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); }
+.tws-popup .tws-rib span { display: block; padding: 7px 38px 6px; font: 700 17px/1 var(--tws-f-title); letter-spacing: .07em; color: #fff6e2; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
+  overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #13908a, #0b6d67 55%, #08514c);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%, 13px 50%); }
+.tws-popup.tws-look-wood .tws-rib span { background: linear-gradient(180deg, rgb(0 0 0 / .2), transparent 30%, transparent 70%, rgb(0 0 0 / .28)), linear-gradient(90deg, #6b2f26, #8a3d30 50%, #6b2f26);
+  box-shadow: inset 0 3px 0 -2px rgb(240 210 140 / .6), inset 0 -3px 0 -2px rgb(240 210 140 / .6); }
+.tws-popup .tws-modr { display: flex; align-items: center; gap: 9px; }
+.tws-popup .tws-lb { font: 700 16px/1 var(--tws-f-title); letter-spacing: .08em; color: var(--t-inkSoft); margin-right: 4px; }
+.tws-popup .tws-rnd { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font: 700 18px/1 var(--tws-f-ui); border: 2px solid transparent;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 1px 3px rgb(0 0 0 / .35); }
+.tws-popup .tws-minus { background: var(--surf) padding-box, var(--metal) border-box; color: var(--on-surf); }
+.tws-popup .tws-plus { background: var(--day) padding-box, var(--metal) border-box; color: var(--day-ink); }
+.tws-popup .tws-modv { width: 78px; height: 30px; border-radius: 16px; display: grid; place-items: center; font: 600 17px/1 var(--tws-f-ui); color: var(--t-ink); font-variant-numeric: tabular-nums;
+  border: 2px solid transparent; background: linear-gradient(var(--t-paper1), var(--t-paper1)) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
+.tws-popup .tws-edge { justify-self: stretch; display: grid; grid-template-columns: repeat(2, 1fr); border-radius: 9px; overflow: hidden; border: 2px solid transparent;
+  background: var(--paper) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); }
+.tws-popup .tws-edge button { border: 0; border-radius: 0; background: transparent; min-height: 0; padding: 7px 4px; display: flex; gap: 7px; align-items: center; justify-content: center; cursor: pointer; font: 400 16px/1 var(--tws-f-head); color: var(--t-ink); }
+.tws-popup .tws-edge button + button { border-left: 1.5px solid var(--t-gold); }
+.tws-popup .tws-edge .tws-ck { display: none; font-size: 13px; }
+.tws-popup .tws-edge button[aria-pressed="true"] { font-weight: 700; color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / .45); box-shadow: inset 0 2px 5px rgb(0 0 0 / .35); }
+.tws-popup .tws-edge button[aria-pressed="true"] .tws-ck { display: inline; }
+.tws-popup .tws-edge button.tws-d[aria-pressed="true"] { background: linear-gradient(180deg, #c8392e, #9c241d); }
+.tws-popup .tws-edge button.tws-a[aria-pressed="true"] { background: linear-gradient(180deg, #2b74c6, #174f94); }
+.tws-popup .tws-from { display: flex; align-items: center; gap: 8px; font: 400 15.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: center; }
+.tws-popup .tws-from > i { color: var(--t-tealInk); font-size: 15px; }
+.tws-popup .tws-from .tws-a { color: var(--t-adv); } .tws-popup .tws-from .tws-d { color: var(--t-dis); }
+.tws-popup hr { justify-self: stretch; width: 100%; border: 0; border-top: 1px solid var(--t-paperLine); margin: 0; }
+.tws-popup .tws-stam { display: inline-flex; width: auto; min-height: 0; align-items: center; gap: 9px; padding: 5px 20px; border-radius: 9px; cursor: pointer; background: transparent;
+  border: 2px solid var(--t-gold); box-shadow: 0 0 0 1px var(--t-goldLine); font: 400 15.5px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-popup .tws-stam b { font-weight: 700; color: var(--t-ink); font-size: 16.5px; }
+.tws-popup .tws-stam i { color: var(--t-tealInk); font-size: 17px; }
+.tws-popup .tws-stam[aria-pressed="true"] { background: linear-gradient(180deg, #13908a, #0b6d67 55%, #08514c); border-color: var(--t-gold); color: #e8fffb; }
+.tws-popup .tws-stam[aria-pressed="true"] b, .tws-popup .tws-stam[aria-pressed="true"] i { color: #fff; }
+.tws-popup .tws-stam:disabled { opacity: .55; cursor: default; }
+.tws-popup .tws-hint { display: flex; align-items: center; gap: 8px; font: italic 400 15.5px/1.2 var(--tws-f-head); color: var(--t-tealInk); }
+.tws-popup button:focus-visible { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+
+/* =================================================================== chat card (approved mock-up v5)
+   Look = the viewer's sheetLook (class on the card); light/dark = the chat's own theme. */
+.tws-card { --t-ok: #1c6b37; --t-failBg: #b3261e;
+  position: relative; border-radius: 8px; border: 2px solid transparent; overflow: hidden; color: var(--t-ink); font-family: var(--tws-f-head);
+  background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .3); }
+.themed.theme-dark .tws-card { --t-failBg: #9c241d; }
+.tws-card .tws-ch { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 8px; background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); }
+.tws-card.tws-look-hud .tws-ch { border-bottom: 2px solid var(--t-gold); margin-bottom: 3px; }
+.tws-card.tws-look-hud .tws-ch::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; background: var(--twilight); }
+.tws-card.tws-look-wood .tws-ch { border-bottom: 2px solid var(--t-goldLo); }
+.tws-card .tws-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font-size: 13px;
+  border: 2px solid transparent; background: radial-gradient(circle at 40% 35%, #34588a, #0c1a36) padding-box, var(--metal) border-box; color: #f8e2a2; text-shadow: none; }
+.tws-card.tws-look-wood .tws-ico { background: radial-gradient(circle at 40% 35%, #9a6a40, #3e2614) padding-box, var(--metal) border-box; }
+.tws-card .tws-ico img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 50%; }
+.tws-card .tws-tt { min-width: 0; flex: 1; }
+.tws-card .tws-tt b { display: block; font: 700 16px/1.1 var(--tws-f-title); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tws-card .tws-tt span { font: 400 12.5px/1.2 var(--tws-f-head); }
+.tws-card .tws-cb { padding: 10px 10px 9px; display: grid; gap: 8px; }
+.tws-card .tws-rl, .tws-card .tws-init { display: flex; align-items: center; gap: 10px; }
+.tws-card .tws-dice { display: flex; gap: 6px; flex: none; }
+.tws-card .tws-die { position: relative; width: 38px; height: 38px; display: grid; place-items: center; font: 700 19px/1 var(--tws-f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
+.tws-card .tws-die svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tws-card .tws-die polygon { fill: var(--t-paper1); stroke: var(--t-goldLo); stroke-width: 2.4; }
+.tws-card .tws-die > span { position: relative; white-space: nowrap; letter-spacing: -.02em; }
+.tws-card .tws-die.tws-drop { opacity: .5; }
+.tws-card .tws-die.tws-drop::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: var(--t-inkSoft); transform: rotate(-30deg); }
+.tws-card .tws-die.tws-crit polygon { fill: color-mix(in srgb, var(--t-teal) 22%, var(--t-paper1)); stroke: var(--t-teal); }
+.tws-card .tws-die.tws-fum polygon { fill: color-mix(in srgb, var(--t-dis) 18%, var(--t-paper1)); stroke: var(--t-dis); }
+.tws-card .tws-vs { font: 400 14.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-vs b { font: 700 22px/1 var(--tws-f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
+.tws-card .tws-init .tws-vs b { font-size: 26px; }
+.tws-card .tws-edge-t { display: block; font: italic 400 13px/1.2 var(--tws-f-head); }
+.tws-card .tws-reasons { display: grid; gap: 2px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); border-top: 1px solid var(--t-paperLine); padding-top: 6px; }
+.tws-card .tws-reasons .tws-adv b { color: var(--t-adv); }
+.tws-card .tws-reasons .tws-dis b { color: var(--t-dis); }
+.tws-card .tws-reasons .tws-mod b { color: var(--t-ink); }
+.tws-card .tws-res { height: 28px; display: grid; place-items: center; font: 700 14px/1 var(--tws-f-title); letter-spacing: .16em;
+  clip-path: polygon(0 50%, 12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%); }
+.tws-card .tws-res.tws-ok { background: var(--t-ok); color: #fff; }
+.tws-card .tws-res.tws-fail { background: var(--t-failBg); color: #fff; }
+.tws-card .tws-res.tws-crit { background: var(--day); color: var(--day-ink); box-shadow: inset 0 0 0 2px var(--t-gold); }
+.tws-card .tws-res.tws-fum { background: #1a0d0d; color: #ff9d94; }
+.tws-card .tws-dmg { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; border: 1.5px solid var(--t-paperLine); }
+.tws-card .tws-dmg .tws-h { font: 700 11.5px/1 var(--tws-f-title); letter-spacing: .09em; color: var(--t-tealInk); text-transform: uppercase; }
+.tws-card .tws-dmg b { font: 700 24px/1 var(--tws-f-head); color: var(--t-hearts); font-variant-numeric: lining-nums tabular-nums; }
+.tws-card .tws-dmg .tws-grow { flex: 1; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-tgt { font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); display: flex; gap: 6px; align-items: center; }
+.tws-card .tws-tgt b { color: var(--t-ink); }
+.tws-card .tws-desc { font: 400 14px/1.4 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-desc p { margin: 0 0 .4em; }

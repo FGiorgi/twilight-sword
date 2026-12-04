@@ -1,0 +1,108 @@
+/**
+ * Chat card (approved mock-up v5). Built from `message.system`, so every viewer sees it in their own language and look
+ * (client setting `sheetLook`); light/dark follows the chat's own theme through CSS.
+ */
+import { SYSTEM_ID } from "../config.mjs";
+
+const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
+const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
+const fmt = (k, d) => game.i18n.format(k, d);
+const DIE = `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"/></svg>`;
+
+/** The viewer's look: "hud" | "wood". */
+export function currentLook() {
+  try { return game.settings.get(SYSTEM_ID, "sheetLook") === "wood" ? "wood" : "hud"; } catch { return "hud"; }
+}
+
+const RESULT = { success: "TWS.Card.res.success", failure: "TWS.Card.res.failure", critical: "TWS.Card.res.critical", fumble: "TWS.Card.res.fumble" };
+const RESULT_CLS = { success: "tws-ok", failure: "tws-fail", critical: "tws-crit", fumble: "tws-fum" };
+
+function dieHTML(d, outcome, single) {
+  const cls = ["tws-die"];
+  if (!d.kept) cls.push("tws-drop");
+  else if (d.v === 1 && outcome === "critical") cls.push("tws-crit");
+  else if (d.v === 12 && outcome === "fumble") cls.push("tws-fum");
+  return `<span class="${cls.join(" ")}"${single ? "" : ` aria-label="${esc(d.kept ? d.v : fmt("TWS.Card.dropped", { n: d.v }))}"`}>${DIE}<span>${esc(d.v)}</span></span>`;
+}
+
+function headerHTML(x) {
+  const pic = x.img && !/item-bag|mystery-man/.test(x.img) ? `<img src="${esc(x.img)}" alt="">` : `<i class="fa-solid ${esc(x.icon || "fa-dice-d20")}" inert></i>`;
+  const sub = (x.sub ?? []).map(loc).filter(Boolean).join(" · ");
+  return `<div class="tws-ch"><span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(x.title)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
+}
+
+/** Edge line under "Rolled X vs Y". */
+function edgeText(s, x) {
+  if (s.edge === "advantage") return loc("TWS.Card.edgeAdv");
+  if (s.edge === "disadvantage") return loc("TWS.Card.edgeDis");
+  return loc(x.cancelled ? "TWS.Card.edgeCancel" : "TWS.Card.edgeNone");
+}
+
+function reasonsHTML(s, x) {
+  const lines = [];
+  for (const a of s.advSources ?? []) lines.push(`<span class="tws-adv"><b>${esc(loc("TWS.Roll.advantage"))}</b> · ${esc(loc(a))}</span>`);
+  for (const d of s.disSources ?? []) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Roll.disadvantage"))}</b> · ${esc(loc(d))}</span>`);
+  for (const m of x.mods ?? []) lines.push(`<span class="tws-mod"><b>${m.value > 0 ? "+" : "−"}${Math.abs(m.value)}</b> · ${esc(loc(m.label))}</span>`);
+  if (x.ko) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Status.ko"))}</b> · ${esc(loc("TWS.Card.koFails"))}</span>`);
+  if (x.paidExpended) lines.push(`<span class="tws-mod">${esc(loc("TWS.Card.paidExpended"))}</span>`);
+  if (s.kind === "spell" && s.outcome === "critical") lines.push(`<span class="tws-mod">${esc(loc("TWS.Card.spellStaysReady"))}</span>`);
+  return lines.length ? `<div class="tws-reasons">${lines.join("")}</div>` : "";
+}
+
+function damageHTML(s, x) {
+  if (!s.damage?.formula) return "";
+  const parts = (x.damageParts ?? []).map(p => `${esc(String(p.formula).toUpperCase())}${p.element ? ` ${esc(loc(`TWS.Element.${p.element}`))}` : ""} (${esc(p.total)})`).join(" + ");
+  const crit = s.damage.doubled ? ` × 2 ${esc(loc("TWS.Card.critical"))}` : "";
+  return `<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${parts}${crit}</span></div>`;
+}
+
+/** The whole card as HTML. Never throws on odd data. */
+export function cardHTML(s) {
+  const x = s?.extra ?? {};
+  const look = currentLook();
+  const open = `<div class="tws-card tws-skin tws-look-${look}" data-tws-card>`;
+  const head = headerHTML(x);
+
+  if (s.kind === "initiative") {
+    const d = (x.dice ?? [])[0] ?? { v: s.result, kept: true };
+    return `${open}${head}<div class="tws-cb"><div class="tws-init"><div class="tws-dice">${dieHTML(d, "", true)}</div>`
+      + `<div class="tws-vs">${esc(loc("TWS.Sheet.initiative"))} <b>${esc(s.result)}</b></div></div></div></div>`;
+  }
+  if (s.kind === "feat" || s.kind === "use") {
+    return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
+  }
+
+  const tgt = (x.targetNames ?? []).length
+    ? `<div class="tws-tgt"><i class="fa-solid fa-crosshairs" inert></i> ${esc(loc("TWS.Card.target"))}: <b>${esc(x.targetNames.join(", "))}</b></div>` : "";
+  const dice = (x.dice ?? []).map(d => dieHTML(d, s.outcome, (x.dice ?? []).length === 1)).join("");
+  const rolled = fmt("TWS.Card.rolledVs", { r: `<b>${esc(s.result)}</b>`, t: `<b>${esc(s.target)}</b>` });
+  let res = "";
+  if (x.action === "durability") {
+    res = x.broken ? `<div class="tws-res tws-fail">${esc(loc("TWS.Card.res.broken"))}</div>`
+      : `<div class="tws-res tws-ok">${esc(fmt("TWS.Card.res.worn", { n: x.after }))}</div>`;
+  } else {
+    const resKey = s.outcome === "critical" && s.kind === "attack" ? "TWS.Card.res.critHit" : RESULT[s.outcome];
+    if (resKey) res = `<div class="tws-res ${RESULT_CLS[s.outcome]}">${esc(loc(resKey))}</div>`;
+  }
+  return `${open}${head}<div class="tws-cb">${tgt}`
+    + `<div class="tws-rl"><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
+    + `${reasonsHTML(s, x)}${res}${damageHTML(s, x)}</div></div>`;
+}
+
+/** Hook: redraw our cards for this viewer. */
+export function onRenderChatMessage(message, html) {
+  try {
+    if (message?.type !== "roll" || !message.isContentVisible) return;
+    const content = html?.querySelector?.(".message-content");
+    if (content) content.innerHTML = cardHTML(message.system);
+  } catch (err) { console.error("twilight-sword | chat card", err); }
+}
+
+/** When the viewer changes look, restyle cards already in the chat. */
+export function restyleCards() {
+  const look = currentLook();
+  for (const c of document.querySelectorAll(".tws-card")) {
+    c.classList.remove("tws-look-hud", "tws-look-wood");
+    c.classList.add(`tws-look-${look}`);
+  }
+}

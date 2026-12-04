@@ -12,6 +12,10 @@ import { TwsItem } from "./documents/item.mjs";
 import * as derive from "./data/derive.mjs";
 import { ChampionSheet, SHEET_PARTIALS } from "./sheets/champion-sheet.mjs";
 import { TwsItemSheet } from "./sheets/item-sheet.mjs";
+import { TwsCombat } from "./documents/combat.mjs";
+import { onRenderChatMessage, restyleCards } from "./dice/card.mjs";
+import * as rolls from "./dice/roll.mjs";
+import * as rules from "./dice/rules.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -25,6 +29,7 @@ Hooks.once("init", () => {
 
   CONFIG.Actor.documentClass = TwsActor;
   CONFIG.Item.documentClass = TwsItem;
+  CONFIG.Combat.documentClass = TwsCombat;
 
   Object.assign(CONFIG.Actor.dataModels, {
     champion: ChampionData, npc: NpcData, monster: MonsterData, party: PartyData
@@ -57,7 +62,7 @@ Hooks.once("init", () => {
     name: "TWS.Settings.sheetLook.name", hint: "TWS.Settings.sheetLook.hint",
     scope: "client", config: true, type: String, default: "hud",
     choices: { hud: "TWS.Settings.sheetLook.hud", wood: "TWS.Settings.sheetLook.wood" },
-    onChange: () => ChampionSheet.refreshAll()
+    onChange: () => { ChampionSheet.refreshAll(); restyleCards(); }
   });
 
   // Optional rule (core p. 72–73): weapon durability, tested with a D12.
@@ -76,9 +81,12 @@ Hooks.once("init", () => {
     makeDefault: true, label: "TWS.Sheet.itemSheet"
   });
 
-  game.system.api = globalThis.tws = { config: TWS, derive };
+  game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls };
   console.log(`${SYSTEM_ID} | init`);
 });
+
+// Chat cards are redrawn for each viewer (language, look); must never throw.
+Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 
 Hooks.once("ready", () => {
   console.log(`${SYSTEM_ID} | ready`);

@@ -224,7 +224,19 @@
     },
     "Roll": {
       "advantage": "Vantaggio",
-      "disadvantage": "Svantaggio"
+      "disadvantage": "Svantaggio",
+      "roll": "Tira",
+      "modifier": "Modificatore",
+      "lower": "Diminuisci il modificatore",
+      "raise": "Aumenta il modificatore",
+      "fromSheet": "Dalla scheda:",
+      "spendStamina": "Spendi Stamina",
+      "staminaLeft": "{n} rimaste",
+      "hint": "Clicca il dado per tirare · clicca fuori per chiudere",
+      "noStamina": "Non hai Stamina da spendere.",
+      "silenced": "Non puoi lanciare incantesimi sotto Silenzio.",
+      "armorNoCast": "Non puoi lanciare incantesimi indossando {armor}.",
+      "expendedNoStamina": "Questo incantesimo è consumato: serve 1 Stamina per lanciarlo di nuovo."
     },
     "Sheet": {
       "championSheet": "Scheda del Campione",
@@ -376,6 +388,37 @@
       "group": "Gruppo",
       "die": "Dado",
       "properties": "Proprietà"
+    },
+    "Card": {
+      "check": "Tiro",
+      "attack": "Attacco",
+      "cast": "Lancio",
+      "durability": "Prova di durabilità",
+      "initiativeRule": "Agisce prima il più basso · a parità vincono i Campioni",
+      "rolledVs": "Tirato {r} contro {t}",
+      "dropped": "{n}, scartato",
+      "edgeAdv": "Vantaggio: tieni il più basso",
+      "edgeDis": "Svantaggio: tieni il più alto",
+      "edgeCancel": "Neutro (Vantaggio e Svantaggio si annullano)",
+      "edgeNone": "Neutro",
+      "chosen": "scelta tua",
+      "spentStamina": "1 Stamina spesa",
+      "modifier": "modificatore",
+      "koFails": "fallisci ogni tiro",
+      "paidExpended": "Incantesimo consumato: 1 Stamina spesa",
+      "spellStaysReady": "Critico: l'incantesimo non si consuma",
+      "target": "Bersaglio",
+      "damage": "Danni",
+      "critical": "critico",
+      "res": {
+        "success": "SUCCESSO",
+        "failure": "FALLIMENTO",
+        "critical": "SUCCESSO CRITICO",
+        "fumble": "FALLIMENTO CRITICO",
+        "critHit": "COLPO CRITICO",
+        "broken": "SI ROMPE",
+        "worn": "DURABILITÀ {n}"
+      }
     }
   }
 }

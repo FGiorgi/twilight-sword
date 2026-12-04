@@ -1,4 +1,6 @@
-/** Twilight Sword Actor. Roll methods arrive after the sheet mock-up is approved. */
+/** Twilight Sword Actor. */
+import { rollCheck, rollUnarmed, rollInitiative } from "../dice/roll.mjs";
+
 export class TwsActor extends Actor {
   /** Monsters get unlinked prototype tokens; Champions linked. */
   async _preCreate(data, options, user) {
@@ -8,4 +10,17 @@ export class TwsActor extends Actor {
     if (this.type === "champion") changes["prototypeToken.disposition"] = CONST.TOKEN_DISPOSITIONS.FRIENDLY;
     this.updateSource(changes);
   }
+
+  /**
+   * Ability check (or Dodge/Parry with reason "dodge"/"parry").
+   * @param {string} ability
+   * @param {{dialog?:boolean, event?:Event, reason?:string, mod?:number, edge?:number, spendStamina?:boolean}} [options]
+   */
+  rollCheck(ability, options = {}) { return rollCheck(this, ability, options); }
+
+  /** Unarmed attack (STR, 1D2 or 1D4 with STR 8+). */
+  rollUnarmed(options = {}) { return rollUnarmed(this, options); }
+
+  /** Initiative D12 (lowest first); sets the combatant's score in the active combat. */
+  rollInitiativeCard() { return rollInitiative(this); }
 }

@@ -1,0 +1,100 @@
+/**
+ * Pure roll rules (no Foundry globals), shared by the roll code and the unit tests. Core rulebook p. 38–39, 42, 48, 54, 62–63, 90–91.
+ * Sources are i18n keys (or plain names for items) so the card can list them.
+ */
+
+/** Total modifier is capped at ±3 (p. 38). */
+export const MOD_CAP = 3;
+export const capMod = m => Math.max(-MOD_CAP, Math.min(MOD_CAP, Math.trunc(Number(m) || 0)));
+
+/**
+ * Advantage and Disadvantage never stack (user rule, 2026-12-04): any Advantage together with any Disadvantage = Neutral.
+ * @param {string[]} adv  Advantage sources
+ * @param {string[]} dis  Disadvantage sources
+ * @returns {"advantage"|"disadvantage"|"none"}
+ */
+export function resolveEdge(adv = [], dis = []) {
+  const a = adv.length > 0, d = dis.length > 0;
+  if (a && d) return "none";
+  return a ? "advantage" : d ? "disadvantage" : "none";
+}
+
+/** D12 formula for an edge: Advantage keeps the lower, Disadvantage the higher. */
+export const formulaFor = edge => edge === "advantage" ? "2d12kl" : edge === "disadvantage" ? "2d12kh" : "1d12";
+
+/**
+ * Outcome of a roll-under D12 check. 1 is always a critical success, 12 always a critical failure;
+ * K.O. fails every roll (p. 54).
+ */
+export function outcomeOf(kept, target, { ko = false } = {}) {
+  if (ko) return "failure";
+  if (kept === 1) return "critical";
+  if (kept === 12) return "fumble";
+  return kept <= target ? "success" : "failure";
+}
+export const isSuccess = outcome => outcome === "success" || outcome === "critical";
+
+/** Remove duplicate sources, keep order. */
+export const uniq = list => [...new Set(list)];
+
+/**
+ * Extra Advantage/Disadvantage for an action, on top of the ability's own sources (p. 45, 47, 54).
+ * @param {"check"|"attack"|"dodge"|"parry"|"cast"} action
+ * @param {Set<string>} statuses
+ * @param {object} [o]
+ * @param {boolean} [o.ranged]  ranged or thrown attack (Aim applies)
+ */
+export function actionSources(action, statuses = new Set(), { ranged = false } = {}) {
+  const adv = [], dis = [];
+  if (action === "attack") {
+    if (statuses.has("blind")) dis.push("TWS.Status.blind");
+    if (statuses.has("prone")) dis.push("TWS.Status.prone");
+    if (ranged && statuses.has("aim")) adv.push("TWS.Status.aim");
+  }
+  if (action === "dodge" && statuses.has("blind")) dis.push("TWS.Status.blind");
+  if (action === "parry" && statuses.has("prone")) dis.push("TWS.Status.prone");
+  return { adv, dis };
+}
+
+/**
+ * Everything a weapon attack needs (p. 48, 62–63).
+ * @param {object} w  { name, system } with system.rollAbility (or ability/category/traits)
+ */
+export function weaponAttack(w) {
+  const s = w.system ?? {};
+  const traits = new Set(s.traits ?? []);
+  const ability = s.rollAbility ?? (s.ability || (s.category === "ranged" ? "per" : traits.has("finesse") ? "agl" : "str"));
+  const mods = traits.has("accurate") ? [{ value: 1, label: "TWS.WeaponTrait.accurate" }] : [];
+  const bonus = Number(s.damageBonus) || 0;
+  const damage = (s.damage || "").trim() ? `${s.damage}${bonus ? (bonus > 0 ? ` + ${bonus}` : ` - ${-bonus}`) : ""}` : "";
+  return {
+    ability, mods, damage,
+    elemental: traits.has("elemental") ? "1d4" : "",
+    element: s.element && s.element !== "none" ? s.element : "",
+    ranged: s.category === "ranged" || traits.has("thrown")
+  };
+}
+
+/** Unarmed: STR roll, 1D2 damage, 1D4 with STR 8+ (p. 48). */
+export const unarmedDamage = str => (Number(str) >= 8 ? "1d4" : "1d2");
+
+/** Durability test (p. 73): a D12 higher than the durability breaks the weapon; otherwise durability −1. */
+export function durabilityResult(roll, value) {
+  const v = Number(value) || 0;
+  return roll > v ? { broken: true, value: 0 } : { broken: false, value: Math.max(0, v - 1) };
+}
+
+/** Critical hits double the damage of attacks, never of spells (p. 48). */
+export const damageMultiplier = (outcome, kind) => (outcome === "critical" && kind === "attack" ? 2 : 1);
+
+/**
+ * Initiative order (p. 42): lowest first; on a tie a Champion goes before a Monster; then by id.
+ * @param {{initiative:number|null, champion:boolean, id:string}} a
+ */
+export function compareInitiative(a, b) {
+  const na = Number.isFinite(a.initiative) ? a.initiative : Infinity;
+  const nb = Number.isFinite(b.initiative) ? b.initiative : Infinity;
+  if (na !== nb) return na - nb;
+  if (a.champion !== b.champion) return a.champion ? -1 : 1;
+  return a.id > b.id ? 1 : -1;
+}

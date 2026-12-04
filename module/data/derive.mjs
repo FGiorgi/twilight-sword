@@ -2,7 +2,7 @@
  * Pure derived-data rules (no Foundry globals), shared by the data models and the unit tests.
  * Items are passed as plain objects: { type, name, key?, system }.
  */
-import { ABILITY_KEYS, LIMITS, ARMOR_DISADVANTAGE } from "../config.mjs";
+import { ABILITY_KEYS, LIMITS, ARMOR_DISADVANTAGE, STATUS_DISADVANTAGE } from "../config.mjs";
 
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const sum = (arr, fn) => arr.reduce((t, x) => t + num(fn(x)), 0);
@@ -98,6 +98,10 @@ export function edgeSources({ armorCategory = null, encumbered = false, statuses
   const out = Object.fromEntries(ABILITY_KEYS.map(k => [k, { adv: [], dis: [] }]));
   for (const k of ARMOR_DISADVANTAGE[armorCategory] ?? []) out[k].dis.push(`TWS.ArmorCategory.${armorCategory}`);
   if (encumbered) for (const k of ABILITY_KEYS) out[k].dis.push("TWS.Derived.encumbered");
+  // statuses that give Disadvantage to abilities (core p. 54)
+  for (const [status, keys] of Object.entries(STATUS_DISADVANTAGE)) {
+    if (statuses.has(status)) for (const k of keys) out[k].dis.push(`TWS.Status.${status}`);
+  }
   if (statuses.has("favor")) for (const k of ABILITY_KEYS) out[k].adv.push("TWS.Status.favor");
   if (statuses.has("invisible")) out.ste.adv.push("TWS.Status.invisible");
   return out;

@@ -1,0 +1,95 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as r from "../module/dice/rules.mjs";
+import { edgeSources } from "../module/data/derive.mjs";
+
+test("modifier is capped at ±3", () => {
+  assert.equal(r.capMod(5), 3);
+  assert.equal(r.capMod(-4), -3);
+  assert.equal(r.capMod(2), 2);
+  assert.equal(r.capMod("x"), 0);
+});
+
+test("Advantage and Disadvantage never stack: any of both = Neutral", () => {
+  assert.equal(r.resolveEdge([], []), "none");
+  assert.equal(r.resolveEdge(["a"], []), "advantage");
+  assert.equal(r.resolveEdge(["a", "b"], []), "advantage");
+  assert.equal(r.resolveEdge([], ["d"]), "disadvantage");
+  assert.equal(r.resolveEdge(["a"], ["d"]), "none");
+  assert.equal(r.resolveEdge(["a", "b", "stamina"], ["d"]), "none");
+});
+
+test("D12 formula per edge", () => {
+  assert.equal(r.formulaFor("none"), "1d12");
+  assert.equal(r.formulaFor("advantage"), "2d12kl");
+  assert.equal(r.formulaFor("disadvantage"), "2d12kh");
+});
+
+test("roll-under outcome: 1 critical, 12 fumble, K.O. always fails", () => {
+  assert.equal(r.outcomeOf(1, 0), "critical");
+  assert.equal(r.outcomeOf(12, 20), "fumble");
+  assert.equal(r.outcomeOf(5, 5), "success");
+  assert.equal(r.outcomeOf(6, 5), "failure");
+  assert.equal(r.outcomeOf(1, 9, { ko: true }), "failure");
+  assert.ok(r.isSuccess("critical") && r.isSuccess("success") && !r.isSuccess("fumble"));
+});
+
+test("action sources: Blind/Prone on attacks, Aim on ranged attacks only, Blind on dodge, Prone on parry", () => {
+  const s = new Set(["blind", "prone", "aim"]);
+  assert.deepEqual(r.actionSources("attack", s), { adv: [], dis: ["TWS.Status.blind", "TWS.Status.prone"] });
+  assert.deepEqual(r.actionSources("attack", s, { ranged: true }).adv, ["TWS.Status.aim"]);
+  assert.deepEqual(r.actionSources("dodge", s).dis, ["TWS.Status.blind"]);
+  assert.deepEqual(r.actionSources("parry", s).dis, ["TWS.Status.prone"]);
+  assert.deepEqual(r.actionSources("check", s), { adv: [], dis: [] });
+});
+
+test("status Disadvantage on abilities (p. 54)", () => {
+  const e = edgeSources({ statuses: new Set(["confusion", "wound", "fear", "blind"]) });
+  assert.deepEqual(e.kno.dis, ["TWS.Status.confusion"]);
+  assert.deepEqual(e.ste.dis, ["TWS.Status.confusion"]);
+  assert.deepEqual(e.str.dis, ["TWS.Status.wound"]);
+  assert.deepEqual(e.cha.dis, ["TWS.Status.fear"]);
+  assert.deepEqual(e.per.dis, ["TWS.Status.blind"]);
+  assert.deepEqual(e.vit.dis, []);
+});
+
+test("weapon attack profile", () => {
+  const sword = r.weaponAttack({ system: { category: "melee", damage: "1d8", traits: ["versatile"] } });
+  assert.equal(sword.ability, "str");
+  assert.equal(sword.damage, "1d8");
+  assert.deepEqual(sword.mods, []);
+  const dagger = r.weaponAttack({ system: { category: "melee", damage: "1d4", traits: ["finesse", "thrown", "small"] } });
+  assert.equal(dagger.ability, "agl");
+  assert.ok(dagger.ranged);
+  const bow = r.weaponAttack({ system: { category: "ranged", damage: "1d6", traits: ["accurate", "elemental"], element: "fire", damageBonus: 1 } });
+  assert.equal(bow.ability, "per");
+  assert.equal(bow.mods[0].value, 1);
+  assert.equal(bow.damage, "1d6 + 1");
+  assert.equal(bow.elemental, "1d4");
+  assert.equal(bow.element, "fire");
+  assert.equal(r.weaponAttack({ system: { category: "melee", ability: "kno", damage: "" } }).ability, "kno");
+});
+
+test("unarmed damage and critical doubling", () => {
+  assert.equal(r.unarmedDamage(7), "1d2");
+  assert.equal(r.unarmedDamage(8), "1d4");
+  assert.equal(r.damageMultiplier("critical", "attack"), 2);
+  assert.equal(r.damageMultiplier("critical", "spell"), 1);
+  assert.equal(r.damageMultiplier("success", "attack"), 1);
+});
+
+test("initiative: lowest first, Champions win ties, unrolled last", () => {
+  const list = [
+    { id: "m1", initiative: 3, champion: false },
+    { id: "c1", initiative: 3, champion: true },
+    { id: "c2", initiative: null, champion: true },
+    { id: "m2", initiative: 1, champion: false }
+  ].sort(r.compareInitiative).map(x => x.id);
+  assert.deepEqual(list, ["m2", "c1", "m1", "c2"]);
+});
+
+test("durability: a D12 above the durability breaks the weapon, otherwise −1", () => {
+  assert.deepEqual(r.durabilityResult(8, 7), { broken: true, value: 0 });
+  assert.deepEqual(r.durabilityResult(7, 7), { broken: false, value: 6 });
+  assert.deepEqual(r.durabilityResult(1, 4), { broken: false, value: 3 });
+});

@@ -224,7 +224,19 @@
     },
     "Roll": {
       "advantage": "Advantage",
-      "disadvantage": "Disadvantage"
+      "disadvantage": "Disadvantage",
+      "roll": "Roll",
+      "modifier": "Modifier",
+      "lower": "Lower the modifier",
+      "raise": "Raise the modifier",
+      "fromSheet": "From the sheet:",
+      "spendStamina": "Spend Stamina",
+      "staminaLeft": "{n} left",
+      "hint": "Click the die to roll · click outside to close",
+      "noStamina": "You have no Stamina to spend.",
+      "silenced": "You can't cast spells while Silenced.",
+      "armorNoCast": "You can't cast spells while wearing {armor}.",
+      "expendedNoStamina": "This spell is expended: you need 1 Stamina to cast it again."
     },
     "Sheet": {
       "championSheet": "Champion sheet",
@@ -376,6 +388,37 @@
       "group": "Group",
       "die": "Die",
       "properties": "Properties"
+    },
+    "Card": {
+      "check": "Check",
+      "attack": "Attack",
+      "cast": "Cast",
+      "durability": "Durability test",
+      "initiativeRule": "Lowest acts first · Champions win ties",
+      "rolledVs": "Rolled {r} vs {t}",
+      "dropped": "{n}, not counted",
+      "edgeAdv": "Advantage: keep the lowest",
+      "edgeDis": "Disadvantage: keep the highest",
+      "edgeCancel": "Neutral (Advantage and Disadvantage cancel)",
+      "edgeNone": "Neutral",
+      "chosen": "your choice",
+      "spentStamina": "spent 1 Stamina",
+      "modifier": "modifier",
+      "koFails": "every roll fails",
+      "paidExpended": "Expended spell: 1 Stamina spent",
+      "spellStaysReady": "Critical: the spell stays ready",
+      "target": "Target",
+      "damage": "Damage",
+      "critical": "critical",
+      "res": {
+        "success": "SUCCESS",
+        "failure": "FAILURE",
+        "critical": "CRITICAL SUCCESS",
+        "fumble": "FUMBLE",
+        "critHit": "CRITICAL HIT",
+        "broken": "BROKEN",
+        "worn": "DURABILITY {n}"
+      }
     }
   }
 }

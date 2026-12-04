@@ -1,0 +1,234 @@
+/**
+ * Rolls for Twilight Sword: checks, attacks, spells, Dodge/Parry, Initiative.
+ * Click = roll straight away; Shift-click = roll pop-up (approved mock-up v5). Every roll posts a `roll` ChatMessage whose
+ * card is re-drawn for each viewer (their language, look and light/dark) from `message.system` (see card.mjs).
+ */
+import { SYSTEM_ID } from "../config.mjs";
+import * as R from "./rules.mjs";
+import { RollPopup } from "../apps/roll-popup.mjs";
+import { cardHTML } from "./card.mjs";
+
+const L = k => game.i18n.localize(k);
+
+/**
+ * @typedef {object} RollSpec
+ * @property {"check"|"attack"|"spell"|"initiative"} kind    message kind
+ * @property {"check"|"attack"|"dodge"|"parry"|"cast"|"unarmed"} action
+ * @property {string} ability          ability key
+ * @property {string} title            card/pop-up title (item names never translated)
+ * @property {string[]} sub            subtitle parts (i18n keys or plain text)
+ * @property {string} [icon]           Font Awesome class for the card header
+ * @property {Item} [item]
+ * @property {{value:number,label:string}[]} [mods]   sheet modifiers (Accurate…)
+ * @property {string[]} [adv]          extra Advantage sources for this action
+ * @property {string[]} [dis]          extra Disadvantage sources for this action
+ * @property {{formula:string, elemental?:string, element?:string}} [damage]
+ * @property {boolean} [ranged]
+ */
+
+/** Sources of an ability + the action, de-duplicated. */
+function gatherSources(actor, spec) {
+  const ab = actor.system.abilities?.[spec.ability] ?? {};
+  const act = R.actionSources(spec.action === "unarmed" ? "attack" : spec.action, actor.statuses ?? new Set(), { ranged: spec.ranged });
+  return {
+    adv: R.uniq([...(ab.advSources ?? []), ...act.adv, ...(spec.adv ?? [])]),
+    dis: R.uniq([...(ab.disSources ?? []), ...act.dis, ...(spec.dis ?? [])])
+  };
+}
+
+/**
+ * Roll for an actor. Returns the ChatMessage, or null if cancelled.
+ * @param {Actor} actor
+ * @param {RollSpec} spec
+ * @param {object} [o]
+ * @param {boolean} [o.dialog]   open the roll pop-up first
+ * @param {Event} [o.event]      the click (places the pop-up)
+ * @param {number} [o.mod]       extra modifier
+ * @param {number} [o.edge]      -1 Disadvantage, 1 Advantage, 0 none (chosen by the player)
+ * @param {boolean} [o.spendStamina]
+ */
+export async function rollFor(actor, spec, o = {}) {
+  if (!actor) return null;
+  const sources = gatherSources(actor, spec);
+  const base = Number(actor.system.abilities?.[spec.ability]?.value) || 0;
+  const sheetMod = (spec.mods ?? []).reduce((t, m) => t + m.value, 0);
+  const stamina = Number(actor.system.stamina?.value) || 0;
+
+  let opts = { mod: Number(o.mod) || 0, edge: Number(o.edge) || 0, spendStamina: !!o.spendStamina };
+  if (o.dialog) {
+    // ribbon: "Longsword · attack", "Strength · check" (mock-up v5)
+    const kindLabel = spec.sub?.[0] && game.i18n.has(spec.sub[0]) ? game.i18n.localize(spec.sub[0]).toLocaleLowerCase(game.i18n.lang) : "";
+    const title = kindLabel ? `${spec.title} · ${kindLabel}` : spec.title;
+    opts = await RollPopup.prompt({ actor, title, base, sheetMod, mods: spec.mods ?? [], sources, stamina, event: o.event });
+    if (!opts) return null;
+  }
+
+  // the player's choices become sources too (they never stack: any of both = Neutral)
+  const adv = [...sources.adv], dis = [...sources.dis];
+  if (opts.edge > 0) adv.push("TWS.Card.chosen");
+  if (opts.edge < 0) dis.push("TWS.Card.chosen");
+  if (opts.spendStamina) {
+    if (stamina < 1) { ui.notifications.warn("TWS.Roll.noStamina", { localize: true }); return null; }
+    await actor.update({ "system.stamina.value": stamina - 1 });
+    adv.push("TWS.Card.spentStamina");
+  }
+
+  const mods = [...(spec.mods ?? [])];
+  if (opts.mod) mods.push({ value: opts.mod, label: "TWS.Card.modifier" });
+  const modifier = R.capMod(mods.reduce((t, m) => t + m.value, 0));
+  const target = base + modifier;
+  const edge = R.resolveEdge(adv, dis);
+
+  const roll = await new Roll(R.formulaFor(edge)).evaluate();
+  const kept = roll.total;
+  const ko = actor.statuses?.has("ko") ?? false;
+  const outcome = R.outcomeOf(kept, target, { ko });
+  const dice = roll.dice[0]?.results.map(r => ({ v: r.result, kept: r.active !== false && !r.discarded })) ?? [];
+
+  // damage after a hit (attacks and spells); critical hits double attacks only
+  const rolls = [roll];
+  let damage = { total: 0, formula: "", element: "", doubled: false }, damageParts = [];
+  if (spec.damage?.formula && R.isSuccess(outcome)) {
+    const main = await new Roll(spec.damage.formula).evaluate();
+    rolls.push(main);
+    damageParts.push({ formula: spec.damage.formula, total: main.total });
+    let total = main.total;
+    if (spec.damage.elemental) {
+      const el = await new Roll(spec.damage.elemental).evaluate();
+      rolls.push(el);
+      damageParts.push({ formula: spec.damage.elemental, total: el.total, element: spec.damage.element ?? "" });
+      total += el.total;
+    }
+    const mult = R.damageMultiplier(outcome, spec.kind);
+    damage = { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: spec.damage.element ?? "", doubled: mult > 1 };
+  }
+
+  // Aim is used up by the ranged attack it helped
+  if (spec.ranged && spec.kind === "attack" && actor.statuses?.has("aim")) await actor.toggleStatusEffect("aim", { active: false });
+
+  const targets = spec.kind === "attack" || spec.kind === "spell" ? [...game.user.targets] : [];
+  const system = {
+    kind: spec.kind, ability: spec.ability, itemUuid: spec.item?.uuid ?? "",
+    target, modifier, edge, advSources: adv, disSources: dis, result: kept, outcome, damage,
+    targets: targets.map(t => t.document.uuid),
+    extra: {
+      action: spec.action, title: spec.title, sub: spec.sub ?? [], icon: spec.icon ?? "", img: spec.img ?? "",
+      dice, mods, damageParts, ko, cancelled: adv.length > 0 && dis.length > 0,
+      targetNames: targets.map(t => t.name), ...(spec.extra ?? {})
+    }
+  };
+  return postCard(actor, system, rolls);
+}
+
+/** Create the chat message (content = card in the roller's language, re-drawn per viewer on render). */
+export async function postCard(actor, system, rolls = []) {
+  const msg = {
+    type: "roll", system, rolls,
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: cardHTML(system),
+    sound: rolls.length ? CONFIG.sounds.dice : null
+  };
+  ChatMessage.applyMode(msg);
+  return ChatMessage.create(msg);
+}
+
+/* ------------------------------------------------------------------ what the sheet calls */
+
+const abbr = k => L(`TWS.Ability.${k}.abbr`);
+const ABILITY_ICON = { str: "fa-hand-fist", agl: "fa-feather", vit: "fa-heart-pulse", per: "fa-eye", wil: "fa-brain", kno: "fa-book-open", cha: "fa-comments", ste: "fa-user-ninja" };
+
+/** Ability check, Dodge (AGL) or Parry (STR). */
+export function rollCheck(actor, ability, { reason = "", ...o } = {}) {
+  const action = ["dodge", "parry"].includes(reason) ? reason : "check";
+  const spec = action === "check"
+    ? { kind: "check", action, ability, title: L(`TWS.Ability.${ability}.long`), sub: ["TWS.Card.check"], icon: ABILITY_ICON[ability] }
+    : { kind: "check", action, ability, title: L(`TWS.Sheet.${action}`), sub: ["TWS.Card.check", abbr(ability)], icon: action === "dodge" ? "fa-person-running" : "fa-shield-halved" };
+  return rollFor(actor, spec, o);
+}
+
+/** Weapon attack. */
+export function rollAttack(actor, item, o = {}) {
+  const w = R.weaponAttack(item);
+  const s = item.system;
+  const sub = ["TWS.Card.attack", `TWS.WeaponCategory.${s.category}`, abbr(w.ability)];
+  return rollFor(actor, {
+    kind: "attack", action: "attack", ability: w.ability, item, title: item.name, sub,
+    img: item.img, icon: "fa-khanda", mods: w.mods, ranged: w.ranged,
+    damage: { formula: w.damage, elemental: w.elemental, element: w.element }
+  }, o);
+}
+
+/** Unarmed attack: STR, 1D2 (1D4 with STR 8+). */
+export function rollUnarmed(actor, o = {}) {
+  const str = Number(actor.system.abilities?.str?.value) || 0;
+  return rollFor(actor, {
+    kind: "attack", action: "unarmed", ability: "str", title: L("TWS.Sheet.unarmed"), sub: ["TWS.Card.attack", abbr("str")],
+    icon: "fa-hand-fist", damage: { formula: R.unarmedDamage(str) }
+  }, o);
+}
+
+/**
+ * Cast a spell (p. 90–91): no casting under Silence or in armor other than clothing. An expended spell costs 1 Stamina;
+ * a 1 keeps the spell ready (and gives the Stamina back if it was paid).
+ */
+export async function castSpell(actor, item, o = {}) {
+  const s = item.system;
+  if (actor.statuses?.has("silence")) return ui.notifications.warn("TWS.Roll.silenced", { localize: true });
+  const armor = actor.items.find(i => i.type === "armor" && i.system.worn && i.system.category !== "clothing");
+  if (armor) return ui.notifications.warn(game.i18n.format("TWS.Roll.armorNoCast", { armor: armor.name }));
+  const wasExpended = !!s.expended;
+  if (wasExpended && (Number(actor.system.stamina?.value) || 0) < 1) return ui.notifications.warn("TWS.Roll.expendedNoStamina", { localize: true });
+
+  // pay for an expended spell before rolling (separate from spending Stamina for Advantage)
+  if (wasExpended) await actor.update({ "system.stamina.value": actor.system.stamina.value - 1 });
+  const msg = await rollFor(actor, {
+    kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
+    sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
+    damage: s.damage ? { formula: s.damage } : null, extra: { paidExpended: wasExpended }
+  }, o);
+  if (!msg) {
+    if (wasExpended) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
+    return null;
+  }
+  const crit = msg.system.outcome === "critical";
+  if (crit && wasExpended) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
+  if (!crit && !wasExpended) await item.update({ "system.expended": true });
+  return msg;
+}
+
+/** Feats and gear: post the description (no roll in 0.1). */
+export async function postItem(actor, item) {
+  const sub = [`TYPES.Item.${item.type}`];
+  const system = { kind: item.type === "feat" ? "feat" : "use", itemUuid: item.uuid,
+    extra: { action: "use", title: item.name, sub, img: item.img, icon: item.type === "feat" ? "fa-medal" : "fa-toolbox",
+      description: item.system.description ?? "" } };
+  return postCard(actor, system);
+}
+
+/**
+ * Initiative (p. 42): a D12, lowest acts first, Champions win ties. Updates the actor's combatant in the active combat.
+ * Never uses Advantage/Disadvantage.
+ */
+export async function rollInitiative(actor, { combatant = null } = {}) {
+  const roll = await new Roll("1d12").evaluate();
+  combatant ??= game.combat?.combatants.find(c => c.actor?.id === actor.id) ?? null;
+  if (combatant) await combatant.update({ initiative: roll.total });
+  const system = { kind: "initiative", result: roll.total, extra: { action: "initiative", title: L("TWS.Sheet.initiative"),
+    sub: ["TWS.Card.initiativeRule"], icon: "fa-hourglass-half", dice: [{ v: roll.total, kept: true }] } };
+  return postCard(actor, system, [roll]);
+}
+
+/** Durability test for a weapon (optional rule, p. 73). */
+export async function testDurability(actor, item) {
+  const before = Number(item.system.durability?.value) || 0;
+  if (before <= 0) return ui.notifications.info("TWS.Sheet.broken", { localize: true });
+  const roll = await new Roll("1d12").evaluate();
+  const res = R.durabilityResult(roll.total, before);
+  await item.update({ "system.durability.value": res.value });
+  const system = { kind: "check", itemUuid: item.uuid, target: before, result: roll.total, outcome: res.broken ? "failure" : "success",
+    extra: { action: "durability", title: item.name, sub: ["TWS.Card.durability"], img: item.img, icon: "fa-hammer",
+      dice: [{ v: roll.total, kept: true }], broken: res.broken, after: res.value } };
+  return postCard(actor, system, [roll]);
+}
+
+export const ROLLS = { rollFor, rollCheck, rollAttack, rollUnarmed, castSpell, postItem, rollInitiative, testDurability, SYSTEM_ID };

@@ -8,6 +8,7 @@
 import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS } from "../config.mjs";
 import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
 import { itemView, durabilityOn, bySort } from "./item-view.mjs";
+import { testDurability } from "../dice/roll.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -38,7 +39,7 @@ export const SHEET_PARTIALS = {
 
 export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["tws-app", "tws-champion"],
+    classes: ["tws-app", "tws-skin", "tws-champion"],
     position: { width: 900, height: 884 },
     window: { resizable: true, icon: "fa-solid fa-user-shield" },
     form: { submitOnChange: true },
@@ -275,8 +276,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (this.editing) return;
     const key = target.closest("[data-ability]")?.dataset.ability;
     if (!key) return;
-    if (typeof this.actor.rollCheck === "function") return this.actor.rollCheck(key, { dialog: event.shiftKey });
-    ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+    return this.actor.rollCheck(key, { dialog: event.shiftKey, event });
   }
 
   static #onAddStatus(event, target) {
@@ -316,14 +316,16 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (id) await this.actor.toggleStatusEffect(id, { active: false });
   }
 
-  /** Combat buttons. Initiative/Unarmed/Dodge/Parry arrive with the roll engine; the others are later phases. */
+  /** Combat buttons: Initiative, Unarmed, Dodge (AGL), Parry (STR). Short Rest, Rest and Craft are later phases (disabled). */
   static #onCombatButton(event, target) {
     if (target.disabled) return;
     const kind = target.dataset.kind;
     const actor = this.actor;
-    if (kind === "dodge" && typeof actor.rollCheck === "function") return actor.rollCheck("agl", { dialog: event.shiftKey, reason: "dodge" });
-    if (kind === "parry" && typeof actor.rollCheck === "function") return actor.rollCheck("str", { dialog: event.shiftKey, reason: "parry" });
-    ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+    const o = { dialog: event.shiftKey, event };
+    if (kind === "initiative") return actor.rollInitiativeCard();
+    if (kind === "unarmed") return actor.rollUnarmed(o);
+    if (kind === "dodge") return actor.rollCheck("agl", { ...o, reason: "dodge" });
+    if (kind === "parry") return actor.rollCheck("str", { ...o, reason: "parry" });
   }
 
   /* ---------------------------------------- item actions */
@@ -342,12 +344,11 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await item.update({ "system.favorite": on, ...(on ? { "system.favoriteSort": last + 1 } : {}) });
   }
 
-  /** Clicking an item's icon uses it. Attacks and casts arrive with the roll engine (phase 0.1, next step). */
+  /** Clicking an item's icon uses it: weapons attack, spells are cast, feats and gear post their description. */
   static async #onUseItem(event, target) {
     const item = this.#itemFrom(target);
     if (!item) return;
-    if (typeof item.use === "function") return item.use({ dialog: event.shiftKey });
-    ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+    return item.use({ dialog: event.shiftKey, event });
   }
 
   static async #onUnequip(event, target) {
@@ -356,9 +357,11 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await item.update(item.type === "armor" ? { "system.worn": false } : { "system.equipped": false });
   }
 
-  /** Durability test (optional rule): arrives with the roll engine and its chat card. */
-  static #onDurability() {
-    ui.notifications.info("TWS.Sheet.rollsSoon", { localize: true });
+  /** Durability test (optional rule, p. 73): D12 above the durability breaks the weapon, otherwise −1. */
+  static async #onDurability(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    return testDurability(this.actor, item);
   }
 
   static #onEditItem(event, target) {

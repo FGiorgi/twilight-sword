@@ -6,7 +6,7 @@ const { fields } = foundry.data;
 export class RollMessageData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
-      kind: str("check", { blank: false, choices: ["check", "attack", "spell", "feat", "use", "monster"] }),
+      kind: str("check", { blank: false, choices: ["check", "attack", "spell", "feat", "use", "initiative", "monster"] }),
       ability: str(""),
       itemUuid: str(""),
       target: int(0),            // target number (ability + modifiers)

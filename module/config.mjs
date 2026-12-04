@@ -57,6 +57,9 @@ export const LIMITS = {
 /** Armor category → abilities that get Disadvantage (core p. 68). */
 export const ARMOR_DISADVANTAGE = { clothing: [], light: [], medium: ["ste"], heavy: ["ste", "agl"] };
 
+/** Status → abilities with Disadvantage (core p. 54). Blind also hits attacks and dodges; Prone attacks and parries (module/dice/rules.mjs). */
+export const STATUS_DISADVANTAGE = { confusion: ["kno", "ste"], wound: ["str", "agl"], fear: ["wil", "cha"], blind: ["per"] };
+
 export const TWS = {
   ABILITY_KEYS, ABILITIES, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS, STATUSES, RANGES, ELEMENTS,
   WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, USES_PER,

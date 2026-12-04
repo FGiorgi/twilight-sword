@@ -1,0 +1,20 @@
+<div class="tws-rp">
+  <button type="button" class="tws-rp-medal" data-action="roll" aria-label="{{localize 'TWS.Roll.roll'}}: {{title}}">{{{medal}}}</button>
+  <div class="tws-rp-panel">
+    <div class="tws-ribw"><div class="tws-rib"><span>{{title}}</span></div></div>
+    <div class="tws-modr">
+      <span class="tws-lb">{{localize "TWS.Roll.modifier"}}</span>
+      <button type="button" class="tws-rnd tws-minus" data-action="mod" data-delta="-1" aria-label="{{localize 'TWS.Roll.lower'}}">−</button>
+      <output class="tws-modv">{{modLabel}}</output>
+      <button type="button" class="tws-rnd tws-plus" data-action="mod" data-delta="1" aria-label="{{localize 'TWS.Roll.raise'}}">+</button>
+    </div>
+    <div class="tws-edge">
+      <button type="button" class="tws-d" data-action="edge" data-edge="-1" aria-pressed="{{disOn}}"><i class="fa-solid fa-check tws-ck" inert></i>{{localize "TWS.Roll.disadvantage"}}</button>
+      <button type="button" class="tws-a" data-action="edge" data-edge="1" aria-pressed="{{advOn}}"><i class="fa-solid fa-check tws-ck" inert></i>{{localize "TWS.Roll.advantage"}}</button>
+    </div>
+    {{#if from}}<div class="tws-from"><i class="fa-solid fa-scroll" inert></i><span>{{localize "TWS.Roll.fromSheet"}} {{{from}}}</span></div>{{/if}}
+    <hr>
+    <button type="button" class="tws-stam" data-action="stamina" aria-pressed="{{stamOn}}" {{#unless stamLeft}}disabled{{/unless}}><i class="fa-solid fa-bolt" inert></i><b>{{localize "TWS.Roll.spendStamina"}}</b><span>· {{stamLabel}}</span></button>
+    <div class="tws-hint"><i class="fa-solid fa-dice-d20" inert></i>{{localize "TWS.Roll.hint"}}</div>
+  </div>
+</div>
