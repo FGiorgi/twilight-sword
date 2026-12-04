@@ -1,7 +1,7 @@
 # Twilight Sword — native Foundry system (`twilight-sword`)
 
 Design doc for the native game system that will, over time, replace Custom System Builder + templates + Automation.
-Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. Phase 0.1 in progress.
+Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4) and its feedback (§11.5: usability fixes, message cards): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. Phase 0.1 in progress.
 Legacy stack reference (CSB + modules): `docs/legacy/core.md`. Rules page map: `docs/rules_index.md`.
 
 ## 0. Decisions already taken (user, 2026-11-28/30)
@@ -225,6 +225,19 @@ Mock-up **v3.1 approved** (`mockups/batch2.html`, `batch2-slim.css`, `batch2-new
 - **Verified in `tws-dev` (2026-12-04):** Player2: sheet 710 × 750, heavy Hammer spans two slots, pop-up give/use Stamina, click outside closes, clover on a failed Hammer attack → CRITICAL HIT, damage 1D6 ×2, BOON 0, every clover gone. GM: clovers on the player's cards, delete on every card. IT + light and EN + dark: contrast measured in Foundry on the pop-up and all cards, min 4.85:1 / 4.96:1, nothing under 4.5. No console errors (only Foundry's small-window warning from the test pane). `npm test`: 22 pass.
 - **Fix during test:** the Italian "Use BOON" label wraps on two lines; the button had Foundry's fixed height, now `height: auto`.
 - **Pitfalls:** sheet rules like `.tws-app .tws-rib` also hit anything appended inside `.tws-app` (the pop-up ribbon got squashed): pop-up parts use their own class names (`tws-bp-*`). Not tested: the whisper icon on a real whisper, a spell card with Use BOON.
+
+### 11.5 Batch 2 feedback (user, 2026-12-04)
+| # | Decision / built |
+|---|---|
+| 1 | **Bigger click areas:** star, edit, delete, expand, equip, −/+ and durability buttons get an invisible 24 × 24 click area (`::after`); the icons look the same. |
+| 2 | **No "open hand" cursor** on item rows, favourites and equipped cards (Foundry's `.draggable` grab cursor); dragging still works anywhere on them. |
+| 3 | **Clicking an item row expands it** (`data-action="expand"` on the row; buttons keep their own actions; clicks inside the open description are ignored). Favourites still use the item on click. |
+| 4 | **Equip button:** hover = teal outline + teal icon, no fill; equipped = solid teal, glows on hover. |
+| 5 | **Lists keep their scroll** when a row expands or the sheet redraws (`_preSyncPartState`/`_syncPartState` save every `.tws-rows, .tws-invcol, .tws-favs, .tws-parch` by order; Foundry's `scrollable` only takes the first match). A new section still opens at the top. |
+| 6 | **Message cards** (mock-up `mockups/messages.html` approved, private Artifact https://claude.ai/artifact/51LqebDwcFgnVKVsWAC2cd): every chat message, not just rolls, is the system card. In character: portrait + faint quote mark. Out of character: the author's colour dot + OOC tag. Emote: italic line between gold rules. Whisper / blind / private / self rolls: teal band ("Whisper to …", "Blind roll · GM only", "Private roll · GM only", "Self roll · roller only") and a teal left edge; a viewer who can't see a roll reads "Hidden roll". Foundry dice rolls (`/r`): flavour, formula, each die (max teal, 1 red, dropped struck), total in a gold box. Anything else (other modules, plain typed whispers) keeps its own content nodes (listeners kept) inside our body, which keeps the `message-content` class. |
+
+- **Verified in `tws-dev` (2026-12-04):** GM (EN, dark) and Player2 (IT, light): IC, OOC, emote, whispers (created and typed), `/r`, blind roll, self roll, an HTML message; delete only for the GM; contrast min 6.37 dark / 4.85 light; no console errors. Scroll kept after expanding the last inventory row; switching sections starts at the top.
+- **Note:** the time ("37s ago") comes from Foundry's own `timeSince`, in English unless Foundry's core is translated.
 
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
