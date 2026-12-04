@@ -452,6 +452,16 @@
       "private": "Tiro privato · solo GM",
       "self": "Tiro personale · solo chi tira",
       "hidden": "Tiro nascosto"
+    },
+    "Expended": {
+      "title": "Incantesimo consumato",
+      "what": "{name} è consumato.",
+      "cost": "Lanciarlo di nuovo costa",
+      "left": "ne restano {n}",
+      "none": "non ne hai più",
+      "free": "Lancia senza spendere Stamina",
+      "cast": "Lancia",
+      "cancel": "Annulla"
     }
   }
 }

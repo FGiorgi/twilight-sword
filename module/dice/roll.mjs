@@ -218,7 +218,8 @@ export function rollUnarmed(actor, o = {}) {
 
 /**
  * Cast a spell (p. 90–91): no casting under Silence or in armor other than clothing. An expended spell costs 1 Stamina;
- * a 1 keeps the spell ready (and gives the Stamina back if it was paid).
+ * a 1 keeps the spell ready (and gives the Stamina back if it was paid). An expended spell asks first (pop-up): pay,
+ * cast without spending Stamina, or cancel (user, 2026-12-04).
  */
 export async function castSpell(actor, item, o = {}) {
   const s = item.system;
@@ -226,21 +227,28 @@ export async function castSpell(actor, item, o = {}) {
   const armor = actor.items.find(i => i.type === "armor" && i.system.worn && i.system.category !== "clothing");
   if (armor) return ui.notifications.warn(game.i18n.format("TWS.Roll.armorNoCast", { armor: armor.name }));
   const wasExpended = !!s.expended;
-  if (wasExpended && (Number(actor.system.stamina?.value) || 0) < 1) return ui.notifications.warn("TWS.Roll.expendedNoStamina", { localize: true });
+  let pay = false;
+  if (wasExpended) {
+    const { askExpended } = await import("../apps/expended-popup.mjs");
+    const answer = await askExpended({ actor, item, event: o.event });
+    if (!answer) return null;
+    pay = !answer.free;
+    if (pay && (Number(actor.system.stamina?.value) || 0) < 1) return ui.notifications.warn("TWS.Roll.expendedNoStamina", { localize: true });
+  }
 
   // pay for an expended spell before rolling (separate from spending Stamina for Advantage)
-  if (wasExpended) await actor.update({ "system.stamina.value": actor.system.stamina.value - 1 });
+  if (pay) await actor.update({ "system.stamina.value": actor.system.stamina.value - 1 });
   const msg = await rollFor(actor, {
     kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
     sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
-    damage: s.damage ? { formula: s.damage } : null, extra: { paidExpended: wasExpended }
+    damage: s.damage ? { formula: s.damage } : null, extra: { paidExpended: pay }
   }, o);
   if (!msg) {
-    if (wasExpended) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
+    if (pay) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
     return null;
   }
   const crit = msg.system.outcome === "critical";
-  if (crit && wasExpended) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
+  if (crit && pay) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
   if (!crit && !wasExpended) await item.update({ "system.expended": true });
   return msg;
 }

@@ -828,3 +828,28 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
   border: 1px solid var(--t-paperLine); background: var(--t-paper2); color: var(--t-ink); }
 .tws-card .tws-fr .tws-fd.tws-drop { text-decoration: line-through; }
 .tws-card .tws-mb.tws-ext .tws-ff { margin-bottom: 4px; }
+
+/* ------------------------------------------------------------------ expended spell pop-up (approved mock-up mockups/expended.html) */
+.tws-boonpop.tws-xpop { width: 300px; z-index: 9000; } /* above every window */
+.tws-xpop .tws-xp-what { font: 400 15px/1.3 var(--tws-f-head); color: var(--t-ink); text-align: center; }
+.tws-xpop .tws-xp-what b { font-weight: 700; }
+.tws-xpop .tws-xp-cost { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: center; }
+.tws-xpop .tws-xp-pill { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 12px; font: 700 14px/1 var(--tws-f-head); color: var(--t-ink);
+  border: 1.5px solid transparent; background: linear-gradient(var(--t-paper1), var(--t-paper1)) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine);
+  font-variant-numeric: lining-nums tabular-nums; }
+.tws-xpop .tws-xp-pill i { color: var(--t-stamina); font-size: 12px; }
+.tws-xpop .tws-xp-none { color: var(--t-dis); font-weight: 700; }
+.tws-xpop .tws-xp-free { width: 100%; display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font: 400 14px/1.25 var(--tws-f-head); color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-paper2) 70%, transparent); box-shadow: inset 0 0 0 1px var(--t-paperLine); }
+.tws-xpop .tws-xp-free input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 4px; display: grid; place-items: center; cursor: pointer;
+  border: 1.5px solid var(--t-tealInk); background: transparent; }
+.tws-xpop .tws-xp-free input:checked { background: linear-gradient(180deg, #0e7a75, #08514c); border-color: var(--t-gold); }
+.tws-xpop .tws-xp-free input:checked::after { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tws-xpop .tws-xp-free input:focus-visible { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+.tws-xpop .tws-xp-btns { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.tws-xpop .tws-xp-cancel { min-height: 0; padding: 7px 14px; border-radius: 8px; cursor: pointer; font: 400 14.5px/1.15 var(--tws-f-head); color: var(--t-ink);
+  border: 1px solid var(--t-paperLine); background: transparent; }
+.tws-xpop .tws-xp-cancel:hover, .tws-xpop .tws-xp-cancel:focus-visible { background: rgb(208 162 77 / .22); }
+/* Foundry draws its own checkbox with icon pseudo-elements: switch them off for ours */
+.tws-xpop .tws-xp-free input::before, .tws-xpop .tws-xp-free input:not(:checked)::after { content: none; }
+.tws-xpop .tws-xp-free input:checked::after { font: 0/0 a; color: transparent; }

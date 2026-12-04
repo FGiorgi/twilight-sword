@@ -452,6 +452,16 @@
       "private": "Private roll · GM only",
       "self": "Self roll · roller only",
       "hidden": "Hidden roll"
+    },
+    "Expended": {
+      "title": "Expended spell",
+      "what": "{name} is expended.",
+      "cost": "Casting it again costs",
+      "left": "{n} left",
+      "none": "you have none left",
+      "free": "Cast without spending Stamina",
+      "cast": "Cast",
+      "cancel": "Cancel"
     }
   }
 }
