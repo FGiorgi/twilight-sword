@@ -1,8 +1,15 @@
-{{#if item}}
-<div class="tws-eqc tws-gold-frame draggable {{cls}}" data-item-id="{{item.id}}" data-eq-slot{{#if style}} style="{{style}}"{{/if}}>
+{{#if pair}}
+<div class="tws-eqc tws-gold-frame tws-eq-split {{cls}}" data-eq-slot>
+  {{#each pair}}<div class="tws-eqhalf draggable" data-item-id="{{id}}">
+    <button type="button" class="tws-ring tws-use" data-action="useItem" aria-label="{{actLabel}}">{{{../ring}}}{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}</button>
+    <span class="tws-rname">{{name}}</span>{{#if ammo}}{{> "tws-ammo-pill" ammo=ammo short=true}}{{/if}}{{#if dura}}<button type="button" class="tws-dura {{#if dura.broken}}tws-broken{{/if}}" data-action="durability" aria-label="{{localize 'TWS.Sheet.testDura'}}"><i class="fa-solid fa-hammer" inert></i>{{#if dura.broken}}{{localize "TWS.Sheet.broken"}}{{else}}{{dura.value}}{{/if}}</button>{{/if}}
+  </div>{{/each}}
+</div>
+{{else if item}}
+<div class="tws-eqc tws-gold-frame draggable {{cls}}" data-item-id="{{item.id}}" data-eq-slot>
   <button type="button" class="tws-ring tws-use" data-action="useItem" aria-label="{{item.actLabel}}">{{{ring}}}{{#if item.img}}<img src="{{item.img}}" alt="">{{else}}<i class="fa-solid {{item.icon}}" inert></i>{{/if}}</button>
   <span class="tws-rtext"><span class="tws-rname">{{item.name}}</span><span class="tws-rmeta">{{item.meta}}</span>
-    <span class="tws-eq-btns">{{#if item.heavy}}<span class="tws-mk tws-heavy">{{localize "TWS.Sheet.heavy2"}}</span>{{/if}}<span class="tws-hint">{{item.traits}}</span>{{#if item.dura}}<button type="button" class="tws-dura {{#if item.dura.broken}}tws-broken{{/if}}" data-action="durability" aria-label="{{localize 'TWS.Sheet.testDura'}}"><i class="fa-solid fa-hammer" inert></i>{{#if item.dura.broken}}{{localize "TWS.Sheet.broken"}}{{else}}{{item.dura.value}}{{/if}}</button>{{/if}}{{#if item.heavy}}<span class="tws-slotpips" aria-hidden="true"><i></i><i></i></span>{{/if}}</span></span>
+    <span class="tws-eq-btns">{{#if item.heavy}}<span class="tws-mk tws-heavy">{{localize "TWS.Sheet.heavy2"}}</span>{{/if}}<span class="tws-hint">{{item.traits}}</span>{{#if item.ammo}}{{> "tws-ammo-pill" ammo=item.ammo short=true}}{{/if}}{{#if item.dura}}<button type="button" class="tws-dura {{#if item.dura.broken}}tws-broken{{/if}}" data-action="durability" aria-label="{{localize 'TWS.Sheet.testDura'}}"><i class="fa-solid fa-hammer" inert></i>{{#if item.dura.broken}}{{localize "TWS.Sheet.broken"}}{{else}}{{item.dura.value}}{{/if}}</button>{{/if}}{{#if item.heavy}}<span class="tws-slotpips" aria-hidden="true"><i></i><i></i></span>{{/if}}</span></span>
 </div>
 {{else}}
 <div class="tws-eqc tws-empty {{cls}}" data-eq-slot><i class="fa-solid fa-plus" inert></i><span class="tws-hint">{{localize "TWS.Sheet.emptySlot"}}<br>{{localize "TWS.Sheet.dragWeapon"}}</span></div>

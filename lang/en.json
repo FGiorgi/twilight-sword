@@ -336,10 +336,11 @@
       "dragArmor": "Drag an armor here to wear it",
       "onlyArmor": "Only armor can be worn here.",
       "onlyWeapons": "Only weapons and gear can be equipped.",
-      "slotsFull": "Not enough free equipped slots (3 in all; a heavy weapon takes 2).",
+      "slotsFull": "Not enough free equipped slots ({n} in all; a heavy weapon takes 2).",
       "itemSheet": "Twilight Sword item",
       "changePicture": "Change picture",
-      "heavy2": "Heavy · 2 slots"
+      "heavy2": "Heavy · 2 slots",
+      "eqSlots": "Equip slots"
     },
     "Field": {
       "description": "Description",
@@ -474,6 +475,14 @@
       "default": "Follow the world setting",
       "on": "Yes, always",
       "off": "No, never"
+    },
+    "Ammo": {
+      "label": "Ammunition",
+      "none": "None",
+      "noneOwned": "No Ammunition in your gear.",
+      "notChosen": "{weapon}: choose its ammunition first.",
+      "empty": "{weapon}: no {ammo} left.",
+      "notEquipped": "{weapon}: equip it to shoot."
     }
   }
 }

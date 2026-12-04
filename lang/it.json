@@ -336,10 +336,11 @@
       "dragArmor": "Trascina qui un'armatura per indossarla",
       "onlyArmor": "Qui si può indossare solo un'armatura.",
       "onlyWeapons": "Si possono equipaggiare solo armi e oggetti.",
-      "slotsFull": "Non ci sono abbastanza slot equipaggiati liberi (3 in tutto; un'arma pesante ne occupa 2).",
+      "slotsFull": "Non ci sono abbastanza slot equipaggiati liberi ({n} in tutto; un'arma pesante ne occupa 2).",
       "itemSheet": "Oggetto di Twilight Sword",
       "changePicture": "Cambia immagine",
-      "heavy2": "Pesante · 2 slot"
+      "heavy2": "Pesante · 2 slot",
+      "eqSlots": "Slot equipaggiamento"
     },
     "Field": {
       "description": "Descrizione",
@@ -474,6 +475,14 @@
       "default": "Come l'impostazione del mondo",
       "on": "Sì, sempre",
       "off": "No, mai"
+    },
+    "Ammo": {
+      "label": "Munizioni",
+      "none": "Nessuna",
+      "noneOwned": "Nessuna munizione nell'equipaggiamento.",
+      "notChosen": "{weapon}: scegli prima le munizioni.",
+      "empty": "{weapon}: {ammo} esaurite.",
+      "notEquipped": "{weapon}: equipaggiala per tirare."
     }
   }
 }

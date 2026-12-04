@@ -109,7 +109,7 @@
       <div class="tws-ctitle"><div class="tws-lhead tws-night"><span>{{sectionTitle}}</span></div></div>
 
       {{#if (eq section "combat")}}
-      <div class="tws-tabbody tws-tab-combat">
+      <div class="tws-tabbody tws-tab-combat tws-eqgrow">
         <button type="button" class="tws-abtn tws-gold tws-p-init" data-action="combat" data-kind="initiative"><i class="fa-solid fa-hourglass-half" inert></i>{{localize "TWS.Sheet.initiative"}}</button>
         <button type="button" class="tws-abtn tws-p-unarmed" data-action="combat" data-kind="unarmed"><i class="fa-solid fa-hand-fist" inert></i>{{localize "TWS.Sheet.unarmed"}}</button>
         <button type="button" class="tws-abtn tws-p-dodge" data-action="combat" data-kind="dodge"><i class="fa-solid fa-person-running" inert></i>{{localize "TWS.Sheet.dodge"}}</button>
@@ -117,8 +117,8 @@
         <span class="tws-p-srest"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mug-hot" inert></i>{{localize "TWS.Sheet.shortRest"}}</button></span>
         <span class="tws-p-rest"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-campground" inert></i>{{localize "TWS.Sheet.rest"}}</button></span>
         <span class="tws-p-craft"><button type="button" class="tws-abtn" disabled><i class="fa-solid fa-mortar-pestle" inert></i>{{localize "TWS.Sheet.craft"}}</button></span>
-        <div class="tws-p-eqhead"><div class="tws-lhead tws-night"><span>{{localize "TWS.Sheet.equipped"}}</span><em>{{sys.equipped.count}} / {{sys.equipped.max}}</em></div></div>
-        {{#each eqSlots}}{{> "tws-eq-card" item=item ring=ring cls=cls style=style}}{{/each}}
+        <div class="tws-p-eqhead"><div class="tws-lhead tws-night"><span>{{localize "TWS.Sheet.equipped"}}</span>{{#if editing}}<em><b class="tws-eqlbl">{{sys.equipped.count}} /</b><input class="tws-eqmax" type="number" name="system.equipSlots" value="{{sys.equipSlots}}" min="1" max="12" aria-label="{{localize 'TWS.Sheet.eqSlots'}}" data-tooltip="{{localize 'TWS.Sheet.eqSlots'}}"></em>{{else}}<em>{{sys.equipped.count}} / {{sys.equipped.max}}</em>{{/if}}</div></div>
+        <div class="tws-p-eqarea">{{#each eqSlots}}{{> "tws-eq-card" item=item pair=pair ring=ring cls=cls}}{{/each}}</div>
         <div class="tws-p-armor tws-sect" data-drop-zone="armor"><div class="tws-lhead tws-day"><span>{{localize "TWS.Sheet.wornArmor"}}</span></div><div class="tws-rows">{{#each lists.worn}}{{> "tws-item-row"}}{{else}}<p class="tws-hint tws-empty-hint">{{localize "TWS.Sheet.dragArmor"}}</p>{{/each}}</div></div>
       </div>
       {{/if}}

@@ -28,7 +28,7 @@ function prepareCreature(model, { withAdvancement }) {
   const sl = derive.slots(ab.str.value, items, bonus.slots + (model.slotsBonus ?? 0));
   model.slots = { max: sl.max, used: sl.used };
   model.encumbered = sl.encumbered;
-  model.equipped = derive.equippedCount(items);
+  model.equipped = derive.equippedCount(items, model.equipSlots);
 
   model.edges = actor ? collectEdges(actor) : [];
   const sources = derive.edgeSources({ armorCategory: model.armor.category, encumbered: model.encumbered,
@@ -67,7 +67,9 @@ export class ChampionData extends foundry.abstract.TypeDataModel {
       ways: new fields.SchemaField({ primary: choice(WAYS, "blade"), secondary: str("", { choices: ["", ...Object.keys(WAYS)] }) }),
       hope: new fields.SchemaField({ value: nonNeg(1) }),
       boon: new fields.SchemaField({ value: nonNeg(0) }),
-      advancement: new fields.SchemaField({ made: nonNeg(0) })
+      advancement: new fields.SchemaField({ made: nonNeg(0) }),
+      /** how many equip slots (3 by the book; the GM can change it, user 2026-12-04) */
+      equipSlots: nonNeg(3, { min: 1, max: 12 })
     };
   }
   prepareDerivedData() { prepareCreature(this, { withAdvancement: true }); }

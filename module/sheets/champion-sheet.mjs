@@ -7,10 +7,10 @@
  */
 import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS } from "../config.mjs";
 import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
-import { itemView, durabilityOn, bySort } from "./item-view.mjs";
+import { itemView, durabilityOn, bySort, ammoOf } from "./item-view.mjs";
 import { testDurability } from "../dice/roll.mjs";
 import { equippedCount } from "../data/derive.mjs";
-import { themeClasses } from "../theme.mjs";
+import { themeClasses, themeCls } from "../theme.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -29,15 +29,14 @@ const STATUS_ICON = {
 
 let MEDAL = null;
 let CORNER = null;
-/** Grid lines (start, end) of the three equipped slot cards: same as .tws-p-eq1..3 in tws.css. */
-const EQ_COLS = [[2, 7], [7, 12], [12, 18]];
 const RINGS = {};
 
 /** Handlebars partials used by the sheet (registered once at init). */
 export const SHEET_PARTIALS = {
   "tws-item-row": `systems/${SYSTEM_ID}/templates/actor/parts/item-row.hbs`,
   "tws-item-icon": `systems/${SYSTEM_ID}/templates/actor/parts/item-icon.hbs`,
-  "tws-eq-card": `systems/${SYSTEM_ID}/templates/actor/parts/eq-card.hbs`
+  "tws-eq-card": `systems/${SYSTEM_ID}/templates/actor/parts/eq-card.hbs`,
+  "tws-ammo-pill": `systems/${SYSTEM_ID}/templates/actor/parts/ammo-pill.hbs`
 };
 
 export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
@@ -60,6 +59,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       unequip: ChampionSheet.#onUnequip,
       equip: ChampionSheet.#onEquip,
       durability: ChampionSheet.#onDurability,
+      ammo: ChampionSheet.#onAmmo,
       editItem: ChampionSheet.#onEditItem,
       deleteItem: ChampionSheet.#onDeleteItem,
       expand: ChampionSheet.#onExpand,
@@ -213,20 +213,28 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       worn: of("armor").filter(v => v.worn),
       spells: of("spell"), feats: of("feat")
     };
-    // three slot cards; a heavy weapon takes two of them (book rule), the rest stay empty slots
+    // the Champion's Equip slots (3 by default), 3 cards per row (approved mock-up batch-b, 2026-12-04):
+    // a heavy weapon takes two slots; two identical small weapons share one slot as a split card (book p. 62)
+    const maxSlots = Number(sys.equipSlots) || 3;
     const eq = [...actor.items].filter(i => (i.type === "weapon" || i.type === "gear") && i.system.equipped).sort(bySort);
-    const eqSlots = [];
+    const eqSlots = [], waiting = new Map();
     let unit = 0;
+    const ringOf = kind => RINGS[kind] ??= ringSVG(kind);
     for (const it of eq) {
       const item = views.get(it.id);
-      const width = item?.heavy ? 2 : 1;
-      if (!item || unit + width > 3) continue;
-      const kind = item.ring ?? "day";
-      eqSlots.push({ item, cls: `tws-p-eq${unit + 1}${width > 1 ? " tws-eq-heavy" : ""}`,
-        style: width > 1 ? `grid-column: ${EQ_COLS[unit][0]} / ${EQ_COLS[unit + 1][1]}` : "", ring: RINGS[kind] ??= ringSVG(kind) });
+      if (!item) continue;
+      const small = it.type === "weapon" && it.system.traits?.has?.("small");
+      const key = (it.getFlag(SYSTEM_ID, "key") ?? it.name ?? "").toLowerCase();
+      const mate = small ? waiting.get(key) : null;
+      if (mate) { mate.pair = [mate.item, item]; mate.item = null; mate.cls = ""; waiting.delete(key); continue; }
+      const width = item.heavy ? 2 : 1;
+      if (unit + width > maxSlots) continue;
+      const card = { item, ring: ringOf(item.ring ?? "day"), cls: width > 1 ? "tws-eq-heavy" : "" };
+      eqSlots.push(card);
+      if (small) waiting.set(key, card);
       unit += width;
     }
-    for (; unit < 3; unit++) eqSlots.push({ item: null, cls: `tws-p-eq${unit + 1}`, style: "", ring: "" });
+    for (; unit < maxSlots; unit++) eqSlots.push({ item: null, cls: "", ring: "" });
     const invGroups = [
       { title: i18n.localize("TWS.Sheet.weapArmor"), kind: "tws-night", items: of("weapon", "armor") },
       { title: i18n.localize("TWS.Sheet.gear"), kind: "tws-day", items: of("gear") },
@@ -384,7 +392,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The section the sheet showed at its last render. */
   #shownSection = null;
 
-  static SCROLLERS = ".tws-rows, .tws-invcol, .tws-favs, .tws-parch";
+  static SCROLLERS = ".tws-rows, .tws-invcol, .tws-favs, .tws-parch, .tws-tab-combat";
 
   _preSyncPartState(partId, newElement, priorElement, state) {
     super._preSyncPartState(partId, newElement, priorElement, state);
@@ -550,8 +558,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (item.system.equipped) return null;
     // book rule: a heavy weapon counts as two equipped weapons, two identical small weapons as one
     const after = equippedCount([...this.actor.items.filter(i => i.id !== item.id).map(i => ({ type: i.type, name: i.name, key: i.flags?.["twilight-sword"]?.key, system: i.system })),
-      { type: item.type, name: item.name, key: item.flags?.["twilight-sword"]?.key, system: { ...item.system, traits: item.system.traits, equipped: true } }]);
-    if (after.over) return ui.notifications.warn("TWS.Sheet.slotsFull", { localize: true });
+      { type: item.type, name: item.name, key: item.flags?.["twilight-sword"]?.key, system: { ...item.system, traits: item.system.traits, equipped: true } }], this.actor.system.equipSlots);
+    if (after.over) return ui.notifications.warn(game.i18n.format("TWS.Sheet.slotsFull", { n: after.max }));
     return item.update({ "system.equipped": true });
   }
 
@@ -560,6 +568,50 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.#itemFrom(target);
     if (!item || !this.isEditable) return;
     return testDurability(this.actor, item);
+  }
+
+  /**
+   * Ammunition list under the pill (approved mock-up batch-b, 2026-12-04): the Champion's Gear of category Ammunition
+   * with quantities, and "None". Appended to <body> so scrolling lists and the scaled window can't clip it.
+   */
+  static #onAmmo(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    document.querySelector(".tws-ammo-pop")?.remove();
+    const L = k => game.i18n.localize(k);
+    const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
+    const cur = ammoOf(item)?.id ?? null;
+    const kinds = this.actor.items.filter(i => i.type === "gear" && i.system.category === "ammunition").sort(bySort);
+    const pop = document.createElement("div");
+    pop.className = `tws-app tws-skin tws-look-hud tws-ammo-pop${themeCls()}`;
+    const opt = i => { const n = Number(i.system.quantity) || 0;
+      return `<button type="button" role="menuitemradio" data-ammo="${i.id}" aria-checked="${cur === i.id}"${n ? "" : ' class="tws-empty-ammo"'}><i class="fa-solid ${cur === i.id ? "fa-circle-dot" : "fa-circle"}" inert></i>${esc(i.name)}<b>×${n}</b></button>`; };
+    pop.innerHTML = `<div class="tws-status-menu tws-ammo-menu" role="menu" aria-label="${esc(L("TWS.Ammo.label"))}">${kinds.map(opt).join("")}`
+      + (kinds.length ? "" : `<p class="tws-ammo-hint">${esc(L("TWS.Ammo.noneOwned"))}</p>`)
+      + `<button type="button" role="menuitemradio" data-ammo="" aria-checked="${cur == null}" class="tws-ammo-none"><i class="fa-solid fa-ban" inert></i>${esc(L("TWS.Ammo.none"))}</button></div>`;
+    const r = target.getBoundingClientRect();
+    Object.assign(pop.style, { position: "fixed", left: `${Math.max(8, Math.min(window.innerWidth - 216, r.left))}px`, top: `${r.bottom}px`, zIndex: 9000 });
+    document.body.append(pop);
+    const menu = pop.firstElementChild;
+    if (r.bottom + menu.offsetHeight + 12 > window.innerHeight) pop.style.top = `${Math.max(8, r.top - menu.offsetHeight - 8)}px`;
+    target.setAttribute("aria-expanded", "true");
+    const close = () => {
+      pop.remove();
+      target.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", keys, true);
+    };
+    const outside = ev => { if (!pop.contains(ev.target)) close(); };
+    const keys = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(); } };
+    pop.addEventListener("click", async ev => {
+      const b = ev.target.closest("button[data-ammo]");
+      if (!b) return;
+      close();
+      await item.update({ "system.ammo.itemId": b.dataset.ammo });
+    });
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", keys, true);
+    (menu.querySelector('[aria-checked="true"]') ?? menu.querySelector("button"))?.focus();
   }
 
   static #onEditItem(event, target) {

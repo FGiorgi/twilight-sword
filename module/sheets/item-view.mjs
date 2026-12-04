@@ -25,6 +25,13 @@ export function duraTracked(item) {
   return item?.type === "weapon" && (t === "on" || (t === "default" && durabilityOn()));
 }
 
+/** The ammunition a weapon has chosen: Gear of category Ammunition carried by the same actor, or null. */
+export function ammoOf(item) {
+  const id = item?.system?.ammo?.itemId;
+  const am = id ? item.actor?.items?.get(id) : null;
+  return am?.type === "gear" && am.system.category === "ammunition" ? am : null;
+}
+
 /** What clicking the icon does: "attack" | "cast" | "use" | null. Consumables are a later phase (greyed). */
 function actionOf(item) {
   const s = item.system;
@@ -132,6 +139,12 @@ export async function itemView(item, { open, dura, enrich }) {
     v.traitTags = [...(item.system.traits ?? [])].map(t => L(`TWS.WeaponTrait.${t}`)).sort((a, b) => a.localeCompare(b));
     if (item.system.durability?.old) v.traitTags.push(L("TWS.Field.durability.old")); // so the table knows it's old (user, 2026-12-04)
     v.ring = item.system.category === "shield" ? "day" : "night";
+    // ammunition picker (approved mock-up batch-b, 2026-12-04)
+    if (item.system.ammo?.uses) {
+      const am = ammoOf(item), n = am ? Number(am.system.quantity) || 0 : 0;
+      const tip = am ? `${am.name} ×${n}` : L("TWS.Ammo.label");
+      v.ammo = { out: !am || n <= 0, label: tip, short: am ? String(n) : "?", tip };
+    }
   }
   // no hover tooltips on the sheet (user, 2026-12-04): the description opens with the row's arrow
   return v;

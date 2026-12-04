@@ -1,0 +1,2 @@
+{{!-- ammunition picker: short = icon + quantity (equipped cards), else name + quantity (rows) --}}
+<button type="button" class="tws-ammo{{#if ammo.out}} tws-out{{/if}}" data-action="ammo" aria-haspopup="menu" aria-expanded="false" aria-label="{{localize 'TWS.Ammo.label'}}: {{ammo.tip}}" data-tooltip="{{ammo.tip}}" {{#unless @root.owner}}disabled{{/unless}}><i class="fa-solid fa-bullseye" inert></i>{{#if short}}{{ammo.short}}{{else}}{{ammo.label}}{{/if}}<i class="fa-solid fa-caret-down tws-caret" inert></i></button>

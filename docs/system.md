@@ -261,7 +261,17 @@ Mock-up **v3.1 approved** (`mockups/batch2.html`, `batch2-slim.css`, `batch2-new
 | 5 | HOPE −/+ fit inside the plaque; Favourites show item names on hover only when collapsed; no focus ring on the roll pop-up medallion. |
 
 - **Follow-up fixes (commit `f423c24`):** HOPE −/+ moved inside the plaque's corner diamonds (fits 2-digit HOPE). Champion sheet closes without Foundry's animation (it measured the scaled window and waited up to 1 s on a max-height transition the minimum size blocks: an empty shrunken frame lingered). Weapon **Old weapon** tick (`durability.old`): −1 when durability is rolled (counts with small, −3 at most, p. 73), shown as a tag in the expanded row. Monster loot / bought at a shop are still typed by hand.
-- **Batch B mock-up:** `mockups/batch-b.html/.css`, private artifact https://claude.ai/artifact/FYSRe3hrm28MbxZHQExrEw. Waiting for approval.
+- **Batch B mock-up:** `mockups/batch-b.html/.css`, private artifact https://claude.ai/artifact/FYSRe3hrm28MbxZHQExrEw. Notes: second row centred, ammo pill right after the name on rows and just "Ammunition" when none is chosen, empty ammo in dark = amber outline (red on blue rejected). **Approved and built (2026-12-04).**
+
+### 11.8 Batch B: equip slots and ammunition (user, 2026-12-04)
+| # | Decision / build |
+|---|---|
+| 1 | **Equip slots:** Champion `equipSlots` (default 3, 1–12), edited in the Equipped heading in edit mode. `derive.equippedCount(items, max)` uses it; the equip limit warning shows the number. The Equipped area is one flex block: 3 cards per row, a row that isn't full is centred; the Combat tab scrolls (added to the scroll keeper). Heavy = 2 slots. |
+| 2 | **Split card:** two identical small weapons (same key/name) share one slot: one card, two lines, each with its own attack icon, name and durability, each draggable. |
+| 3 | **Ammunition:** a weapon with "Uses ammunition" shows an ammo pill (rows: right after the name, chosen ammo name × qty or "Ammunition"; cards: icon + qty). Click = list of the Champion's Gear with category Ammunition + None (appended to `body`, z-index 9000, Esc/outside closes). Attack needs the weapon equipped and the chosen ammo with ≥ 1; each attack that rolls uses 1 (a cancelled roll pop-up uses none). Empty/none = red outline (light), amber outline (dark). |
+
+- **Differs from the mock-up:** equipped cards keep their current height (81 px), the mock-up showed 70 px.
+- **Verified in `tws-dev`:** GM EN + IT, light + dark, Player2: slots 3–6, split card, edit-mode slots box, ammo list, block with none / empty / unequipped, 1 used per attack, slot-limit warning with the number; contrast on cards, rows and list in both themes: no text under 4.5:1; no console errors. `npm test`: 24 pass.
 - **Next:** batch B (mock-up first): dynamic equip slots (count on the Champion, default 3, split card for two small weapons) and the ammunition dropdown (category "Ammunition" gear, 1 per shot, attack blocked with a warning if none). Batch C: item sheets designed together.
 - **Verified in `tws-dev` (GM, EN):** durability rolled on drop with world setting on/off and item Yes/No (card only when tracked), typed value kept, empty / 0 / 9 saved from the item sheet, "?" test rolls it (shield +1 shown); BOON hit 4 → 8 with no new roll, miss rolled once ×2; tags, HOPE buttons inside, tooltips only collapsed, no medallion outline. No console errors. `npm test`: 23 pass.
 - **Pitfalls:** `TypeDataModel.migrateData` also runs on partial update data: a migration must only touch real old data (check a key only old data has), or it overwrites fields in updates. A NumberField with min and max renders as a `range-picker`, which can't be empty: use `createNumberInput` (`inputConfig.input`) for nullable numbers.

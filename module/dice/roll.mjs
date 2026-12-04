@@ -8,6 +8,7 @@ import * as R from "./rules.mjs";
 import { RollPopup } from "../apps/roll-popup.mjs";
 import { cardHTML } from "./card.mjs";
 import { collectEdges, consumeOnce } from "../data/effects.mjs";
+import { ammoOf } from "../sheets/item-view.mjs";
 
 const L = k => game.i18n.localize(k);
 
@@ -200,16 +201,28 @@ export function rollCheck(actor, ability, { reason = "", ...o } = {}) {
   return rollFor(actor, spec, o);
 }
 
-/** Weapon attack. */
-export function rollAttack(actor, item, o = {}) {
+/**
+ * Weapon attack. A weapon that uses ammunition (user, 2026-12-04) must be equipped and have its chosen ammunition
+ * (Gear, category Ammunition, any carried kind) with at least 1 left; each attack uses 1.
+ */
+export async function rollAttack(actor, item, o = {}) {
   const w = R.weaponAttack(item);
   const s = item.system;
+  let ammo = null;
+  if (s.ammo?.uses) {
+    if (!s.equipped) return ui.notifications.warn(game.i18n.format("TWS.Ammo.notEquipped", { weapon: item.name }));
+    ammo = ammoOf(item);
+    if (!ammo) return ui.notifications.warn(game.i18n.format("TWS.Ammo.notChosen", { weapon: item.name }));
+    if ((Number(ammo.system.quantity) || 0) < 1) return ui.notifications.warn(game.i18n.format("TWS.Ammo.empty", { weapon: item.name, ammo: ammo.name }));
+  }
   const sub = ["TWS.Card.attack", `TWS.WeaponCategory.${s.category}`, abbr(w.ability)];
-  return rollFor(actor, {
+  const msg = await rollFor(actor, {
     kind: "attack", action: "attack", ability: w.ability, item, title: item.name, sub,
     img: item.img, icon: "fa-khanda", mods: w.mods, ranged: w.ranged,
     damage: { formula: w.damage, elemental: w.elemental, element: w.element }
   }, o);
+  if (msg && ammo) await ammo.update({ "system.quantity": Math.max(0, (Number(ammo.system.quantity) || 0) - 1) });
+  return msg;
 }
 
 /** Unarmed attack: STR, 1D2 (1D4 with STR 8+). */

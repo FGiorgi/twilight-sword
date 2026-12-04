@@ -63,10 +63,10 @@ export function slots(str, items, bonus = 0) {
 }
 
 /**
- * Equipped count (core p. 62): max 3; heavy counts 2; two identical small weapons count 1.
+ * Equipped count (core p. 62): max 3 (a Champion's own Equip slots, user 2026-12-04); heavy counts 2; two identical small weapons count 1.
  * "Identical" = same key (English name), falling back to the name.
  */
-export function equippedCount(items) {
+export function equippedCount(items, max = LIMITS.maxEquipped) {
   const eq = items.filter(i => (i.type === "weapon" || i.type === "gear") && i.system?.equipped);
   let count = 0;
   const smallGroups = new Map();
@@ -78,7 +78,8 @@ export function equippedCount(items) {
     } else count += traits.has("heavy") ? 2 : 1;
   }
   for (const n of smallGroups.values()) count += Math.ceil(n / 2);
-  return { count, max: LIMITS.maxEquipped, over: count > LIMITS.maxEquipped };
+  max = Number(max) || LIMITS.maxEquipped;
+  return { count, max, over: count > max };
 }
 
 /** Advancement (core p. 21): one every 4 HOPE. */

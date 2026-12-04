@@ -49,6 +49,13 @@ test("equipped count: heavy = 2, two identical small = 1", () => {
   assert.equal(d.equippedCount(items).over, true);
 });
 
+test("equipped count: a Champion's own Equip slots set the limit", () => {
+  const items = [weapon("Hammer", { equipped: true, traits: ["heavy"] }), weapon("Bow", { equipped: true }), gear("Torch", { equipped: true })];
+  assert.deepEqual(d.equippedCount(items, 4), { count: 4, max: 4, over: false });
+  assert.equal(d.equippedCount(items, 3).over, true);
+  assert.equal(d.equippedCount(items, undefined).max, 3);
+});
+
 test("advancement: one every 4 HOPE", () => {
   assert.deepEqual(d.advancement(1, 0), { earned: 0, pending: 0 });
   assert.deepEqual(d.advancement(9, 1), { earned: 2, pending: 1 });
