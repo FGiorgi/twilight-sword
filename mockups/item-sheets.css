@@ -1,0 +1,103 @@
+/* Item sheets mock-up (batch C): one clean page per item type, same HUD skin as the Champion sheet.
+   Header (picture, name, type, category), the key numbers as tiles, then only the sections that matter. If approved, merged into styles/tws.css. */
+
+.tws-item-sheet .window-content { padding: 0; }
+.tws-is { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; color: var(--t-ink); font-family: var(--tws-f-head); }
+
+/* header: picture in a ring, name, type tag + category pills */
+.tws-is-head { display: flex; align-items: center; gap: 14px; }
+.tws-app .tws-is-pic { position: relative; flex: none; width: 66px; height: 66px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.tws-is-pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tws-is-pic > i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 22px; color: #3a2a1a; }
+.tws-app .tws-is-pic:hover, .tws-app .tws-is-pic:focus-visible { filter: drop-shadow(0 0 6px rgb(65 249 241 / .8)); outline: none; }
+.tws-is-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.tws-app .tws-is-name { width: 100%; height: auto; padding: 0 0 2px; border: 0; border-bottom: 1.5px solid var(--t-goldLo); border-radius: 0; background: transparent; box-shadow: none;
+  font: 700 23px/1.15 var(--tws-f-title); letter-spacing: .03em; color: var(--t-ink); }
+.tws-app .tws-is-name:focus { outline: none; border-bottom-color: var(--t-teal); box-shadow: 0 1px 0 var(--t-teal); }
+.tws-is-kind { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tws-is-type { flex: none; font: 700 10.5px/18px var(--tws-f-title); letter-spacing: .08em; text-transform: uppercase; padding: 0 8px; border-radius: 9px;
+  background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); box-shadow: 0 0 0 1px var(--t-goldLine); }
+
+/* segmented choice (category, source, active/passive) */
+.tws-is-seg { display: inline-flex; flex-wrap: nowrap; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, var(--t-paper2) 60%, transparent); }
+.tws-app .tws-is-seg button { height: 26px; min-height: 0; padding: 0 10px; border: 0; border-radius: 7px; background: none; box-shadow: none; cursor: pointer;
+  font: 700 13px/1 var(--tws-f-head); color: var(--t-inkSoft); white-space: nowrap; }
+.tws-app .tws-is-seg button:hover, .tws-app .tws-is-seg button:focus-visible { color: var(--t-ink); background: rgb(208 162 77 / .2); outline: none; }
+.tws-app .tws-is-seg button[aria-pressed=true] { background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); box-shadow: 0 0 0 1px var(--t-goldLine), inset 0 1px 0 rgb(255 255 255 / .15); }
+
+/* spell state: Ready / Expended, one click switches */
+.tws-app .tws-is-state { flex: none; height: 26px; min-height: 0; padding: 0 10px; border-radius: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font: 700 12.5px/1 var(--tws-f-head); background: transparent; box-shadow: none; border: 1.2px solid var(--t-tealInk); color: var(--t-tealInk); }
+.tws-app .tws-is-state.tws-used { border-color: var(--t-inkSoft); color: var(--t-inkSoft); }
+
+/* the key numbers: small framed tiles, label on top, value big */
+.tws-is-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.tws-is-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 62px; padding: 5px 6px 6px; border-radius: 9px; min-width: 0; }
+.tws-is-tile > span { font: 700 10px/1.1 var(--tws-f-title); letter-spacing: .07em; text-transform: uppercase; color: var(--t-inkSoft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tws-app .tws-is-tile input, .tws-app .tws-is-tile select { width: 100%; height: 28px; min-height: 0; padding: 0 2px; border: 0; border-radius: 4px; background: transparent; box-shadow: none; text-align: center; text-align-last: center;
+  font: 700 20px/1 var(--tws-f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; -moz-appearance: textfield; }
+.tws-app .tws-is-tile select { font-size: 16px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: none; padding: 0 2px; }
+.tws-is-tile:has(select) { position: relative; }
+.tws-is-tile:has(select)::after { content: "▾"; position: absolute; right: 8px; bottom: 9px; font-size: 12px; color: var(--t-inkSoft); pointer-events: none; }
+.tws-app .tws-is-tile input::-webkit-inner-spin-button, .tws-app .tws-is-tile input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tws-app .tws-is-tile input:hover, .tws-app .tws-is-tile select:hover { background: rgb(208 162 77 / .16); }
+.tws-app .tws-is-tile input:focus, .tws-app .tws-is-tile select:focus { outline: none; background: rgb(208 162 77 / .22); box-shadow: inset 0 -1.5px 0 var(--t-teal); }
+.tws-is-tile .tws-is-pair { display: flex; align-items: center; gap: 2px; width: 100%; font: 700 16px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-is-tile .tws-is-pair input { flex: 1; }
+.tws-is-tile .tws-coin { width: 12px; height: 12px; }
+
+/* sections: a small caps head with a gold rule */
+.tws-is-sec { display: flex; flex-direction: column; gap: 8px; }
+.tws-is-h { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 12.5px/1 var(--tws-f-title); letter-spacing: .08em; text-transform: uppercase; color: var(--t-ink); border: 0; }
+.tws-is-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--t-gold), transparent); }
+.tws-is-h small { font: italic 400 12px/1 var(--tws-f-head); letter-spacing: 0; text-transform: none; color: var(--t-inkSoft); }
+
+/* toggle chips (qualities, elements, properties, group) */
+.tws-is-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tws-app .tws-is-chip { height: 26px; min-height: 0; padding: 0 10px; border-radius: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: none;
+  border: 1.2px solid var(--t-paperLine); background: transparent; color: var(--t-inkSoft); font: 700 13px/1 var(--tws-f-head); white-space: nowrap; }
+.tws-is-chip > i { font-size: 10px; }
+.tws-app .tws-is-chip:hover, .tws-app .tws-is-chip:focus-visible { border-color: var(--t-gold); color: var(--t-ink); outline: none; }
+.tws-app .tws-is-chip[aria-pressed=true] { border-color: var(--t-tealInk); color: var(--t-ink); background: color-mix(in srgb, var(--t-tealInk) 14%, transparent); }
+.tws-app .tws-is-chip[aria-pressed=true] > i { color: var(--t-tealInk); }
+.tws-app .tws-is-chip.tws-bad[aria-pressed=true] { border-color: var(--t-dis); background: color-mix(in srgb, var(--t-dis) 12%, transparent); }
+.tws-app .tws-is-chip.tws-bad[aria-pressed=true] > i { color: var(--t-dis); }
+
+/* label + field rows */
+.tws-is-rows { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 7px 12px; }
+.tws-is-rows > label { font: 700 13.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-app .tws-is-rows input[type=text], .tws-app .tws-is-rows input[type=number], .tws-app .tws-is-rows select, .tws-app .tws-is-rows textarea {
+  width: 100%; min-height: 0; height: 28px; padding: 0 6px; border: 0; border-bottom: 1px solid var(--t-paperLine); border-radius: 4px 4px 0 0; box-shadow: none;
+  background: color-mix(in srgb, var(--t-paper2) 55%, transparent); color: var(--t-ink); font: 400 14.5px/1.2 var(--tws-f-head); }
+.tws-app .tws-is-rows textarea { height: auto; min-height: 46px; padding: 5px 6px; resize: vertical; line-height: 1.35; }
+.tws-app .tws-is-rows input[type=number] { width: 64px; text-align: center; -moz-appearance: textfield; }
+.tws-app .tws-is-rows :is(input, select, textarea):focus { outline: none; border-bottom-color: var(--t-teal); box-shadow: 0 1px 0 var(--t-teal); }
+.tws-is-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.tws-is-note { margin: 0; font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-is-note.tws-warnote { color: var(--t-dis); font-style: normal; font-weight: 700; }
+
+/* tick (a chip with a box) */
+.tws-app .tws-is-tick { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: 700 13.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-app .tws-is-tick input { appearance: none; flex: none; width: 17px; height: 17px; margin: 0; border-radius: 4px; display: grid; place-items: center; cursor: pointer;
+  border: 1.5px solid var(--t-tealInk); background: transparent; }
+.tws-app .tws-is-tick input::before { content: none; }
+.tws-app .tws-is-tick input::after { content: none; }
+.tws-app .tws-is-tick input:checked { background: linear-gradient(180deg, #0e7a75, #08514c); border-color: var(--t-gold); }
+.tws-app .tws-is-tick input:checked::after { content: ""; display: block; width: 5px; height: 9px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tws-app .tws-is-tick input:focus-visible { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+
+/* description: the rich text, with Foundry's editor behind the pencil */
+.tws-is-desc { position: relative; min-height: 110px; padding: 10px 40px 10px 12px; border-radius: 9px; font: 400 14.5px/1.45 var(--tws-f-head); color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-paper2) 55%, transparent); box-shadow: inset 0 0 0 1px var(--t-paperLine); }
+.tws-is-desc p { margin: 0 0 .5em; }
+.tws-app .tws-is-desc .tws-is-pen { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--surf); color: var(--on-surf); box-shadow: 0 0 0 1px var(--t-goldLine); font-size: 12px; }
+
+/* rarely needed fields, folded */
+.tws-is-more { border-top: 1px solid var(--t-paperLine); padding-top: 8px; }
+.tws-is-more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 7px; font: 700 13px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-is-more > summary::-webkit-details-marker { display: none; }
+.tws-is-more > summary i { font-size: 10px; transition: transform .15s; }
+.tws-is-more[open] > summary i { transform: rotate(90deg); }
+.tws-is-more > summary:hover, .tws-is-more > summary:focus-visible { color: var(--t-ink); outline: none; }
+.tws-is-more > .tws-is-rows { margin-top: 10px; }
