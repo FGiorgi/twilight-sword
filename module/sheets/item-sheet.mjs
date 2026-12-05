@@ -1,33 +1,50 @@
 /**
- * Simple item sheet for phase 0.1 (user decision 2026-12-03): name, picture and every field of the item type,
- * built from the data model. The designed item sheets come in phase 0.2.
+ * Item sheet (approved mock-up v5, 2026-12-05): one clean page per item type with the shared effect editor.
+ * The HTML is built in item-sheet-html.mjs; this class handles the form, the clickable choices and the effect lines.
  */
-import { SYSTEM_ID, TWS } from "../config.mjs";
+import { SYSTEM_ID } from "../config.mjs";
 import { themeClasses } from "../theme.mjs";
+import { SMALLFL } from "./art.mjs";
+import { itemSheetHTML } from "./item-sheet-html.mjs";
+import { newLine } from "../data/fx.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
-/** Label maps for fields with choices, per item type (field path → CONFIG map or "abilities"). */
-const CHOICES = {
-  weapon: { category: TWS.WEAPON_CATEGORIES, range: TWS.RANGES, ability: "abilities", traits: TWS.WEAPON_TRAITS, element: TWS.ELEMENTS, "durability.track": TWS.DURA_TRACK },
-  spell: { category: TWS.SPELL_CATEGORIES, ability: "abilities" },
-  feat: { source: TWS.FEAT_SOURCES, mode: TWS.FEAT_MODES, "uses.per": TWS.USES_PER },
-  gear: { category: TWS.GEAR_CATEGORIES },
-  armor: { category: TWS.ARMOR_CATEGORIES, resist: TWS.ELEMENTS, weak: TWS.ELEMENTS },
-  consumable: { category: TWS.CONSUMABLE_CATEGORIES },
-  ingredient: { category: TWS.INGREDIENT_CATEGORIES, group: TWS.INGREDIENT_GROUPS, die: TWS.INGREDIENT_DICE, properties: TWS.INGREDIENT_PROPERTIES }
-};
-/** Fields not shown as plain inputs (description has its own editor; favourites are handled on the Champion sheet). */
-const SKIP = new Set(["description", "favorite", "favoriteSort", "ammo.itemId"]);
+/** Spells the GM has made: world items and every Item compendium (uuid → name). */
+async function spellChoices() {
+  const out = {};
+  try {
+    for (const it of game.items?.filter(i => i.type === "spell") ?? []) out[it.uuid] = foundry.utils.escapeHTML(it.name);
+    for (const pack of game.packs?.filter(p => p.documentName === "Item") ?? []) {
+      const index = await pack.getIndex({ fields: ["type"] });
+      for (const e of index) if (e.type === "spell") out[e.uuid] = `${foundry.utils.escapeHTML(e.name)} · ${foundry.utils.escapeHTML(pack.metadata.label)}`;
+    }
+  } catch (err) { console.error("twilight-sword | spell list", err); }
+  return out;
+}
 
 export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["tws-item-sheet"],
-    position: { width: 520, height: 640 },
+    classes: ["tws-app", "tws-skin", "tws-look-hud", "tws-item-sheet"],
+    position: { width: 540, height: 720 },
     window: { resizable: true },
-    form: { submitOnChange: true }
+    form: { submitOnChange: true },
+    actions: {
+      setField: TwsItemSheet.#onSetField,
+      toggleSet: TwsItemSheet.#onToggleSet,
+      toggleExpended: TwsItemSheet.#onToggleExpended,
+      addFx: TwsItemSheet.#onAddFx,
+      delFx: TwsItemSheet.#onDelFx
+    }
   };
+
+  static PARTS = {
+    sheet: { template: `systems/${SYSTEM_ID}/templates/item/item-sheet.hbs`, scrollable: [""] }
+  };
+
+  /** "More options" stays open across re-renders while the sheet is open. */
+  #moreOpen = false;
 
   /** The player's System theme setting wins over Foundry's (see module/theme.mjs). */
   _initializeApplicationOptions(options) {
@@ -36,45 +53,90 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     return o;
   }
 
-  static PARTS = {
-    sheet: { template: `systems/${SYSTEM_ID}/templates/item/item-sheet.hbs`, scrollable: [".tws-item-body"] }
-  };
+  /** Title with the same flourishes as the Champion sheet. */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    const title = frame.querySelector(".window-header .window-title");
+    if (title) {
+      title.classList.add("tws-wt");
+      title.innerHTML = `${SMALLFL}<span class="tws-dm">◆</span><span class="tws-wt-text"></span><span class="tws-dm">◆</span>${SMALLFL.replace('class="tws-fl"', 'class="tws-fl tws-r"')}`;
+      title.querySelector(".tws-wt-text").textContent = this.title;
+    }
+    return frame;
+  }
+
+  /** Closing animates the window's height to 0; skip it (instant, no ghost frame), like the Champion sheet. */
+  close(options = {}) {
+    return super.close({ ...options, animate: false });
+  }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const item = this.item, i18n = game.i18n;
-    const map = CHOICES[item.type] ?? {};
-    const groups = [];
-    const walk = (schema, prefix) => {
-      for (const [name, field] of Object.entries(schema.fields)) {
-        const path = prefix ? `${prefix}.${name}` : name;
-        if (SKIP.has(path)) continue;
-        if (field instanceof foundry.data.fields.SchemaField) { walk(field, path); continue; }
-        const value = foundry.utils.getProperty(item.system, path);
-        const input = { value: field instanceof foundry.data.fields.SetField ? [...(value ?? [])] : value, name: `system.${path}` };
-        const src = map[path];
-        if (src === "abilities") {
-          input.choices = Object.fromEntries(Object.keys(TWS.ABILITIES).map(k => [k, i18n.localize(`TWS.Ability.${k}.long`)]));
-          if (item.type === "weapon") input.choices = { "": i18n.localize("TWS.Field.abilityDefault"),
-            ...Object.fromEntries(TWS.WEAPON_ABILITIES.map(k => [k, i18n.localize(`TWS.Ability.${k}.long`)])) };
-        } else if (src) {
-          input.choices = Object.fromEntries(Object.entries(src).map(([k, v]) => [k, i18n.localize(v)]));
-        }
-        if (field instanceof foundry.data.fields.SetField) input.type = "checkboxes";
-        // a nullable number (durability: empty = not rolled yet) gets a plain box that can be left empty, not a slider
-        if (field instanceof foundry.data.fields.NumberField && field.nullable) {
-          input.input = (f, cfg) => foundry.applications.fields.createNumberInput({ ...cfg, min: f.min, max: f.max, step: 1 });
-        }
-        const label = i18n.localize(`TWS.Field.${path}`);
-        groups.push(field.toFormGroup({ label, classes: ["tws-field-row"] }, input).outerHTML);
-      }
-    };
-    walk(item.system.schema, "");
-    context.fieldGroups = groups;
-    context.typeLabel = i18n.localize(`TYPES.Item.${item.type}`);
-    context.descriptionHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description ?? "", {
+    const item = this.item;
+    const descriptionHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description ?? "", {
       secrets: item.isOwner, relativeTo: item
     });
+    const needsSpells = (item.system.fx ?? []).some(l => l.kind === "cast");
+    context.html = itemSheetHTML(item, {
+      editable: this.isEditable, descriptionHTML, moreOpen: this.#moreOpen,
+      spells: needsSpells ? await spellChoices() : {}
+    });
     return context;
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    this.element.querySelector(".tws-is-more")?.addEventListener("toggle", ev => { this.#moreOpen = ev.target.open; });
+  }
+
+  /**
+   * Effect lines arrive as { "0": {...}, "1": {...} } and only with the boxes on screen. Merge them into the stored
+   * lines so the boxes a line doesn't show (e.g. "within" for Yourself) keep their values.
+   */
+  _processFormData(event, form, formData) {
+    const data = super._processFormData(event, form, formData);
+    // The picture button carries data-edit="img" for Foundry's editImage action; the form reader would take its
+    // inner HTML as the image path. The picture is only ever changed through the file picker.
+    delete data.img;
+    const fx = data.system?.fx;
+    if (fx && typeof fx === "object") {
+      const base = foundry.utils.deepClone(this.item._source.system.fx ?? []);
+      for (const [i, v] of Object.entries(fx)) if (base[i]) Object.assign(base[i], v);
+      data.system.fx = base;
+    }
+    return data;
+  }
+
+  /* ---------------------------------------- actions */
+
+  static async #onSetField(event, target) {
+    if (!this.isEditable) return;
+    await this.item.update({ [target.dataset.field]: target.dataset.value });
+  }
+
+  static async #onToggleSet(event, target) {
+    if (!this.isEditable) return;
+    const field = target.dataset.field, value = target.dataset.value;
+    const set = new Set(foundry.utils.getProperty(this.item, field) ?? []);
+    set.has(value) ? set.delete(value) : set.add(value);
+    await this.item.update({ [field]: [...set] });
+  }
+
+  static async #onToggleExpended() {
+    if (!this.isEditable) return;
+    await this.item.update({ "system.expended": !this.item.system.expended });
+  }
+
+  static async #onAddFx() {
+    if (!this.isEditable) return;
+    const fx = [...(this.item._source.system.fx ?? []), newLine(this.item.type, this.item.system)];
+    await this.item.update({ "system.fx": fx });
+  }
+
+  static async #onDelFx(event, target) {
+    if (!this.isEditable) return;
+    const fx = [...(this.item._source.system.fx ?? [])];
+    fx.splice(Number(target.dataset.index), 1);
+    await this.item.update({ "system.fx": fx });
   }
 }

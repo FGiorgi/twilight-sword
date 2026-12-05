@@ -38,7 +38,7 @@
   font: 700 20px/1 var(--tws-f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; -moz-appearance: textfield; }
 .tws-app .tws-is-tile select { font-size: 16px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: none; padding: 0 2px; }
 .tws-is-tile:has(select) { position: relative; }
-.tws-is-tile:has(select)::after { content: "▾"; position: absolute; right: 8px; bottom: 9px; font-size: 12px; color: var(--t-inkSoft); pointer-events: none; }
+.tws-is-tile:has(select)::after { content: "▾"; position: absolute; right: 5px; bottom: 2px; font-size: 11px; color: var(--t-inkSoft); pointer-events: none; }
 .tws-app .tws-is-tile input::-webkit-inner-spin-button, .tws-app .tws-is-tile input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .tws-app .tws-is-tile input:hover, .tws-app .tws-is-tile select:hover { background: rgb(208 162 77 / .16); }
 .tws-app .tws-is-tile input:focus, .tws-app .tws-is-tile select:focus { outline: none; background: rgb(208 162 77 / .22); box-shadow: inset 0 -1.5px 0 var(--t-teal); }
@@ -74,7 +74,10 @@
 .tws-app .tws-is-rows :is(input, select, textarea):focus { outline: none; border-bottom-color: var(--t-teal); box-shadow: 0 1px 0 var(--t-teal); }
 .tws-is-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .tws-is-note { margin: 0; font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
-.tws-is-note.tws-warnote { color: var(--t-dis); font-style: normal; font-weight: 700; }
+/* Light parchment darkens at the edges: the fixed trigger and the armor warning use deeper inks there (>= 4.5:1). */
+.tws-item-sheet { --tws-is-when: #08504c; --tws-is-warn: #8f1d17; }
+.tws-item-sheet.theme-dark, body.theme-dark .tws-item-sheet:not(.theme-light) { --tws-is-when: var(--t-tealInk); --tws-is-warn: var(--t-dis); }
+.tws-is-note.tws-warnote { color: var(--tws-is-warn); font-style: normal; font-weight: 700; }
 
 /* tick (a chip with a box) */
 .tws-app .tws-is-tick { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: 700 13.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
@@ -133,7 +136,7 @@
 /* shared effect editor: one small card per line — top: when · what · remove; below: only the details that "what" needs */
 .tws-is-fxc { display: flex; flex-direction: column; gap: 6px; padding: 7px 8px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, var(--t-paper2) 35%, transparent); }
 .tws-is-fxtop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 26px; align-items: center; gap: 6px; }
-.tws-is-fxtop > .tws-is-when1 { font: 700 13px/1.2 var(--tws-f-head); color: var(--t-tealInk); padding-left: 2px; }
+.tws-is-fxtop > .tws-is-when1 { font: 700 13px/1.2 var(--tws-f-head); color: var(--tws-is-when); padding-left: 2px; }
 .tws-is-fxd { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; }
 .tws-is-fxd:empty { display: none; }
 .tws-is-mini { display: flex; flex-direction: column; gap: 2px; flex: 0 1 150px; min-width: 0; }

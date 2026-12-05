@@ -1,0 +1,189 @@
+/**
+ * HTML for the item sheets (approved mock-up v5, 2026-12-05: mockups/item-sheets.html). One page per item type:
+ * header (picture, name, type, category), key numbers as tiles, the sections that type needs, Effects, description.
+ * Every value from the document is escaped; labels are localized.
+ */
+import { TWS, FX_KINDS, FX_MOMENT, DURATION_COUNTED, fxTriggers } from "../config.mjs";
+import { ringSVG } from "./art.mjs";
+import { TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
+
+const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
+const L = k => esc(game.i18n.localize(k));
+const map = labels => Object.fromEntries(Object.entries(labels).map(([k, v]) => [k, L(v)]));
+const abbr = k => L(`TWS.Ability.${k}.abbr`);
+const T = k => L(`TWS.ItemSheet.${k}`);
+
+/** Builders. `ro` (read-only) disables every control. */
+function kit(ro) {
+  const dis = ro ? " disabled" : "";
+  const sel = (name, choices, cur, extra = "") => `<select name="${name}"${extra}${dis}>${Object.entries(choices).map(([k, v]) =>
+    `<option value="${esc(k)}"${String(k) === String(cur ?? "") ? " selected" : ""}>${v}</option>`).join("")}</select>`;
+  const num = (name, v, o = "") => `<input type="number" name="${name}" value="${v ?? ""}" ${o}${dis}>`;
+  const txt = (name, v, o = "") => `<input type="text" name="${name}" value="${esc(v)}" ${o}${dis}>`;
+  const area = (name, v, rows = 1) => `<textarea name="${name}" rows="${rows}"${dis}>${esc(v)}</textarea>`;
+  const tick = (name, on, label) => `<label class="tws-is-tick"><input type="checkbox" name="${name}"${on ? " checked" : ""}${dis}>${label}</label>`;
+  const tile = (label, inner) => `<label class="tws-is-tile tws-gold-frame"><span>${label}</span>${inner}</label>`;
+  const seg = (field, choices, cur) => `<div class="tws-is-seg" role="group">${Object.entries(choices).map(([k, v]) =>
+    `<button type="button" data-action="setField" data-field="${field}" data-value="${esc(k)}" aria-pressed="${cur === k}"${dis}>${v}</button>`).join("")}</div>`;
+  /** Toggle chips; single = one choice (setField), else a set (toggleSet). */
+  const chips = (field, choices, cur, { single = false, bad = false } = {}) => `<div class="tws-is-chips">${Object.entries(choices).map(([k, v]) => {
+    const on = single ? cur === k : cur?.has?.(k);
+    return `<button type="button" class="tws-is-chip${bad ? " tws-bad" : ""}" data-action="${single ? "setField" : "toggleSet"}" data-field="${field}" data-value="${esc(k)}" aria-pressed="${!!on}"${dis}><i class="fa-solid ${on ? "fa-check" : "fa-plus"}"></i>${v}</button>`;
+  }).join("")}</div>`;
+  const sec = (h, inner) => `<section class="tws-is-sec"><h3 class="tws-is-h">${h}</h3>${inner}</section>`;
+  const rows = inner => `<div class="tws-is-rows">${inner}</div>`;
+  const note = (text, cls = "") => `<p class="tws-is-note${cls}">${text}</p>`;
+  return { dis, sel, num, txt, area, tick, tile, seg, chips, sec, rows, note };
+}
+
+/** Duration picker: a box only for counted units (Rounds: number or dice; Days: number), then the unit. */
+function durPick(k, prefix, line, units) {
+  const opts = Object.fromEntries(units.map(u => [u, L(`TWS.Duration.${u}`)]));
+  const box = DURATION_COUNTED.includes(line.dur)
+    ? (line.dur === "days" ? k.num(`${prefix}durN`, line.durN, 'min="1" class="tws-is-durn"') : k.txt(`${prefix}durN`, line.durN, `class="tws-is-durn" placeholder="${T("roundsPh")}"`))
+    : "";
+  return `<span class="tws-is-dur">${box}${k.sel(`${prefix}dur`, opts, line.dur)}</span>`;
+}
+
+/** The shared effect editor (when · what · ×; target row for moment lines; only the boxes "what" needs). */
+function fxEditor(k, item, ctx) {
+  const s = item.system, trig = fxTriggers(item.type, s);
+  if (!trig.length) return "";
+  const kinds = Object.fromEntries(Object.keys(FX_KINDS).filter(x => !(x === "cast" && item.type === "spell")).map(x => [x, L(`TWS.FxKind.${x}`)]));
+  const elements = { none: T("anyElement"), ...Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)])) };
+  const statuses = Object.fromEntries(TWS.STATUS_KEYS.map(x => [x, L(`TWS.Status.${x}`)]));
+  const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
+  const lines = (s.fx ?? []).map((x, i) => {
+    const p = `system.fx.${i}.`, K = FX_KINDS[x.kind] ?? FX_KINDS.other;
+    const when = trig.includes(x.when) ? x.when : trig[0];
+    const moment = FX_MOMENT.includes(when);
+    let det = "";
+    if (moment) {
+      let t = mini(T("who"), k.sel(`${p}who`, map(TWS.FX_WHO), x.who), " tws-is-sm");
+      if (x.who === "upTo") t += mini(T("howMany"), k.num(`${p}count`, x.count, 'min="2"'), " tws-is-xs");
+      if (x.who !== "self") t += mini(T("of"), k.sel(`${p}of`, map(TWS.FX_OF), x.of), " tws-is-sm") + mini(T("within"), k.sel(`${p}within`, map(TWS.FX_WITHIN), x.within), " tws-is-sm");
+      det += `<div class="tws-is-fxt">${t}</div>`;
+    }
+    const field = {
+      amount: () => mini(T("amount"), k.txt(`${p}amount`, x.amount, `placeholder="${T("amountPh")}"`), " tws-is-sm"),
+      plus: () => mini(T("plus"), k.txt(`${p}amount`, x.amount, 'placeholder="+1" inputmode="numeric"'), " tws-is-xs"),
+      level: () => mini(T("level"), k.num(`${p}amount`, x.amount, 'min="1" max="3"'), " tws-is-xs"),
+      element: () => mini(L("TWS.Field.element"), k.sel(`${p}element`, elements, x.element)),
+      on: () => mini(T("on"), k.sel(`${p}on`, map(TWS.FX_ON), x.on)),
+      status: () => mini(T("status"), k.sel(`${p}status`, statuses, x.status)),
+      spell: () => {
+        const opts = { "": "—", ...(ctx.spells ?? {}) };
+        if (x.spell && !opts[x.spell]) opts[x.spell] = "?";
+        return mini(T("spell"), k.sel(`${p}spell`, opts, x.spell), " tws-is-grow");
+      },
+      text: () => mini(T("whatItDoes"), k.area(`${p}text`, x.text), " tws-is-grow")
+    };
+    det += K.f.map(f => field[f]()).join("");
+    if (K.last && moment) {
+      const units = ["rounds", "fight", "untilTime", "days", ...(K.once ? ["nextRoll"] : []), ...(item.type === "spell" ? ["spell"] : [])];
+      det += mini(T("for"), durPick(k, p, x, units), " tws-is-grow");
+    }
+    const whenEl = trig.length > 1
+      ? k.sel(`${p}when`, Object.fromEntries(trig.map(w => [w, L(`TWS.FxWhen.${w}`)])), when)
+      : `<span class="tws-is-when1">${L(`TWS.FxWhen.${when}`)}</span><input type="hidden" name="${p}when" value="${when}">`;
+    const del = ctx.editable ? `<button type="button" class="tws-is-x" data-action="delFx" data-index="${i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark"></i></button>` : "<span></span>";
+    return `<div class="tws-is-fxc"><div class="tws-is-fxtop">${whenEl}${k.sel(`${p}kind`, kinds, x.kind)}${del}</div><div class="tws-is-fxd">${det}</div></div>`;
+  }).join("");
+  const fx = s.fx ?? [];
+  const add = ctx.editable ? `<button type="button" class="tws-is-add" data-action="addFx"><i class="fa-solid fa-plus"></i>${T("addEffect")}</button>` : "";
+  let uses = "";
+  if (["weapon", "gear"].includes(item.type) && fx.some(x => x.when === "used")) {
+    uses = k.rows(`<label>${T("uses")}</label><div class="tws-is-inline tws-is-usesrow"><span class="tws-is-pair2">${k.num("system.uses.value", s.uses.value, 'min="0"')}/${k.num("system.uses.max", s.uses.max, 'min="0"')}</span>
+      <span class="tws-is-note">${L("TWS.Field.uses.per")}</span>${k.sel("system.uses.per", map(TWS.USES_PER), s.uses.per)}</div>`);
+  }
+  const hint = fx.some(x => x.kind === "cast") ? k.note(Object.keys(ctx.spells ?? {}).length ? T("spellsHint") : T("noSpells")) : "";
+  return k.sec(T("effects"), (fx.length ? lines : k.note(T("noFx"))) + add + uses + hint + (fx.length ? k.note(T("fxNote")) : ""));
+}
+
+/** Header: picture in a ring, name, type tag, category (feats: source) as pills, spell Ready/Expended. */
+function head(k, item, ctx) {
+  const s = item.system, t = item.type;
+  const catMaps = { weapon: TWS.WEAPON_CATEGORIES, armor: TWS.ARMOR_CATEGORIES, gear: TWS.GEAR_CATEGORIES, consumable: TWS.CONSUMABLE_CATEGORIES,
+    ingredient: TWS.INGREDIENT_CATEGORIES, spell: TWS.SPELL_CATEGORIES, feat: TWS.FEAT_SOURCES };
+  const catField = t === "feat" ? "source" : "category";
+  const ring = ringSVG(t === "armor" || t === "gear" || s.category === "shield" ? "day" : "night");
+  const pic = DEFAULT_IMGS.has(item.img) ? `<i class="fa-solid ${TYPE_ICON[t] ?? "fa-circle"}"></i>` : `<img src="${esc(item.img)}" alt="">`;
+  const picBtn = ctx.editable
+    ? `<button type="button" class="tws-is-pic" data-action="editImage" data-edit="img" aria-label="${L("TWS.Sheet.changePicture")}">${ring}${pic}</button>`
+    : `<span class="tws-is-pic">${ring}${pic}</span>`;
+  const state = t === "spell" ? `<button type="button" class="tws-is-state${s.expended ? " tws-used" : ""}" data-action="toggleExpended"${k.dis}><i class="fa-solid ${s.expended ? "fa-hourglass-end" : "fa-circle-check"}"></i>${L(s.expended ? "TWS.Sheet.expended" : "TWS.Sheet.ready")}</button>` : "";
+  return `<div class="tws-is-head">${picBtn}<div class="tws-is-id">${k.txt("name", item.name, `class="tws-is-name" aria-label="${L("TWS.Sheet.name")}"`)}
+    <div class="tws-is-kind"><span class="tws-is-type">${L(`TYPES.Item.${t}`)}</span>${k.seg(`system.${catField}`, map(catMaps[t]), s[catField])}${state}</div></div></div>`;
+}
+
+/** The description: Foundry's editor behind its toggle button. */
+function description(item, ctx) {
+  if (!ctx.editable) return `<div class="tws-is-desc">${ctx.descriptionHTML || `<p class="tws-is-note">${T("empty")}</p>`}</div>`;
+  return `<div class="tws-is-desc"><prose-mirror name="system.description" value="${esc(item.system.description ?? "")}" toggled>${ctx.descriptionHTML}</prose-mirror></div>`;
+}
+
+const usesTile = (k, s) => k.tile(T("uses"), `<span class="tws-is-pair">${k.num("system.uses.value", s.uses.value, 'min="0"')}/${k.num("system.uses.max", s.uses.max, 'min="0"')}</span>`);
+const noElement = () => Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)]));
+
+function body(k, item, ctx) {
+  const s = item.system, t = item.type, out = [];
+  const desc = description(item, ctx), fx = fxEditor(k, item, ctx);
+  if (t === "weapon") {
+    const ranged = s.category === "ranged" || s.traits.has("thrown");
+    const auto = s.category === "ranged" ? "per" : s.traits.has("finesse") ? "agl" : "str";
+    const ab = { "": `${T("auto")} · ${abbr(auto)}`, ...Object.fromEntries(TWS.WEAPON_ABILITIES.map(a => [a, abbr(a)])) };
+    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.damage"), k.txt("system.damage", s.damage))}${k.tile(L("TWS.Field.ability"), k.sel("system.ability", ab, s.ability))}
+      ${ranged ? k.tile(L("TWS.Field.range"), k.sel("system.range", map(TWS.RANGES), s.range)) : ""}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    out.push(k.sec(L("TWS.Field.traits"), k.chips("system.traits", map(TWS.WEAPON_TRAITS), s.traits)
+      + (s.traits.has("elemental") ? k.note(`${L("TWS.Field.element")}:`) + k.chips("system.element", noElement(), s.element, { single: true }) : "")
+      + (ranged ? `<div class="tws-is-inline">${k.tick("system.ammo.uses", s.ammo.uses, L("TWS.Field.ammo.uses"))}</div>` : "")));
+    out.push(k.sec(L("TWS.Field.durability.value"), k.rows(`<label>${T("current")}</label><div class="tws-is-inline">${k.num("system.durability.value", s.durability.value, 'min="0" max="12" placeholder="–"')}${k.tick("system.durability.old", s.durability.old, L("TWS.Field.durability.old"))}</div>
+      <label>${L("TWS.Field.durability.track")}</label>${k.sel("system.durability.track", map(TWS.DURA_TRACK), s.durability.track)}`) + k.note(T("notRolled"))));
+    out.push(fx, desc);
+    out.push(`<details class="tws-is-more"${ctx.moreOpen ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${T("more")}</summary>${k.rows(`
+      <label>${L("TWS.Field.damageBonus")}</label>${k.num("system.damageBonus", s.damageBonus)}
+      <label>${L("TWS.Field.durability.max")}</label>${k.num("system.durability.max", s.durability.max, 'min="0" max="12" placeholder="–"')}`)}</details>`);
+  } else if (t === "armor") {
+    const note = { clothing: "clothingNote", light: "lightNote", medium: "mediumNote", heavy: "heavyNote" }[s.category];
+    out.push(k.note(T(note), ["medium", "heavy"].includes(s.category) ? " tws-warnote" : ""));
+    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.value"), k.num("system.value", s.value, 'min="0" max="3"'))}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    out.push(k.sec(T("elements"), k.rows(`<label>${L("TWS.Field.resist")}</label>${k.chips("system.resist", noElement(), s.resist)}<label>${L("TWS.Field.weak")}</label>${k.chips("system.weak", noElement(), s.weak, { bad: true })}`)));
+    out.push(k.sec(T("weather"), k.rows(`<label>${L("TWS.Field.endure.hot")}</label>${k.num("system.endure.hot", s.endure.hot, 'min="0"')}<label>${L("TWS.Field.endure.cold")}</label>${k.num("system.endure.cold", s.endure.cold, 'min="0"')}`)));
+    out.push(fx, desc);
+  } else if (t === "gear") {
+    if (s.category === "ammunition") out.push(k.note(T("ammoNote")));
+    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.stack"), k.num("system.stack", s.stack, 'min="1"'))}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    out.push(fx, desc);
+  } else if (t === "consumable") {
+    if (s.category === "scroll") out.push(k.note(T("scrollNote")));
+    out.push(`<div class="tws-is-tiles">${usesTile(k, s)}${k.tile(L("TWS.Field.stack"), k.num("system.stack", s.stack, 'min="1"'))}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    out.push(fx, desc);
+  } else if (t === "ingredient") {
+    out.push(k.note(L("TWS.Sheet.noSlots")));
+    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.die"), k.sel("system.die", map(TWS.INGREDIENT_DICE), s.die))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    out.push(k.sec(L("TWS.Field.group"), k.chips("system.group", map(TWS.INGREDIENT_GROUPS), s.group, { single: true })));
+    out.push(k.sec(L("TWS.Field.properties"), k.chips("system.properties", map(TWS.INGREDIENT_PROPERTIES), s.properties)));
+    out.push(desc);
+  } else if (t === "spell") {
+    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.ability"), k.sel("system.ability", Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, abbr(a)])), s.ability))}${k.tile(L("TWS.Field.range"), k.txt("system.range", s.range))}</div>`);
+    out.push(k.rows(`<label>${L("TWS.Field.duration")}</label>${durPick(k, "system.", s, ["instant", "rounds", "fight", "untilTime", "days"])}`));
+    out.push(fx);
+    out.push(k.sec(T("cardText"), k.rows(`<label>${L("TWS.Field.effect")}</label>${k.area("system.effect", s.effect)}
+      <label>${L("TWS.Field.failure")}</label>${k.area("system.failure", s.failure)}<label>${L("TWS.Field.critFailure")}</label>${k.area("system.critFailure", s.critFailure)}`)));
+    out.push(desc);
+  } else if (t === "feat") {
+    out.push(`<div class="tws-is-inline">${k.seg("system.mode", map(TWS.FEAT_MODES), s.mode)}</div>`);
+    if (s.mode === "active") {
+      out.push(`<div class="tws-is-tiles">${usesTile(k, s)}${k.tile(L("TWS.Field.uses.per"), k.sel("system.uses.per", map(TWS.USES_PER), s.uses.per))}</div>`);
+      out.push(k.rows(`<label>${L("TWS.Field.activation")}</label>${k.txt("system.activation", s.activation)}`));
+    }
+    out.push(fx, desc);
+  }
+  return out.join("");
+}
+
+/** The whole sheet body. ctx: { editable, descriptionHTML, spells, moreOpen } */
+export function itemSheetHTML(item, ctx) {
+  const k = kit(!ctx.editable);
+  return `<div class="tws-is">${head(k, item, ctx)}${body(k, item, ctx)}</div>`;
+}

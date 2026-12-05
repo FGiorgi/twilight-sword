@@ -8,11 +8,11 @@ import { itemSlots } from "../data/derive.mjs";
 import { hasUseLines, firstAmount } from "../data/fx.mjs";
 
 /** Fallback icon per type when the item still has Foundry's default image. */
-const TYPE_ICON = {
+export const TYPE_ICON = {
   weapon: "fa-khanda", armor: "fa-shirt", spell: "fa-wand-sparkles", feat: "fa-medal",
   gear: "fa-toolbox", consumable: "fa-flask", ingredient: "fa-seedling"
 };
-const DEFAULT_IMGS = new Set(["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", ""]);
+export const DEFAULT_IMGS = new Set(["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", ""]);
 
 const L = k => game.i18n.localize(k);
 const abbr = key => key ? L(`TWS.Ability.${key}.abbr`) : "";

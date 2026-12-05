@@ -1,15 +1,2 @@
-<div class="tws-item-body standard-form">
-  <header class="tws-item-head">
-    <img src="{{document.img}}" alt="" {{#if editable}}data-action="editImage" data-edit="img" data-tooltip="TWS.Sheet.changePicture"{{/if}}>
-    <div class="tws-item-title">
-      <input type="text" name="name" value="{{document.name}}" aria-label="{{localize 'TWS.Sheet.name'}}" {{#unless editable}}disabled{{/unless}}>
-      <span class="tws-item-type">{{typeLabel}}</span>
-    </div>
-  </header>
-  <fieldset>{{#each fieldGroups}}{{{this}}}{{/each}}</fieldset>
-  <fieldset class="tws-item-desc">
-    <legend>{{localize "TWS.Field.description"}}</legend>
-    {{#if editable}}<prose-mirror name="system.description" value="{{document.system.description}}" toggled>{{{descriptionHTML}}}</prose-mirror>
-    {{else}}<div>{{{descriptionHTML}}}</div>{{/if}}
-  </fieldset>
-</div>
+{{!-- Item sheet: the body is built in module/sheets/item-sheet-html.mjs (escaped, localized). --}}
+{{{html}}}
