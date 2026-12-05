@@ -154,3 +154,6 @@
 .tws-is-rows .tws-is-inline:has(.tws-is-pair2) { flex-wrap: nowrap; }
 .tws-app .tws-is-rows .tws-is-inline:has(.tws-is-pair2) select { width: 170px; flex: none; }
 .tws-app .tws-is-rows .tws-is-pair2 input[type=number] { width: 48px; }
+/* target row: a full-width line of its own inside the card, before the effect's own boxes */
+.tws-is-fxt { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--t-paperLine); }
+.tws-is-fxt .tws-is-mini.tws-is-sm { flex-basis: 108px; }
