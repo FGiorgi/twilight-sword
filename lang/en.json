@@ -601,8 +601,7 @@
       "roundsLeft": "{n} rounds left",
       "daysLeft": "{n} days left",
       "capped": "Capped at {n}",
-      "from": "from {name}",
-      "onRolls": "{what}: {on}"
+      "from": "from {name}"
     }
   }
 }

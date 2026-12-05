@@ -601,8 +601,7 @@
       "roundsLeft": "ancora {n} round",
       "daysLeft": "ancora {n} giorni",
       "capped": "Limite {n}",
-      "from": "da {name}",
-      "onRolls": "{what}: {on}"
+      "from": "da {name}"
     }
   }
 }
