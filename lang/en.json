@@ -483,6 +483,105 @@
       "notChosen": "{weapon}: choose its ammunition first.",
       "empty": "{weapon}: no {ammo} left.",
       "notEquipped": "{weapon}: equip it to shoot."
+    },
+    "FxWhen": {
+      "equipped": "While equipped",
+      "worn": "While worn",
+      "always": "Always (while you have it)",
+      "hit": "On hit",
+      "used": "When used",
+      "success": "On success",
+      "failure": "On failure",
+      "critFail": "On critical failure"
+    },
+    "FxKind": {
+      "heal": "Heal Hearts",
+      "stamina": "Recover Stamina",
+      "damage": "Damage",
+      "extraDamage": "Extra damage",
+      "armor": "Armor bonus",
+      "maxHearts": "Max Hearts",
+      "maxStamina": "Max Stamina",
+      "slots": "Inventory slots",
+      "adv": "Advantage",
+      "dis": "Disadvantage",
+      "rollBonus": "Roll bonus",
+      "hot": "Endure heat",
+      "cold": "Endure cold",
+      "resist": "Resistance",
+      "weak": "Weakness",
+      "giveStatus": "Give status",
+      "removeStatus": "Remove status",
+      "cast": "Cast a spell",
+      "other": "Other (write it)"
+    },
+    "FxWho": {
+      "self": "Yourself",
+      "one": "One",
+      "upTo": "Up to",
+      "all": "All"
+    },
+    "FxOf": {
+      "allies": "allies",
+      "enemies": "enemies",
+      "creatures": "creatures"
+    },
+    "FxWithin": {
+      "any": "any range"
+    },
+    "FxOn": {
+      "all": "Every roll",
+      "attack": "Attacks",
+      "ranged": "Ranged attacks"
+    },
+    "Duration": {
+      "instant": "Instant",
+      "rounds": "Rounds",
+      "fight": "Until the end of the fight",
+      "untilTime": "Until time passes",
+      "days": "Days",
+      "nextRoll": "Next roll only",
+      "spell": "As long as the spell"
+    },
+    "ItemSheet": {
+      "more": "More options",
+      "auto": "Auto",
+      "current": "Current",
+      "notRolled": "Empty = rolled when it reaches a Champion · 0 = broken",
+      "elements": "Elements",
+      "weather": "Weather",
+      "clothingNote": "Only clothing lets you cast spells.",
+      "lightNote": "No Disadvantage; no spells in armor.",
+      "mediumNote": "Disadvantage on STE rolls; no spells in armor.",
+      "heavyNote": "Disadvantage on STE and AGL rolls; no spells in armor.",
+      "ammoNote": "Weapons that use ammunition pick it on the Champion sheet.",
+      "scrollNote": "Reading a scroll casts its spell with no roll; then the scroll is gone.",
+      "effects": "Effects",
+      "who": "Who",
+      "of": "Of",
+      "within": "Within",
+      "howMany": "How many",
+      "amount": "Amount",
+      "amountPh": "3 or 1D6",
+      "roundsPh": "3 or 1D4",
+      "plus": "Bonus",
+      "level": "Level",
+      "on": "On",
+      "status": "Status",
+      "spell": "Spell",
+      "for": "For",
+      "whatItDoes": "What it does",
+      "anyElement": "No element",
+      "addEffect": "Add effect",
+      "remove": "Remove",
+      "noFx": "No effects yet.",
+      "fxNote": "Every line is applied automatically, except Other, which is shown on the card for the GM.",
+      "cardText": "Text on the card",
+      "spellsHint": "Lists every spell in the world and in the compendiums.",
+      "noSpells": "No spells yet: create some, or add a compendium.",
+      "uses": "Uses",
+      "edit": "Edit the description",
+      "empty": "No description yet."
     }
   }
 }

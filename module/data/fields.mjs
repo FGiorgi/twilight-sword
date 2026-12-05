@@ -1,5 +1,5 @@
 /** Small schema helpers shared by the data models. */
-import { ABILITY_KEYS, LIMITS } from "../config.mjs";
+import { ABILITY_KEYS, LIMITS, FX_WHEN, FX_KINDS, FX_WHO, FX_OF, FX_WITHIN, FX_ON, DURATIONS, ELEMENTS, STATUSES, USES_PER } from "../config.mjs";
 
 const f = () => foundry.data.fields;
 
@@ -36,3 +36,24 @@ export const itemBase = () => ({
   favorite: bool(false),
   favoriteSort: int(0)
 });
+
+/** Effect lines (see module/data/fx.mjs). Amounts and dice stay text ("3", "1D6"); the spell is a document UUID. */
+export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
+  when: choice(FX_WHEN, "used"),
+  kind: str("heal", { blank: false, choices: Object.keys(FX_KINDS) }),
+  who: choice(FX_WHO, "self"),
+  of: choice(FX_OF, "enemies"),
+  within: choice(FX_WITHIN, "near"),
+  count: nonNeg(2),
+  amount: str(""),
+  element: choice(ELEMENTS, "none"),
+  on: choice(FX_ON, "all"),
+  status: choice(STATUSES, "poison"),
+  spell: str(""),
+  dur: choice(DURATIONS, "rounds"),
+  durN: str(""),
+  text: str("")
+}));
+
+/** Uses counter for items that do something when used (weapons, gear). */
+export const usesField = (value = 0, max = 0) => new (f().SchemaField)({ value: nonNeg(value), max: nonNeg(max), per: choice(USES_PER, "none") });

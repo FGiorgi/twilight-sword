@@ -5,7 +5,6 @@ import * as d from "../module/data/derive.mjs";
 const weapon = (name, sys = {}) => ({ type: "weapon", name, system: { slots: 1, equipped: false, traits: [], ...sys } });
 const gear = (name, sys = {}) => ({ type: "gear", name, system: { slots: 1, quantity: 1, stack: 1, equipped: false, ...sys } });
 const armor = (name, sys = {}) => ({ type: "armor", name, system: { slots: 2, value: 1, category: "light", worn: false, ...sys } });
-const feat = bonuses => ({ type: "feat", name: "F", system: { bonuses } });
 
 test("max Hearts = 10 + VIT + bonus, capped at 35", () => {
   assert.equal(d.heartsMax(7), 17);
@@ -17,11 +16,6 @@ test("max Stamina = 3 + bonus, capped at 8", () => {
   assert.equal(d.staminaMax(), 3);
   assert.equal(d.staminaMax(2), 5);
   assert.equal(d.staminaMax(10), 8);
-});
-
-test("feat bonuses are summed", () => {
-  const b = d.featBonuses([feat({ hearts: 3, stamina: 1 }), feat({ hearts: 2, slots: 2 }), weapon("x")]);
-  assert.deepEqual(b, { hearts: 5, stamina: 1, slots: 2 });
 });
 
 test("slots: 2 × STR + bonus; only carried items count; ingredients take none", () => {

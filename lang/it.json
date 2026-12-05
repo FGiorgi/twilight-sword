@@ -483,6 +483,105 @@
       "notChosen": "{weapon}: scegli prima le munizioni.",
       "empty": "{weapon}: {ammo} esaurite.",
       "notEquipped": "{weapon}: equipaggiala per tirare."
+    },
+    "FxWhen": {
+      "equipped": "Se equipaggiato",
+      "worn": "Se indossata",
+      "always": "Sempre (finché ce l'hai)",
+      "hit": "Quando colpisce",
+      "used": "Quando si usa",
+      "success": "Se riesce",
+      "failure": "Se fallisce",
+      "critFail": "Se fallisce in modo critico"
+    },
+    "FxKind": {
+      "heal": "Cura Cuori",
+      "stamina": "Recupera Stamina",
+      "damage": "Danno",
+      "extraDamage": "Danno extra",
+      "armor": "Bonus Armatura",
+      "maxHearts": "Cuori massimi",
+      "maxStamina": "Stamina massima",
+      "slots": "Slot inventario",
+      "adv": "Vantaggio",
+      "dis": "Svantaggio",
+      "rollBonus": "Bonus al tiro",
+      "hot": "Resiste al caldo",
+      "cold": "Resiste al freddo",
+      "resist": "Resistenza",
+      "weak": "Debolezza",
+      "giveStatus": "Infliggi stato",
+      "removeStatus": "Rimuovi stato",
+      "cast": "Lancia un incantesimo",
+      "other": "Altro (scrivilo)"
+    },
+    "FxWho": {
+      "self": "Te stesso",
+      "one": "Uno",
+      "upTo": "Fino a",
+      "all": "Tutti"
+    },
+    "FxOf": {
+      "allies": "alleati",
+      "enemies": "nemici",
+      "creatures": "creature"
+    },
+    "FxWithin": {
+      "any": "qualsiasi distanza"
+    },
+    "FxOn": {
+      "all": "Ogni tiro",
+      "attack": "Attacchi",
+      "ranged": "Attacchi a distanza"
+    },
+    "Duration": {
+      "instant": "Istantanea",
+      "rounds": "Round",
+      "fight": "Fino alla fine dello scontro",
+      "untilTime": "Finché passa il tempo",
+      "days": "Giorni",
+      "nextRoll": "Solo il prossimo tiro",
+      "spell": "Quanto l'incantesimo"
+    },
+    "ItemSheet": {
+      "more": "Altre opzioni",
+      "auto": "Auto",
+      "current": "Attuale",
+      "notRolled": "Vuota = tirata quando arriva a un Campione · 0 = rotta",
+      "elements": "Elementi",
+      "weather": "Clima",
+      "clothingNote": "Solo con gli abiti puoi lanciare incantesimi.",
+      "lightNote": "Nessuno svantaggio; niente incantesimi in armatura.",
+      "mediumNote": "Svantaggio sui tiri di FUR; niente incantesimi in armatura.",
+      "heavyNote": "Svantaggio sui tiri di FUR e AGL; niente incantesimi in armatura.",
+      "ammoNote": "Le armi che usano munizioni le scelgono nella scheda del Campione.",
+      "scrollNote": "Leggere una pergamena lancia il suo incantesimo senza tiro; poi la pergamena sparisce.",
+      "effects": "Effetti",
+      "who": "Chi",
+      "of": "Di",
+      "within": "Entro",
+      "howMany": "Quanti",
+      "amount": "Quantità",
+      "amountPh": "3 o 1D6",
+      "roundsPh": "3 o 1D4",
+      "plus": "Bonus",
+      "level": "Livello",
+      "on": "Su",
+      "status": "Stato",
+      "spell": "Incantesimo",
+      "for": "Per",
+      "whatItDoes": "Cosa fa",
+      "anyElement": "Nessun elemento",
+      "addEffect": "Aggiungi effetto",
+      "remove": "Rimuovi",
+      "noFx": "Ancora nessun effetto.",
+      "fxNote": "Ogni riga si applica in automatico, tranne Altro, che compare sulla carta per il GM.",
+      "cardText": "Testo sulla carta",
+      "spellsHint": "Elenca tutti gli incantesimi del mondo e dei compendi.",
+      "noSpells": "Ancora nessun incantesimo: creane qualcuno o aggiungi un compendio.",
+      "uses": "Usi",
+      "edit": "Modifica la descrizione",
+      "empty": "Ancora nessuna descrizione."
     }
   }
 }

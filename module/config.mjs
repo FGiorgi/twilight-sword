@@ -44,6 +44,55 @@ export const INGREDIENT_GROUPS = labels("IngredientGroup", ["mushroom", "fruit",
 export const INGREDIENT_DICE = labels("IngredientDie", ["side", "d4", "d6", "d8", "d10", "d12"]);
 export const INGREDIENT_PROPERTIES = labels("IngredientProperty", ["healthy", "invigorating", "spicy", "refreshing"]);
 
+/* ---- Effect lines (items, spells, feats): when + what + target + details (item sheets, 2026-12-05) ---- */
+/** When a line happens. "Moment" triggers need a target and, for lasting effects, a duration. */
+export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail"]);
+export const FX_MOMENT = ["hit", "used", "success", "failure", "critFail"];
+/** What a line does, and which detail fields it uses. last = lasting (needs a duration after a moment); once = may last for the next roll only. */
+export const FX_KINDS = {
+  heal:         { f: ["amount"] },
+  stamina:      { f: ["amount"] },
+  damage:       { f: ["amount", "element"] },
+  extraDamage:  { f: ["amount", "element"] },
+  armor:        { f: ["plus"], last: true },
+  maxHearts:    { f: ["plus"], last: true },
+  maxStamina:   { f: ["plus"], last: true },
+  slots:        { f: ["plus"], last: true },
+  adv:          { f: ["on"], last: true, once: true },
+  dis:          { f: ["on"], last: true, once: true },
+  rollBonus:    { f: ["plus", "on"], last: true, once: true },
+  hot:          { f: ["level"], last: true },
+  cold:         { f: ["level"], last: true },
+  resist:       { f: ["element"], last: true },
+  weak:         { f: ["element"], last: true },
+  giveStatus:   { f: ["status"], last: true },
+  removeStatus: { f: ["status"] },
+  cast:         { f: ["spell"] },
+  other:        { f: ["text"] }
+};
+export const FX_KIND_LABELS = labels("FxKind", Object.keys(FX_KINDS));
+export const FX_WHO = labels("FxWho", ["self", "one", "upTo", "all"]);
+export const FX_OF = labels("FxOf", ["allies", "enemies", "creatures"]);
+export const FX_WITHIN = { close: "TWS.Range.close", near: "TWS.Range.near", far: "TWS.Range.far", any: "TWS.FxWithin.any" };
+/** Advantage/Disadvantage/bonus targets: the same keys the roll code reads (rules.parseTargets). */
+export const FX_ON = { all: "TWS.FxOn.all", attack: "TWS.FxOn.attack", ranged: "TWS.FxOn.ranged", dodge: "TWS.Sheet.dodge", parry: "TWS.Sheet.parry",
+  ...Object.fromEntries(ABILITY_KEYS.map(k => [k, `TWS.Ability.${k}.long`])) };
+/** The book's durations (core p. 7 and its effects): Rounds take a number or dice, Days a number. Plus line-only units. */
+export const DURATIONS = labels("Duration", ["instant", "rounds", "fight", "untilTime", "days", "nextRoll", "spell"]);
+export const DURATION_COUNTED = ["rounds", "days"];
+/** Which "when" each item type offers (feats: active ones may also have always-on lines). */
+export function fxTriggers(type, system = {}) {
+  switch (type) {
+    case "weapon": return ["equipped", "hit", "used"];
+    case "armor": return ["worn"];
+    case "gear": return system.category === "ammunition" ? ["hit"] : ["used", "equipped"];
+    case "consumable": return ["used"];
+    case "spell": return ["success", "failure", "critFail"];
+    case "feat": return system.mode === "active" ? ["used", "always"] : ["always"];
+    default: return [];
+  }
+}
+
 export const MONSTER_ACTION_MODES = labels("ActionMode", ["d4", "d6", "rotation"]);
 export const ACTION_KINDS = labels("ActionKind", ["normal", "red", "blue"]);
 export const DISPOSITIONS = labels("Disposition", ["friendly", "neutral", "hostile"]);
@@ -68,5 +117,6 @@ export const TWS = {
   WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, MONSTER_ACTION_MODES, ACTION_KINDS, DISPOSITIONS, LIMITS,
+  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WHO, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
   ARMOR_DISADVANTAGE
 };

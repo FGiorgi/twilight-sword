@@ -4,7 +4,9 @@ import {
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES
 } from "../config.mjs";
-import { int, nonNeg, str, choice, bool, setOf, itemBase } from "./fields.mjs";
+import { int, nonNeg, str, choice, bool, setOf, itemBase, fxLines, usesField } from "./fields.mjs";
+import { migrateToFx, firstAmount } from "./fx.mjs";
+import { DURATIONS } from "../config.mjs";
 
 const { fields } = foundry.data;
 const abilityChoice = (keys, initial) => str(initial, { blank: false, choices: keys });
@@ -46,7 +48,10 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       ammo: new fields.SchemaField({ uses: bool(false), itemId: str("") }),
       slots: nonNeg(1),
       zin: nonNeg(0),
-      equipped: bool(false)
+      equipped: bool(false),
+      /** Effect lines (while equipped / on hit / when used) and the uses counter for "when used" lines. */
+      fx: fxLines(),
+      uses: usesField()
     };
   }
   /** The ability this weapon rolls with. */
@@ -59,20 +64,30 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
 
 export class SpellData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Spell"];
+  /** Before effect lines (2026-12-05): damage → an "on success" Damage line; free-text duration → unit + number. */
+  static migrateData(source) {
+    migrateToFx("spell", source);
+    return super.migrateData(source);
+  }
   static defineSchema() {
     return {
       ...itemBase(),
       category: choice(SPELL_CATEGORIES, "arcane"),
       ability: abilityChoice(Object.keys(ABILITIES), "kno"),
       range: str(""),
-      duration: str(""),
-      damage: str(""),
+      /** The book's durations: rounds (number or dice) and days take durN. */
+      dur: choice(DURATIONS, "instant"),
+      durN: str(""),
       expended: bool(false),
+      /** Effect lines by outcome; effect/failure/critFailure stay as the text the card prints. */
+      fx: fxLines(),
       effect: str(""),
       failure: str(""),
       critFailure: str("")
     };
   }
+  /** Damage rolled with the cast: the first "on success" Damage line. */
+  get damageFormula() { return firstAmount(this.fx, ["damage"], "success"); }
 }
 
 export class FeatData extends foundry.abstract.TypeDataModel {
@@ -81,6 +96,7 @@ export class FeatData extends foundry.abstract.TypeDataModel {
   /** Feats made before the Active/Passive choice (2026-12-04): active if they had an activation or uses. */
   static migrateData(source) {
     if (source && source.mode === undefined) source.mode = (source.activation || source.uses?.max) ? "active" : "passive";
+    migrateToFx("feat", source);   // old Hearts/Stamina/Slots bonuses → "always" lines (2026-12-05)
     return super.migrateData(source);
   }
   static defineSchema() {
@@ -89,14 +105,19 @@ export class FeatData extends foundry.abstract.TypeDataModel {
       source: choice(FEAT_SOURCES, "way"),
       mode: choice(FEAT_MODES, "passive"),
       activation: str(""),
-      uses: new fields.SchemaField({ value: nonNeg(0), max: nonNeg(0), per: choice(USES_PER, "none") }),
-      bonuses: new fields.SchemaField({ hearts: int(0), stamina: int(0), slots: int(0) })
+      uses: usesField(),
+      fx: fxLines()
     };
   }
 }
 
 export class GearData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Gear"];
+  /** Before effect lines (2026-12-05): the free-text dice / "applies to" become an Other line. */
+  static migrateData(source) {
+    migrateToFx("gear", source);
+    return super.migrateData(source);
+  }
   static defineSchema() {
     return {
       ...itemBase(),
@@ -105,9 +126,9 @@ export class GearData extends foundry.abstract.TypeDataModel {
       slots: nonNeg(1),
       stack: nonNeg(1, { min: 1 }),
       zin: nonNeg(0),
-      dice: str(""),
-      apply: str(""),
-      equipped: bool(false)
+      equipped: bool(false),
+      fx: fxLines(),
+      uses: usesField()
     };
   }
 }
@@ -124,7 +145,8 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
       worn: bool(false),
       endure: new fields.SchemaField({ hot: nonNeg(0), cold: nonNeg(0) }),
       resist: setOf(ELEMENTS),
-      weak: setOf(ELEMENTS)
+      weak: setOf(ELEMENTS),
+      fx: fxLines()
     };
   }
   /** Only clothing allows casting spells (core p. 68). */
@@ -133,14 +155,18 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
 
 export class ConsumableData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Consumable"];
+  /** Before effect lines (2026-12-05): dice → a Heal (or Stamina) line, effect text → an Other line. */
+  static migrateData(source) {
+    migrateToFx("consumable", source);
+    return super.migrateData(source);
+  }
   static defineSchema() {
     return {
       ...itemBase(),
       category: choice(CONSUMABLE_CATEGORIES, "food"),
       quantity: nonNeg(1),
       uses: new fields.SchemaField({ value: nonNeg(1), max: nonNeg(1) }),
-      dice: str(""),
-      effect: str(""),
+      fx: fxLines(),
       slots: nonNeg(1),
       stack: nonNeg(1, { min: 1 }),
       zin: nonNeg(0),

@@ -31,7 +31,7 @@ test("every CONFIG label key exists in both languages", () => {
 test("Italian has no untranslated English leftovers (same text as EN)", () => {
   // Words that are legitimately identical in both languages.
   const same = new Set(["Huma", "Kedi", "Pengu", "Strix", "Toluna", "Aura", "Groda", "Dero", "K.O.", "Boomerang",
-    "Versatile", "Elementale", "Kin", "Stamina", "VIT", "PER", "AGL", "per {x}", "{n} slot", "D4", "D6", "D8", "D10", "D12", "—"]);
+    "Versatile", "Elementale", "Kin", "Stamina", "VIT", "PER", "AGL", "per {x}", "{n} slot", "D4", "D6", "D8", "D10", "D12", "—", "Auto", "Bonus"]);
   const leftovers = Object.keys(en).filter(k => en[k] === it[k] && !same.has(en[k]));
   assert.deepEqual(leftovers, []);
 });

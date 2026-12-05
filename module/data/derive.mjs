@@ -7,16 +7,6 @@ import { ABILITY_KEYS, LIMITS, ARMOR_DISADVANTAGE, STATUS_DISADVANTAGE } from ".
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const sum = (arr, fn) => arr.reduce((t, x) => t + num(fn(x)), 0);
 
-/** Bonuses granted by feats (system.bonuses.{hearts,stamina,slots}). */
-export function featBonuses(items) {
-  const feats = items.filter(i => i.type === "feat");
-  return {
-    hearts: sum(feats, f => f.system?.bonuses?.hearts),
-    stamina: sum(feats, f => f.system?.bonuses?.stamina),
-    slots: sum(feats, f => f.system?.bonuses?.slots)
-  };
-}
-
 /** Max Hearts = 10 + VIT + bonuses, cap 35 (core p. 19). */
 export function heartsMax(vit, bonus = 0) {
   return Math.min(LIMITS.heartsCap, LIMITS.heartsBase + num(vit) + num(bonus));

@@ -259,7 +259,7 @@ export async function castSpell(actor, item, o = {}) {
   const msg = await rollFor(actor, {
     kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
     sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
-    damage: s.damage ? { formula: s.damage } : null, extra: { paidExpended: pay }
+    damage: s.damageFormula ? { formula: s.damageFormula } : null, extra: { paidExpended: pay }
   }, o);
   if (!msg) {
     if (pay) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });

@@ -5,6 +5,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { itemSlots } from "../data/derive.mjs";
+import { hasUseLines, firstAmount } from "../data/fx.mjs";
 
 /** Fallback icon per type when the item still has Foundry's default image. */
 const TYPE_ICON = {
@@ -39,7 +40,7 @@ function actionOf(item) {
     case "weapon": return "attack";
     case "spell": return "cast";
     case "feat": return s.mode === "active" ? "use" : null;
-    case "gear": return (s.dice || s.apply) ? "use" : null;
+    case "gear": return hasUseLines(s.fx) ? "use" : null;
     case "consumable": return "use";
     default: return null;
   }
@@ -61,7 +62,7 @@ function metaOf(item) {
     case "spell":
       parts.push(L(`TWS.SpellCategory.${s.category}`), abbr(s.ability));
       if (s.range) parts.push(s.range);
-      if (s.damage) parts.push(s.damage.toUpperCase());
+      if (s.damageFormula) parts.push(s.damageFormula.toUpperCase());
       break;
     case "feat":
       parts.push(L(`TWS.FeatSource.${s.source}`));
@@ -70,7 +71,7 @@ function metaOf(item) {
     case "gear":
     case "consumable": {
       const n = itemSlots({ type: item.type, system: s });
-      if (s.dice) parts.push(s.dice.toUpperCase());
+      { const amt = firstAmount(s.fx, ["heal", "stamina", "damage"], "used"); if (amt) parts.push(amt.toUpperCase()); }
       parts.push(game.i18n.format(n === 1 ? "TWS.Sheet.slotOne" : "TWS.Sheet.slotMany", { n }));
       break;
     }

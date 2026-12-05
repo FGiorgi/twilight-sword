@@ -3,26 +3,28 @@ import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ELEMENTS, DISPOSITIONS,
 import { int, nonNeg, str, choice, bool, html, pool, abilities, zin } from "./fields.mjs";
 import * as derive from "./derive.mjs";
 import { collectEdges } from "./effects.mjs";
+import { passiveBonuses, lineEdges } from "./fx.mjs";
 
 const { fields } = foundry.data;
 
 /** Plain view of embedded items for the pure derive functions. */
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({
-  type: i.type, name: i.name, key: i.getFlag?.("twilight-sword", "key"), system: i.system
+  type: i.type, name: i.name, uuid: i.uuid, key: i.getFlag?.("twilight-sword", "key"), system: i.system
 }));
 
 /** Shared derived data for creatures with abilities (Champion, NPC). */
 function prepareCreature(model, { withAdvancement }) {
   const actor = model.parent;
   const items = plainItems(actor);
-  const bonus = derive.featBonuses(items);
+  // feats (always), equipped weapons/gear and worn armor: Max Hearts / Max Stamina / slots / Armor lines
+  const bonus = passiveBonuses(items);
   const ab = model.abilities;
 
   model.hearts.max = derive.heartsMax(ab.vit.value, bonus.hearts + (model.hearts.bonus ?? 0));
   model.stamina.max = derive.staminaMax(bonus.stamina + (model.stamina.bonus ?? 0));
 
   const armor = derive.wornArmor(items);
-  model.armor = { value: (armor ? Number(armor.system.value) || 0 : 0) + (model.armorBonus ?? 0),
+  model.armor = { value: (armor ? Number(armor.system.value) || 0 : 0) + bonus.armor + (model.armorBonus ?? 0),
     category: armor?.system.category ?? null, name: armor?.name ?? "" };
 
   const sl = derive.slots(ab.str.value, items, bonus.slots + (model.slotsBonus ?? 0));
@@ -30,7 +32,8 @@ function prepareCreature(model, { withAdvancement }) {
   model.encumbered = sl.encumbered;
   model.equipped = derive.equippedCount(items, model.equipSlots);
 
-  model.edges = actor ? collectEdges(actor) : [];
+  // Active Effects plus passive Advantage/Disadvantage lines on feats and equipped/worn items
+  model.edges = actor ? [...collectEdges(actor), ...lineEdges(items)] : [];
   const sources = derive.edgeSources({ armorCategory: model.armor.category, encumbered: model.encumbered,
     statuses: actor?.statuses ?? new Set(), edges: model.edges });
   for (const k of ABILITY_KEYS) {
