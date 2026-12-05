@@ -50,18 +50,21 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <div class="bands"><section class="band light" data-th="light"><h2>Light</h2></section><section class="band dark" data-th="dark"><h2>Dark</h2></section></div>
 <div class="notes">
   <section class="note"><h3>How the item sheets work</h3><ol>
-    <li><b>One page, no tabs.</b> Top: picture (click to change), name, the type tag and the category as pills. Then the <b>key numbers as tiles</b> (like the Champion's abilities). Then only the sections that type needs. Description at the bottom.</li>
-    <li><b>Only what matters shows.</b> The sheet reacts to your choices (try them): Range and "Uses ammunition" appear only for ranged or Thrown weapons; the Element picker only with the Elemental quality; Activation and Uses only for Active feats; Bonuses only for Passive ones (folded under "More options" for Active).</li>
-    <li><b>Choices are clicks, not dropdowns</b>, where the list is short: category, qualities, elements, properties, group. Dropdowns only for Ability, Range, Die and Recharges per.</li>
-    <li><b>Ability</b> defaults to <b>Auto</b> and shows what it means (melee STR, Finesse AGL, ranged PER); pick another only to override.</li>
-    <li><b>Durability:</b> empty means it's rolled when the weapon reaches a Champion, 0 means broken; "Old weapon" and "Track durability" sit next to it. Max durability and Damage bonus are folded under "More options".</li>
-    <li><b>Armor</b> shows what its category does (Disadvantage, or spells only in clothing). Resists and Weak to are element chips (Weak to in red).</li>
-    <li><b>Spells</b> have a Ready / Expended switch in the header, the numbers as tiles, and Effect / On failure / On critical failure as short text boxes. <b>Duration</b> is a list with the book's durations (core p. 7 and the effects in the book): Instant, Rounds, Until the end of the fight, Until time passes, Days. Rounds adds a box for a number or dice (3, 1D4, 2D6); Days adds a number. No minutes or hours: the book counts Rounds whatever their length.</li>
-    <li><b>Consumables: "When used"</b> is a list of effect lines, because food often does two things (heal and endure cold). Each line: Healing (Hearts), Stamina, Endure heat, Endure cold or Other. Healing and Stamina take an amount (number or dice); heat and cold take a level (1–3) and a duration. Other is a text box shown on the card for the GM. "Add effect" adds a line, × removes it. This replaces the old Dice and Effect boxes.</li>
-    <li><b>Gear</b> gets the same "When used" list, starting on Nothing (most gear does nothing when used). It starts empty (most gear does nothing when used) and replaces the old free-text "Applies to", which nothing in the system reads.</li>
-    <li><b>No quantity on the item sheet.</b> A new item is always 1; you change how many you have on the Champion sheet. Per slot stays.</li>
-    <li>Everything saves as you type or click, as now. Picture, name and description work as they do today (Foundry's editor opens with the pencil).</li>
-    <li>Stored data changes only where automation needs it: consumable and gear "When used" (effect, amount, duration, text) and spell duration (unit + number). Old items are converted on load: old dice become the amount, old effect text becomes Other, old duration text is matched to a unit when it can be, otherwise kept as text in the description. Equipped / Worn / Favourite stay on the Champion sheet.</li>
+    <li><b>One page, no tabs.</b> Top: picture (click to change), name, the type tag and the category as pills. Then the <b>key numbers as tiles</b>, then only the sections that type needs, then <b>Effects</b>, then the description.</li>
+    <li><b>Only what matters shows.</b> Range and "Uses ammunition" only for ranged or Thrown weapons; the Element picker only with Elemental; Uses and Activation only for Active feats; the Uses row on weapons and gear only when a line is "When used".</li>
+    <li><b>Choices are clicks or lists, never free text that something must read.</b> Free text is left only for names, the description, the text printed on spell cards, and "Other".</li>
+    <li><b>Effects (the same editor everywhere).</b> Each line is a small card: <b>When</b> · <b>What</b> · ×, and below it only the boxes that "What" needs.
+      <ul><li>When: weapons <i>While equipped / On hit / When used</i>; armor <i>While worn</i>; gear <i>When used / While equipped</i> (ammunition: <i>On hit</i>, added to the weapon's attack when that ammo is chosen); consumables <i>When used</i>; spells <i>On success / On failure / On critical failure</i>; feats <i>Always</i> (passive) or <i>When used</i> (active).</li>
+      <li>What: Heal Hearts, Recover Stamina, Damage, Extra damage (amount + element), Armor bonus, Max Hearts, Max Stamina, Inventory slots (+N), Advantage, Disadvantage, Roll bonus (on every roll, an ability, attacks, ranged attacks, Dodge or Parry), Endure heat/cold (level), Resistance, Weakness (element), Give status, Remove status, Cast a spell, Other (text for the GM).</li>
+      <li>Lasting effects after a moment (on hit, when used, spell outcomes) ask <b>For</b> how long: the book's durations, plus "Next roll only" for Advantage/Disadvantage/bonus and "As long as the spell" on spells. While equipped / worn / always: they last as long as that.</li></ul></li>
+    <li><b>Cast a spell</b> lists every spell in the world and in the compendiums (the GM's content). Scrolls: reading one casts the spell with no roll and the scroll is gone (core p. 101). Weapons and gear that cast get a Uses counter and "Recharges per".</li>
+    <li><b>Spells:</b> Ready / Expended switch in the header; Ability and Range tiles; Duration (book list: Instant, Rounds with a number or dice, Until the end of the fight, Until time passes, Days); Effects by outcome; then "Text on the card" (Effect / On failure / On critical failure) for what the card prints. Damage is now an effect line.</li>
+    <li><b>Feats:</b> the old Hearts / Stamina / Slots bonuses become lines ("Always: Max Hearts +2").</li>
+    <li><b>Durability:</b> empty = rolled when the weapon reaches a Champion, 0 = broken; "Old weapon" and "Track durability" next to it. Max durability and Damage bonus under "More options".</li>
+    <li><b>Armor</b> says what its category does. Resists / Weak to stay as element chips, Endure heat/cold as numbers; extra magic goes in Effects (While worn).</li>
+    <li><b>No quantity on the item sheet</b> (always 1; change it on the Champion sheet). Per slot stays.</li>
+    <li><b>What works when:</b> the sheets store every line as soon as they're built. Heal, Stamina and Advantage/Disadvantage can work right away; the others become automatic step by step in phase 0.3. Lasting ones become Foundry Active Effects, like Advantage/Disadvantage today.</li>
+    <li><b>Old items</b> are converted on load: consumable dice → Heal line, old effect text → Other, feat bonuses → Always lines, spell damage → On success Damage, duration text matched to a unit when possible. Gear "Applies to" (read by nothing) → Other.</li>
   </ol></section>
   <section class="note"><h3>New text (EN / IT)</h3><table id="newtext"><tr><th>Key</th><th>EN</th><th>IT</th></tr></table></section>
 </div>
@@ -71,21 +74,27 @@ import LANG from "../mockups/item-sheets-lang.mjs";
 const NEW = {
   en: { more: "More options", auto: "Auto", notRolled: "Empty = rolled when it reaches a Champion · 0 = broken", whenUsed: "When used", elements: "Elements", weather: "Weather",
     bonuses: "Bonuses", outcome: "Outcome", clothingNote: "Only clothing lets you cast spells.", lightNote: "No Disadvantage; no spells in armor.", mediumNote: "Disadvantage on STE rolls; no spells in armor.", heavyNote: "Disadvantage on STE and AGL rolls; no spells in armor.", ammoNote: "Weapons that use ammunition pick it on the Champion sheet.",
-    of: "of", now: "Current", useKind: "Effect", whatItDoes: "What it does", amount: "Amount", amountPh: "3 or 1D6", duration: "Duration", useHealing: "Healing (Hearts)", useStamina: "Stamina", useHot: "Endure heat", useCold: "Endure cold", useOther: "Other (write it)", durInstant: "Instant", durRounds: "Rounds", durFight: "Until the end of the fight", durUntil: "Until time passes", durDays: "Days", roundsPh: "3 or 1D4", level: "Level", remove: "Remove", addEffect: "Add effect", noEffect: "Nothing happens when it is used.", autoNote: "Healing, Stamina, heat and cold are applied automatically; Other is shown on the card for the GM. For heat and cold the amount is the level (Endure HOT 1).", track: "Track", usesSec: "Uses", writeHere: "Click the pencil to write the description." },
+    of: "of", now: "Current", useKind: "Effect", whatItDoes: "What it does", amount: "Amount", amountPh: "3 or 1D6", duration: "Duration", useHealing: "Healing (Hearts)", useStamina: "Stamina", useHot: "Endure heat", useCold: "Endure cold", useOther: "Other (write it)", durInstant: "Instant", durRounds: "Rounds", durFight: "Until the end of the fight", durUntil: "Until time passes", durDays: "Days", roundsPh: "3 or 1D4", level: "Level", remove: "Remove", addEffect: "Add effect", noEffect: "Nothing happens when it is used.", autoNote: "Healing, Stamina, heat and cold are applied automatically; Other is shown on the card for the GM. For heat and cold the amount is the level (Endure HOT 1).", track: "Track", usesSec: "Uses", writeHere: "Click the pencil to write the description.",
+    effects: "Effects", whenL: "When", whatL: "What", trigEquipped: "While equipped", trigWorn: "While worn", trigHit: "On hit", trigUsed: "When used", trigAlways: "Always (while you have it)", trigSuccess: "On success", trigFailure: "On failure", trigCrit: "On critical failure", kHeal: "Heal Hearts", kStamina: "Recover Stamina", kDamage: "Damage", kExtra: "Extra damage", kArmor: "Armor bonus", kMaxHearts: "Max Hearts", kMaxStamina: "Max Stamina", kSlots: "Inventory slots", kAdv: "Advantage", kDis: "Disadvantage", kBonus: "Roll bonus", kHot: "Endure heat", kCold: "Endure cold", kResist: "Resistance", kWeak: "Weakness", kGive: "Give status", kRemove: "Remove status", kCast: "Cast a spell", kOther: "Other (write it)", plus: "Bonus", onL: "On", statusL: "Status", spellL: "Spell", forL: "For", anyElement: "No element", nextRoll: "Next roll only", spellDur: "As long as the spell", onAll: "Every roll", onAttack: "Attacks", onRanged: "Ranged attacks", noFx: "No effects yet.", fxNote: "Every line is applied automatically, except Other, which is shown on the card for the GM.", cardText: "Text on the card", spellsHint: "Lists every spell in the world and in the compendiums.", scrollNote: "Reading a scroll casts its spell with no roll; then the scroll is gone." },
   it: { more: "Altre opzioni", auto: "Auto", notRolled: "Vuota = tirata quando arriva a un Campione · 0 = rotta", whenUsed: "Quando si usa", elements: "Elementi", weather: "Clima",
     bonuses: "Bonus", outcome: "Esito", clothingNote: "Solo con gli abiti puoi lanciare incantesimi.", lightNote: "Nessuno svantaggio; niente incantesimi in armatura.", mediumNote: "Svantaggio sui tiri di FUR; niente incantesimi in armatura.", heavyNote: "Svantaggio sui tiri di FUR e AGL; niente incantesimi in armatura.", ammoNote: "Le armi che usano munizioni le scelgono nella scheda del Campione.",
-    of: "su", now: "Attuale", useKind: "Effetto", whatItDoes: "Cosa fa", amount: "Quantità", amountPh: "3 o 1D6", duration: "Durata", useHealing: "Cura (Cuori)", useStamina: "Stamina", useHot: "Resiste al caldo", useCold: "Resiste al freddo", useOther: "Altro (scrivilo)", durInstant: "Istantanea", durRounds: "Round", durFight: "Fino alla fine dello scontro", durUntil: "Finché passa il tempo", durDays: "Giorni", roundsPh: "3 o 1D4", level: "Livello", remove: "Rimuovi", addEffect: "Aggiungi effetto", noEffect: "Non succede nulla quando si usa.", autoNote: "Cura, Stamina, caldo e freddo si applicano in automatico; Altro compare sulla carta per il GM. Per caldo e freddo la quantità è il livello (Resiste al CALDO 1).", track: "Traccia", usesSec: "Usi", writeHere: "Clicca la matita per scrivere la descrizione." }
+    of: "su", now: "Attuale", useKind: "Effetto", whatItDoes: "Cosa fa", amount: "Quantità", amountPh: "3 o 1D6", duration: "Durata", useHealing: "Cura (Cuori)", useStamina: "Stamina", useHot: "Resiste al caldo", useCold: "Resiste al freddo", useOther: "Altro (scrivilo)", durInstant: "Istantanea", durRounds: "Round", durFight: "Fino alla fine dello scontro", durUntil: "Finché passa il tempo", durDays: "Giorni", roundsPh: "3 o 1D4", level: "Livello", remove: "Rimuovi", addEffect: "Aggiungi effetto", noEffect: "Non succede nulla quando si usa.", autoNote: "Cura, Stamina, caldo e freddo si applicano in automatico; Altro compare sulla carta per il GM. Per caldo e freddo la quantità è il livello (Resiste al CALDO 1).", track: "Traccia", usesSec: "Usi", writeHere: "Clicca la matita per scrivere la descrizione.",
+    effects: "Effetti", whenL: "Quando", whatL: "Cosa", trigEquipped: "Se equipaggiato", trigWorn: "Se indossata", trigHit: "Quando colpisce", trigUsed: "Quando si usa", trigAlways: "Sempre (finché ce l'hai)", trigSuccess: "Se riesce", trigFailure: "Se fallisce", trigCrit: "Se fallisce in modo critico", kHeal: "Cura Cuori", kStamina: "Recupera Stamina", kDamage: "Danno", kExtra: "Danno extra", kArmor: "Bonus Armatura", kMaxHearts: "Cuori massimi", kMaxStamina: "Stamina massima", kSlots: "Slot inventario", kAdv: "Vantaggio", kDis: "Svantaggio", kBonus: "Bonus al tiro", kHot: "Resiste al caldo", kCold: "Resiste al freddo", kResist: "Resistenza", kWeak: "Debolezza", kGive: "Infliggi stato", kRemove: "Rimuovi stato", kCast: "Lancia un incantesimo", kOther: "Altro (scrivilo)", plus: "Bonus", onL: "Su", statusL: "Stato", spellL: "Incantesimo", forL: "Per", anyElement: "Nessun elemento", nextRoll: "Solo il prossimo tiro", spellDur: "Quanto l'incantesimo", onAll: "Ogni tiro", onAttack: "Attacchi", onRanged: "Attacchi a distanza", noFx: "Ancora nessun effetto.", fxNote: "Ogni riga si applica in automatico, tranne Altro, che compare sulla carta per il GM.", cardText: "Testo sulla carta", spellsHint: "Elenca tutti gli incantesimi del mondo e dei compendi.", scrollNote: "Leggere una pergamena lancia il suo incantesimo senza tiro; poi la pergamena sparisce." }
 };
 const S = { type: "weapon", lang: "en" };
+const FX = (o) => ({ when: "used", kind: "heal", amount: "", element: "none", on: "all", status: "poison", spell: "", dur: "rounds", durN: "", text: "", ...o });
 const D = {
-  weapon: { name: "Longbow", category: "ranged", damage: "1D8", ability: "", range: "far", traits: new Set(["accurate", "twoHanded"]), element: "fire", dura: "", old: false, track: "default", ammo: true, slots: 1, zin: 40, damageBonus: 0, max: "" },
-  armor: { name: "Chainmail", category: "medium", value: 2, slots: 2, zin: 60, hot: 0, cold: 1, resist: new Set(["ice"]), weak: new Set(["thunder"]) },
-  gear: { name: "Arrows", category: "ammunition", stack: 10, slots: 1, zin: 5, effects: [] },
-  consumable: { name: "Pepper Broth", category: "food", uses: 1, usesMax: 1, stack: 1, slots: 1, zin: 25, effects: [{ use: "healing", amount: "1D8", dur: "rounds", durN: "", text: "" }, { use: "cold", amount: 1, dur: "rounds", durN: "2D4", text: "" }] },
+  weapon: { name: "Longbow", category: "ranged", damage: "1D8", ability: "", range: "far", traits: new Set(["accurate", "twoHanded"]), element: "fire", dura: "", old: false, track: "default", ammo: true, slots: 1, zin: 40, damageBonus: 0, max: "", uses: 1, usesMax: 1, per: "day",
+    fx: [FX({ when: "equipped", kind: "adv", on: "ranged" })] },
+  armor: { name: "Chainmail", category: "medium", value: 2, slots: 2, zin: 60, hot: 0, cold: 1, resist: new Set(["ice"]), weak: new Set(["thunder"]), fx: [] },
+  gear: { name: "Fire Arrows", category: "ammunition", stack: 10, slots: 1, zin: 5, uses: 1, usesMax: 1, per: "none", fx: [FX({ when: "hit", kind: "extraDamage", amount: "1D4", element: "fire" })] },
+  consumable: { name: "Pepper Broth", category: "food", uses: 1, usesMax: 1, stack: 1, slots: 1, zin: 25, fx: [FX({ kind: "heal", amount: "1D8" }), FX({ kind: "cold", amount: 1, durN: "2D4" })] },
   ingredient: { name: "Glowcap", category: "ingredient", group: "mushroom", die: "d6", properties: new Set(["healthy", "refreshing"]), zin: 2 },
-  spell: { name: "Spark", category: "arcane", ability: "kno", range: "Near", dur: "instant", durN: "", damage: "1D6", expended: false, effect: "A bolt of light hits one target.", failure: "", critFailure: "" },
-  feat: { name: "Second Wind", source: "way", mode: "active", activation: "Action", uses: 1, usesMax: 1, per: "rest", hearts: 0, stamina: 0, bonusSlots: 0 }
+  spell: { name: "Glimmer Bolt", category: "arcane", ability: "kno", range: "Near", dur: "instant", durN: "", expended: false, effect: "A bolt of light hits one target.", failure: "", critFailure: "",
+    fx: [FX({ when: "success", kind: "damage", amount: "1D6", element: "light" }), FX({ when: "critFail", kind: "giveStatus", status: "blind", durN: "1D4" })] },
+  feat: { name: "Second Wind", source: "way", mode: "active", activation: "Action", uses: 1, usesMax: 1, per: "rest", fx: [FX({ kind: "heal", amount: "1D6" })] }
 };
+const SPELLS = { "": "—", glimmer: "Glimmer Bolt", mending: "Mending Light", frost: "Frost Veil", wind: "Wind Step" };
 const ICON = { weapon: "fa-khanda", armor: "fa-shirt", spell: "fa-wand-sparkles", feat: "fa-medal", gear: "fa-toolbox", consumable: "fa-flask", ingredient: "fa-seedling" };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
@@ -110,25 +119,83 @@ const desc = () => `<div class="tws-is-desc"><p class="tws-is-note">${N("writeHe
 
 /* duration: unit + a box only where the rules count something (Rounds: number or dice; Days: number) */
 const DUR_N = { rounds: N => 'type="text" placeholder="' + N("roundsPh") + '"', days: () => 'type="number" min="1"' };
-const durPick = (o, p = "", { instant = true } = {}) => {
-  const opts = { ...(instant ? { instant: N("durInstant") } : {}), rounds: N("durRounds"), fight: N("durFight"), untilTime: N("durUntil"), days: N("durDays") };
+const durPick = (o, p = "", { instant = true, extra = {} } = {}) => {
+  const opts = { ...(instant ? { instant: N("durInstant") } : {}), ...extra, rounds: N("durRounds"), fight: N("durFight"), untilTime: N("durUntil"), days: N("durDays") };
   const box = DUR_N[o.dur] ? `<input class="tws-is-durn" data-f="${p}durN" value="${esc(o.durN)}" ${DUR_N[o.dur](N)}>` : "";
   return `<span class="tws-is-dur">${box}${sel(p + "dur", opts, o.dur)}</span>`;
 };
-/* When used: a list of effect lines; healing/stamina/heat/cold are applied automatically, Other is text for the GM */
-function useBlock(d) {
-  const kinds = { healing: N("useHealing"), stamina: N("useStamina"), hot: N("useHot"), cold: N("useCold"), other: N("useOther") };
-  const lines = d.effects.map((x, i) => {
-    const p = `effects.${i}.`, del = `<button type="button" class="tws-is-x" data-f="delEffect" data-i="${i}" aria-label="${N("remove")}"><i class="fa-solid fa-xmark"></i></button>`;
-    if (x.use === "other") return `<div class="tws-is-fx">${sel(p + "use", kinds, x.use)}<textarea data-f="${p}text" rows="1" placeholder="${N("whatItDoes")}">${esc(x.text)}</textarea>${del}</div>`;
-    const lvl = ["hot", "cold"].includes(x.use);
-    const amt = lvl ? `<input type="number" min="1" max="3" data-f="${p}amount" value="${esc(x.amount)}" aria-label="${N("level")}">` : `<input type="text" data-f="${p}amount" value="${esc(x.amount)}" placeholder="${N("amountPh")}" aria-label="${N("amount")}">`;
-    return `<div class="tws-is-fx">${sel(p + "use", kinds, x.use)}${amt}${lvl ? durPick(x, p, { instant: false }) : `<span class="tws-is-fxnone">${N("durInstant")}</span>`}${del}</div>`;
+
+/* The shared effect editor. One line = when + what + the details that "what" needs.
+   Every kind except Other is structured, so the system can apply it (instant ones directly, lasting ones as Active Effects). */
+const KINDS = {
+  heal:        { k: "kHeal",       f: ["amount"] },
+  stamina:     { k: "kStamina",    f: ["amount"] },
+  damage:      { k: "kDamage",     f: ["amount", "element"] },
+  extraDamage: { k: "kExtra",      f: ["amount", "element"] },
+  armor:       { k: "kArmor",      f: ["plus"], last: true },
+  maxHearts:   { k: "kMaxHearts",  f: ["plus"], last: true },
+  maxStamina:  { k: "kMaxStamina", f: ["plus"], last: true },
+  slots:       { k: "kSlots",      f: ["plus"], last: true },
+  adv:         { k: "kAdv",        f: ["on"], last: true, once: true },
+  dis:         { k: "kDis",        f: ["on"], last: true, once: true },
+  rollBonus:   { k: "kBonus",      f: ["plus", "on"], last: true, once: true },
+  hot:         { k: "kHot",        f: ["level"], last: true },
+  cold:        { k: "kCold",       f: ["level"], last: true },
+  resist:      { k: "kResist",     f: ["element"], last: true },
+  weak:        { k: "kWeak",       f: ["element"], last: true },
+  giveStatus:  { k: "kGive",       f: ["status"], last: true },
+  removeStatus:{ k: "kRemove",     f: ["status"] },
+  cast:        { k: "kCast",       f: ["spell"] },
+  other:       { k: "kOther",      f: ["text"] }
+};
+const TRIG = { equipped: "trigEquipped", worn: "trigWorn", hit: "trigHit", used: "trigUsed", always: "trigAlways", success: "trigSuccess", failure: "trigFailure", critFail: "trigCrit" };
+const MOMENT = new Set(["hit", "used", "success", "failure", "critFail"]);   // lasting effects need a duration only after a moment; "while equipped" lasts while equipped
+function triggersFor(t, d) {
+  if (t === "weapon") return ["equipped", "hit", "used"];
+  if (t === "armor") return ["worn"];
+  if (t === "gear") return d.category === "ammunition" ? ["hit"] : ["used", "equipped"];
+  if (t === "consumable") return ["used"];
+  if (t === "spell") return ["success", "failure", "critFail"];
+  if (t === "feat") return d.mode === "active" ? ["used"] : ["always"];
+  return [];
+}
+const DEFAULT_KIND = { weapon: "extraDamage", armor: "armor", spell: "damage" };
+function fxEditor(t, d) {
+  const trig = triggersFor(t, d);
+  const kinds = Object.fromEntries(Object.entries(KINDS).filter(([k]) => !(k === "cast" && t === "spell")).map(([k, v]) => [k, N(v.k)]));
+  const elements = { none: N("anyElement"), ...Object.fromEntries(Object.entries(labels("Element")).filter(([k]) => k !== "none")) };
+  const onOpts = { all: N("onAll"), attack: N("onAttack"), ranged: N("onRanged"), dodge: L("TWS.Sheet.dodge"), parry: L("TWS.Sheet.parry"),
+    ...Object.fromEntries(["str", "agl", "vit", "per", "wil", "kno", "cha", "ste"].map(k => [k, L(`TWS.Ability.${k}.long`)])) };
+  const statuses = Object.fromEntries(Object.entries(labels("Status")).filter(([k]) => k !== "dead"));
+  const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
+  const lines = d.fx.map((x, i) => {
+    const p = `fx.${i}.`, K = KINDS[x.kind] ?? KINDS.other;
+    if (!trig.includes(x.when)) x.when = trig[0];
+    const field = {
+      amount:  () => mini(N("amount"), `<input type="text" data-f="${p}amount" value="${esc(x.amount)}" placeholder="${N("amountPh")}">`, " tws-is-sm"),
+      plus:    () => mini(N("plus"), `<input type="number" data-f="${p}amount" value="${esc(x.amount)}" placeholder="+1">`, " tws-is-xs"),
+      level:   () => mini(N("level"), `<input type="number" min="1" max="3" data-f="${p}amount" value="${esc(x.amount)}">`, " tws-is-xs"),
+      element: () => mini(L("TWS.Field.element"), sel(p + "element", elements, x.element)),
+      on:      () => mini(N("onL"), sel(p + "on", onOpts, x.on)),
+      status:  () => mini(N("statusL"), sel(p + "status", statuses, x.status)),
+      spell:   () => mini(N("spellL"), sel(p + "spell", SPELLS, x.spell), " tws-is-grow"),
+      text:    () => mini(N("whatItDoes"), `<textarea data-f="${p}text" rows="1">${esc(x.text)}</textarea>`, " tws-is-grow")
+    };
+    let details = K.f.map(f => field[f]()).join("");
+    if (K.last && MOMENT.has(x.when)) {
+      const extra = { ...(K.once ? { nextRoll: N("nextRoll") } : {}), ...(t === "spell" ? { spellDur: N("spellDur") } : {}) };
+      details += mini(N("forL"), durPick(x, p, { instant: false, extra }), " tws-is-grow");
+    }
+    const when = trig.length > 1 ? sel(p + "when", Object.fromEntries(trig.map(k => [k, N(TRIG[k])])), x.when) : `<span class="tws-is-when1">${N(TRIG[trig[0]])}</span>`;
+    return `<div class="tws-is-fxc"><div class="tws-is-fxtop">${when}${sel(p + "kind", kinds, x.kind)}<button type="button" class="tws-is-x" data-f="delFx" data-i="${i}" aria-label="${N("remove")}"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="tws-is-fxd">${details}</div></div>`;
   }).join("");
-  const head = d.effects.length ? `<div class="tws-is-fx tws-is-fxhead"><span>${N("useKind")}</span><span>${N("amount")}</span><span>${N("duration")}</span><span></span></div>` : `<p class="tws-is-note">${N("noEffect")}</p>`;
-  const add = `<button type="button" class="tws-is-add" data-f="addEffect"><i class="fa-solid fa-plus"></i>${N("addEffect")}</button>`;
-  const note = d.effects.length ? `<p class="tws-is-note">${N("autoNote")}</p>` : "";
-  return sec(N("whenUsed"), head + lines + add + note);
+  const usedHere = ["weapon", "gear"].includes(t) && d.fx.some(x => x.when === "used");
+  const uses = usedHere ? `<div class="tws-is-rows"><label>${N("usesSec")}</label><div class="tws-is-inline"><span class="tws-is-pair2">${num("uses", d.uses, 'min="0"')}/${num("usesMax", d.usesMax, 'min="0"')}</span>
+    <span class="tws-is-note">${L("TWS.Field.uses.per")}</span>${sel("per", labels("UsesPer"), d.per)}</div></div>` : "";
+  const add = `<button type="button" class="tws-is-add" data-f="addFx"><i class="fa-solid fa-plus"></i>${N("addEffect")}</button>`;
+  const hint = d.fx.some(x => x.kind === "cast") ? `<p class="tws-is-note">${N("spellsHint")}</p>` : "";
+  return sec(N("effects"), (d.fx.length ? lines : `<p class="tws-is-note">${N("noFx")}</p>`) + add + uses + hint + (d.fx.length ? `<p class="tws-is-note">${N("fxNote")}</p>` : ""));
 }
 function body(t, d) {
   const out = [];
@@ -147,6 +214,7 @@ function body(t, d) {
     out.push(sec(L("TWS.Field.durability.value"), `<div class="tws-is-rows"><label>${N("now")}</label>
       <div class="tws-is-inline">${num("dura", d.dura, 'min="0" max="12" placeholder="–"')}${tick("old", d.old, L("TWS.Field.durability.old"))}</div>
       <label>${L("TWS.Field.durability.track")}</label>${sel("track", labels("DuraTrack"), d.track)}</div><p class="tws-is-note">${N("notRolled")}</p>`));
+    out.push(fxEditor(t, d));
     out.push(desc());
     out.push(`<details class="tws-is-more"${d.more ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${N("more")}</summary><div class="tws-is-rows">
       <label>${L("TWS.Field.damageBonus")}</label>${num("damageBonus", d.damageBonus)}
@@ -159,18 +227,20 @@ function body(t, d) {
     const el = Object.fromEntries(Object.entries(labels("Element")).filter(([k]) => k !== "none"));
     out.push(sec(N("elements"), `<div class="tws-is-rows"><label>${L("TWS.Field.resist")}</label>${chips("resist", el, d.resist)}<label>${L("TWS.Field.weak")}</label>${chips("weak", el, d.weak, { bad: true })}</div>`));
     out.push(sec(N("weather"), `<div class="tws-is-rows"><label>${L("TWS.Field.endure.hot")}</label>${num("hot", d.hot, 'min="0"')}<label>${L("TWS.Field.endure.cold")}</label>${num("cold", d.cold, 'min="0"')}</div>`));
+    out.push(fxEditor(t, d));
     out.push(desc());
   }
   if (t === "gear") {
     if (d.category === "ammunition") out.push(`<p class="tws-is-note">${N("ammoNote")}</p>`);
     out.push(`<div class="tws-is-tiles">${tile(L("TWS.Field.stack"), num("stack", d.stack, 'min="1"'))}${tile(L("TWS.Field.slots"), num("slots", d.slots, 'min="0"'))}${tile(L("TWS.Field.zin"), num("zin", d.zin, 'min="0"'))}</div>`);
-    out.push(useBlock(d));
+    out.push(fxEditor(t, d));
     out.push(desc());
   }
   if (t === "consumable") {
     out.push(`<div class="tws-is-tiles">${tile(N("usesSec"), `<span class="tws-is-pair">${num("uses", d.uses, 'min="0"')}/${num("usesMax", d.usesMax, 'min="0"')}</span>`)}
       ${tile(L("TWS.Field.stack"), num("stack", d.stack, 'min="1"'))}${tile(L("TWS.Field.slots"), num("slots", d.slots, 'min="0"'))}${tile(L("TWS.Field.zin"), num("zin", d.zin, 'min="0"'))}</div>`);
-    out.push(useBlock(d));
+    if (d.category === "scroll") out.push(`<p class="tws-is-note">${N("scrollNote")}</p>`);
+    out.push(fxEditor(t, d));
     out.push(desc());
   }
   if (t === "ingredient") {
@@ -182,25 +252,22 @@ function body(t, d) {
   }
   if (t === "spell") {
     out.push(`<div class="tws-is-tiles">${tile(L("TWS.Field.ability"), sel("ability", Object.fromEntries(["str", "agl", "vit", "per", "wil", "kno", "cha", "ste"].map(k => [k, abbr(k)])), d.ability))}
-      ${tile(L("TWS.Field.range"), txt("range", d.range))}${tile(L("TWS.Field.damage"), txt("damage", d.damage))}</div>`);
-    out.push(sec(N("outcome"), `<div class="tws-is-rows"><label>${L("TWS.Field.duration")}</label>${durPick(d)}<label>${L("TWS.Field.effect")}</label><textarea data-f="effect" rows="2">${esc(d.effect)}</textarea>
-      <label>${L("TWS.Field.failure")}</label><textarea data-f="failure" rows="2">${esc(d.failure)}</textarea>
-      <label>${L("TWS.Field.critFailure")}</label><textarea data-f="critFailure" rows="2">${esc(d.critFailure)}</textarea></div>`));
+      ${tile(L("TWS.Field.range"), txt("range", d.range))}</div>`);
+    out.push(`<div class="tws-is-rows"><label>${L("TWS.Field.duration")}</label>${durPick(d)}</div>`);
+    out.push(fxEditor(t, d));
+    out.push(sec(N("cardText"), `<div class="tws-is-rows"><label>${L("TWS.Field.effect")}</label><textarea data-f="effect" rows="1">${esc(d.effect)}</textarea>
+      <label>${L("TWS.Field.failure")}</label><textarea data-f="failure" rows="1">${esc(d.failure)}</textarea>
+      <label>${L("TWS.Field.critFailure")}</label><textarea data-f="critFailure" rows="1">${esc(d.critFailure)}</textarea></div>`));
     out.push(desc());
   }
   if (t === "feat") {
-    const active = d.mode === "active";
     out.push(`<div class="tws-is-inline">${seg("mode", { active: L("TWS.Sheet.active"), passive: L("TWS.Sheet.passive") }, d.mode)}</div>`);
-    const bonus = `<div class="tws-is-tiles">${tile(L("TWS.Sheet.hearts"), num("hearts", d.hearts))}${tile(L("TWS.Sheet.stamina"), num("stamina", d.stamina))}${tile(L("TWS.Field.slots"), num("bonusSlots", d.bonusSlots))}</div>`;
-    if (active) {
+    if (d.mode === "active") {
       out.push(`<div class="tws-is-tiles">${tile(N("usesSec"), `<span class="tws-is-pair">${num("uses", d.uses, 'min="0"')}/${num("usesMax", d.usesMax, 'min="0"')}</span>`)}${tile(L("TWS.Field.uses.per"), sel("per", labels("UsesPer"), d.per))}</div>`);
       out.push(`<div class="tws-is-rows"><label>${L("TWS.Field.activation")}</label>${txt("activation", d.activation)}</div>`);
-      out.push(desc());
-      out.push(`<details class="tws-is-more"${d.more ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${N("more")}</summary><div style="margin-top:10px">${sec(N("bonuses"), bonus)}</div></details>`);
-    } else {
-      out.push(sec(N("bonuses"), bonus));
-      out.push(desc());
     }
+    out.push(fxEditor(t, d));
+    out.push(desc());
   }
   return out.join("");
 }
@@ -235,8 +302,8 @@ bands.addEventListener("click", e => {
   const b = e.target.closest("button[data-f]"); if (!b) return;
   const d = D[S.type], f = b.dataset.f;
   if (f === "expended") d.expended = !d.expended;
-  else if (f === "addEffect") d.effects.push({ use: "healing", amount: "", dur: "rounds", durN: "", text: "" });
-  else if (f === "delEffect") d.effects.splice(Number(b.dataset.i), 1);
+  else if (f === "addFx") d.fx.push(FX({ when: triggersFor(S.type, d)[0], kind: DEFAULT_KIND[S.type] ?? (d.mode === "passive" ? "maxHearts" : d.category === "ammunition" ? "extraDamage" : d.category === "scroll" ? "cast" : "heal") }));
+  else if (f === "delFx") d.fx.splice(Number(b.dataset.i), 1);
   else if (b.classList.contains("tws-is-chip")) { if (b.dataset.single === "true") d[f] = b.dataset.v; else d[f].has(b.dataset.v) ? d[f].delete(b.dataset.v) : d[f].add(b.dataset.v); }
   else d[f] = b.dataset.v;
   render();
@@ -249,7 +316,7 @@ bands.addEventListener("change", e => {
   render();
 });
 // new text table
-const keys = ["more", "auto", "now", "useKind", "whatItDoes", "amount", "amountPh", "duration", "useHealing", "useStamina", "useHot", "useCold", "useOther", "durInstant", "durRounds", "roundsPh", "durFight", "durUntil", "durDays", "level", "remove", "addEffect", "noEffect", "autoNote", "notRolled", "whenUsed", "elements", "weather", "bonuses", "outcome", "usesSec", "clothingNote", "lightNote", "mediumNote", "heavyNote", "ammoNote", "writeHere"];
+const keys = ["effects", "whenL", "whatL", "trigEquipped", "trigWorn", "trigHit", "trigUsed", "trigAlways", "trigSuccess", "trigFailure", "trigCrit", "kHeal", "kStamina", "kDamage", "kExtra", "kArmor", "kMaxHearts", "kMaxStamina", "kSlots", "kAdv", "kDis", "kBonus", "kHot", "kCold", "kResist", "kWeak", "kGive", "kRemove", "kCast", "kOther", "plus", "onL", "statusL", "spellL", "forL", "anyElement", "nextRoll", "spellDur", "onAll", "onAttack", "onRanged", "noFx", "fxNote", "cardText", "spellsHint", "scrollNote", "more", "auto", "now", "whatItDoes", "amount", "amountPh", "duration", "durInstant", "durRounds", "roundsPh", "durFight", "durUntil", "durDays", "level", "remove", "addEffect", "notRolled", "elements", "weather", "usesSec", "clothingNote", "lightNote", "mediumNote", "heavyNote", "ammoNote", "writeHere"];
 document.getElementById("newtext").insertAdjacentHTML("beforeend", keys.map(k => `<tr><td>TWS.ItemSheet.${k}</td><td>${esc(NEW.en[k])}</td><td>${esc(NEW.it[k])}</td></tr>`).join(""));
 render();
 </script>

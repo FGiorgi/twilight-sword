@@ -129,3 +129,28 @@
 
 /* hints inside empty boxes stay readable (>= 4.5:1) */
 .tws-is :is(input, textarea)::placeholder { color: var(--t-inkSoft); opacity: 1; font-style: italic; }
+
+/* shared effect editor: one small card per line — top: when · what · remove; below: only the details that "what" needs */
+.tws-is-fxc { display: flex; flex-direction: column; gap: 6px; padding: 7px 8px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, var(--t-paper2) 35%, transparent); }
+.tws-is-fxtop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 26px; align-items: center; gap: 6px; }
+.tws-is-fxtop > .tws-is-when1 { font: 700 13px/1.2 var(--tws-f-head); color: var(--t-tealInk); padding-left: 2px; }
+.tws-is-fxd { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; }
+.tws-is-fxd:empty { display: none; }
+.tws-is-mini { display: flex; flex-direction: column; gap: 2px; flex: 0 1 150px; min-width: 0; }
+.tws-is-mini > span { font: 700 10px/1.1 var(--tws-f-title); letter-spacing: .07em; text-transform: uppercase; color: var(--t-inkSoft); }
+.tws-is-mini.tws-is-sm { flex-basis: 84px; }
+.tws-is-mini.tws-is-xs { flex-basis: 60px; }
+.tws-is-mini.tws-is-grow { flex: 1 1 180px; }
+.tws-app :is(.tws-is-fxtop, .tws-is-mini) :is(input, select, textarea) { width: 100%; min-height: 0; height: 28px; padding: 0 6px; border: 0; border-bottom: 1px solid var(--t-paperLine); border-radius: 4px 4px 0 0; box-shadow: none;
+  background: color-mix(in srgb, var(--t-paper2) 55%, transparent); color: var(--t-ink); font: 400 14.5px/1.2 var(--tws-f-head); }
+.tws-app .tws-is-fxtop select { font-weight: 700; }
+.tws-app .tws-is-mini textarea { height: auto; min-height: 28px; padding: 5px 6px; resize: vertical; }
+.tws-app .tws-is-mini input[type=number] { text-align: center; -moz-appearance: textfield; }
+.tws-app :is(.tws-is-fxtop, .tws-is-mini) :is(input, select, textarea):focus { outline: none; border-bottom-color: var(--t-teal); box-shadow: 0 1px 0 var(--t-teal); }
+.tws-app .tws-is-mini .tws-is-dur input.tws-is-durn { flex: 0 0 56px; width: 56px; text-align: center; }
+.tws-is-pair2 { display: inline-flex; align-items: center; gap: 4px; color: var(--t-inkSoft); font-weight: 700; }
+.tws-app .tws-is-pair2 input { width: 48px; }
+.tws-app .tws-is-fxtop select { text-align: left; text-align-last: left; }
+.tws-is-rows .tws-is-inline:has(.tws-is-pair2) { flex-wrap: nowrap; }
+.tws-app .tws-is-rows .tws-is-inline:has(.tws-is-pair2) select { width: 170px; flex: none; }
+.tws-app .tws-is-rows .tws-is-pair2 input[type=number] { width: 48px; }
