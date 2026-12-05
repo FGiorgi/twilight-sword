@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Monster sheet and actions mock-up</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/monster.css">
+<style>
+/* VOICE: a working review board for one person approving the Monster sheet and the Monster's Turn.
+   IDEA: the sheet next to the chat cards it posts, with switches for each state.
+   PICTURE: per theme: the sheet (view or edit), the four action cards, the combat tracker with Threat 2.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate.
+   LAYOUT: switches on top, two theme bands, notes below. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px}
+.win{position:relative;width:520px;display:flex;flex-direction:column}
+.win>.window-header{display:flex;align-items:center;position:relative;height:37px;flex:none}
+.win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.win>.window-header .header-control:first-of-type{margin-left:auto}
+.win>.window-header .tws-wt{font-size:15px}
+.win>.window-content{display:block}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.trk{width:300px;margin-top:14px;border-radius:8px;overflow:hidden;font:14px/1.3 "Segoe UI",system-ui,sans-serif;box-shadow:0 0 0 1px #6b5b3e}
+.band.light .trk{background:#f3eee2;color:#2b2118}.band.dark .trk{background:#11151c;color:#ece4d2}
+.trk div{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid rgba(128,110,80,.35)}
+.trk div:first-child{border-top:0;font-weight:700}
+.trk .cur{box-shadow:inset 3px 0 0 #14a59c}
+.trk img{width:24px;height:24px;border-radius:50%;background:#555}
+.trk b{margin-left:auto;font-variant-numeric:tabular-nums}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+.note table{border-collapse:collapse;width:100%;font-size:14px}
+.note td,.note th{border-top:1px solid #3a404b;padding:5px 8px;text-align:left;vertical-align:top}
+.note th{color:#b9b0a0;font-weight:600}
+</style></head><body>
+<div class="bar">
+  <h1>Monster sheet &amp; actions · mock-up</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Sheet</span><div class="seg" data-k="edit"><button data-v="0">Play</button><button data-v="1">Edit (lock open)</button></div></div>
+  <div class="grp"><span>Rotation</span><div class="seg" data-k="rot"><button data-v="on">On (next: 3)</button><button data-v="off">Off</button></div></div>
+  <div class="grp"><span>Cards seen by</span><div class="seg" data-k="who"><button data-v="gm">GM</button><button data-v="pl">Bella's player</button></div></div>
+</div>
+<section class="band light" data-th="light"><h2>Light</h2></section>
+<section class="band dark" data-th="dark"><h2>Dark</h2></section>
+<div class="notes">
+  <section class="note"><h3>The sheet</h3><ol>
+    <li>Same look as the item sheets: picture, name and type on top, then tiles. <b>Hearts</b> and <b>Stamina</b> have −/+ (they change in play); Armor, Threat (red diamonds), the action die and the element are set in edit mode.</li>
+    <li>The lock in the title bar opens <b>edit mode</b> (as on the Champion sheet): every action becomes a row of boxes (number, name, to-hit, damage, normal/red/blue, what it does) with × to remove and <b>+ Add action</b>. Special actions and feats edit the same way.</li>
+    <li>Actions are listed like the Monster Card: number, name, <b>[9]</b> when it needs a to-hit roll, a red or blue tag, the damage on the right, what it does under the name. Special actions show the Stamina cost.</li>
+    <li>Only the GM (and whoever owns the Monster) can open it, as now.</li>
+  </ol></section>
+  <section class="note"><h3>The Monster's Turn</h3><ol>
+    <li><b>Act</b>: with rotation off, rolls the action die (D4 or D6); with rotation on, uses the next action (the row marked <b>Next</b>).</li>
+    <li><b>Random action</b>: always rolls the action die, rotation or not. Its card has, for the GM only, <b>Start rotation from here</b>: from the next Turn the Monster goes on down the list from that action (core p. 53).</li>
+    <li>Clicking an action's <b>number</b> uses that action directly. A <b>special action</b> spends 1 Stamina (refused at 0) and breaks the rotation.</li>
+    <li><b>Group rotation</b> (p. 53): Monsters with the same name in the fight share one rotation; the line under the buttons says so. A Champion's critical hit on a Monster they have targeted also breaks it. <b>Stop</b> turns it off by hand.</li>
+    <li><b>Initiative</b> rolls this Monster's D12s. With <b>Threat 2</b> the Monster has two entries in the combat tracker, each with its own roll (p. 51), shown as "(1/2)" and "(2/2)".</li>
+  </ol></section>
+  <section class="note"><h3>The action card</h3><ol>
+    <li>Shows how the action was chosen (random D6 → 1, rotation, chosen, special), the action, its to-hit roll if it has one ([9]: D12 ≤ 9 hits), the damage rolled, what it does, and the target (the token the GM has targeted; none = "no target").</li>
+    <li>On a hit (or an action with no to-hit) the target's player gets <b>Dodge (AGL)</b> and <b>Parry (STR)</b>. Red actions hide Parry, blue actions hide Dodge, and the card says why. A miss has no buttons. With no target, every player sees the buttons for their own Champion.</li>
+    <li>Dodge/Parry post the usual check card ("Dodge · vs Bite"). <b>Damage is not taken off yet</b>: that's phase 0.3 (apply buttons).</li>
+    <li>Monster feats are plain text for now and are listed on the card when they matter only as a reminder (not in this mock-up).</li>
+  </ol></section>
+  <section class="note"><h3>Not in this batch</h3><ol>
+    <li>Applying damage and statuses, Monsters dissolving at 0 Hearts, loot and harvest: phase 0.3.</li>
+    <li>"Quicker fights" (always the first action): can be added later as a switch if you want it.</li>
+  </ol></section>
+  <section class="note"><h3>New text (EN / IT)</h3><table>
+    <tr><th>Key</th><th>EN</th><th>IT</th></tr>
+    <tr><td>TWS.Monster.act / random / initiative</td><td>Act · Random action · Initiative</td><td>Agisci · Azione casuale · Iniziativa</td></tr>
+    <tr><td>TWS.Monster.rotOn / rotOff / stop / shared</td><td>Rotation on · next: {n}. {name} · Rotation off · Stop · Shared by {n} {name}</td><td>Rotazione attiva · prossima: {n}. {name} · Rotazione spenta · Ferma · Condivisa da {n} {name}</td></tr>
+    <tr><td>TWS.Monster.actions / specials / feats / next / addAction</td><td>Actions · Special actions · Feats · Next · Add action</td><td>Azioni · Azioni speciali · Talenti · Prossima · Aggiungi azione</td></tr>
+    <tr><td>TWS.Monster.threat / die / hearts / stamina / armor / affinity</td><td>Threat · Action die · Hearts · Stamina · Armor · Element</td><td>Minaccia · Dado azione · Cuori · Stamina · Armatura · Elemento</td></tr>
+    <tr><td>TWS.Card.byRandom / byRotation / chosen / special</td><td>Random {die} → {n} · Rotation · Chosen · Special action · −1 Stamina</td><td>Casuale {die} → {n} · Rotazione · Scelta · Azione speciale · −1 Stamina</td></tr>
+    <tr><td>TWS.Card.hit / miss / target / noTarget</td><td>HIT · MISS · Target · No target</td><td>COLPITO · MANCATO · Bersaglio · Nessun bersaglio</td></tr>
+    <tr><td>TWS.Card.noParry / noDodge / startRot / rotBroken</td><td>Red: can't be parried · Blue: can't be dodged · Start rotation from here · Rotation broken</td><td>Rossa: non si può parare · Blu: non si può schivare · Avvia la rotazione da qui · Rotazione interrotta</td></tr>
+  </table></section>
+</div>
+<script type="module">
+import { ringSVG } from "../module/sheets/art.mjs";
+const RING = ringSVG("night");
+const T = {
+  en: { monster: "Monster", hearts: "Hearts", stamina: "Stamina", armor: "Armor", threat: "Threat", die: "Action die", affinity: "Element", darkness: "Darkness", none: "None",
+    act: "Act", random: "Random action", init: "Initiative", rotOn: (n, a) => `Rotation on · next: <b>${n}. ${a}</b>`, rotOff: "Rotation off: Act rolls the action die", shared: "shared by 2 Gloomhounds", stop: "Stop",
+    actions: "Actions", specials: "Special actions", feats: "Feats", next: "Next", addAction: "Add action", addSpecial: "Add special action", addFeat: "Add feat", notes: "Notes",
+    num: "#", name: "Name", hit: "To hit", dmg: "Damage", kind: "Kind", what: "What it does", normal: "Normal", red: "Red", blue: "Blue", redL: "Red", blueL: "Blue",
+    byRandom: (d, n) => `Random ${d} → ${n}`, byRot: "Rotation", chosen: "Chosen", special: "Special action · −1 Stamina", rotBroken: "Rotation broken",
+    rolled: "Rolled", vs: "vs", hitR: "HIT", miss: "MISS", damage: "Damage", target: "Target", noParry: "Red: can't be parried", noDodge: "Blue: can't be dodged",
+    dodge: "Dodge", parry: "Parry", startRot: "Start rotation from here", gmOnly: "Only you see this", now: "Now", tracker: "Combat · Round 1",
+    caps: { sheet: "Monster sheet", cards: "Chat: action cards", trk: "Combat tracker (Threat 2)" },
+    A: [["Bite", 9, "1D6", "normal", "Deal 1D6 damage to a Close Champion."], ["Pounce", 0, "1D8", "normal", "Deal 1D8 damage to a Champion within Near and knock them prone."],
+        ["Howl", 0, "", "normal", "Every Champion within Near must pass a Will roll or suffer Fear."], ["Tear", 0, "1D10", "red", "Deal 1D10 damage to a Close Champion."],
+        ["Shadow step", 8, "1D6", "blue", "Deal 1D6 damage to a Champion within Far."], ["Circle", 0, "", "normal", "Move Near. The next Gloomhound attack has Advantage."]],
+    S: [["Night fang", 0, "2D6", "red", "Deal 2D6 damage to every Close Champion. They suffer Wound."]],
+    F: [["Pack hunter", "+1 to hit when another Gloomhound is Close."], ["Shadowed", "Attacks against it have Disadvantage in darkness."]] },
+  it: { monster: "Mostro", hearts: "Cuori", stamina: "Stamina", armor: "Armatura", threat: "Minaccia", die: "Dado azione", affinity: "Elemento", darkness: "Oscurità", none: "Nessuno",
+    act: "Agisci", random: "Azione casuale", init: "Iniziativa", rotOn: (n, a) => `Rotazione attiva · prossima: <b>${n}. ${a}</b>`, rotOff: "Rotazione spenta: Agisci tira il dado azione", shared: "condivisa da 2 Gloomhound", stop: "Ferma",
+    actions: "Azioni", specials: "Azioni speciali", feats: "Talenti", next: "Prossima", addAction: "Aggiungi azione", addSpecial: "Aggiungi azione speciale", addFeat: "Aggiungi talento", notes: "Note",
+    num: "#", name: "Nome", hit: "Colpire", dmg: "Danno", kind: "Tipo", what: "Cosa fa", normal: "Normale", red: "Rossa", blue: "Blu", redL: "Rossa", blueL: "Blu",
+    byRandom: (d, n) => `Casuale ${d} → ${n}`, byRot: "Rotazione", chosen: "Scelta", special: "Azione speciale · −1 Stamina", rotBroken: "Rotazione interrotta",
+    rolled: "Tirato", vs: "contro", hitR: "COLPITO", miss: "MANCATO", damage: "Danno", target: "Bersaglio", noParry: "Rossa: non si può parare", noDodge: "Blu: non si può schivare",
+    dodge: "Schiva", parry: "Para", startRot: "Avvia la rotazione da qui", gmOnly: "Lo vedi solo tu", now: "Ora", tracker: "Combattimento · Round 1",
+    caps: { sheet: "Scheda del Mostro", cards: "Chat: carte azione", trk: "Tracker del combattimento (Minaccia 2)" },
+    A: [["Bite", 9, "1D6", "normal", "Infligge 1D6 danni a un Campione Vicino."], ["Pounce", 0, "1D8", "normal", "Infligge 1D8 danni a un Campione entro Vicino e lo fa cadere prono."],
+        ["Howl", 0, "", "normal", "Ogni Campione entro Vicino deve superare un tiro di Volontà o subire Paura."], ["Tear", 0, "1D10", "red", "Infligge 1D10 danni a un Campione Vicino."],
+        ["Shadow step", 8, "1D6", "blue", "Infligge 1D6 danni a un Campione entro Lontano."], ["Circle", 0, "", "normal", "Si sposta Vicino. Il prossimo attacco di un Gloomhound ha Vantaggio."]],
+    S: [["Night fang", 0, "2D6", "red", "Infligge 2D6 danni a ogni Campione Vicino, che subisce Ferita."]],
+    F: [["Pack hunter", "+1 a colpire quando un altro Gloomhound è Vicino."], ["Shadowed", "Gli attacchi contro di lui hanno Svantaggio al buio."]] }
+};
+const S = { lang: "en", edit: "0", rot: "on", who: "gm" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function kindTag(t, k) { return k === "red" ? `<span class="tws-ms-kind tws-red"><i class="fa-solid fa-hand-fist"></i>${t.redL}</span>` : k === "blue" ? `<span class="tws-ms-kind tws-blue"><i class="fa-solid fa-bolt"></i>${t.blueL}</span>` : ""; }
+function actRow(t, a, i, { sp = false, next = false } = {}) {
+  const [name, hit, dmg, kind, what] = a;
+  return `<div class="tws-ms-act${next ? " tws-next" : ""}"><button type="button" class="tws-ms-num${sp ? " tws-sp" : ""}" aria-label="${esc(name)}">${sp ? '<i class="fa-solid fa-star"></i>' : i + 1}</button>
+    <span class="tws-ms-an">${esc(name)}${hit ? `<span class="tws-ms-hit">[${hit}]</span>` : ""}${kindTag(t, kind)}${sp ? `<span class="tws-ms-sta"><i class="fa-solid fa-bolt"></i>1</span>` : ""}${next ? `<span class="tws-ms-nextt">${t.next}</span>` : ""}</span>
+    <span class="tws-ms-dmg">${dmg}</span><span class="tws-ms-at">${esc(what)}</span></div>`;
+}
+function edRow(t, a, i, sp) {
+  const [name, hit, dmg, kind, what] = a;
+  return `<div class="tws-ms-ed"><input value="${sp ? "★" : i + 1}" aria-label="${t.num}"${sp ? " disabled" : ""}><input value="${esc(name)}" aria-label="${t.name}"><input value="${hit || ""}" placeholder="—" aria-label="${t.hit}"><input value="${dmg}" placeholder="—" aria-label="${t.dmg}">
+    <select aria-label="${t.kind}"><option${kind === "normal" ? " selected" : ""}>${t.normal}</option><option${kind === "red" ? " selected" : ""}>${t.red}</option><option${kind === "blue" ? " selected" : ""}>${t.blue}</option></select>
+    <button type="button" class="tws-tbtn tws-del" aria-label="×"><i class="fa-solid fa-xmark"></i></button><span></span><textarea aria-label="${t.what}">${esc(what)}</textarea></div>`;
+}
+function edHead(t) { return `<div class="tws-ms-edh"><span class="tws-ms-lbl">${t.num}</span><span class="tws-ms-lbl">${t.name}</span><span class="tws-ms-lbl">${t.hit}</span><span class="tws-ms-lbl">${t.dmg}</span><span class="tws-ms-lbl">${t.kind}</span><span></span></div>`.replaceAll("tws-ms-lbl", "tws-ms-lbl"); }
+
+function sheet(t, th) {
+  const ed = S.edit === "1", rot = S.rot === "on";
+  const tile = (lbl, inner) => `<div class="tws-is-tile tws-gold-frame"><span>${lbl}</span>${inner}</div>`;
+  const pool = (v, m) => `<span class="tws-ms-pool"><button type="button" class="tws-ms-pm" aria-label="−">−</button><b>${v}</b>${m != null ? `<small>/ ${m}</small>` : ""}<button type="button" class="tws-ms-pm" aria-label="+">+</button></span>`;
+  const val = v => ed ? `<input value="${v}">` : `<input value="${v}" readonly>`;
+  return `<div class="win application tws-app tws-skin tws-look-hud tws-item-sheet tws-ms themed theme-${th}">
+    <header class="window-header"><span class="tws-wt"><span class="tws-wt-text">Gloomhound</span></span><a class="header-control" aria-label="Edit"><i class="fa-solid fa-${ed ? "lock-open" : "lock"}"></i></a><a class="header-control" aria-label="Close"><i class="fa-solid fa-xmark"></i></a></header>
+    <section class="window-content"><div class="tws-is">
+      <div class="tws-is-head"><button type="button" class="tws-is-pic" aria-label="Picture">${RING}<i class="fa-solid fa-dragon"></i></button>
+        <div class="tws-is-id"><input class="tws-is-name" value="Gloomhound" aria-label="${t.name}"${ed ? "" : " readonly"}><div class="tws-is-kind"><span class="tws-is-type">${t.monster}</span></div></div></div>
+      <div class="tws-is-tiles">
+        ${tile(t.hearts, ed ? `<span class="tws-ms-pool"><input value="9" style="width:34px"><small>/</small><input value="12" style="width:34px"></span>` : pool(9, 12))}
+        ${tile(t.stamina, pool(1))}
+        ${tile(t.armor, val(1))}
+        ${tile(t.threat, ed ? `<input value="2">` : `<span class="tws-ms-threat"><i class="on"></i><i class="on"></i><i></i><i></i></span>`)}
+        ${tile(t.die, ed ? `<select><option>D4</option><option selected>D6</option></select>` : `<input value="D6" readonly>`)}
+        ${tile(t.affinity, ed ? `<select><option>${t.none}</option><option selected>${t.darkness}</option></select>` : `<input value="${t.darkness}" readonly>`)}
+      </div>
+      ${ed ? "" : `<div class="tws-ms-turn"><div class="tws-ms-btns">
+        <button type="button" class="tws-ms-btn tws-go"><i class="fa-solid fa-play"></i>${t.act}${rot ? ` <small>· 3</small>` : ` <small>· D6</small>`}</button>
+        <button type="button" class="tws-ms-btn"><i class="fa-solid fa-dice"></i>${t.random}</button>
+        <button type="button" class="tws-ms-btn"><i class="fa-solid fa-hourglass-half"></i>${t.init}</button></div>
+        <div class="tws-ms-rot${rot ? " tws-on" : ""}"><span class="tws-ms-dot"></span><span>${rot ? `${t.rotOn(3, esc(t.A[2][0]))} · ${t.shared}` : t.rotOff}</span>${rot ? `<button type="button" class="tws-ms-link">${t.stop}</button>` : ""}</div></div>`}
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.actions}</h3>
+        ${ed ? `<div class="tws-ms-acts">${edHead(t)}${t.A.map((a, i) => edRow(t, a, i)).join("")}</div><button type="button" class="tws-is-add"><i class="fa-solid fa-plus"></i>${t.addAction}</button>`
+             : `<div class="tws-ms-acts">${t.A.map((a, i) => actRow(t, a, i, { next: rot && i === 2 })).join("")}</div>`}</section>
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.specials}</h3>
+        ${ed ? `<div class="tws-ms-acts">${t.S.map((a, i) => edRow(t, a, i, true)).join("")}</div><button type="button" class="tws-is-add"><i class="fa-solid fa-plus"></i>${t.addSpecial}</button>`
+             : `<div class="tws-ms-acts">${t.S.map((a, i) => actRow(t, a, i, { sp: true })).join("")}</div>`}</section>
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.feats}</h3>
+        ${ed ? `${t.F.map(f => `<div class="tws-ms-ed" style="grid-template-columns:minmax(0,1fr) 24px"><input value="${esc(f[0])}"><button type="button" class="tws-tbtn tws-del"><i class="fa-solid fa-xmark"></i></button><textarea style="grid-column:1">${esc(f[1])}</textarea></div>`).join("")}<button type="button" class="tws-is-add"><i class="fa-solid fa-plus"></i>${t.addFeat}</button>`
+             : `<div>${t.F.map(f => `<p class="tws-ms-feat"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join("")}</div>`}</section>
+    </div></section></div>`;
+}
+
+const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+function card(t, o) {
+  const gm = S.who === "gm";
+  const a = o.sp ? t.S[0] : t.A[o.n - 1];
+  const [name, hit, dmg, kind, what] = a;
+  const rolled = hit ? `<div class="tws-rl"><div class="tws-dice">${die(o.hitRoll)}</div><div class="tws-vs">${t.rolled} <b>${o.hitRoll}</b> ${t.vs} <b>[${hit}]</b></div></div><div class="tws-res ${o.hitRoll <= hit ? "tws-ok" : "tws-fail"}">${o.hitRoll <= hit ? t.hitR : t.miss}</div>` : "";
+  const landed = !hit || o.hitRoll <= hit;
+  const kindLine = kind === "red" ? `<div class="tws-ckind tws-red"><i class="fa-solid fa-hand-fist"></i>${t.noParry}</div>` : kind === "blue" ? `<div class="tws-ckind tws-blue"><i class="fa-solid fa-bolt"></i>${t.noDodge}</div>` : "";
+  const btns = landed ? `<div class="tws-cacts">${kind !== "blue" ? `<button type="button" class="tws-cbtn"><i class="fa-solid fa-person-running"></i>${t.dodge} <small>AGL</small></button>` : ""}${kind !== "red" ? `<button type="button" class="tws-cbtn"><i class="fa-solid fa-shield-halved"></i>${t.parry} <small>STR</small></button>` : ""}</div>` : "";
+  const gmPart = gm && o.random ? `<div class="tws-cgm"><span class="tws-cnote">${t.gmOnly}</span><button type="button" class="tws-cbtn tws-rot"><i class="fa-solid fa-rotate"></i>${t.startRot}</button></div>` : "";
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${o.th}">
+    <div class="tws-cm"><span class="tws-who"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%23555'/%3E%3C/svg%3E" alt="">Gloomhound${o.copy ? " (2/2)" : ""}</span><time class="message-timestamp">${t.now}</time></div>
+    <div class="tws-ch"><span class="tws-ico"><i class="fa-solid fa-dragon"></i></span><span class="tws-tt"><b>${o.sp ? "★" : o.n + "."} ${esc(name)}</b><span>${o.how}</span></span></div>
+    <div class="tws-cb">${rolled}
+      ${landed && dmg ? `<div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>${o.dmgRoll}</b><span class="tws-grow">${dmg} (${o.dmgRoll})</span></div>` : ""}
+      <div class="tws-ctext">${esc(what)}</div>${kindLine}
+      <div class="tws-ctgt"><span>${t.target}:</span><b>Bella</b></div>
+      ${o.broken ? `<div class="tws-cnote">${t.rotBroken}</div>` : ""}
+      ${gm || landed ? btns : ""}${gmPart}
+    </div></div></li>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th;
+    band.querySelectorAll(".col").forEach(c => c.remove());
+    const cards = [
+      card(t, { th, n: 1, hitRoll: 7, dmgRoll: 4, how: t.byRandom("D6", 1), random: true }),
+      card(t, { th, n: 4, dmgRoll: 7, how: t.byRot, copy: true }),
+      card(t, { th, n: 5, hitRoll: 11, how: t.chosen }),
+      card(t, { th, sp: true, dmgRoll: 8, how: t.special, broken: true })
+    ].join("");
+    band.insertAdjacentHTML("beforeend", `
+      <div class="col"><p class="cap">${t.caps.sheet}</p>${sheet(t, th)}</div>
+      <div class="col"><p class="cap">${t.caps.cards}</p><ol class="chat">${cards}</ol>
+        <p class="cap" style="margin-top:14px">${t.caps.trk}</p><div class="trk"><div>${t.tracker}</div>
+          <div class="cur"><img alt="">Gloomhound (1/2)<b>2</b></div><div><img alt="">Bella<b>4</b></div><div><img alt="">Gloomhound (2/2)<b>9</b></div><div><img alt="">Test Champion<b>11</b></div></div></div>`);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+for (const seg of document.querySelectorAll(".seg")) seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[seg.dataset.k] = b.dataset.v; render(); });
+render();
+</script>
+</body></html>
