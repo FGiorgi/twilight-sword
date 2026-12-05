@@ -248,7 +248,8 @@
         "inventory": "Inventory",
         "spells": "Spells",
         "feats": "Feats",
-        "notes": "Notes"
+        "notes": "Notes",
+        "effects": "Effects"
       },
       "name": "Name",
       "kin": "Kin",
@@ -582,6 +583,26 @@
       "uses": "Uses",
       "edit": "Edit the description",
       "empty": "No description yet."
+    },
+    "FxList": {
+      "temporary": "Temporary",
+      "lasting": "Lasting",
+      "fromItems": "From items",
+      "lines": "Effect lines",
+      "count": "{on} active · {off} off",
+      "new": "New effect",
+      "newName": "New effect",
+      "on": "On",
+      "off": "Off",
+      "edit": "Edit",
+      "delete": "Delete",
+      "remove": "Remove",
+      "openItem": "Open the item",
+      "roundsLeft": "{n} rounds left",
+      "daysLeft": "{n} days left",
+      "capped": "Capped at {n}",
+      "from": "from {name}",
+      "onRolls": "{what}: {on}"
     }
   }
 }

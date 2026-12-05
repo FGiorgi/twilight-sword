@@ -248,7 +248,8 @@
         "inventory": "Inventario",
         "spells": "Incantesimi",
         "feats": "Tratti",
-        "notes": "Note"
+        "notes": "Note",
+        "effects": "Effetti"
       },
       "name": "Nome",
       "kin": "Kin",
@@ -582,6 +583,26 @@
       "uses": "Usi",
       "edit": "Modifica la descrizione",
       "empty": "Ancora nessuna descrizione."
+    },
+    "FxList": {
+      "temporary": "Temporanei",
+      "lasting": "Permanenti",
+      "fromItems": "Dagli oggetti",
+      "lines": "Righe effetto",
+      "count": "{on} attivi · {off} spenti",
+      "new": "Nuovo effetto",
+      "newName": "Nuovo effetto",
+      "on": "Acceso",
+      "off": "Spento",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "remove": "Rimuovi",
+      "openItem": "Apri l'oggetto",
+      "roundsLeft": "ancora {n} round",
+      "daysLeft": "ancora {n} giorni",
+      "capped": "Limite {n}",
+      "from": "da {name}",
+      "onRolls": "{what}: {on}"
     }
   }
 }

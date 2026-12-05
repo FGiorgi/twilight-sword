@@ -145,6 +145,29 @@
       {{#if (eq section "spells")}}<div class="tws-tabbody tws-tab-list"><div class="tws-p-list tws-sect"><div class="tws-rows">{{#each lists.spells}}{{> "tws-item-row"}}{{else}}<p class="tws-hint tws-empty-hint">{{localize "TWS.Sheet.none"}}</p>{{/each}}</div></div></div>{{/if}}
       {{#if (eq section "feats")}}<div class="tws-tabbody tws-tab-list"><div class="tws-p-list tws-sect"><div class="tws-rows">{{#each lists.feats}}{{> "tws-item-row"}}{{else}}<p class="tws-hint tws-empty-hint">{{localize "TWS.Sheet.none"}}</p>{{/each}}</div></div></div>{{/if}}
 
+      {{!-- Effects (approved mock-up effects-tab v1, 2026-12-05) --}}
+      {{#if (eq section "effects")}}
+      <div class="tws-tabbody tws-tab-effects">
+        <div class="tws-p-fxtop"><span class="tws-fxcount">{{fx.count}}</span>{{#if owner}}<button type="button" class="tws-chip tws-add" data-action="fxNew"><i class="fa-solid fa-plus" inert></i>{{localize "TWS.FxList.new"}}</button>{{/if}}</div>
+        <div class="tws-p-fxlist tws-sect tws-invcol">
+          {{#each fx.groups}}<section class="tws-invgroup"><div class="tws-lhead {{cls}}"><span>{{title}}</span></div><div class="tws-rows">
+            {{#each rows}}<div class="tws-row tws-fxrow {{#if off}}tws-off{{/if}}" {{#if uuid}}data-uuid="{{uuid}}"{{/if}} {{#if itemId}}data-item-id="{{itemId}}"{{/if}}>
+              <span class="tws-ricon"><span>{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}</span></span>
+              <span class="tws-rtext"><span class="tws-rname">{{name}}</span>{{#if meta}}<span class="tws-rmeta">{{meta}}</span>{{/if}}</span>
+              {{#if off}}<span class="tws-mk tws-passive">{{localize "TWS.FxList.off"}}</span>{{/if}}{{#if cap}}<span class="tws-mk tws-warn">{{cap}}</span>{{/if}}
+              {{#if (or own item)}}<button type="button" class="tws-fxswitch" role="switch" aria-checked="{{#if off}}false{{else}}true{{/if}}" aria-label="{{name}} · {{localize 'TWS.FxList.on'}}" data-action="fxToggle" {{#unless @root.owner}}disabled{{/unless}}><span></span></button>{{/if}}
+              <span class="tws-rtools">
+                {{#if @root.owner}}{{#if status}}<button type="button" class="tws-tbtn tws-del" data-action="removeStatus" data-status="{{statusId}}" aria-label="{{localize 'TWS.FxList.remove'}} · {{name}}" data-tooltip="{{localize 'TWS.FxList.remove'}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
+                {{#if (or own item)}}<button type="button" class="tws-tbtn" data-action="fxEdit" aria-label="{{localize 'TWS.FxList.edit'}} · {{name}}" data-tooltip="{{localize 'TWS.FxList.edit'}}"><i class="fa-solid fa-pen" inert></i></button>{{/if}}
+                {{#if own}}<button type="button" class="tws-tbtn tws-del" data-action="fxDelete" aria-label="{{localize 'TWS.FxList.delete'}} · {{name}}" data-tooltip="{{localize 'TWS.FxList.delete'}}"><i class="fa-solid fa-trash-can" inert></i></button>{{/if}}{{/if}}
+                {{#if (or item line)}}<button type="button" class="tws-tbtn" data-action="editItem" aria-label="{{localize 'TWS.FxList.openItem'}} · {{name}}" data-tooltip="{{localize 'TWS.FxList.openItem'}}"><i class="fa-solid fa-arrow-up-right-from-square" inert></i></button>{{/if}}
+              </span>
+            </div>{{/each}}
+          </div></section>{{else}}<p class="tws-hint tws-empty-hint">{{localize "TWS.Sheet.none"}}</p>{{/each}}
+        </div>
+      </div>
+      {{/if}}
+
       {{#if (eq section "notes")}}
       <div class="tws-tabbody tws-tab-notes">
         <div class="tws-p-bio tws-sect"><div class="tws-lhead tws-day"><span>{{localize "TWS.Sheet.biography"}}</span></div>

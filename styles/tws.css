@@ -1091,3 +1091,24 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app .tws-field:has(.tws-dpips i:nth-child(6)) { gap: 3px; }
 .tws-app .tws-dpips:has(i:nth-child(6)) { gap: 3.5px; }
 .tws-app .tws-dpips:has(i:nth-child(6)) i { width: 6.5px; height: 6.5px; border-width: 1.2px; }
+
+/* =================================================================== Effects section (approved mock-up effects-tab v1, 2026-12-05) */
+.tws-tab-effects { grid-template-rows: repeat(3, 9px) 26px 6px minmax(0, 1fr) 9px; }
+.tws-p-fxtop { grid-column: 2 / span 16; grid-row: 4; display: flex; align-items: center; gap: 10px; }
+.tws-p-fxtop .tws-fxcount { flex: 1; font: 700 12px/1.2 var(--tws-f-title); letter-spacing: .06em; color: var(--t-inkSoft); }
+.tws-p-fxlist { grid-column: 2 / span 16; grid-row: 6; }
+
+/* on/off switch */
+.tws-app .tws-fxswitch { flex: none; position: relative; width: 34px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
+  background: var(--t-paperLine); box-shadow: inset 0 0 0 1.2px var(--t-goldLo); }
+.tws-app .tws-fxswitch > span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff8e6; box-shadow: 0 0 0 1px var(--t-goldLo); transition: left .15s; }
+.tws-app .tws-fxswitch[aria-checked="true"] { background: linear-gradient(135deg, #14a59c, #0a5f5a); box-shadow: 0 0 0 1.2px var(--t-gold); }
+.tws-app .tws-fxswitch[aria-checked="true"] > span { left: 18px; }
+.tws-app .tws-fxswitch:focus-visible { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+.tws-app .tws-fxswitch:disabled { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .tws-app .tws-fxswitch > span { transition: none; } }
+
+/* a switched-off effect: grey icon and an "Off" tag; text keeps its colour (contrast) */
+.tws-fxrow.tws-off .tws-ricon { filter: grayscale(1); }
+.tws-fxrow.tws-off .tws-rname { text-decoration: line-through; text-decoration-thickness: 1px; }
+.tws-fxrow .tws-mk { align-self: center; }

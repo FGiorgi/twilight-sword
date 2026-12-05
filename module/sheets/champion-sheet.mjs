@@ -5,19 +5,22 @@
  * The section ribbons sit outside the window on the right: the window look is drawn on a ::before layer and the
  * ribbons go one layer below it (see styles/tws.css).
  */
-import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS } from "../config.mjs";
+import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS, FX_KIND_LABELS, FX_WHEN, FX_ON } from "../config.mjs";
 import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
-import { itemView, durabilityOn, bySort, ammoOf } from "./item-view.mjs";
+import { itemView, durabilityOn, bySort, ammoOf, TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
 import { testDurability } from "../dice/roll.mjs";
 import { equippedCount } from "../data/derive.mjs";
 import { themeClasses, themeCls } from "../theme.mjs";
+import { effectGroup, cappedAt, lineRows } from "../data/effect-list.mjs";
+import { EDGE_CHANGE_TYPES } from "../data/effects.mjs";
+import { parseTargets } from "../dice/rules.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
 /** Section ribbons, in order. */
 export const SECTIONS = {
-  combat: "fa-khanda", inventory: "fa-sack-xmark", spells: "fa-wand-sparkles", feats: "fa-medal", notes: "fa-feather-pointed"
+  combat: "fa-khanda", inventory: "fa-sack-xmark", spells: "fa-wand-sparkles", feats: "fa-medal", effects: "fa-hand-sparkles", notes: "fa-feather-pointed"
 };
 
 /** Status chip icons; "good" statuses are drawn teal, the others red. */
@@ -63,7 +66,11 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       editItem: ChampionSheet.#onEditItem,
       deleteItem: ChampionSheet.#onDeleteItem,
       expand: ChampionSheet.#onExpand,
-      boon: ChampionSheet.#onBoon
+      boon: ChampionSheet.#onBoon,
+      fxToggle: ChampionSheet.#onFxToggle,
+      fxEdit: ChampionSheet.#onFxEdit,
+      fxDelete: ChampionSheet.#onFxDelete,
+      fxNew: ChampionSheet.#onFxNew
     }
   };
 
@@ -258,9 +265,61 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       section: tab, sectionTitle: i18n.localize(`TWS.Sheet.section.${tab}`),
       lists, eqSlots, invGroups, favourites, invContext: tab === "inventory",
       slotsPct, bioHTML: await enrich(sys.biography), notesHTML: await enrich(sys.notes),
-      collapsed: !!actor.getFlag(SYSTEM_ID, "favouritesCollapsed")
+      collapsed: !!actor.getFlag(SYSTEM_ID, "favouritesCollapsed"),
+      fx: tab === "effects" ? this.#effectsView() : null
     });
     return context;
+  }
+
+  /**
+   * Effects section (approved mock-up `mockups/effects-tab.html` v1, 2026-12-05): every Active Effect on the Champion
+   * (statuses, temporary, lasting, from items) plus the effect lines in force, with the book's caps.
+   */
+  #effectsView() {
+    const actor = this.actor, sys = actor.system, i18n = game.i18n;
+    const L = k => i18n.localize(k);
+    const onLabel = keys => keys.map(k => (FX_ON[k] ? L(FX_ON[k]) : k.toUpperCase())).join(", ");
+    const groups = { status: [], temp: [], lasting: [], items: [] };
+    let on = 0, off = 0;
+    for (const e of actor.allApplicableEffects()) {
+      try {
+        const fromItem = e.parent !== actor;
+        const statusId = [...e.statuses].find(id => STATUS_ICON[id]);
+        const kind = effectGroup({ statuses: [...e.statuses], fromItem, temporary: e.isTemporary }, Object.keys(STATUS_ICON));
+        const meta = [];
+        for (const c of e.system?.changes ?? e.changes ?? []) {
+          const type = EDGE_CHANGE_TYPES[c.type];
+          if (type) meta.push(`${L(type === "adv" ? "TWS.FxKind.adv" : "TWS.FxKind.dis")}: ${onLabel(parseTargets(c.key))}`);
+        }
+        const d = e.duration ?? {};
+        if (d.remaining != null && ["rounds", "turns"].includes(d.units)) meta.push(i18n.format("TWS.FxList.roundsLeft", { n: d.remaining }));
+        else if (d.remaining != null && d.units === "days") meta.push(i18n.format("TWS.FxList.daysLeft", { n: d.remaining }));
+        else if (e.isTemporary && d.label) meta.push(d.label);
+        if (fromItem) meta.push(i18n.format("TWS.FxList.from", { name: e.parent.name }));
+        // Foundry's own placeholder icons (icons/svg/…) are white: on the light icon circle they vanish, so use ours
+        const img = statusId || !e.img || DEFAULT_IMGS.has(e.img) || e.img.startsWith("icons/svg/") ? "" : e.img;
+        groups[kind].push({ uuid: e.uuid, itemId: fromItem ? e.parent.id : null, statusId, kind,
+          name: statusId ? L(`TWS.Status.${statusId}`) : e.name, img, icon: statusId ? STATUS_ICON[statusId] : "fa-hand-sparkles",
+          meta: meta.join(" · "), off: e.disabled, own: kind === "temp" || kind === "lasting", item: kind === "items", status: kind === "status" });
+        if (e.disabled) off++; else on++;
+      } catch (err) { console.error("twilight-sword | effects list", err); }
+    }
+    const items = [...actor.items];
+    const caps = cappedAt(items, { vit: sys.abilities?.vit?.value, heartsBonus: sys.hearts?.bonus, staminaBonus: sys.stamina?.bonus });
+    const lines = lineRows(items, caps).map(r => ({
+      itemId: r.itemId, name: r.name, kind: "line", line: true,
+      img: DEFAULT_IMGS.has(r.img) ? "" : r.img, icon: TYPE_ICON[r.type] ?? "fa-circle",
+      meta: [r.on ? `${L(FX_KIND_LABELS[r.kind])}: ${onLabel(parseTargets(r.on))}` : `${L(FX_KIND_LABELS[r.kind])} +${r.amount}`, L(FX_WHEN[r.when])].join(" · "),
+      cap: r.cap ? i18n.format("TWS.FxList.capped", { n: r.cap }) : ""
+    }));
+    const list = [
+      { title: L("TWS.Sheet.statuses"), cls: "tws-night", rows: groups.status },
+      { title: L("TWS.FxList.temporary"), cls: "tws-day", rows: groups.temp },
+      { title: L("TWS.FxList.lasting"), cls: "tws-day", rows: groups.lasting },
+      { title: L("TWS.FxList.fromItems"), cls: "tws-night", rows: groups.items },
+      { title: L("TWS.FxList.lines"), cls: "tws-day", rows: lines }
+    ].filter(g => g.rows.length);
+    return { groups: list, count: on + off ? i18n.format("TWS.FxList.count", { on, off }) : "" };
   }
 
   /* ---------------------------------------- render */
@@ -498,6 +557,30 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (target.dataset.effect) return this.actor.effects.get(target.dataset.effect)?.delete();
     const id = target.dataset.status;
     if (id) await this.actor.toggleStatusEffect(id, { active: false });
+  }
+
+  /* Effects section: on/off, edit (Foundry's own effect editor), delete, new. Owners only (no GM relay needed). */
+  static async #onFxToggle(event, target) {
+    if (!this.isEditable) return;
+    const e = await fromUuid(target.closest("[data-uuid]")?.dataset.uuid ?? "");
+    if (e) await e.update({ disabled: !e.disabled });
+  }
+
+  static async #onFxEdit(event, target) {
+    const e = await fromUuid(target.closest("[data-uuid]")?.dataset.uuid ?? "");
+    e?.sheet?.render({ force: true });
+  }
+
+  static async #onFxDelete(event, target) {
+    if (!this.isEditable) return;
+    const e = await fromUuid(target.closest("[data-uuid]")?.dataset.uuid ?? "");
+    if (e) await e.deleteDialog();
+  }
+
+  static async #onFxNew() {
+    if (!this.isEditable) return;
+    const [e] = await this.actor.createEmbeddedDocuments("ActiveEffect", [{ name: game.i18n.localize("TWS.FxList.newName"), img: "icons/svg/aura.svg" }]);
+    e?.sheet?.render({ force: true });
   }
 
   /** Combat buttons: Initiative, Unarmed, Dodge (AGL), Parry (STR). Short Rest, Rest and Craft are later phases (disabled). */

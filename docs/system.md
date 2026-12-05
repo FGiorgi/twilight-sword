@@ -1,7 +1,7 @@
 # Twilight Sword — native Foundry system (`twilight-sword`)
 
 Design doc for the native game system that will, over time, replace Custom System Builder + templates + Automation.
-Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4) and its feedback (§11.5: usability fixes, message cards): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. **v1.3 (2026-12-05)**: batch C, item sheets and effect lines (§11.9). Phase 0.1 in progress.
+Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4) and its feedback (§11.5: usability fixes, message cards): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. **v1.3 (2026-12-05)**: batch C, item sheets and effect lines (§11.9); Effects section (§11.10). Phase 0.1 in progress.
 Legacy stack reference (CSB + modules): `docs/legacy/core.md`. Rules page map: `docs/rules_index.md`.
 
 ## 0. Decisions already taken (user, 2026-11-28/30)
@@ -294,6 +294,22 @@ Approved mock-up: `mockups/item-sheets.html` v5 (artifact "Item sheets"). One cl
 - **Differs from the mock-up:** the description uses Foundry's own editor toggle (prose-mirror) instead of the custom pencil; the tile dropdown arrow sits in the bottom-right corner (it covered "Auto · PER"); in light mode the fixed trigger text and the armor warning use deeper inks (#08504c, #8f1d17) to stay ≥ 4.5:1 at the parchment's darker edges.
 - **Verified in `tws-dev`:** every type opened (weapon, armor, gear, ammunition, consumable, spell, feat, ingredient); add/remove line, kind/who/when changes, hidden fields kept, durations, spell picker with a world spell, chips, segments, Expended; Tough +1 Max Hearts → Champion 31 → 32 and back; GM EN + IT, light + dark, Player2 (owned feat editable, observed weapon fully read-only); contrast ≥ 4.5:1 everywhere; no console errors. `npm test`: 29 pass.
 - **Pitfalls:** the picture button carries `data-edit="img"` for Foundry's editImage action, and `FormDataExtended` reads `[data-edit]` elements' inner HTML as a form value: drop `img` in `_processFormData`. Array form fields arrive as `{0: {...}}` with only the boxes on screen: merge into the stored array. The contrast script ignores pseudo-elements: the sheet's parchment lives on `::before`, so copy its paper layers onto the window before measuring.
+
+### 11.10 Effects section, Stamina pips, item sheet buttons (user, 2026-12-05)
+Approved mock-up: `mockups/effects-tab.html` v1 (artifact "Effects section mock-up").
+| # | Decision / build |
+|---|---|
+| 1 | **Caps are the book's** (core p. 19): Max Hearts up to 35, Max Stamina up to 8, slots no cap. Bonuses past a cap are cut; the Effects section says so with a red "Capped at 35 / 8" tag on the line. |
+| 2 | **Effects section** (6th ribbon, `fa-hand-sparkles`, between Feats and Notes): every Active Effect on the Champion in groups: Statuses (remove only), Temporary (has a duration; rounds/days left), Lasting, From items (transferred; on/off and edit here, delete on the item), plus **Effect lines** in force (read-only, open the item). Empty groups are hidden. Top line: "{on} active · {off} off" and **+ New effect** (blank effect opened in Foundry's own editor). |
+| 3 | Switched-off effects stay listed: grey icon, struck-through name, "Off" tag. |
+| 4 | Owners (GM, the player on their Champion) get switches and buttons; observers see the list with disabled switches and only "open the item". |
+| 5 | **Stamina pill**: with 6–8 pips the pips shrink (6.5 px, 3.5 px gaps) so the + button stays inside; 3–5 pips unchanged. |
+| 6 | **Item sheet header**: ⋮ / UUID / × pushed to the right (the centred title is absolute). |
+
+- **Code:** pure rules in `module/data/effect-list.mjs` (`effectGroup`, `cappedAt`, `lineRows`; tests in `test/effect-list.test.mjs`); view in `ChampionSheet.#effectsView`; actions `fxToggle`, `fxEdit`, `fxDelete`, `fxNew`; i18n group `TWS.FxList`.
+- **Differs from the mock-up:** effects whose picture is a Foundry placeholder (`icons/svg/…`, white) show the sheet's sparkle icon instead (white on the light icon circle was invisible in dark).
+- **Verified in `tws-dev`:** GM EN + IT, light + dark, Player2 as owner (switches work on own and item effects) and as observer (read-only); add/edit/delete/remove status; Advantage from an effect still reaches the ability; contrast: every row ≥ 4.5:1 (the heading banners are the existing ones, drawn on a pseudo-element the checker can't read); no console errors. `npm test`: 32 pass.
+- **Pitfall:** a sheet keeps the theme it was first opened with; changing the System theme needs a reload (or a new sheet object) before measuring.
 
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
