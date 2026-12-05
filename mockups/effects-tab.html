@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Effects section mock-up</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/effects-tab.css">
+<style>
+/* VOICE: a working review board for one person approving one new section of the Champion sheet.
+   IDEA: the real section frame and rows, with switches for each state.
+   PICTURE: per theme: the Effects section with its ribbon; the same rows for an observer.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate.
+   LAYOUT: switches on top, two theme bands, notes below. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 22px;display:flex;flex-wrap:wrap;gap:22px 90px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px}
+.frame{position:relative;width:520px;height:420px;isolation:isolate;margin-right:46px}
+.frame>.tws-content{position:absolute;inset:0}
+.frame>.tws-ribbons{top:40px}
+.notes{max-width:980px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+.note table{border-collapse:collapse;width:100%;font-size:14px}
+.note td,.note th{border-top:1px solid #3a404b;padding:5px 8px;text-align:left;vertical-align:top}
+.note th{color:#b9b0a0;font-weight:600}
+</style></head><body>
+<div class="bar">
+  <h1>Effects section · mock-up</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Content</span><div class="seg" data-k="fill"><button data-v="full">Some effects</button><button data-v="empty">None</button></div></div>
+  <div class="grp"><span>Effect lines group</span><div class="seg" data-k="lines"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
+</div>
+<section class="band light" data-th="light"><h2>Light</h2></section>
+<section class="band dark" data-th="dark"><h2>Dark</h2></section>
+<div class="notes">
+  <section class="note"><h3>What it is</h3><ol>
+    <li>A sixth ribbon, <b>Effects</b> (<i class="fa-solid fa-hand-sparkles"></i>), under Feats and above Notes. The section lists every Active Effect on the Champion, in groups. A group with nothing in it is hidden; with no effects at all the section shows one "Nothing here yet." line.</li>
+    <li><b>Statuses</b>: the same statuses as the chips under the abilities (Poison, Prone…), with the rounds left. Remove only (×), no on/off: a switched-off Poison would be confusing. Adding one stays on the "Add status" chip.</li>
+    <li><b>Temporary</b>: effects with a duration (rounds, end of the fight, until time passes, days), with what's left. <b>Lasting</b>: effects with no duration (a curse, a blessing the GM put on). Each has an <b>on/off switch</b>, <b>edit</b> (Foundry's own effect editor) and <b>delete</b>.</li>
+    <li><b>From items</b>: Active Effects that an item gives while you have it. On/off works here; delete is on the item, so the row has an <b>open item</b> button instead of the bin.</li>
+    <li><b>Effect lines</b> (switch "Effect lines group"): the bonuses from item and feat effect lines that are in force right now (Tough: Max Hearts +10). Read-only, with an open item button. When a bonus is cut by the book's cap, a red <b>Capped at 35</b> / <b>Capped at 8</b> tag says so (core p. 19). Optional: say if you want it.</li>
+    <li>The top line counts what's on ("4 active · 1 off") and has <b>+ New effect</b>: a blank effect on the Champion, opened in Foundry's editor.</li>
+    <li>A switched-off effect stays in its group: grey icon, name struck through, an <b>Off</b> tag. It changes nothing until you switch it back on.</li>
+    <li>Who: the GM, and the player on their own Champion (they own it, no GM relay needed). Someone who only observes the Champion sees the list with no switches or buttons (right column).</li>
+  </ol></section>
+  <section class="note"><h3>Not in this batch</h3><ol>
+    <li>A custom effect editor (Foundry's is used). The phase 0.3 automation (a hit that poisons, a potion that heals) will create these Active Effects for you; they will show up here.</li>
+    <li>Rounds counting down in combat already works for statuses; it works the same for the Temporary group.</li>
+  </ol></section>
+  <section class="note"><h3>New text (EN / IT)</h3><table>
+    <tr><th>Key</th><th>EN</th><th>IT</th></tr>
+    <tr><td>TWS.Sheet.section.effects</td><td>Effects</td><td>Effetti</td></tr>
+    <tr><td>TWS.Fx.temporary / lasting / fromItems / lines</td><td>Temporary · Lasting · From items · Effect lines</td><td>Temporanei · Permanenti · Dagli oggetti · Righe effetto</td></tr>
+    <tr><td>TWS.Fx.count</td><td>{on} active · {off} off</td><td>{on} attivi · {off} spenti</td></tr>
+    <tr><td>TWS.Fx.new / on / off / edit / delete / openItem</td><td>New effect · On · Off · Edit · Delete · Open the item</td><td>Nuovo effetto · Acceso · Spento · Modifica · Elimina · Apri l'oggetto</td></tr>
+    <tr><td>TWS.Fx.left</td><td>{n} rounds left · {n} days left</td><td>ancora {n} round · ancora {n} giorni</td></tr>
+    <tr><td>TWS.Fx.capped</td><td>Capped at {n}</td><td>Limite {n}</td></tr>
+  </table></section>
+</div>
+<script>
+const T = {
+  en: { title: "Effects", count: (a, o) => `${a} active · ${o} off`, add: "New effect", statuses: "Statuses", temp: "Temporary", lasting: "Lasting", items: "From items", lines: "Effect lines",
+    none: "Nothing here yet.", off: "Off", edit: "Edit", del: "Delete", remove: "Remove", open: "Open the item", on: "On", capped: n => `Capped at ${n}`,
+    poison: "Poison", prone: "Prone", rounds: n => `${n} rounds left`, days: n => `${n} days left`, fight: "Until the end of the fight", untilTime: "Until time passes",
+    advWil: "Advantage: WIL rolls", resFire: "Resistance: Fire", disAtk: "Disadvantage: attacks", heartsPlus: n => `Max Hearts +${n}`, staPlus: n => `Max Stamina +${n}`, slotsPlus: n => `Inventory slots +${n}`, armorPlus: n => `Armor +${n}`,
+    fromSpell: "from Guidance", fromGM: "from the GM", always: "Always", equipped: "While equipped", worn: "While worn",
+    ribs: { combat: "Combat", inventory: "Inventory", spells: "Spells", feats: "Feats", effects: "Effects", notes: "Notes" },
+    caps: { owner: "Owner (GM or the player)", observer: "Someone who only observes" } },
+  it: { title: "Effetti", count: (a, o) => `${a} attivi · ${o} spenti`, add: "Nuovo effetto", statuses: "Status", temp: "Temporanei", lasting: "Permanenti", items: "Dagli oggetti", lines: "Righe effetto",
+    none: "Ancora niente qui.", off: "Spento", edit: "Modifica", del: "Elimina", remove: "Rimuovi", open: "Apri l'oggetto", on: "Acceso", capped: n => `Limite ${n}`,
+    poison: "Veleno", prone: "Prono", rounds: n => `ancora ${n} round`, days: n => `ancora ${n} giorni`, fight: "Fino alla fine dello scontro", untilTime: "Finché passa il tempo",
+    advWil: "Vantaggio: tiri di VOL", resFire: "Resistenza: Fuoco", disAtk: "Svantaggio: attacchi", heartsPlus: n => `Cuori massimi +${n}`, staPlus: n => `Stamina massima +${n}`, slotsPlus: n => `Slot inventario +${n}`, armorPlus: n => `Armatura +${n}`,
+    fromSpell: "da Guidance", fromGM: "dal GM", always: "Sempre", equipped: "Se equipaggiato", worn: "Se indossata",
+    ribs: { combat: "Combattimento", inventory: "Inventario", spells: "Incantesimi", feats: "Tratti", effects: "Effetti", notes: "Note" },
+    caps: { owner: "Proprietario (GM o il giocatore)", observer: "Chi osserva soltanto" } }
+};
+const RIBS = { combat: "fa-khanda", inventory: "fa-sack-xmark", spells: "fa-wand-sparkles", feats: "fa-medal", effects: "fa-hand-sparkles", notes: "fa-feather-pointed" };
+const S = { lang: "en", fill: "full", lines: "1" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/* one row: o = { name, meta, icon, tone, off, kind: "status" | "own" | "item" | "line", tag } */
+function row(t, o, ro) {
+  const sw = (o.kind === "own" || o.kind === "item")
+    ? `<button type="button" class="tws-fxswitch" role="switch" aria-checked="${!o.off}" aria-label="${esc(o.name)} · ${t.on}"${ro ? " disabled" : ""}><span></span></button>` : "";
+  let tools = "";
+  if (!ro) {
+    if (o.kind === "status") tools = `<button type="button" class="tws-tbtn tws-del" aria-label="${t.remove}" title="${t.remove}"><i class="fa-solid fa-xmark"></i></button>`;
+    if (o.kind === "own") tools = `<button type="button" class="tws-tbtn" aria-label="${t.edit}" title="${t.edit}"><i class="fa-solid fa-pen"></i></button><button type="button" class="tws-tbtn tws-del" aria-label="${t.del}" title="${t.del}"><i class="fa-solid fa-trash-can"></i></button>`;
+  }
+  if (o.kind === "item" || o.kind === "line") tools = `${o.kind === "item" && !ro ? `<button type="button" class="tws-tbtn" aria-label="${t.edit}" title="${t.edit}"><i class="fa-solid fa-pen"></i></button>` : ""}<button type="button" class="tws-tbtn" aria-label="${t.open}" title="${t.open}"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>`;
+  return `<div class="tws-row tws-fxrow${o.off ? " tws-off" : ""}">
+    <span class="tws-ricon${o.tone ? ` tws-${o.tone}` : ""}"><span><i class="fa-solid ${o.icon}"></i></span></span>
+    <span class="tws-rtext"><span class="tws-rname">${esc(o.name)}</span><span class="tws-rmeta">${esc(o.meta)}</span></span>
+    ${o.off ? `<span class="tws-mk tws-passive">${t.off}</span>` : ""}${o.tag ? `<span class="tws-mk tws-warn">${esc(o.tag)}</span>` : ""}
+    ${sw}<span class="tws-rtools">${tools}</span></div>`;
+}
+function group(t, title, kind, rows, ro) {
+  if (!rows.length) return "";
+  return `<section class="tws-invgroup"><div class="tws-lhead ${kind}"><span>${title}</span></div><div class="tws-rows">${rows.map(r => row(t, r, ro)).join("")}</div></section>`;
+}
+function section(t, ro) {
+  const full = S.fill === "full";
+  const statuses = full ? [
+    { name: t.poison, meta: t.rounds(2), icon: "fa-skull-crossbones", tone: "bad", kind: "status" },
+    { name: t.prone, meta: t.fight, icon: "fa-person-falling", tone: "bad", kind: "status" }] : [];
+  const temp = full ? [
+    { name: "Guidance", meta: `${t.advWil} · ${t.rounds(3)} · ${t.fromSpell}`, icon: "fa-hand-sparkles", tone: "good", kind: "own" },
+    { name: "Warm cloak", meta: `${t.resFire} · ${t.untilTime}`, icon: "fa-temperature-high", tone: "good", kind: "own", off: true }] : [];
+  const lasting = full ? [{ name: "Cursed", meta: `${t.disAtk} · ${t.fromGM}`, icon: "fa-ghost", tone: "bad", kind: "own" }] : [];
+  const items = full ? [{ name: "Ring of Vigor", meta: `${t.heartsPlus(2)} · ${t.equipped}`, icon: "fa-ring", tone: "good", kind: "item" }] : [];
+  const lines = full && S.lines === "1" ? [
+    { name: "Tough", meta: `${t.heartsPlus(10)} · ${t.always}`, icon: "fa-medal", kind: "line", tag: t.capped(35) },
+    { name: "Tough", meta: `${t.staPlus(10)} · ${t.always}`, icon: "fa-medal", kind: "line", tag: t.capped(8) },
+    { name: "Tough", meta: `${t.slotsPlus(10)} · ${t.always}`, icon: "fa-medal", kind: "line" },
+    { name: "Chainmail", meta: `${t.armorPlus(1)} · ${t.worn}`, icon: "fa-shirt", kind: "line" }] : [];
+  const all = [...temp, ...lasting, ...items], on = all.filter(r => !r.off).length + statuses.length, off = all.filter(r => r.off).length;
+  const body = [group(t, t.statuses, "tws-night", statuses, ro), group(t, t.temp, "tws-day", temp, ro), group(t, t.lasting, "tws-day", lasting, ro),
+    group(t, t.items, "tws-night", items, ro), group(t, t.lines, "tws-day", lines, ro)].join("");
+  return `<section class="tws-content tws-gold-frame" data-section="effects"><div class="tws-ctitle"><div class="tws-lhead tws-night"><span>${t.title}</span></div></div>
+    <div class="tws-tabbody tws-tab-effects">
+      <div class="tws-p-fxtop"><span class="tws-fxcount">${full ? t.count(on, off) : ""}</span>${ro ? "" : `<button type="button" class="tws-chip tws-add"><i class="fa-solid fa-plus"></i>${t.add}</button>`}</div>
+      <div class="tws-p-fxlist tws-sect tws-invcol">${body || `<p class="tws-hint tws-empty-hint">${t.none}</p>`}</div>
+    </div></section>`;
+}
+function ribbons(t) {
+  return `<nav class="tws-ribbons" role="tablist">${Object.entries(RIBS).map(([k, ic]) => `<button type="button" class="tws-rib" role="tab" aria-selected="${k === "effects"}" aria-label="${t.ribs[k]}" title="${t.ribs[k]}"><i class="fa-solid ${ic}"></i></button>`).join("")}</nav>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th, skin = `tws-app tws-skin tws-champion tws-look-hud themed theme-${th}`;
+    band.querySelectorAll(".col").forEach(c => c.remove());
+    band.insertAdjacentHTML("beforeend", `
+      <div class="col"><p class="cap">${t.caps.owner}</p><div class="frame ${skin}">${section(t, false)}${ribbons(t)}</div></div>
+      <div class="col"><p class="cap">${t.caps.observer}</p><div class="frame ${skin}">${section(t, true)}${ribbons(t)}</div></div>`);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+for (const seg of document.querySelectorAll(".seg")) seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[seg.dataset.k] = b.dataset.v; render(); });
+document.addEventListener("click", e => { const sw = e.target.closest(".tws-fxswitch"); if (sw && !sw.disabled) { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on)); const r = sw.closest(".tws-fxrow"); r.classList.toggle("tws-off", !on); r.querySelector(".tws-mk.tws-passive")?.remove(); if (!on) sw.insertAdjacentHTML("beforebegin", `<span class=\"tws-mk tws-passive\">${T[S.lang].off}</span>`); } });
+render();
+</script>
+</body></html>
