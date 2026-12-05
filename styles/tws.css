@@ -497,6 +497,8 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app .tws-is-rows :is(input, select, textarea):focus { outline: none; border-bottom-color: var(--t-teal); box-shadow: 0 1px 0 var(--t-teal); }
 .tws-is-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .tws-is-note { margin: 0; font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+/* The centred title is absolute, so nothing pushes the header buttons: send them to the right like the Champion sheet. */
+.tws-item-sheet > .window-header > button.header-control:first-of-type { margin-left: auto; }
 /* Light parchment darkens at the edges: the fixed trigger and the armor warning use deeper inks there (>= 4.5:1). */
 .tws-item-sheet { --tws-is-when: #08504c; --tws-is-warn: #8f1d17; }
 .tws-item-sheet.theme-dark, body.theme-dark .tws-item-sheet:not(.theme-light) { --tws-is-when: var(--t-tealInk); --tws-is-warn: var(--t-dis); }
