@@ -3,6 +3,7 @@
 Use this to jump straight to the right page instead of extracting whole books. Page numbers = printed page numbers.
 How to read: `project_search "<topic>"` first (cheap). If the snippet isn't enough, `project_read` the book (returns full text to a local file) and `grep -n` it for the heading in CAPITALS. Never re-read a whole book into context.
 Monster/Item **cards**: text extraction garbles stats and loses red/blue icons → `project_read` with `original: true`, render only the needed page with pymupdf (`pip install --break-system-packages pymupdf`; `d[i].get_pixmap(dpi=90).save(...)`), Read the PNG. Card stat order (icons): THREAT (skull), HEARTS, ARMOR (shield), STAMINA (diamond). Red action = can't be parried; Blue = can't be dodged.
+Core Rulebook ENG: PDF page = book page + 2 (book p. 7 is `d[8]`, 0-based). PyMuPDF is installed (2026-12-05, user OK); use `import pymupdf`.
 Language: play/develop in English. Italian edition is authoritative where the books differ; no specific differences are recorded yet — when one is found, add it to §5 below.
 
 ## 1. Core Rulebook (EN)
