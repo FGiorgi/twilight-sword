@@ -1086,3 +1086,8 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-eq-split .tws-eqtraits { flex: none; padding: 2px 0 1px 30px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   border-top: 1px solid color-mix(in srgb, var(--t-gold) 55%, transparent); }
 .tws-eqc .tws-rmeta.tws-eqtraits { display: block; }
+
+/* Stamina pill with 6–8 pips (bonuses, cap 8): smaller pips and tighter gaps so the + button stays inside the pill. */
+.tws-app .tws-field:has(.tws-dpips i:nth-child(6)) { gap: 3px; }
+.tws-app .tws-dpips:has(i:nth-child(6)) { gap: 3.5px; }
+.tws-app .tws-dpips:has(i:nth-child(6)) i { width: 6.5px; height: 6.5px; border-width: 1.2px; }
