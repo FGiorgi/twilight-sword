@@ -124,7 +124,9 @@
   box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35); }
 .tws-app .tws-react:hover, .tws-app .tws-react:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
 .tws-react > i { opacity: .45; }
-.tws-react.tws-on > i { opacity: 1; color: #41f9f1; }
+.tws-champion { --tws-react-on: #41f9f1; }
+.tws-champion.theme-dark, body.theme-dark .tws-champion:not(.theme-light) { --tws-react-on: #08504c; }
+.tws-react.tws-on > i { opacity: 1; color: var(--tws-react-on); }
 .tws-react-p { position: absolute; right: -4px; bottom: -3px; display: flex; gap: 3px; }
 .tws-react-p > i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--t-gold); background: var(--t-nightLo); }
 .tws-react-p > i.on { background: linear-gradient(135deg, #41f9f1, #0e7a75); }
