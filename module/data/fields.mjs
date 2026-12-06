@@ -1,5 +1,5 @@
 /** Small schema helpers shared by the data models. */
-import { ABILITY_KEYS, LIMITS, FX_WHEN, FX_KINDS, FX_WHO, FX_OF, FX_WITHIN, FX_ON, DURATIONS, ELEMENTS, STATUSES, USES_PER } from "../config.mjs";
+import { ABILITY_KEYS, LIMITS, FX_WHEN, FX_KINDS, FX_WHO, FX_WHOSE, FX_OF, FX_WITHIN, FX_ON, DURATIONS, ELEMENTS, STATUSES, USES_PER } from "../config.mjs";
 
 const f = () => foundry.data.fields;
 
@@ -42,6 +42,8 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   when: choice(FX_WHEN, "used"),
   kind: str("heal", { blank: false, choices: Object.keys(FX_KINDS) }),
   who: choice(FX_WHO, "self"),
+  /** passive Advantage/Disadvantage/bonus: the owner's rolls, or Champions' rolls against it (Monster feats) */
+  whose: choice(FX_WHOSE, "self"),
   of: choice(FX_OF, "enemies"),
   within: choice(FX_WITHIN, "near"),
   count: nonNeg(2),

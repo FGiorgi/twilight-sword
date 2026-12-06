@@ -61,6 +61,7 @@ export const FX_KINDS = {
   adv:          { f: ["on"], last: true, once: true },
   dis:          { f: ["on"], last: true, once: true },
   rollBonus:    { f: ["plus", "on"], last: true, once: true },
+  reactions:    { f: ["plus"], last: true },
   hot:          { f: ["level"], last: true },
   cold:         { f: ["level"], last: true },
   resist:       { f: ["element"], last: true },
@@ -72,10 +73,13 @@ export const FX_KINDS = {
 };
 export const FX_KIND_LABELS = labels("FxKind", Object.keys(FX_KINDS));
 export const FX_WHO = labels("FxWho", ["self", "one", "upTo", "all"]);
+/** Whose rolls a passive Advantage/Disadvantage/bonus line on a feat changes: its owner's, or Champions' rolls against it (Monster feats). */
+export const FX_WHOSE = { self: "TWS.FxWhose.self", vsThis: "TWS.FxWhose.vsThis" };
+export const FX_WHOSE_KINDS = ["adv", "dis", "rollBonus"];
 export const FX_OF = labels("FxOf", ["allies", "enemies", "creatures"]);
 export const FX_WITHIN = { close: "TWS.Range.close", near: "TWS.Range.near", far: "TWS.Range.far", any: "TWS.FxWithin.any" };
 /** Advantage/Disadvantage/bonus targets: the same keys the roll code reads (rules.parseTargets). */
-export const FX_ON = { all: "TWS.FxOn.all", attack: "TWS.FxOn.attack", ranged: "TWS.FxOn.ranged", dodge: "TWS.Sheet.dodge", parry: "TWS.Sheet.parry",
+export const FX_ON = { all: "TWS.FxOn.all", attack: "TWS.FxOn.attack", ranged: "TWS.FxOn.ranged", dodge: "TWS.Sheet.dodge", parry: "TWS.Sheet.parry", initiative: "TWS.Sheet.initiative",
   ...Object.fromEntries(ABILITY_KEYS.map(k => [k, `TWS.Ability.${k}.long`])) };
 /** The book's durations (core p. 7 and its effects): Rounds take a number or dice, Days a number. Plus line-only units. */
 export const DURATIONS = labels("Duration", ["instant", "rounds", "fight", "untilTime", "days", "nextRoll", "spell"]);
@@ -93,7 +97,10 @@ export function fxTriggers(type, system = {}) {
   }
 }
 
-export const MONSTER_ACTION_MODES = labels("ActionMode", ["d4", "d6", "rotation"]);
+/** The Monster's action die (core p. 52). Rotation is fight state, not a sheet setting (batch D, 2026-12-06). */
+export const MONSTER_ACTION_MODES = labels("ActionMode", ["d4", "d6"]);
+/** An action's element: "monster" = the Monster's own affinity. */
+export const ACTION_ELEMENTS = { monster: "TWS.Monster.elAsMonster", ...labels("Element", ["none", "fire", "ice", "wind", "earth", "thunder", "water", "light", "darkness"]) };
 export const ACTION_KINDS = labels("ActionKind", ["normal", "red", "blue"]);
 export const DISPOSITIONS = labels("Disposition", ["friendly", "neutral", "hostile"]);
 
@@ -117,6 +124,6 @@ export const TWS = {
   WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, MONSTER_ACTION_MODES, ACTION_KINDS, DISPOSITIONS, LIMITS,
-  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WHO, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
+  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
   ARMOR_DISADVANTAGE
 };

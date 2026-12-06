@@ -60,7 +60,7 @@ export function actionSources(action, statuses = new Set()) {
  * "all" (every ability roll), an ability key, "attack", "ranged", "dodge", "parry" (several: space or comma).
  * Value "once": the effect is removed after the next roll it applied to.
  */
-export const EDGE_ACTION_TARGETS = ["attack", "ranged", "dodge", "parry"];
+export const EDGE_ACTION_TARGETS = ["attack", "ranged", "dodge", "parry", "initiative"];
 export const parseTargets = key => String(key ?? "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
 
 /**
@@ -72,7 +72,8 @@ export function edgeMatches(targets, { ability = "", action = "check", ranged = 
   const attack = action === "attack" || action === "unarmed";
   return targets.some(t => (t === "all" && !!ability) || (ability && t === ability)
     || (t === "attack" && attack) || (t === "ranged" && attack && ranged)
-    || (t === "dodge" && action === "dodge") || (t === "parry" && action === "parry"));
+    || (t === "dodge" && action === "dodge") || (t === "parry" && action === "parry")
+    || (t === "initiative" && action === "initiative"));
 }
 
 /**
@@ -128,6 +129,25 @@ export function durabilityResult(roll, value) {
 export function durabilityStart(d12, { small = false, old = false, heavy = false, shield = false } = {}) {
   const minus = Math.min(3, (small ? 1 : 0) + (old ? 1 : 0)), plus = Math.min(3, (heavy ? 1 : 0) + (shield ? 1 : 0));
   return { mod: plus - minus, value: Math.max(1, Math.min(12, Number(d12) + plus - minus)) };
+}
+
+/**
+ * Damage a creature takes from an attack (core p. 68, 88): weakness doubles, resistance halves (rounded up), both cancel;
+ * then Armor is subtracted. Never below 0.
+ * @param {number} damage
+ * @param {{element?:string, weak?:Set<string>, resist?:Set<string>, armor?:number}} o   "none" in weak/resist = every element
+ * @returns {{taken:number, afterElement:number, armor:number, mult:"weak"|"resist"|""}}
+ */
+export function damageTaken(damage, { element = "", weak = new Set(), resist = new Set(), armor = 0 } = {}) {
+  let n = Math.max(0, Math.trunc(Number(damage) || 0));
+  const el = element && element !== "none" ? element : "";
+  const hit = set => !!el && (set.has(el) || set.has("none"));
+  const w = hit(weak), r = hit(resist);
+  let mult = "";
+  if (w && !r) { n *= 2; mult = "weak"; }
+  else if (r && !w) { n = Math.ceil(n / 2); mult = "resist"; }
+  const a = Math.max(0, Math.trunc(Number(armor) || 0));
+  return { taken: Math.max(0, n - a), afterElement: n, armor: a, mult };
 }
 
 /** Critical hits double the damage of attacks, never of spells (p. 48). */

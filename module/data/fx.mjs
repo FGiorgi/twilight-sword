@@ -4,7 +4,7 @@
  * A line: { when, kind, who, of, within, count, amount, element, on, status, spell, dur, durN, text }.
  */
 import { FX_KINDS, FX_MOMENT, fxTriggers } from "../config.mjs";
-import { parseTargets } from "../dice/rules.mjs";
+import { parseTargets, edgeMatches } from "../dice/rules.mjs";
 
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -28,25 +28,57 @@ export function lineActive(item, line) {
   return false;
 }
 
-/** Sum of passive +N lines: Max Hearts, Max Stamina, inventory slots, Armor. */
+/** Sum of passive +N lines: Max Hearts, Max Stamina, inventory slots, Armor, reactions. */
 export function passiveBonuses(items) {
-  const out = { hearts: 0, stamina: 0, slots: 0, armor: 0 };
-  const key = { maxHearts: "hearts", maxStamina: "stamina", slots: "slots", armor: "armor" };
+  const out = { hearts: 0, stamina: 0, slots: 0, armor: 0, reactions: 0 };
+  const key = { maxHearts: "hearts", maxStamina: "stamina", slots: "slots", armor: "armor", reactions: "reactions" };
   for (const item of items) for (const line of item.system?.fx ?? []) {
     if (key[line.kind] && lineActive(item, line)) out[key[line.kind]] += num(line.amount);
   }
   return out;
 }
 
-/** Advantage / Disadvantage from passive lines, in the same shape as Active Effect edges (module/data/effects.mjs). */
-export function lineEdges(items) {
+/** Whose rolls a passive line changes ("self" unless a feat line says Champions against it). */
+export const whose = line => (line?.whose === "vsThis" ? "vsThis" : "self");
+
+/**
+ * Advantage / Disadvantage from passive lines, in the same shape as Active Effect edges (module/data/effects.mjs).
+ * mode "self": the owner's own rolls; "vsThis": Champions' rolls against the owner (Monster feats).
+ */
+export function lineEdges(items, mode = "self") {
   const out = [];
   for (const item of items) for (const line of item.system?.fx ?? []) {
-    if (!["adv", "dis"].includes(line.kind) || !lineActive(item, line)) continue;
+    if (!["adv", "dis"].includes(line.kind) || !lineActive(item, line) || whose(line) !== mode) continue;
     const targets = parseTargets(line.on || "all");
     if (targets.length) out.push({ type: line.kind, targets, label: item.name, once: false, uuid: item.uuid ?? null });
   }
   return out;
+}
+
+/**
+ * Flat roll bonuses (+1 / −1) from passive "roll bonus" lines that apply to a roll, as card modifiers { value, label }.
+ * @param {object[]} items
+ * @param {{ability?:string, action?:string, ranged?:boolean}} roll
+ * @param {"self"|"vsThis"} [mode]
+ */
+export function lineMods(items, roll, mode = "self") {
+  const out = [];
+  for (const item of items) for (const line of item.system?.fx ?? []) {
+    if (line.kind !== "rollBonus" || !lineActive(item, line) || whose(line) !== mode) continue;
+    const v = Math.trunc(num(line.amount));
+    if (v && edgeMatches(parseTargets(line.on || "all"), roll)) out.push({ value: v, label: item.name });
+  }
+  return out;
+}
+
+/** Passive element lines in force: { weak: Set, resist: Set } ("none" = every element). */
+export function elementLines(items) {
+  const weak = new Set(), resist = new Set();
+  for (const item of items) for (const line of item.system?.fx ?? []) {
+    if (!["weak", "resist"].includes(line.kind) || !lineActive(item, line)) continue;
+    (line.kind === "weak" ? weak : resist).add(line.element || "none");
+  }
+  return { weak, resist };
 }
 
 /** The amount of the first line of one of `kinds` (optionally only for a trigger), e.g. a spell's damage on success. */

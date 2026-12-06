@@ -13,7 +13,7 @@ test("passive bonuses: always feats, equipped weapons/gear, worn armor only", ()
     { type: "armor", system: { worn: true, fx: [line({ when: "worn", kind: "slots", amount: "2" })] } },
     { type: "gear", system: { equipped: true, fx: [line({ when: "equipped", kind: "maxStamina", amount: "1" })] } }
   ];
-  assert.deepEqual(fx.passiveBonuses(items), { hearts: 3, stamina: 1, slots: 2, armor: 1 });
+  assert.deepEqual(fx.passiveBonuses(items), { hearts: 3, stamina: 1, slots: 2, armor: 1, reactions: 0 });
 });
 
 test("passive Advantage/Disadvantage lines become edges", () => {

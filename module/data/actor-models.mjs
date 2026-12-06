@@ -1,5 +1,5 @@
 /** Actor TypeDataModels: champion, npc, monster, party. */
-import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ELEMENTS, DISPOSITIONS, ABILITY_KEYS } from "../config.mjs";
+import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ACTION_ELEMENTS, ELEMENTS, DISPOSITIONS, ABILITY_KEYS } from "../config.mjs";
 import { int, nonNeg, str, choice, bool, html, pool, abilities, zin } from "./fields.mjs";
 import * as derive from "./derive.mjs";
 import { collectEdges } from "./effects.mjs";
@@ -24,6 +24,12 @@ function prepareCreature(model, { withAdvancement }) {
   model.stamina.max = derive.staminaMax(bonus.stamina + (model.stamina.bonus ?? 0));
 
   const armor = derive.wornArmor(items);
+  // reactions (core p. 47): 1, more with "Reactions +N" lines or effects on system.reactions.bonus
+  if (model.reactions) {
+    model.reactions.max = Math.max(0, 1 + bonus.reactions + (Number(model.reactions.bonus) || 0));
+    model.reactions.value = Math.max(0, model.reactions.max - (Number(model.reactions.used) || 0));
+  }
+
   model.armor = { value: (armor ? Number(armor.system.value) || 0 : 0) + bonus.armor + (model.armorBonus ?? 0),
     category: armor?.system.category ?? null, name: armor?.name ?? "" };
 
@@ -72,7 +78,9 @@ export class ChampionData extends foundry.abstract.TypeDataModel {
       boon: new fields.SchemaField({ value: nonNeg(0) }),
       advancement: new fields.SchemaField({ made: nonNeg(0) }),
       /** how many equip slots (3 by the book; the GM can change it, user 2026-12-04) */
-      equipSlots: nonNeg(3, { min: 1, max: 12 })
+      equipSlots: nonNeg(3, { min: 1, max: 12 }),
+      /** reactions used since the start of this Champion's last Turn (max and value are derived) */
+      reactions: new fields.SchemaField({ used: nonNeg(0), bonus: int(0) })
     };
   }
   prepareDerivedData() { prepareCreature(this, { withAdvancement: true }); }
@@ -99,12 +107,30 @@ const actionSchema = withNum => new fields.SchemaField({
   toHit: nonNeg(0),          // 0 = no to-hit roll (auto damage, Champion may Dodge/Parry)
   damage: str(""),           // "" = no damage
   kind: choice(ACTION_KINDS, "normal"),
+  element: choice(ACTION_ELEMENTS, "monster"),
   effect: str(""),
-  stamina: bool(false)
+  /** special actions: Stamina cost (core p. 52; any number, user 2026-12-06) */
+  stamina: nonNeg(withNum ? 0 : 1)
 });
+
+/** Old Monster data: boolean "stamina" on actions (→ cost), "rotation" as action mode (→ D6; rotation is fight state). */
+function migrateMonster(src) {
+  if (!src || typeof src !== "object") return src;
+  if (src.actionMode === "rotation") src.actionMode = "d6";
+  for (const [list, def] of [["actions", 0], ["specials", 1]]) {
+    for (const a of Array.isArray(src[list]) ? src[list] : []) {
+      if (a && typeof a.stamina === "boolean") a.stamina = a.stamina ? 1 : def;
+    }
+  }
+  return src;
+}
 
 export class MonsterData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Monster"];
+  static migrateData(source) {
+    migrateMonster(source);
+    return super.migrateData(source);
+  }
   static defineSchema() {
     return {
       threat: nonNeg(1),
@@ -115,6 +141,7 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
       affinity: choice(ELEMENTS, "none"),
       actions: new fields.ArrayField(actionSchema(true)),
       specials: new fields.ArrayField(actionSchema(false)),
+      /** old name + text feats: turned into Feat items by the GM on load (module/monster/turn.mjs), then emptied */
       feats: new fields.ArrayField(new fields.SchemaField({ id: str(""), name: str(""), text: str("") })),
       notes: html()
     };
