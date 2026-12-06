@@ -78,9 +78,9 @@
 .tws-ms-edh .tws-ms-lbl { font: 700 9.5px/1 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); white-space: nowrap; }
 .tws-ms-edh .tws-ms-lbl i { color: var(--tws-ms-teal); }
 
-/* feats: Feat items on the Monster, with their effect lines */
+/* feats: name + the feat's own description (its effect lines work behind the scenes) */
 .tws-ms-feats { display: flex; flex-direction: column; }
-.tws-ms-fr { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 2px; padding: 4px 2px; border-top: 1px solid var(--t-paperLine); }
+.tws-ms-fr { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 1px; padding: 4px 2px; border-top: 1px solid var(--t-paperLine); }
 .tws-ms-fr:first-child { border-top: 0; }
 .tws-ms-fi { grid-row: span 2; align-self: start; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; margin-top: 1px;
   background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--on-surf); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
@@ -88,14 +88,12 @@
   font: 700 14.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
 .tws-app .tws-ms-fn:hover, .tws-app .tws-ms-fn:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 2px; }
 .tws-ms-ftools { grid-column: 3; grid-row: 1; display: flex; gap: 2px; }
-.tws-ms-fl { grid-column: 2 / span 2; display: flex; flex-wrap: wrap; gap: 4px; }
-.tws-ms-chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; border-radius: 9px; font: 400 12.5px/19px var(--tws-f-head); color: var(--t-ink);
-  box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, var(--t-teal) 7%, transparent); }
-.tws-ms-chip > i { font-size: 10px; color: var(--tws-ms-teal); }
-.tws-ms-chip.tws-vs > i { color: var(--t-dis); }
 .tws-ms-ftext { grid-column: 2 / span 2; font: 400 12.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
 .tws-ms-addrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .tws-ms-drop { font: italic 400 12.5px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+/* edit rows: the action's element sits under Kind */
+.tws-ms-ed textarea { grid-column: 2 / span 3; }
+.tws-app .tws-ms-ed .tws-ms-elsel { grid-column: 5 / span 2; align-self: start; font-size: 12.5px; padding: 0 3px; }
 
 /* ---- action card */
 .tws-card .tws-ckind { display: flex; align-items: center; gap: 6px; font: 700 12.5px/1.3 var(--tws-f-head); color: var(--t-ink); }
@@ -112,3 +110,24 @@
 .tws-card .tws-cbtn.tws-rot { background: transparent; color: var(--t-tealInk); text-shadow: none; box-shadow: inset 0 0 0 1.3px var(--t-tealInk); }
 .tws-card .tws-cnote { font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
 .tws-card .tws-cgm { display: grid; gap: 6px; padding-top: 7px; border-top: 1px dashed var(--t-paperLine); }
+
+.tws-card .tws-cbtn.tws-take { flex: none; width: 100%; background: transparent; color: var(--tws-c-dmg, #8f1d17); text-shadow: none; box-shadow: inset 0 0 0 1.3px currentColor; }
+.tws-card.theme-dark .tws-cbtn.tws-take, body.theme-dark .tws-card:not(.theme-light) .tws-cbtn.tws-take { color: var(--t-dis); }
+.tws-card .tws-ctook { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 7px; font: 400 13.5px/1.25 var(--tws-f-head); color: var(--t-ink);
+  box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, #b3261e 8%, transparent); }
+.tws-card .tws-ctook > i { color: #b3261e; }
+
+/* ---- Champion sheet: Reaction pip on the portrait's lower right (Dodge/Parry from a Monster card use it; back at the start of the Champion's Turn) */
+.tws-b-react { grid-column: 5 / span 2; grid-row: 13 / span 5; z-index: 2; display: grid; place-items: center; padding-top: 4px; }
+.tws-app .tws-react { position: relative; width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; display: grid; place-items: center; font-size: 14px;
+  background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)) padding-box, var(--metal) border-box; color: var(--on-surf);
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35); }
+.tws-app .tws-react:hover, .tws-app .tws-react:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
+.tws-react > i { opacity: .45; }
+.tws-react.tws-on > i { opacity: 1; color: #41f9f1; }
+.tws-react-p { position: absolute; right: -4px; bottom: -3px; display: flex; gap: 3px; }
+.tws-react-p > i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--t-gold); background: var(--t-nightLo); }
+.tws-react-p > i.on { background: linear-gradient(135deg, #41f9f1, #0e7a75); }
+.tws-reactw { position: relative; display: grid; }
+.tws-reactw > .tws-fcap { bottom: -15px; left: 50%; right: auto; transform: translateX(-50%); text-shadow: 0 0 2px var(--t-paper1), 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1); }
+

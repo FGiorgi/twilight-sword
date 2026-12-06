@@ -40,6 +40,10 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .trk .cur{box-shadow:inset 3px 0 0 #14a59c}
 .trk img{width:24px;height:24px;border-radius:50%;background:#555}
 .trk b{margin-left:auto;font-variant-numeric:tabular-nums}
+.col-wide{flex-basis:100%;display:flex;flex-direction:column;align-items:center}
+.champ-crop{width:710px;height:250px;overflow:hidden}
+.champ-crop>.window-content{height:100%;padding:0}
+.trk .trk-r{font-size:13px;color:#0e7a75}.band.dark .trk .trk-r{color:#41d6cb}
 .notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
 .note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
 .note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
@@ -62,8 +66,9 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <li><b>v2, more compact:</b> a big picture (150 px) on the left; name and the six stats beside it. <b>Hearts</b> and <b>Stamina</b> have −/+ (they change in play); Armor, Threat (red diamonds), the action die and the element are set in edit mode. Tighter turn bar, action rows and feats.</li>
     <li>The lock in the title bar opens <b>edit mode</b> (as on the Champion sheet): every action becomes a row of boxes (number, name, to-hit, damage, normal/red/blue, what it does) with × to remove and <b>+ Add action</b>. <b>Special actions</b> have a <b>Cost</b> box instead of the number: any Stamina cost (here 2).</li>
     <li>Actions are listed like the Monster Card: number, name, <b>[9]</b> when it needs a to-hit roll, a red or blue tag, the damage on the right, what it does under the name. Special actions show their Stamina cost (⚡2).</li>
-    <li><b>Feats are Feat items</b> on the Monster, edited in the usual item sheet with effect lines; drag them from a compendium or click <b>+ Add feat</b>. Each feat shows its lines as chips: ↑ for its own bonuses, ⌖ for <b>Champions' rolls against it</b>. Lines with no automation show the feat's text. Old name + text feats become items by themselves.</li>
-    <li>Two additions to the feat item sheet's effect lines: <b>Initiative</b> as a roll target ("+1 Initiative", applied when the Monster rolls initiative), and on Monster feats a new target <b>Champions against this Monster</b>: applied when a Champion dodges or parries its action, or attacks it ("Disadvantage on Parry", "−1 Dodge, Parry").</li>
+    <li><b>Feats are Feat items</b> on the Monster, edited in the usual item sheet; drag them from a compendium or click <b>+ Add feat</b>. The sheet shows each feat's <b>name and description</b>; its effect lines work behind the scenes. Old name + text feats become items by themselves.</li>
+    <li>Two additions to the feat item sheet's effect lines: <b>Initiative</b> as a roll target ("+1 Initiative"), and on Monster feats a new target <b>Champions against this Monster</b> (applied when a Champion dodges or parries its action, or attacks it). Plus a new line <b>Reactions +N</b> for Champion feats like Dancer.</li>
+    <li>In edit mode each action has an <b>Element</b> box under Kind (default: the Monster's element), so Take damage can apply weakness and resistance.</li>
     <li>Only the GM (and whoever owns the Monster) can open it, as now.</li>
   </ol></section>
   <section class="note"><h3>The Monster's Turn</h3><ol>
@@ -76,11 +81,16 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
   <section class="note"><h3>The action card</h3><ol>
     <li>Shows how the action was chosen (random D6 → 1, rotation, chosen, special), the action, its to-hit roll if it has one ([9]: D12 ≤ 9 hits), the damage rolled, what it does, and the target (the token the GM has targeted; none = "no target").</li>
     <li>On a hit (or an action with no to-hit) the target's player gets <b>Dodge (AGL)</b> and <b>Parry (STR)</b>. Red actions hide Parry, blue actions hide Dodge, and the card says why. A miss has no buttons. With no target, every player sees the buttons for their own Champion.</li>
-    <li>Dodge/Parry post the usual check card ("Dodge · vs Bite"). <b>Damage is not taken off yet</b>: that's phase 0.3 (apply buttons).</li>
+    <li>Dodge/Parry post the usual check card ("Dodge · vs Bite") and <b>use the Champion's reaction</b>. With none left they ask first: "No reaction left. Dodge anyway?"</li>
+    <li><b>Take damage</b>: the target's player (or the GM) applies the damage to the Champion: element weakness/resistance first, then minus Armor, never below 0; Hearts stop at 0 (K.O. comes in 0.3). The card then shows "Bella took 6 (7 − Armor 1)" instead of the buttons.</li>
     <li>Feats that act on Champions' rolls are applied on their Dodge/Parry/attack card, which names the feat (e.g. "Hard to pin −1").</li>
   </ol></section>
+  <section class="note"><h3>Reactions</h3><ol>
+    <li>Each Champion has <b>1 reaction</b> (2 or more with feats like Dancer), shown as a round <b>Reaction</b> pip on the lower right of the portrait: lit = available, dim = used. Click it to mark it used (spells, feats) or give it back (e.g. Bastion's free parry).</li>
+    <li>It comes back at the <b>start of that Champion's Turn</b> in the combat tracker (core p. 47). The tracker shows ◆ (available) or ◇ (used) next to each Champion.</li>
+  </ol></section>
   <section class="note"><h3>Not in this batch</h3><ol>
-    <li>Applying damage and statuses, Monsters dissolving at 0 Hearts, loot and harvest: phase 0.3.</li>
+    <li>Damage to Monsters, statuses, K.O. at 0 Hearts, Monsters dissolving, loot and harvest: phase 0.3.</li>
     <li>"Quicker fights" (always the first action): can be added later as a switch if you want it.</li>
   </ol></section>
   <section class="note"><h3>New text (EN / IT)</h3><table>
@@ -92,12 +102,14 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <tr><td>TWS.Card.byRandom / byRotation / chosen / special</td><td>Random {die} → {n} · Rotation · Chosen · Special action · −{n} Stamina</td><td>Casuale {die} → {n} · Rotazione · Scelta · Azione speciale · −{n} Stamina</td></tr>
     <tr><td>TWS.Card.hit / miss / target / noTarget</td><td>HIT · MISS · Target · No target</td><td>COLPITO · MANCATO · Bersaglio · Nessun bersaglio</td></tr>
     <tr><td>TWS.Monster.cost / dropFeat / vsChampions · TWS.FxOn.initiative · TWS.FxWho.vsThis</td><td>Cost · or drop a Feat here · Champions against it · Initiative · Champions against this Monster</td><td>Costo · o trascina qui un Talento · Campioni contro di lui · Iniziativa · Campioni contro questo Mostro</td></tr>
+    <tr><td>TWS.Card.take / took · TWS.Sheet.reaction / reactOn / reactOff / noReaction · TWS.FxKind.reactions</td><td>Take damage · {name} took {n} ({dmg} − Armor {armor}) · Reaction · Reaction available: click to mark it used · Reaction used: click to give it back · No reaction left. {action} anyway? · Reactions</td><td>Subisci danno · {name} ha subito {n} ({dmg} − Armatura {armor}) · Reazione · Reazione disponibile: clicca per segnarla usata · Reazione usata: clicca per restituirla · Nessuna reazione rimasta. {action} lo stesso? · Reazioni</td></tr>
     <tr><td>TWS.Card.noParry / noDodge / startRot / rotBroken</td><td>Red: can't be parried · Blue: can't be dodged · Start rotation from here · Rotation broken</td><td>Rossa: non si può parare · Blu: non si può schivare · Avvia la rotazione da qui · Rotazione interrotta</td></tr>
   </table></section>
 </div>
 <script type="module">
-import { ringSVG } from "../module/sheets/art.mjs";
+import { ringSVG, medalSVG } from "../module/sheets/art.mjs";
 const RING = ringSVG("night");
+const MEDAL = medalSVG("");
 const T = {
   en: { monster: "Monster", hearts: "Hearts", stamina: "Stamina", armor: "Armor", threat: "Threat", die: "Action die", affinity: "Element", darkness: "Darkness", none: "None",
     act: "Act", random: "Random action", init: "Initiative", rotOn: (n, a) => `Rotation on · next: <b>${n}. ${a}</b>`, rotOff: "Rotation off: Act rolls the action die", shared: "shared by 2 Gloomhounds", stop: "Stop",
@@ -105,28 +117,32 @@ const T = {
     num: "#", name: "Name", hit: "To hit", dmg: "Damage", kind: "Kind", what: "What it does", normal: "Normal", red: "Red", blue: "Blue", redL: "Red", blueL: "Blue",
     byRandom: (d, n) => `Random ${d} → ${n}`, byRot: "Rotation", chosen: "Chosen", special: n => `Special action · −${n} Stamina`, rotBroken: "Rotation broken", cost: "Cost", dropFeat: "or drop a Feat here", editFeat: "Edit", delFeat: "Delete",
     rolled: "Rolled", vs: "vs", hitR: "HIT", miss: "MISS", damage: "Damage", target: "Target", noParry: "Red: can't be parried", noDodge: "Blue: can't be dodged",
-    dodge: "Dodge", parry: "Parry", startRot: "Start rotation from here", gmOnly: "Only you see this", now: "Now", tracker: "Combat · Round 1",
-    caps: { sheet: "Monster sheet", cards: "Chat: action cards", trk: "Combat tracker (Threat 2)" },
+    dodge: "Dodge", parry: "Parry", startRot: "Start rotation from here", gmOnly: "Only you see this", now: "Now", tracker: "Combat · Round 1", take: "Take damage", took: (w, n, d, a) => `${w} took <b>${n}</b> (${d} − Armor ${a})`, elAs: "Elem.: Monster", elem: "Element",
+    react: "Reaction", reactOn: "Reaction available: click to mark it used", reactOff: "Reaction used: click to give it back", hearts2: "Hearts", stamina2: "Stamina", armor2: "Armor", boon: "BOON", hope: "HOPE", kin: "Kin", ways: "Ways", origin: "Origin",
+    EL: ["None", "Fire", "Ice", "Wind", "Earth", "Thunder", "Water", "Light", "Darkness"],
+    caps: { sheet: "Monster sheet", cards: "Chat: action cards", trk: "Combat tracker (Threat 2): ◆ = reaction left, ◇ = used", champ: "Champion sheet, top (only the new Reaction pip is new)" },
     A: [["Bite", 9, "1D6", "normal", "Deal 1D6 damage to a Close Champion."], ["Pounce", 0, "1D8", "normal", "Deal 1D8 damage to a Champion within Near and knock them prone."],
         ["Howl", 0, "", "normal", "Every Champion within Near must pass a Will roll or suffer Fear."], ["Tear", 0, "1D10", "red", "Deal 1D10 damage to a Close Champion."],
         ["Shadow step", 8, "1D6", "blue", "Deal 1D6 damage to a Champion within Far."], ["Circle", 0, "", "normal", "Move Near. The next Gloomhound attack has Advantage."]],
     S: [["Night fang", 0, "2D6", "red", "Deal 2D6 damage to every Close Champion. They suffer Wound.", 2]],
-    F: [["Pack hunter", "fa-paw", [["up", "+1 Initiative"]]], ["Hard to pin", "fa-wind", [["vs", "Champions against it: −1 Dodge, Parry"]]],
-        ["Shadowed", "fa-moon", [["vs", "Champions against it: Disadvantage on Attack"]]], ["Night eyes", "fa-eye", [], "Sees in the dark as if it were day."]] },
+    F: [["Pack hunter", "fa-paw", [], "Gloomhounds hunt together and strike first: +1 to initiative."], ["Hard to pin", "fa-wind", [], "It slips aside at the last moment: −1 to dodge and parry its attacks."],
+        ["Shadowed", "fa-moon", [], "Wrapped in living shadow: attacks against it have Disadvantage."], ["Night eyes", "fa-eye", [], "Sees in the dark as if it were day."]] },
   it: { monster: "Mostro", hearts: "Cuori", stamina: "Stamina", armor: "Armatura", threat: "Minaccia", die: "Dado azione", affinity: "Elemento", darkness: "Oscurità", none: "Nessuno",
     act: "Agisci", random: "Azione casuale", init: "Iniziativa", rotOn: (n, a) => `Rotazione attiva · prossima: <b>${n}. ${a}</b>`, rotOff: "Rotazione spenta: Agisci tira il dado azione", shared: "condivisa da 2 Gloomhound", stop: "Ferma",
     actions: "Azioni", specials: "Azioni speciali", feats: "Talenti", next: "Prossima", addAction: "Aggiungi azione", addSpecial: "Aggiungi azione speciale", addFeat: "Aggiungi talento", notes: "Note",
     num: "#", name: "Nome", hit: "Colpire", dmg: "Danno", kind: "Tipo", what: "Cosa fa", normal: "Normale", red: "Rossa", blue: "Blu", redL: "Rossa", blueL: "Blu",
     byRandom: (d, n) => `Casuale ${d} → ${n}`, byRot: "Rotazione", chosen: "Scelta", special: n => `Azione speciale · −${n} Stamina`, rotBroken: "Rotazione interrotta", cost: "Costo", dropFeat: "o trascina qui un Talento", editFeat: "Modifica", delFeat: "Elimina",
     rolled: "Tirato", vs: "contro", hitR: "COLPITO", miss: "MANCATO", damage: "Danno", target: "Bersaglio", noParry: "Rossa: non si può parare", noDodge: "Blu: non si può schivare",
-    dodge: "Schiva", parry: "Para", startRot: "Avvia la rotazione da qui", gmOnly: "Lo vedi solo tu", now: "Ora", tracker: "Combattimento · Round 1",
-    caps: { sheet: "Scheda del Mostro", cards: "Chat: carte azione", trk: "Tracker del combattimento (Minaccia 2)" },
+    dodge: "Schiva", parry: "Para", startRot: "Avvia la rotazione da qui", gmOnly: "Lo vedi solo tu", now: "Ora", tracker: "Combattimento · Round 1", take: "Subisci danno", took: (w, n, d, a) => `${w} ha subito <b>${n}</b> (${d} − Armatura ${a})`, elAs: "Elem.: Mostro", elem: "Elemento",
+    react: "Reazione", reactOn: "Reazione disponibile: clicca per segnarla usata", reactOff: "Reazione usata: clicca per restituirla", hearts2: "Cuori", stamina2: "Stamina", armor2: "Armatura", boon: "BOON", hope: "SPERANZA", kin: "Stirpe", ways: "Vie", origin: "Origine",
+    EL: ["Nessuno", "Fuoco", "Ghiaccio", "Vento", "Terra", "Fulmine", "Acqua", "Luce", "Oscurità"],
+    caps: { sheet: "Scheda del Mostro", cards: "Chat: carte azione", trk: "Tracker del combattimento (Minaccia 2): ◆ = reazione disponibile, ◇ = usata", champ: "Scheda del Campione, parte alta (è nuovo solo il segno della Reazione)" },
     A: [["Bite", 9, "1D6", "normal", "Infligge 1D6 danni a un Campione Vicino."], ["Pounce", 0, "1D8", "normal", "Infligge 1D8 danni a un Campione entro Vicino e lo fa cadere prono."],
         ["Howl", 0, "", "normal", "Ogni Campione entro Vicino deve superare un tiro di Volontà o subire Paura."], ["Tear", 0, "1D10", "red", "Infligge 1D10 danni a un Campione Vicino."],
         ["Shadow step", 8, "1D6", "blue", "Infligge 1D6 danni a un Campione entro Lontano."], ["Circle", 0, "", "normal", "Si sposta Vicino. Il prossimo attacco di un Gloomhound ha Vantaggio."]],
     S: [["Night fang", 0, "2D6", "red", "Infligge 2D6 danni a ogni Campione Vicino, che subisce Ferita.", 2]],
-    F: [["Pack hunter", "fa-paw", [["up", "+1 Iniziativa"]]], ["Hard to pin", "fa-wind", [["vs", "Campioni contro di lui: −1 Schiva, Para"]]],
-        ["Shadowed", "fa-moon", [["vs", "Campioni contro di lui: Svantaggio ad Attacco"]]], ["Night eyes", "fa-eye", [], "Vede al buio come se fosse giorno."]] }
+    F: [["Pack hunter", "fa-paw", [], "I Gloomhound cacciano in branco e colpiscono per primi: +1 all'iniziativa."], ["Hard to pin", "fa-wind", [], "Scarta di lato all'ultimo istante: −1 a schivare e parare i suoi attacchi."],
+        ["Shadowed", "fa-moon", [], "Avvolto da un'ombra viva: gli attacchi contro di lui hanno Svantaggio."], ["Night eyes", "fa-eye", [], "Vede al buio come se fosse giorno."]] }
 };
 const S = { lang: "en", edit: "0", rot: "on", who: "gm" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -142,7 +158,7 @@ function edRow(t, a, i, sp) {
   const [name, hit, dmg, kind, what] = a;
   return `<div class="tws-ms-ed"><input value="${sp ? a[5] : i + 1}" aria-label="${sp ? t.cost : t.num}"><input value="${esc(name)}" aria-label="${t.name}"><input value="${hit || ""}" placeholder="—" aria-label="${t.hit}"><input value="${dmg}" placeholder="—" aria-label="${t.dmg}">
     <select aria-label="${t.kind}"><option${kind === "normal" ? " selected" : ""}>${t.normal}</option><option${kind === "red" ? " selected" : ""}>${t.red}</option><option${kind === "blue" ? " selected" : ""}>${t.blue}</option></select>
-    <button type="button" class="tws-tbtn tws-del" aria-label="×"><i class="fa-solid fa-xmark"></i></button><span></span><textarea aria-label="${t.what}">${esc(what)}</textarea></div>`;
+    <button type="button" class="tws-tbtn tws-del" aria-label="×"><i class="fa-solid fa-xmark"></i></button><span></span><textarea aria-label="${t.what}">${esc(what)}</textarea><select class="tws-ms-elsel" aria-label="${t.elem}" title="${t.elem}"><option selected>${t.elAs}</option>${t.EL.map(e => `<option>${e}</option>`).join("")}</select></div>`;
 }
 function edHead(t, sp) { return `<div class="tws-ms-edh"><span class="tws-ms-lbl">${sp ? t.cost : t.num}</span><span class="tws-ms-lbl">${t.name}</span><span class="tws-ms-lbl">${t.hit}</span><span class="tws-ms-lbl">${t.dmg}</span><span class="tws-ms-lbl">${t.kind}</span><span></span></div>` }
 
@@ -200,12 +216,29 @@ function card(t, o) {
     <div class="tws-cm"><span class="tws-who"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%23555'/%3E%3C/svg%3E" alt="">Gloomhound${o.copy ? " (2/2)" : ""}</span><time class="message-timestamp">${t.now}</time></div>
     <div class="tws-ch"><span class="tws-ico"><i class="fa-solid fa-dragon"></i></span><span class="tws-tt"><b>${o.sp ? "★" : o.n + "."} ${esc(name)}</b><span>${o.how}</span></span></div>
     <div class="tws-cb">${rolled}
-      ${landed && dmg ? `<div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>${o.dmgRoll}</b><span class="tws-grow">${dmg} (${o.dmgRoll})</span></div>` : ""}
+      ${landed && dmg ? `<div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>${o.dmgRoll}</b><span class="tws-grow">${dmg} (${o.dmgRoll}) · ${t.EL[8]}</span></div>` : ""}
       <div class="tws-ctext">${esc(what)}</div>${kindLine}
       <div class="tws-ctgt"><span>${t.target}:</span><b>Bella</b></div>
       ${o.broken ? `<div class="tws-cnote">${t.rotBroken}</div>` : ""}
-      ${gm || landed ? btns : ""}${gmPart}
+      ${o.took ? `<div class="tws-ctook"><i class="fa-solid fa-heart-crack"></i><span>${t.took("Bella", o.dmgRoll - 1, o.dmgRoll, 1)}</span></div>` : landed ? btns + (dmg ? `<button type="button" class="tws-cbtn tws-take"><i class="fa-solid fa-heart-crack"></i>${t.take}</button>` : "") : ""}${gmPart}
     </div></div></li>`;
+}
+function champ(t, th) {
+  const pips = (n, on) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join("");
+  const react = (on) => `<span class="tws-reactw"><button type="button" class="tws-react${on ? " tws-on" : ""}" aria-pressed="${!on}" aria-label="${on ? t.reactOn : t.reactOff}" title="${on ? t.reactOn : t.reactOff}"><i class="fa-solid fa-rotate-left" inert></i><span class="tws-react-p"><i class="${on ? "on" : ""}"></i></span></button><span class="tws-fcap tws-lbl">${t.react}</span></span>`;
+  return `<div class="win application tws-app tws-skin tws-champion tws-look-hud themed theme-${th} champ-crop"><section class="window-content"><div class="tws-page"><div class="tws-grid">
+    <div class="tws-blk tws-b-portrait"><div class="tws-medal"><span class="tws-medal-art">${MEDAL}<span class="tws-disc"><img alt=""></span></span></div></div>
+    <div class="tws-blk tws-b-name"><div class="tws-nameb"><div class="tws-cname">Bella</div></div></div>
+    <div class="tws-blk tws-b-kin"><div class="tws-fact"><span class="tws-lbl">${t.kin}</span><b>Elf</b></div></div>
+    <div class="tws-blk tws-b-ways"><div class="tws-fact"><span class="tws-lbl">${t.ways}</span><b>Blade</b></div></div>
+    <div class="tws-blk tws-b-origin"><div class="tws-fact"><span class="tws-lbl">${t.origin}</span><b>Riverside</b></div></div>
+    <div class="tws-blk tws-b-hearts"><div class="tws-resb"><div class="tws-field tws-gold-frame"><span class="tws-socket"><i class="fa-solid fa-heart tws-heart-ic" inert></i></span><button type="button" class="tws-pm">−</button><span class="tws-fval">11<small>/ 14</small></span><button type="button" class="tws-pm">+</button><span class="tws-fcap tws-lbl">${t.hearts2}</span></div></div></div>
+    <div class="tws-blk tws-b-stamina"><div class="tws-resb"><div class="tws-field tws-gold-frame"><span class="tws-socket"><i class="fa-solid fa-bolt tws-bolt-ic" inert></i></span><button type="button" class="tws-pm">−</button><span class="tws-dpips">${pips(4, 3)}</span><button type="button" class="tws-pm">+</button><span class="tws-fcap tws-lbl">${t.stamina2} 3/4</span></div></div></div>
+    <div class="tws-blk tws-b-react">${react(true)}</div>
+    <div class="tws-blk tws-b-armor"><div class="tws-resb"><div class="tws-plaque"><i class="fa-solid fa-shield-halved" inert></i>1<span class="tws-fcap tws-lbl">${t.armor2}</span></div></div></div>
+    <div class="tws-blk tws-b-boon"><div class="tws-resb"><div class="tws-plaque"><i class="fa-solid fa-clover" inert></i>1<span class="tws-fcap tws-lbl">${t.boon}</span></div></div></div>
+    <div class="tws-blk tws-b-hope"><div class="tws-resb"><div class="tws-plaque tws-plaque-pm"><button type="button" class="tws-pm">−</button><span class="tws-pv"><i class="fa-solid fa-sun" inert></i>2</span><button type="button" class="tws-pm">+</button><span class="tws-fcap tws-lbl">${t.hope}</span></div></div></div>
+  </div></div></section></div>`;
 }
 function render() {
   const t = T[S.lang];
@@ -214,7 +247,7 @@ function render() {
     band.querySelectorAll(".col").forEach(c => c.remove());
     const cards = [
       card(t, { th, n: 1, hitRoll: 7, dmgRoll: 4, how: t.byRandom("D6", 1), random: true }),
-      card(t, { th, n: 4, dmgRoll: 7, how: t.byRot, copy: true }),
+      card(t, { th, n: 4, dmgRoll: 7, how: t.byRot, copy: true, took: true }),
       card(t, { th, n: 5, hitRoll: 11, how: t.chosen }),
       card(t, { th, sp: true, dmgRoll: 8, how: t.special(2), broken: true })
     ].join("");
@@ -222,7 +255,8 @@ function render() {
       <div class="col"><p class="cap">${t.caps.sheet}</p>${sheet(t, th)}</div>
       <div class="col"><p class="cap">${t.caps.cards}</p><ol class="chat">${cards}</ol>
         <p class="cap" style="margin-top:14px">${t.caps.trk}</p><div class="trk"><div>${t.tracker}</div>
-          <div class="cur"><img alt="">Gloomhound (1/2)<b>2</b></div><div><img alt="">Bella<b>4</b></div><div><img alt="">Gloomhound (2/2)<b>9</b></div><div><img alt="">Test Champion<b>11</b></div></div></div>`);
+          <div class="cur"><img alt="">Gloomhound (1/2)<b>2</b></div><div><img alt="">Bella<span class="trk-r" title="${t.react}">◆</span><b>4</b></div><div><img alt="">Gloomhound (2/2)<b>9</b></div><div><img alt="">Test Champion<span class="trk-r" title="${t.react}">◇</span><b>11</b></div></div></div>
+      <div class="col col-wide"><p class="cap">${t.caps.champ}</p>${champ(t, th)}</div>`);
   }
   document.documentElement.lang = S.lang;
   for (const seg of document.querySelectorAll(".seg")) for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
