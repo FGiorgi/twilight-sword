@@ -1,7 +1,7 @@
 # Twilight Sword — native Foundry system (`twilight-sword`)
 
 Design doc for the native game system that will, over time, replace Custom System Builder + templates + Automation.
-Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4) and its feedback (§11.5: usability fixes, message cards): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. **v1.3 (2026-12-05)**: batch C, item sheets and effect lines (§11.9); Effects section (§11.10). Phase 0.1 in progress.
+Status: **APPROVED v1 (2026-11-30)** by the user, including §3.6 statuses as Active Effects and §10 recommendations as defaults. **v1.1 (2026-11-30)**: phase 0.1 decisions from the first Claude Code session (§11). **v1.2 (2026-12-04)**: batch 2 built (§11.4) and its feedback (§11.5: usability fixes, message cards): one look only (Wood cut), slim 710 × 750 sheet, BOON pop-up, slim chat cards with a corner clover for Use BOON. **v1.3 (2026-12-05)**: batch C, item sheets and effect lines (§11.9); Effects section (§11.10). **v1.4 (2026-12-06)**: release 0.1.0 published (GitHub, public repo); batch D, Monster sheet, Monster Turn, reactions, feats against Champions (§11.11). Phase 0.1 in progress.
 Legacy stack reference (CSB + modules): `docs/legacy/core.md`. Rules page map: `docs/rules_index.md`.
 
 ## 0. Decisions already taken (user, 2026-11-28/30)
@@ -90,11 +90,11 @@ Same as Champion for kin, abilities, hearts, stamina, armor, statuses, plus `dis
 |---|---|
 | `threat` | int |
 | `hearts.value`, `hearts.max`, `armor.value`, `stamina.value` | no stamina max |
-| `actionMode` | `d4` \| `d6` \| `rotation` |
-| `affinity` | element string |
-| `actions[]` | ArrayField of `{ id, num, name, toHit (0 = none), damage ("" = none), kind (normal\|red\|blue), effect, stamina (bool) }` — red = can't be parried, blue = can't be dodged |
-| `specials[]` | same shape, no `num` |
-| `feats[]` | `{ id, name, text }` |
+| `actionMode` | `d4` \| `d6` (the action die; the rotation is a state, not a mode: see §11.11) |
+| `affinity` | element key (`ELEMENTS`) |
+| `actions[]` | ArrayField of `{ id, num, name, toHit (0 = none), damage ("" = none), kind (normal\|red\|blue), element ("monster" = the affinity, or an element key), effect, stamina (int, Stamina cost) }` — red = can't be parried, blue = can't be dodged |
+| `specials[]` | same shape, no `num`; `stamina` = cost, at least 1 |
+| `feats[]` | old `{ id, name, text }`: turned into Feat items on load, then emptied. Monster feats are **Feat items**. |
 | `notes` | HTML |
 Prototype token **unlinked** by default.
 Actions stay a list inside the Monster (decided 2026-11-30, not an item type). Homebrew: inline "Add action" rows; copy: drag an action row from one Monster sheet onto another (phase 0.2), or Duplicate a Monster; a "copy actions from…" picker can come with a Monster creator later.
@@ -150,7 +150,7 @@ Built in JS (`module/dice/card.mjs`) from `message.system` in the `renderChatMes
 
 ## 9. Testing (local)
 - Unit tests (node) for the roll engine and derived data — no Foundry needed.
-- Browser tests: Claude Code drives the user's **local Foundry** (`http://localhost:30000`, world `tws-dev`) with Playwright: open sheets, roll, read chat cards, screenshot both themes, measure contrast.
+- Browser tests: Claude Code drives the user's **local Foundry** (`http://localhost:30000`, world `tws-dev`) in the app's browser pane (Playwright is not installed; GM + player at once: `localhost` + `127.0.0.1`): open sheets, roll, read chat cards, screenshot both themes, measure contrast.
 - Before each release: no console errors on load (EN, IT; GM and player), every sheet opens, i18n audit = zero leftovers.
 
 ## 10. Open points
@@ -310,6 +310,24 @@ Approved mock-up: `mockups/effects-tab.html` v1 (artifact "Effects section mock-
 - **Differs from the mock-up:** effects whose picture is a Foundry placeholder (`icons/svg/…`, white) show the sheet's sparkle icon instead (white on the light icon circle was invisible in dark).
 - **Verified in `tws-dev`:** GM EN + IT, light + dark, Player2 as owner (switches work on own and item effects) and as observer (read-only); add/edit/delete/remove status; Advantage from an effect still reaches the ability; contrast: every row ≥ 4.5:1 (the heading banners are the existing ones, drawn on a pseudo-element the checker can't read); no console errors. `npm test`: 32 pass.
 - **Pitfall:** a sheet keeps the theme it was first opened with; changing the System theme needs a reload (or a new sheet object) before measuring.
+
+### 11.11 Batch D: Monster sheet, Monster Turn, reactions (user, 2026-12-06)
+Approved mock-up: `mockups/monster.html/.css` v3.1 (private artifact https://claude.ai/artifact/4HYqtMRQkzSvNsLnxkBCyE). Release **0.1.0** was published before this batch (GitHub release `0.1.0`, repo public).
+| # | Decision / build |
+|---|---|
+| 1 | **Monster sheet** (`MonsterSheet`, 520 × 760): 150 px picture in the ring, name and a 3 × 2 tile grid beside it (Hearts ±, Stamina ±, Armor, Threat diamonds, Action die, Element). Turn bar: **Act** (next rotation action, else the action die), **Random action**, **Initiative**; rotation line with "shared by N" and a GM-only Stop. Numbered action rows (click the number to use it), next action highlighted, `[n]` to-hit, red/blue tags, damage, effect text. Special actions show their Stamina cost (any cost). Feats are Feat items: name + description. No Notes section (not in the mock-up). |
+| 2 | **Edit mode** (lock, like the Champion sheet): rows become boxes (num or cost, name, to-hit, damage, kind, ×, effect, Element select defaulting to "Elem.: Monster"); + Add action / special action / feat; Feats can be dropped (other item types are refused). |
+| 3 | **Action card:** how it was chosen (random die roll, rotation, chosen, special), to-hit D12 vs `[n]` with HIT/MISS, damage with its element, effect, red/blue line, target. On a hit: **Dodge / Parry** (red hides Parry, blue hides Dodge) and **Take damage** for each targeted Champion/NPC the viewer owns (a player with no target: their own character). After taking: "Bella took 6 (7 − Armor 1)". GM-only **Start rotation from here** on random cards. |
+| 4 | **Take damage:** weakness ×2 / resistance ½ rounded up first (weak + resist cancel), then − Armor; never below 0; temporary Hearts go first; Hearts stop at 0 (K.O. in 0.3). The player updates their own actor; the card's "took" list is written by the GM over the socket. No GM online → warning and nothing is taken (else a second click would take it again); double clicks are ignored. |
+| 5 | **Rotation:** shared by every Monster with the same name (Threat suffix ignored). Stored in the combat's flags while the group is in the active combat, else on the actor. Broken by a Stamina spend (special action) or a Champion's critical attack on a targeted Monster of the group. Chosen actions don't advance it. |
+| 6 | **Threat N:** adding the token to a combat makes N tracker entries "(1/N)", each with its own initiative; Initiative on the sheet rolls all of them. |
+| 7 | **Reactions:** Champions have 1, more with an effect line "Reactions +N". Round pip on the lower-right of the portrait (arrow `#41f9f1` light, `#08504c` dark on the gold button); click uses one, with none left a click gives them all back. Reset at the start of the Champion's turn and when a combat starts/ends. Tracker shows ◆ / ◇. Dodge/Parry from a Monster card spend one; with none left: "No reaction left. Dodge anyway?". Dodge/Parry from the sheet don't spend. |
+| 8 | **Feats against Champions:** new roll target **Initiative**; Advantage / Disadvantage / roll-bonus always-lines get **Whose rolls**: "Its own rolls" or "Champions against it". The second applies when a Champion dodges/parries that Monster's action or attacks it (targeted). Initiative bonuses are added as written ("−1 to initiative rolls"). |
+
+- **Code:** pure rules in `module/dice/monster-rules.mjs` (action die, rotation index, to-hit, defend, cost, group key, threat names) and `rules.damageTaken`; fx `lineMods`, `elementLines`, `lineEdges(items, "vsThis")`; Turn logic, card buttons, hooks and the feat migration in `module/monster/turn.mjs`; GM relay in `module/socket.mjs` (`onGM`, `asGM`); sheet HTML in `module/sheets/monster-sheet-html.mjs`. Tests: `test/monster.test.mjs`. `npm test`: 40 pass.
+- **Differs from the mock-up:** none known. In edit mode the Kind select shows the short labels (Red/Blue) and the die select "D4"/"D6", as drawn.
+- **Verified in `tws-dev`:** GM (EN + IT, light + dark) and Player2 (EN, dark) with a GM connected in a second tab (`127.0.0.1` vs `localhost` = separate logins): sheet play/edit, add/edit/delete rows, old feat migrated to a Feat item, Act/Random/chosen/special cards, rotation start/next/stop/broken by Stamina and by a crit, Threat 2 entries + both initiatives, reactions spend/confirm/reset/pip, "Champions against it" −1 on Dodge, Take damage (16 → 12 with Armor 2; player 12 → 11 via the GM relay, double click once). Contrast: sheet light 4.82 (edit 4.82), dark 5.17 (edit 7.55), cards light 4.85, dark 6.37. No console errors.
+- **Pitfalls:** an invalid choice value (e.g. `affinity: "dark"` instead of `"darkness"`) makes the whole `actor.update` a silent no-op; `ChatMessage.system.targets` is a Set; closing a sheet while minimized makes Foundry reopen it 48 px tall (restore with `setPosition`); to test GM + player at once, log one in on `localhost` and the other on `127.0.0.1`.
 
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
