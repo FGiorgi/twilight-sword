@@ -9,6 +9,10 @@ import { RollPopup } from "../apps/roll-popup.mjs";
 import { cardHTML } from "./card.mjs";
 import { collectEdges, consumeOnce } from "../data/effects.mjs";
 import { ammoOf } from "../sheets/item-view.mjs";
+import { lineEdges, lineMods } from "../data/fx.mjs";
+import { vsLines } from "../monster/turn.mjs";
+
+const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system }));
 
 const L = k => game.i18n.localize(k);
 
@@ -53,6 +57,14 @@ function gatherSources(actor, spec) {
  */
 export async function rollFor(actor, spec, o = {}) {
   if (!actor) return null;
+  // attacks on a targeted Monster: its feats' lines against Champions (batch D, 2026-12-06)
+  if (spec.kind === "attack") {
+    for (const t of game.user.targets ?? []) {
+      if (t.actor?.type !== "monster") continue;
+      const vs = vsLines(t.actor, { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
+      spec = { ...spec, adv: [...(spec.adv ?? []), ...vs.adv], dis: [...(spec.dis ?? []), ...vs.dis], mods: [...(spec.mods ?? []), ...vs.mods] };
+    }
+  }
   const sources = gatherSources(actor, spec);
   const base = Number(actor.system.abilities?.[spec.ability]?.value) || 0;
   const sheetMod = (spec.mods ?? []).reduce((t, m) => t + m.value, 0);
@@ -193,11 +205,13 @@ const abbr = k => `TWS.Ability.${k}.abbr`; // key: each viewer reads it in their
 const ABILITY_ICON = { str: "fa-hand-fist", agl: "fa-feather", vit: "fa-heart-pulse", per: "fa-eye", wil: "fa-brain", kno: "fa-book-open", cha: "fa-comments", ste: "fa-user-ninja" };
 
 /** Ability check, Dodge (AGL) or Parry (STR). */
-export function rollCheck(actor, ability, { reason = "", ...o } = {}) {
+export function rollCheck(actor, ability, { reason = "", vs = null, ...o } = {}) {
   const action = ["dodge", "parry"].includes(reason) ? reason : "check";
   const spec = action === "check"
     ? { kind: "check", action, ability, title: `TWS.Ability.${ability}.long`, sub: ["TWS.Card.check"], icon: ABILITY_ICON[ability] }
     : { kind: "check", action, ability, title: `TWS.Sheet.${action}`, sub: ["TWS.Card.check", abbr(ability)], icon: action === "dodge" ? "fa-person-running" : "fa-shield-halved" };
+  // against a Monster action: its "against it" lines, and "vs Bite" on the card
+  if (vs) Object.assign(spec, { adv: vs.adv ?? [], dis: vs.dis ?? [], mods: vs.mods ?? [], sub: [...spec.sub, ...(vs.name ? [{ k: "TWS.Card.vsAction", d: { name: vs.name } }] : [])] });
   return rollFor(actor, spec, o);
 }
 
@@ -282,14 +296,26 @@ export async function postItem(actor, item) {
 
 /**
  * Initiative (p. 42): a D12, lowest acts first, Champions win ties. Updates the actor's combatant in the active combat.
- * Never uses Advantage/Disadvantage.
+ * Lines and effects aimed at Initiative apply (e.g. "−1 to initiative rolls", batch D 2026-12-06): a bonus is added to the
+ * result as written; Advantage keeps the lower die.
  */
-export async function rollInitiative(actor, { combatant = null } = {}) {
-  const roll = await new Roll("1d12").evaluate();
-  combatant ??= game.combat?.combatants.find(c => c.actor?.id === actor.id) ?? null;
-  if (combatant) await combatant.update({ initiative: roll.total });
-  const system = { kind: "initiative", result: roll.total, extra: { action: "initiative", title: "TWS.Sheet.initiative",
-    sub: ["TWS.Card.initiativeRule"], icon: "fa-hourglass-half", dice: [{ v: roll.total, kept: true }] } };
+export async function rollInitiative(actor, { combatant = null, noCombat = false } = {}) {
+  const items = plainItems(actor);
+  const roll0 = { action: "initiative" };
+  const edges = actor.system.edges ?? [...collectEdges(actor), ...lineEdges(items)];
+  const adv = [], dis = [];
+  for (const e of edges) if (R.edgeMatches(e.targets, roll0)) (e.type === "adv" ? adv : dis).push(e.label);
+  const mods = lineMods(items, roll0);
+  const modifier = R.capMod(mods.reduce((t, m) => t + m.value, 0));
+  const edge = R.resolveEdge(adv, dis);
+  const roll = await new Roll(R.formulaFor(edge)).evaluate();
+  const total = roll.total + modifier;
+  const dice = roll.dice[0]?.results.map(r => ({ v: r.result, kept: r.active !== false && !r.discarded })) ?? [{ v: roll.total, kept: true }];
+  if (!noCombat) combatant ??= game.combat?.combatants.find(c => c.actor?.id === actor.id) ?? null;
+  if (combatant) await combatant.update({ initiative: total });
+  const system = { kind: "initiative", result: total, modifier, edge, advSources: R.uniq(adv), disSources: R.uniq(dis), extra: { action: "initiative", title: "TWS.Sheet.initiative",
+    sub: ["TWS.Card.initiativeRule", ...(combatant?.name && combatant.name !== actor.name ? [combatant.name] : [])], icon: "fa-hourglass-half", dice, mods,
+    cancelled: adv.length > 0 && dis.length > 0 } };
   return postCard(actor, system, [roll]);
 }
 

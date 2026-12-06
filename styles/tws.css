@@ -1112,3 +1112,152 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-fxrow.tws-off .tws-ricon { filter: grayscale(1); }
 .tws-fxrow.tws-off .tws-rname { text-decoration: line-through; text-decoration-thickness: 1px; }
 .tws-fxrow .tws-mk { align-self: center; }
+
+
+/* ================= Monster sheet, Monster action card, Reaction pip (batch D, approved mock-up mockups/monster.html v3.1, 2026-12-06) ================= */
+
+/* ---- sheet (compact: big picture with name + stats beside it) */
+.tws-ms { --tws-ms-teal: #08504c; }
+.tws-ms.theme-dark, body.theme-dark .tws-ms:not(.theme-light) { --tws-ms-teal: var(--t-tealInk); }
+.tws-ms .tws-is { gap: 9px; padding: 12px 14px 14px; }
+.tws-ms .tws-is-sec { gap: 3px; }
+.tws-ms-top { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
+.tws-app .tws-ms-pic { position: relative; width: 150px; height: 150px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.tws-ms-pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tws-ms-pic > .tws-ms-img { position: absolute; inset: 16%; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, #4a5a78, #141a28); }
+.tws-ms-img > img { width: 100%; height: 100%; object-fit: cover; }
+.tws-ms-img > i { font-size: 46px; color: #c9d3e6; }
+.tws-app .tws-ms-pic:hover, .tws-app .tws-ms-pic:focus-visible { filter: drop-shadow(0 0 6px rgb(65 249 241 / .8)); outline: none; }
+.tws-ms-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tws-ms-nm { display: flex; align-items: center; gap: 8px; }
+.tws-ms-nm .tws-is-name { flex: 1; min-width: 0; }
+.tws-ms .tws-is-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tws-ms .tws-is-tile { height: 48px; padding: 4px 4px 5px; gap: 2px; }
+.tws-ms .tws-is-tile > span { font-size: 9px; }
+.tws-app.tws-ms .tws-is-tile input, .tws-app.tws-ms .tws-is-tile select { height: 24px; font-size: 16px; }
+.tws-ms-pool { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tws-ms-pool b { font: 700 18px/1 var(--tws-f-head); color: var(--t-ink); font-variant-numeric: lining-nums tabular-nums; }
+.tws-ms-pool small { font: 400 12px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-app .tws-ms-pool input { width: 30px !important; flex: none; }
+.tws-app .tws-ms-pm { width: 18px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none;
+  font: 700 13px/1 var(--tws-f-head); background: var(--surf); color: var(--on-surf); box-shadow: 0 0 0 1px var(--t-goldLine); }
+.tws-app .tws-ms-pm:hover, .tws-app .tws-ms-pm:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 6px 2px rgb(65 249 241 / .7); }
+.tws-ms-threat { display: flex; gap: 4px; justify-content: center; padding: 4px 0; }
+.tws-ms-threat i { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--t-goldLo); }
+.tws-ms-threat i.on { background: linear-gradient(135deg, #ff8a80, #b3261e); }
+
+/* turn bar: Act, Random action, Initiative + the rotation line */
+.tws-ms-turn { display: grid; gap: 5px; padding: 6px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, var(--t-paper2) 55%, transparent); }
+.tws-ms-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tws-app .tws-ms-btn { height: 26px; min-height: 0; padding: 0 10px; border: 0; border-radius: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font: 700 13px/1 var(--tws-f-head); background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); box-shadow: 0 0 0 1px var(--t-goldLine), inset 0 1px 0 rgb(255 255 255 / .15); }
+.tws-app .tws-ms-btn.tws-go { background: linear-gradient(180deg, #0e7a75, #08504c); color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .4); box-shadow: 0 0 0 1.2px var(--t-gold), 0 0 0 2px var(--t-goldLine); }
+.tws-app .tws-ms-btn:hover, .tws-app .tws-ms-btn:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
+.tws-ms-btn small { font: 400 12px/1 var(--tws-f-head); }
+.tws-ms-rot { display: flex; align-items: center; gap: 7px; font: 400 12.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-ms-rot b { color: var(--t-ink); }
+.tws-ms-rot .tws-ms-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--t-paperLine); box-shadow: 0 0 0 1px var(--t-goldLo); }
+.tws-ms-rot.tws-on .tws-ms-dot { background: #14a59c; }
+.tws-app .tws-ms-link { margin-left: auto; height: auto; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer;
+  font: 700 12.5px/1 var(--tws-f-head); color: var(--tws-ms-teal); text-decoration: underline; text-underline-offset: 2px; }
+
+/* action rows */
+.tws-ms-acts { display: flex; flex-direction: column; }
+.tws-ms-act { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; column-gap: 8px; row-gap: 1px; padding: 4px 4px 4px 2px;
+  border-top: 1px solid var(--t-paperLine); border-radius: 5px; }
+.tws-ms-act:first-child { border-top: 0; }
+.tws-ms-act:hover { background: linear-gradient(90deg, rgb(208 162 77 / .26), rgb(208 162 77 / .05)); }
+.tws-ms-act.tws-next { box-shadow: inset 3px 0 0 var(--t-teal); background: color-mix(in srgb, var(--t-teal) 10%, transparent); }
+.tws-app .tws-ms-num { grid-row: span 2; width: 22px; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; margin-top: 1px;
+  font: 700 12.5px/1 var(--tws-f-head); background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--on-surf); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
+.tws-app .tws-ms-num:hover, .tws-app .tws-ms-num:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
+.tws-ms-num.tws-sp { font-size: 10px; }
+.tws-ms-an { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; font: 700 14.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-ms-hit { font: 700 11.5px/15px var(--tws-f-head); padding: 0 4px; border-radius: 4px; box-shadow: inset 0 0 0 1.2px var(--t-inkSoft); color: var(--t-ink); }
+.tws-ms-kind { display: inline-flex; align-items: center; gap: 4px; font: 700 9px/15px var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; color: #fff; }
+.tws-ms-kind.tws-red { background: #b3261e; } .tws-ms-kind.tws-blue { background: #1d5fae; }
+.tws-ms-sta { display: inline-flex; align-items: center; gap: 3px; font: 700 11.5px/15px var(--tws-f-head); color: var(--tws-ms-teal); }
+.tws-ms-dmg { grid-row: span 2; align-self: center; font: 700 14px/1 var(--tws-f-head); color: var(--t-ink); white-space: nowrap; padding: 3px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1.2px var(--t-paperLine); }
+.tws-ms-dmg:empty { display: none; }
+.tws-ms-at { grid-column: 2; font: 400 12.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-ms-nextt { font: 700 9px/14px var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; background: linear-gradient(180deg, #0e7a75, #08504c); color: #fff; }
+
+/* edit mode rows (special actions: the first box is the Stamina cost) */
+.tws-ms-ed { display: grid; grid-template-columns: 40px minmax(0, 1fr) 46px 64px 82px 24px; gap: 5px; align-items: center; padding: 5px 0; border-top: 1px solid var(--t-paperLine); }
+.tws-ms-ed:first-child, .tws-ms-edh + .tws-ms-ed { border-top: 0; }
+.tws-ms-ed textarea { grid-column: 2 / span 4; }
+.tws-app .tws-ms-ed input, .tws-app .tws-ms-ed select, .tws-app .tws-ms-ed textarea { width: 100%; min-height: 0; height: 25px; padding: 0 5px; border: 0; border-radius: 4px;
+  background: color-mix(in srgb, var(--t-teal) 9%, transparent); box-shadow: inset 0 -1.5px 0 var(--t-paperLine); font: 400 14px/1 var(--tws-f-head); color: var(--t-ink); }
+.tws-app .tws-ms-ed textarea { height: 44px; padding: 4px 5px; line-height: 1.25; resize: vertical; }
+.tws-ms-edh { display: grid; grid-template-columns: 40px minmax(0, 1fr) 46px 64px 82px 24px; gap: 5px; padding: 0 0 2px; }
+.tws-ms-edh .tws-ms-lbl { font: 700 9.5px/1 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); white-space: nowrap; }
+.tws-ms-edh .tws-ms-lbl i { color: var(--tws-ms-teal); }
+
+/* feats: name + the feat's own description (its effect lines work behind the scenes) */
+.tws-ms-feats { display: flex; flex-direction: column; }
+.tws-ms-fr { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 1px; padding: 4px 2px; border-top: 1px solid var(--t-paperLine); }
+.tws-ms-fr:first-child { border-top: 0; }
+.tws-ms-fi { grid-row: span 2; align-self: start; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; margin-top: 1px;
+  background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)); color: var(--on-surf); box-shadow: 0 0 0 1.5px var(--t-gold), 0 0 0 2.5px var(--t-goldLine); }
+.tws-app .tws-ms-fn { justify-self: start; height: auto; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; text-align: left;
+  font: 700 14.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-app .tws-ms-fn:hover, .tws-app .tws-ms-fn:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 2px; }
+.tws-ms-ftools { grid-column: 3; grid-row: 1; display: flex; gap: 2px; }
+.tws-ms-ftext { grid-column: 2 / span 2; font: 400 12.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-ms-addrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.tws-ms-drop { font: italic 400 12.5px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+/* edit rows: the action's element sits under Kind */
+.tws-ms-ed textarea { grid-column: 2 / span 3; }
+.tws-app .tws-ms-ed .tws-ms-elsel { grid-column: 5 / span 2; align-self: start; font-size: 12.5px; padding: 0 3px; }
+
+/* ---- action card */
+.tws-card .tws-ckind { display: flex; align-items: center; gap: 6px; font: 700 12.5px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-ckind.tws-red { color: var(--t-dis); } .tws-card .tws-ckind.tws-blue { color: var(--t-adv); }
+.tws-card .tws-ctext { font: 400 14px/1.35 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-ctgt { display: flex; align-items: center; gap: 6px; font: 400 13px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-ctgt b { color: var(--t-ink); }
+.tws-card .tws-ctgt img { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px var(--t-goldLo); }
+.tws-card .tws-cacts { display: flex; gap: 6px; }
+.tws-card .tws-cbtn { flex: 1; height: 30px; min-height: 0; padding: 0 8px; border: 0; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 700 13.5px/1 var(--tws-f-head); background: var(--surf); color: var(--on-surf); text-shadow: var(--surf-ts); box-shadow: 0 0 0 1px var(--t-goldLine), inset 0 1px 0 rgb(255 255 255 / .15); }
+.tws-card .tws-cbtn small { font: 400 11.5px/1 var(--tws-f-head); opacity: .9; }
+.tws-card .tws-cbtn:hover, .tws-card .tws-cbtn:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
+.tws-card .tws-cbtn.tws-rot { background: transparent; color: var(--t-tealInk); text-shadow: none; box-shadow: inset 0 0 0 1.3px var(--t-tealInk); }
+.tws-card .tws-cnote { font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-cgm { display: grid; gap: 6px; padding-top: 7px; border-top: 1px dashed var(--t-paperLine); }
+
+.tws-card .tws-cbtn.tws-take { flex: none; width: 100%; background: transparent; color: var(--tws-c-dmg, #8f1d17); text-shadow: none; box-shadow: inset 0 0 0 1.3px currentColor; }
+.tws-card.theme-dark .tws-cbtn.tws-take, body.theme-dark .tws-card:not(.theme-light) .tws-cbtn.tws-take { color: var(--t-dis); }
+.tws-card .tws-ctook { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 7px; font: 400 13.5px/1.25 var(--tws-f-head); color: var(--t-ink);
+  box-shadow: inset 0 0 0 1px var(--t-paperLine); background: color-mix(in srgb, #b3261e 8%, transparent); }
+.tws-card .tws-ctook > i { color: #b3261e; }
+
+/* ---- Champion sheet: Reaction pip on the portrait's lower right (Dodge/Parry from a Monster card use it; back at the start of the Champion's Turn) */
+.tws-b-react { grid-column: 5 / span 2; grid-row: 13 / span 5; z-index: 2; display: grid; place-items: center; padding-top: 4px; }
+.tws-app .tws-react { position: relative; width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; display: grid; place-items: center; font-size: 14px;
+  background: radial-gradient(circle at 40% 35%, var(--t-nightHi), var(--t-nightLo)) padding-box, var(--metal) border-box; color: var(--on-surf);
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 2px 6px rgb(0 0 0 / .35); }
+.tws-app .tws-react:hover, .tws-app .tws-react:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); }
+.tws-react > i { opacity: .45; }
+.tws-champion { --tws-react-on: #41f9f1; }
+.tws-champion.theme-dark, body.theme-dark .tws-champion:not(.theme-light) { --tws-react-on: #08504c; }
+.tws-react.tws-on > i { opacity: 1; color: var(--tws-react-on); }
+.tws-react-p { position: absolute; right: -4px; bottom: -3px; display: flex; gap: 3px; }
+.tws-react-p > i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid var(--t-gold); background: var(--t-nightLo); }
+.tws-react-p > i.on { background: linear-gradient(135deg, #41f9f1, #0e7a75); }
+.tws-reactw { position: relative; display: grid; }
+.tws-reactw > .tws-fcap { bottom: -15px; left: 50%; right: auto; transform: translateX(-50%); text-shadow: 0 0 2px var(--t-paper1), 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1); }
+
+
+/* Monster card: one block per Champion who can answer (name shown when several) */
+.tws-card .tws-cdef { display: grid; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--t-paperLine); }
+.tws-card .tws-cdefn { font: 700 13px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-cbtn:disabled { opacity: .6; }
+/* Monster sheet: the real picture in the ring; read-only tiles look like text */
+.tws-ms-img > img { border: 0; border-radius: 50%; }
+.tws-app.tws-ms .tws-is-tile input[readonly] { cursor: default; background: transparent; box-shadow: none; }
+.tws-app.tws-ms .tws-ms-num:disabled { cursor: default; }
+/* combat tracker: reactions left (◆) / used (◇) next to each Champion */
+.tws-trk-r { font-size: 12px; letter-spacing: 1px; color: #0e7a75; }
+.theme-dark .tws-trk-r, body.theme-dark .tws-trk-r { color: #41d6cb; }
+.theme-light .tws-trk-r { color: #0e7a75; }

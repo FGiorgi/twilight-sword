@@ -12,6 +12,9 @@ import { TwsItem } from "./documents/item.mjs";
 import * as derive from "./data/derive.mjs";
 import { ChampionSheet, SHEET_PARTIALS } from "./sheets/champion-sheet.mjs";
 import { TwsItemSheet } from "./sheets/item-sheet.mjs";
+import { MonsterSheet } from "./sheets/monster-sheet.mjs";
+import { registerSocket } from "./socket.mjs";
+import * as monster from "./monster/turn.mjs";
 import { TwsCombat } from "./documents/combat.mjs";
 import { onRenderChatMessage, refreshBoonCards } from "./dice/card.mjs";
 import * as rolls from "./dice/roll.mjs";
@@ -78,11 +81,16 @@ Hooks.once("init", () => {
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, ChampionSheet, {
     types: ["champion"], makeDefault: true, label: "TWS.Sheet.championSheet"
   });
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, MonsterSheet, {
+    types: ["monster"], makeDefault: true, label: "TWS.Sheet.monsterSheet"
+  });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Item, SYSTEM_ID, TwsItemSheet, {
     makeDefault: true, label: "TWS.Sheet.itemSheet"
   });
 
-  game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls };
+  monster.registerMonsterHooks();
+
+  game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster };
   console.log(`${SYSTEM_ID} | init`);
 });
 
@@ -94,5 +102,7 @@ Hooks.on("updateActor", (actor, changes) => {
 });
 
 Hooks.once("ready", () => {
+  registerSocket();
+  monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   console.log(`${SYSTEM_ID} | ready`);
 });

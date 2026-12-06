@@ -1,0 +1,192 @@
+/**
+ * Monster sheet (approved mock-up mockups/monster.html v3.1, batch D 2026-12-06). The HTML is built in
+ * monster-sheet-html.mjs; this class handles the form, the lock (edit mode), the Turn buttons and the feats.
+ */
+import { SYSTEM_ID } from "../config.mjs";
+import { themeClasses } from "../theme.mjs";
+import { SMALLFL } from "./art.mjs";
+import { monsterSheetHTML } from "./monster-sheet-html.mjs";
+import * as Turn from "../monster/turn.mjs";
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { ActorSheetV2 } = foundry.applications.sheets;
+
+const newAction = (list, n) => ({ id: foundry.utils.randomID(), ...(list === "actions" ? { num: n } : {}), name: "", toHit: 0, damage: "",
+  kind: "normal", element: "monster", effect: "", stamina: list === "specials" ? 1 : 0 });
+
+export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["tws-app", "tws-skin", "tws-look-hud", "tws-item-sheet", "tws-ms"],
+    position: { width: 520, height: 760 },
+    window: { resizable: true, icon: "fa-solid fa-dragon" },
+    form: { submitOnChange: true },
+    actions: {
+      toggleEdit: MonsterSheet.#onToggleEdit,
+      adjust: MonsterSheet.#onAdjust,
+      act: MonsterSheet.#onAct,
+      randomAction: MonsterSheet.#onRandom,
+      useAction: MonsterSheet.#onUseAction,
+      useSpecial: MonsterSheet.#onUseSpecial,
+      initiative: MonsterSheet.#onInitiative,
+      stopRotation: MonsterSheet.#onStopRotation,
+      addAction: MonsterSheet.#onAddAction,
+      addSpecial: MonsterSheet.#onAddSpecial,
+      delAction: MonsterSheet.#onDelAction,
+      addFeat: MonsterSheet.#onAddFeat,
+      editItem: MonsterSheet.#onEditItem,
+      deleteItem: MonsterSheet.#onDeleteItem
+    }
+  };
+
+  static PARTS = {
+    sheet: { template: `systems/${SYSTEM_ID}/templates/actor/monster.hbs`, scrollable: [".tws-ms-body"] }
+  };
+
+  editing = false;
+
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = themeClasses(o.classes);
+    return o;
+  }
+
+  /** Title with the flourishes, and the lock (edit mode) like the Champion sheet. */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    const header = frame.querySelector(".window-header");
+    const title = header?.querySelector(".window-title");
+    if (title) {
+      title.classList.add("tws-wt");
+      title.innerHTML = `${SMALLFL}<span class="tws-dm">◆</span><span class="tws-wt-text"></span><span class="tws-dm">◆</span>${SMALLFL.replace('class="tws-fl"', 'class="tws-fl tws-r"')}`;
+      title.querySelector(".tws-wt-text").textContent = this.title;
+    }
+    if (header && this.isEditable) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "header-control icon fa-solid fa-lock tws-edit-toggle";
+      btn.dataset.action = "toggleEdit";
+      header.querySelector(".window-title")?.after(btn);
+    }
+    return frame;
+  }
+
+  close(options = {}) { return super.close({ ...options, animate: false }); }
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const actor = this.actor;
+    const enrich = t => foundry.applications.ux.TextEditor.implementation.enrichHTML(t ?? "", { secrets: actor.isOwner, relativeTo: actor });
+    const feats = [];
+    for (const i of actor.items.filter(x => x.type === "feat").sort((a, b) => (a.sort - b.sort) || a.name.localeCompare(b.name))) {
+      feats.push({ id: i.id, name: i.name, img: i.img, html: await enrich(i.system.description) });
+    }
+    context.html = monsterSheetHTML(actor, {
+      editing: this.editing && this.isEditable, owner: this.isEditable, gm: game.user.isGM,
+      rotation: Turn.getRotation(actor), group: Turn.groupSize(actor), feats
+    });
+    return context;
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    // old name + text feats become Feat items (tokens included)
+    if (this.actor.system.feats?.length && this.actor.isOwner) Turn.migrateMonsterFeats(this.actor).catch(err => console.error("twilight-sword | monster feats", err));
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    const editing = this.editing && this.isEditable;
+    this.element.classList.toggle("tws-editing", editing);
+    const lock = this.element.querySelector(".tws-edit-toggle");
+    if (lock) {
+      lock.classList.toggle("fa-lock", !editing);
+      lock.classList.toggle("fa-lock-open", editing);
+      const tip = game.i18n.localize(editing ? "TWS.Sheet.editOff" : "TWS.Sheet.editOn");
+      lock.setAttribute("aria-label", tip);
+      lock.dataset.tooltip = tip;
+      lock.setAttribute("aria-pressed", String(editing));
+    }
+  }
+
+  /** Action rows arrive as { "0": {...} }: merge into the stored lists (rows keep fields that have no box). */
+  _processFormData(event, form, formData) {
+    const data = super._processFormData(event, form, formData);
+    delete data.img; // the picture button's data-edit="img" (changed only through the file picker)
+    for (const list of ["actions", "specials"]) {
+      const rows = data.system?.[list];
+      if (!rows || typeof rows !== "object" || Array.isArray(rows)) continue;
+      const base = foundry.utils.deepClone(this.actor._source.system[list] ?? []);
+      for (const [i, v] of Object.entries(rows)) {
+        if (!base[i]) continue;
+        if ("toHit" in v) v.toHit = Math.max(0, Math.trunc(Number(v.toHit) || 0));
+        Object.assign(base[i], v);
+      }
+      data.system[list] = base;
+    }
+    return data;
+  }
+
+  /** Only Feats can be dropped on a Monster (its feats). */
+  async _onDropItem(event, item) {
+    if (!this.actor.isOwner) return null;
+    if (item.type !== "feat") return ui.notifications.warn("TWS.Monster.onlyFeats", { localize: true });
+    return super._onDropItem(event, item);
+  }
+
+  /* ---------------------------------------- actions */
+
+  static #onToggleEdit() { this.editing = !this.editing; this.render(); }
+
+  static async #onAdjust(event, target) {
+    if (!this.isEditable) return;
+    const path = target.dataset.path, delta = Number(target.dataset.delta) || 0;
+    const cur = Number(foundry.utils.getProperty(this.actor, path)) || 0;
+    const max = target.dataset.max ? Number(foundry.utils.getProperty(this.actor, target.dataset.max)) : Infinity;
+    const next = Math.max(0, Math.min(Number.isFinite(max) && max > 0 ? max : Infinity, cur + delta));
+    if (next !== cur) await this.actor.update({ [path]: next });
+  }
+
+  static async #onAct() { await Turn.useAction(this.actor, { how: "act" }); this.render(); }
+  static async #onRandom() { await Turn.useAction(this.actor, { how: "random" }); }
+  static async #onUseAction(event, target) { await Turn.useAction(this.actor, { how: "chosen", index: Number(target.dataset.index) }); }
+  static async #onUseSpecial(event, target) { await Turn.useAction(this.actor, { how: "special", index: Number(target.dataset.index) }); this.render(); }
+  static async #onInitiative() { await Turn.rollMonsterInitiative(this.actor); }
+
+  static async #onStopRotation() {
+    await Turn.setRotation(this.actor, { on: false });
+    Turn.refreshMonsterSheets(this.actor);
+    this.render();
+  }
+
+  static async #addRow(list) {
+    if (!this.isEditable) return;
+    const rows = [...(this.actor._source.system[list] ?? [])];
+    rows.push(newAction(list, rows.length + 1));
+    await this.actor.update({ [`system.${list}`]: rows });
+  }
+  static #onAddAction() { return MonsterSheet.#addRow.call(this, "actions"); }
+  static #onAddSpecial() { return MonsterSheet.#addRow.call(this, "specials"); }
+
+  static async #onDelAction(event, target) {
+    if (!this.isEditable) return;
+    const list = target.dataset.list;
+    const rows = [...(this.actor._source.system[list] ?? [])];
+    rows.splice(Number(target.dataset.index), 1);
+    await this.actor.update({ [`system.${list}`]: rows });
+  }
+
+  static async #onAddFeat() {
+    if (!this.isEditable) return;
+    const [item] = await this.actor.createEmbeddedDocuments("Item", [{ type: "feat", name: game.i18n.localize("TWS.Monster.newFeat"), system: { mode: "passive", source: "other" } }]);
+    item?.sheet?.render({ force: true });
+  }
+
+  static #onEditItem(event, target) {
+    this.actor.items.get(target.dataset.itemId)?.sheet?.render({ force: true });
+  }
+
+  static async #onDeleteItem(event, target) {
+    if (!this.isEditable) return;
+    await this.actor.items.get(target.dataset.itemId)?.deleteDialog();
+  }
+}

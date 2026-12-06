@@ -195,13 +195,14 @@
     },
     "ActionMode": {
       "d4": "Dado azione D4",
-      "d6": "Dado azione D6",
-      "rotation": "Rotazione"
+      "d6": "Dado azione D6"
     },
     "ActionKind": {
       "normal": "Normale",
       "red": "Rossa (non si può parare)",
-      "blue": "Blu (non si può schivare)"
+      "blue": "Blu (non si può schivare)",
+      "redShort": "Rossa",
+      "blueShort": "Blu"
     },
     "Disposition": {
       "friendly": "Amichevole",
@@ -341,7 +342,12 @@
       "itemSheet": "Oggetto di Twilight Sword",
       "changePicture": "Cambia immagine",
       "heavy2": "Pesante · 2 slot",
-      "eqSlots": "Slot equipaggiamento"
+      "eqSlots": "Slot equipaggiamento",
+      "monsterSheet": "Scheda del Mostro",
+      "reaction": "Reazione",
+      "reactionOn": "Reazioni rimaste: {n}/{max}. Clicca per segnarne una usata",
+      "reactionOff": "Reazione usata. Clicca per restituirla",
+      "reactionsLeft": "Reazioni rimaste: {n}/{max}"
     },
     "Field": {
       "description": "Descrizione",
@@ -427,9 +433,28 @@
         "fumble": "FALLIMENTO CRITICO",
         "critHit": "COLPO CRITICO",
         "broken": "SI ROMPE",
-        "worn": "DURABILITÀ {n}"
+        "worn": "DURABILITÀ {n}",
+        "hit": "COLPITO",
+        "miss": "MANCATO"
       },
-      "deleteMessage": "Elimina messaggio"
+      "deleteMessage": "Elimina messaggio",
+      "vsAction": "contro {name}",
+      "byRandom": "Casuale {die} → {n}",
+      "byRotation": "Rotazione",
+      "bySpecial": "Azione speciale · −{n} Stamina",
+      "byChoice": "Scelta",
+      "noActionFor": "Questo Mostro non ha l'azione numero {n}.",
+      "noParry": "Rossa: non si può parare",
+      "noDodge": "Blu: non si può schivare",
+      "noTarget": "nessun bersaglio",
+      "rotBroken": "Rotazione interrotta",
+      "rotStarted": "Rotazione avviata da questa azione",
+      "gmOnly": "Lo vedi solo tu",
+      "startRot": "Avvia la rotazione da qui",
+      "take": "Subisci danno",
+      "took": "{name} ha subito {n} ({dmg} − Armatura {armor})",
+      "weak": "debolezza ×2",
+      "resist": "resistenza ½"
     },
     "Boon": {
       "title": "FAVORE",
@@ -514,7 +539,8 @@
       "giveStatus": "Infliggi stato",
       "removeStatus": "Rimuovi stato",
       "cast": "Lancia un incantesimo",
-      "other": "Altro (scrivilo)"
+      "other": "Altro (scrivilo)",
+      "reactions": "Reazioni"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -582,7 +608,8 @@
       "noSpells": "Ancora nessun incantesimo: creane qualcuno o aggiungi un compendio.",
       "uses": "Usi",
       "edit": "Modifica la descrizione",
-      "empty": "Ancora nessuna descrizione."
+      "empty": "Ancora nessuna descrizione.",
+      "whose": "Tiri di chi"
     },
     "FxList": {
       "temporary": "Temporanei",
@@ -602,6 +629,52 @@
       "daysLeft": "ancora {n} giorni",
       "capped": "Limite {n}",
       "from": "da {name}"
+    },
+    "FxWhose": {
+      "self": "I suoi tiri",
+      "vsThis": "Campioni contro di lui"
+    },
+    "Monster": {
+      "elAsMonster": "Elem.: Mostro",
+      "noActions": "Ancora nessuna azione: apri il lucchetto per aggiungerle.",
+      "noSpecials": "Questo Mostro non ha azioni speciali.",
+      "noFeats": "Nessun talento.",
+      "noStamina": "Stamina insufficiente: questa azione costa {n}.",
+      "noReaction": "Nessuna reazione rimasta. {action} lo stesso?",
+      "useAction": "Usa {name}",
+      "useSpecial": "Usa {name} (azione speciale)",
+      "cost": "Costo",
+      "num": "N.",
+      "name": "Nome",
+      "toHit": "Colpire",
+      "damage": "Danno",
+      "kind": "Tipo",
+      "what": "Cosa fa",
+      "remove": "Rimuovi",
+      "heartsMax": "Cuori massimi",
+      "threat": "Minaccia",
+      "threatN": "Minaccia {n}",
+      "die": "Dado azione",
+      "picture": "Immagine",
+      "act": "Agisci",
+      "random": "Azione casuale",
+      "rotOn": "Rotazione attiva · prossima: {next}",
+      "rotOff": "Rotazione spenta: Agisci tira il dado azione",
+      "shared": "condivisa da {n} {name}",
+      "stop": "Ferma",
+      "next": "Prossima",
+      "actions": "Azioni",
+      "specials": "Azioni speciali",
+      "feats": "Talenti",
+      "addAction": "Aggiungi azione",
+      "addSpecial": "Aggiungi azione speciale",
+      "addFeat": "Aggiungi talento",
+      "dropFeat": "o trascina qui un Talento",
+      "onlyFeats": "A un Mostro si possono aggiungere solo Talenti.",
+      "newFeat": "Nuovo talento"
+    },
+    "Socket": {
+      "noGM": "Nessun GM connesso: chiedi al GM di entrare, poi riprova."
     }
   }
 }

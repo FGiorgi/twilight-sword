@@ -26,7 +26,7 @@ function dieHTML(d, outcome, single, badge = false) {
 
 function headerHTML(x, o = {}) {
   const pic = x.img && !/item-bag|mystery-man/.test(x.img) ? `<img src="${esc(x.img)}" alt="">` : `<i class="fa-solid ${esc(x.icon || "fa-dice-d20")}" inert></i>`;
-  const sub = (x.sub ?? []).map(loc).filter(Boolean).join(" · ");
+  const sub = (x.sub ?? []).map(p => (p && typeof p === "object" && p.k) ? fmt(p.k, p.d ?? {}) : loc(p)).filter(Boolean).join(" · ");
   const clover = o.boon ? `<button type="button" class="tws-cboon" data-tws-boon aria-label="${esc(loc("TWS.Boon.use"))}" data-tooltip="${esc(loc("TWS.Boon.use"))}"><i class="fa-solid fa-clover" inert></i></button>` : "";
   return `<div class="tws-ch">${clover}<span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(loc(x.title))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
 }
@@ -65,10 +65,13 @@ export function cardHTML(s, o = {}) {
   const head = (o.meta ?? "") + headerHTML(x, o);
 
   if (s.kind === "initiative") {
-    const d = (x.dice ?? [])[0] ?? { v: s.result, kept: true };
-    return `${open}${head}<div class="tws-cb"><div class="tws-init"><div class="tws-dice">${dieHTML(d, "", true)}</div>`
-      + `<div class="tws-vs">${esc(loc("TWS.Sheet.initiative"))} <b>${esc(s.result)}</b></div></div></div></div>`;
+    const list = (x.dice ?? []).length ? x.dice : [{ v: s.result, kept: true }];
+    const dice = list.map(d => dieHTML(d, "", list.length === 1)).join("");
+    const edge = list.length > 1 || (s.advSources ?? []).length || (s.disSources ?? []).length ? `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>` : "";
+    return `${open}${head}<div class="tws-cb"><div class="tws-init"><div class="tws-dice">${dice}</div>`
+      + `<div class="tws-vs">${esc(loc("TWS.Sheet.initiative"))} <b>${esc(s.result)}</b>${edge}</div></div>${reasonsHTML(s, x)}</div></div>`;
   }
+  if (s.kind === "monster") return monsterHTML(s, x, o, open);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }
@@ -89,6 +92,73 @@ export function cardHTML(s, o = {}) {
   return `${open}${head}<div class="tws-cb">${tgt}`
     + `<div class="tws-rl"><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
     + `${reasonsHTML(s, x)}${res}${damageHTML(s, x)}</div></div>`;
+}
+
+/* ---------------------------------------- Monster action card (approved mock-up mockups/monster.html v3.1) */
+
+/** How the action was chosen, for the card's subtitle. */
+function monsterSub(x) {
+  if (x.by === "random") return fmt("TWS.Card.byRandom", { die: String(x.die || "d6").toUpperCase(), n: x.dieRoll ?? "?" });
+  if (x.by === "rotation") return loc("TWS.Card.byRotation");
+  if (x.by === "special") return fmt("TWS.Card.bySpecial", { n: x.cost || 1 });
+  return loc("TWS.Card.byChoice");
+}
+
+/** o.monster (per viewer): { gm, defenders: [{uuid, name}], named } (see monsterViewer). */
+function monsterHTML(s, x, o, open) {
+  const mv = o.monster ?? { gm: false, defenders: [], named: false };
+  const head = (o.meta ?? "") + headerHTML({ ...x, sub: [monsterSub(x)] }, {});
+  if (x.none) return `${open}${head}<div class="tws-cb"><div class="tws-ctext">${esc(fmt("TWS.Card.noActionFor", { n: x.dieRoll }))}</div></div></div>`;
+  const parts = [];
+  if (Number(s.target) > 0) {
+    const d = (x.dice ?? [])[0] ?? { v: s.result, kept: true };
+    const hit = s.outcome === "success";
+    parts.push(`<div class="tws-rl"><div class="tws-dice">${dieHTML(d, "", true)}</div><div class="tws-vs">${fmt("TWS.Card.rolledVs", { r: `<b>${esc(s.result)}</b>`, t: `<b>[${esc(s.target)}]</b>` })}</div></div>`
+      + `<div class="tws-res ${hit ? "tws-ok" : "tws-fail"}">${esc(loc(hit ? "TWS.Card.res.hit" : "TWS.Card.res.miss"))}</div>`);
+  }
+  const landed = s.outcome !== "failure";
+  if (s.damage?.formula) {
+    const el = s.damage.element ? ` · ${esc(loc(`TWS.Element.${s.damage.element}`))}` : "";
+    parts.push(`<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${esc(String(s.damage.formula).toUpperCase())} (${esc(s.damage.total)})${el}</span></div>`);
+  }
+  if (x.effect) parts.push(`<div class="tws-ctext">${esc(x.effect)}</div>`);
+  if (x.kind === "red") parts.push(`<div class="tws-ckind tws-red"><i class="fa-solid fa-hand-fist" inert></i>${esc(loc("TWS.Card.noParry"))}</div>`);
+  if (x.kind === "blue") parts.push(`<div class="tws-ckind tws-blue"><i class="fa-solid fa-bolt" inert></i>${esc(loc("TWS.Card.noDodge"))}</div>`);
+  const names = x.targetNames ?? [];
+  parts.push(`<div class="tws-ctgt"><span>${esc(loc("TWS.Card.target"))}:</span><b>${esc(names.length ? names.join(", ") : loc("TWS.Card.noTarget"))}</b></div>`);
+  if (x.broken) parts.push(`<div class="tws-cnote">${esc(loc("TWS.Card.rotBroken"))}</div>`);
+  for (const t of x.took ?? []) {
+    const how = t.mult === "weak" ? ` · ${esc(loc("TWS.Card.weak"))}` : t.mult === "resist" ? ` · ${esc(loc("TWS.Card.resist"))}` : "";
+    parts.push(`<div class="tws-ctook"><i class="fa-solid fa-heart-crack" inert></i><span>${fmt("TWS.Card.took", { name: esc(t.name), n: `<b>${esc(t.n)}</b>`, dmg: esc(t.dmg), armor: esc(t.armor) })}${how}</span></div>`);
+  }
+  // Dodge / Parry / Take damage: an attack that landed (actions that deal damage are attacks, p. 52)
+  if (landed && s.damage?.formula) {
+    for (const d of mv.defenders) {
+      const u = esc(d.uuid);
+      const btn = (how, icon, abbr) => `<button type="button" class="tws-cbtn" data-tws-m="${how}" data-actor="${u}"><i class="fa-solid ${icon}" inert></i>${esc(loc(`TWS.Sheet.${how}`))} <small>${esc(loc(`TWS.Ability.${abbr}.abbr`))}</small></button>`;
+      const defs = (x.kind !== "blue" ? btn("dodge", "fa-person-running", "agl") : "") + (x.kind !== "red" ? btn("parry", "fa-shield-halved", "str") : "");
+      parts.push(`<div class="tws-cdef">${mv.named ? `<span class="tws-cdefn">${esc(d.name)}</span>` : ""}<div class="tws-cacts">${defs}</div>`
+        + `<button type="button" class="tws-cbtn tws-take" data-tws-m="take" data-actor="${u}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.take"))}</button></div>`);
+    }
+  }
+  if (mv.gm && x.by === "random" && !x.special) {
+    parts.push(x.rotStarted
+      ? `<div class="tws-cgm"><span class="tws-cnote">${esc(loc("TWS.Card.rotStarted"))}</span></div>`
+      : `<div class="tws-cgm"><span class="tws-cnote">${esc(loc("TWS.Card.gmOnly"))}</span><button type="button" class="tws-cbtn tws-rot" data-tws-m="rotation"><i class="fa-solid fa-rotate" inert></i>${esc(loc("TWS.Card.startRot"))}</button></div>`);
+  }
+  return `${open}${head}<div class="tws-cb">${parts.join("")}</div></div>`;
+}
+
+/** Who this viewer can defend with on a Monster card: targeted Champions they own (GM: all), or their own Champion. */
+function monsterViewer(message) {
+  const s = message.system, x = s.extra ?? {};
+  const took = new Set((x.took ?? []).map(t => t.uuid));
+  const gm = game.user.isGM;
+  const targeted = [...(s.targets ?? [])].map(u => { try { return fromUuidSync(u)?.actor; } catch { return null; } })
+    .filter(a => a && ["champion", "npc"].includes(a.type));
+  let defenders = targeted.length ? targeted.filter(a => a.isOwner) : (!gm && game.user.character?.type === "champion" ? [game.user.character] : []);
+  defenders = defenders.filter(a => !took.has(a.uuid)).map(a => ({ uuid: a.uuid, name: a.name }));
+  return { gm, defenders, named: targeted.length > 1 || (gm && defenders.length > 0) };
 }
 
 /** The actor who rolled (speaker), or null. */
@@ -135,7 +205,8 @@ export function onRenderChatMessage(message, html) {
     if (message.type !== "roll" || !message.isContentVisible) return messageCard(message, html);
     const band = bandHTML(message);
     const wrap = document.createElement("div");
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message) });
+    const monster = message.system?.kind === "monster" ? monsterViewer(message) : null;
+    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster });
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
@@ -144,6 +215,20 @@ export function onRenderChatMessage(message, html) {
       ev.currentTarget.disabled = true;
       try { const { useBoon } = await import("./roll.mjs"); await useBoon(message); }
       catch (err) { console.error("twilight-sword | use BOON", err); }
+    });
+    for (const b of html.querySelectorAll("[data-tws-m]")) b.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      try {
+        const T = await import("../monster/turn.mjs");
+        const how = btn.dataset.twsM;
+        if (how === "rotation") return await T.startRotationFrom(message);
+        const actor = await fromUuid(btn.dataset.actor);
+        if (how === "take") await T.takeDamage(message, actor);
+        else await T.defend(message, actor, how);
+      } catch (err) { console.error("twilight-sword | monster card", err); }
+      finally { btn.disabled = false; }
     });
   } catch (err) { console.error("twilight-sword | chat card", err); }
 }

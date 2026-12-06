@@ -195,13 +195,14 @@
     },
     "ActionMode": {
       "d4": "Action die D4",
-      "d6": "Action die D6",
-      "rotation": "Rotation"
+      "d6": "Action die D6"
     },
     "ActionKind": {
       "normal": "Normal",
       "red": "Red (can't be parried)",
-      "blue": "Blue (can't be dodged)"
+      "blue": "Blue (can't be dodged)",
+      "redShort": "Red",
+      "blueShort": "Blue"
     },
     "Disposition": {
       "friendly": "Friendly",
@@ -341,7 +342,12 @@
       "itemSheet": "Twilight Sword item",
       "changePicture": "Change picture",
       "heavy2": "Heavy · 2 slots",
-      "eqSlots": "Equip slots"
+      "eqSlots": "Equip slots",
+      "monsterSheet": "Monster sheet",
+      "reaction": "Reaction",
+      "reactionOn": "Reactions left: {n}/{max}. Click to mark one used",
+      "reactionOff": "Reaction used. Click to give it back",
+      "reactionsLeft": "Reactions left: {n}/{max}"
     },
     "Field": {
       "description": "Description",
@@ -427,9 +433,28 @@
         "fumble": "FUMBLE",
         "critHit": "CRITICAL HIT",
         "broken": "BROKEN",
-        "worn": "DURABILITY {n}"
+        "worn": "DURABILITY {n}",
+        "hit": "HIT",
+        "miss": "MISS"
       },
-      "deleteMessage": "Delete message"
+      "deleteMessage": "Delete message",
+      "vsAction": "vs {name}",
+      "byRandom": "Random {die} → {n}",
+      "byRotation": "Rotation",
+      "bySpecial": "Special action · −{n} Stamina",
+      "byChoice": "Chosen",
+      "noActionFor": "No action number {n} on this Monster.",
+      "noParry": "Red: can't be parried",
+      "noDodge": "Blue: can't be dodged",
+      "noTarget": "no target",
+      "rotBroken": "Rotation broken",
+      "rotStarted": "Rotation started from this action",
+      "gmOnly": "Only you see this",
+      "startRot": "Start rotation from here",
+      "take": "Take damage",
+      "took": "{name} took {n} ({dmg} − Armor {armor})",
+      "weak": "weakness ×2",
+      "resist": "resistance ½"
     },
     "Boon": {
       "title": "BOON",
@@ -514,7 +539,8 @@
       "giveStatus": "Give status",
       "removeStatus": "Remove status",
       "cast": "Cast a spell",
-      "other": "Other (write it)"
+      "other": "Other (write it)",
+      "reactions": "Reactions"
     },
     "FxWho": {
       "self": "Yourself",
@@ -582,7 +608,8 @@
       "noSpells": "No spells yet: create some, or add a compendium.",
       "uses": "Uses",
       "edit": "Edit the description",
-      "empty": "No description yet."
+      "empty": "No description yet.",
+      "whose": "Whose rolls"
     },
     "FxList": {
       "temporary": "Temporary",
@@ -602,6 +629,52 @@
       "daysLeft": "{n} days left",
       "capped": "Capped at {n}",
       "from": "from {name}"
+    },
+    "FxWhose": {
+      "self": "Its own rolls",
+      "vsThis": "Champions against it"
+    },
+    "Monster": {
+      "elAsMonster": "Elem.: Monster",
+      "noActions": "No actions yet: open the lock to add them.",
+      "noSpecials": "This Monster has no special actions.",
+      "noFeats": "No feats.",
+      "noStamina": "Not enough Stamina: this action costs {n}.",
+      "noReaction": "No reaction left. {action} anyway?",
+      "useAction": "Use {name}",
+      "useSpecial": "Use {name} (special action)",
+      "cost": "Cost",
+      "num": "#",
+      "name": "Name",
+      "toHit": "To hit",
+      "damage": "Damage",
+      "kind": "Kind",
+      "what": "What it does",
+      "remove": "Remove",
+      "heartsMax": "Max Hearts",
+      "threat": "Threat",
+      "threatN": "Threat {n}",
+      "die": "Action die",
+      "picture": "Picture",
+      "act": "Act",
+      "random": "Random action",
+      "rotOn": "Rotation on · next: {next}",
+      "rotOff": "Rotation off: Act rolls the action die",
+      "shared": "shared by {n} {name}",
+      "stop": "Stop",
+      "next": "Next",
+      "actions": "Actions",
+      "specials": "Special actions",
+      "feats": "Feats",
+      "addAction": "Add action",
+      "addSpecial": "Add special action",
+      "addFeat": "Add feat",
+      "dropFeat": "or drop a Feat here",
+      "onlyFeats": "Only Feats can be added to a Monster.",
+      "newFeat": "New feat"
+    },
+    "Socket": {
+      "noGM": "No GM is connected: ask the GM to join, then try again."
     }
   }
 }
