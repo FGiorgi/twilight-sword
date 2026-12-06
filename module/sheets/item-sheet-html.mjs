@@ -3,7 +3,7 @@
  * header (picture, name, type, category), key numbers as tiles, the sections that type needs, Effects, description.
  * Every value from the document is escaped; labels are localized.
  */
-import { TWS, FX_KINDS, FX_MOMENT, DURATION_COUNTED, fxTriggers } from "../config.mjs";
+import { TWS, FX_KINDS, FX_MOMENT, FX_WHOSE, FX_WHOSE_KINDS, DURATION_COUNTED, fxTriggers } from "../config.mjs";
 import { ringSVG } from "./art.mjs";
 import { TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
 
@@ -78,6 +78,8 @@ function fxEditor(k, item, ctx) {
       },
       text: () => mini(T("whatItDoes"), k.area(`${p}text`, x.text), " tws-is-grow")
     };
+    // feats: a passive Advantage/Disadvantage/bonus can change Champions' rolls against its owner (Monster feats)
+    if (item.type === "feat" && !moment && FX_WHOSE_KINDS.includes(x.kind)) det += mini(T("whose"), k.sel(`${p}whose`, map(FX_WHOSE), x.whose ?? "self"), " tws-is-sm");
     det += K.f.map(f => field[f]()).join("");
     if (K.last && moment) {
       const units = ["rounds", "fight", "untilTime", "days", ...(K.once ? ["nextRoll"] : []), ...(item.type === "spell" ? ["spell"] : [])];

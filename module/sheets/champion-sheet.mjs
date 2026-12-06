@@ -70,7 +70,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       fxToggle: ChampionSheet.#onFxToggle,
       fxEdit: ChampionSheet.#onFxEdit,
       fxDelete: ChampionSheet.#onFxDelete,
-      fxNew: ChampionSheet.#onFxNew
+      fxNew: ChampionSheet.#onFxNew,
+      reaction: ChampionSheet.#onReaction
     }
   };
 
@@ -253,6 +254,11 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
     Object.assign(context, {
       editing: this.editing && this.isEditable, owner: this.isEditable,
+      reaction: (() => {
+        const max = Math.max(1, Number(sys.reactions?.max) || 1), left = Math.min(max, Number(sys.reactions?.value) || 0);
+        return { left, pips: Array.from({ length: max }, (_, k) => k < left),
+          tip: i18n.format(left > 0 ? "TWS.Sheet.reactionOn" : "TWS.Sheet.reactionOff", { n: left, max }) };
+      })(),
       boonLabel: i18n.format("TWS.Boon.open", { n: Number(sys.boon?.value) || 0 }),
       medal: MEDAL, corner: CORNER, flourish: FLOURISH,
       corners: ["tl", "tr", "bl", "br"],
@@ -496,6 +502,14 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!key || key === this.section) return;
     this.section = key;
     this.render();
+  }
+
+  /** Reaction pip: uses one while any is left; with none left, gives them all back. */
+  static async #onReaction() {
+    if (!this.isEditable) return;
+    const sys = this.actor.system;
+    const used = Number(sys.reactions?.used) || 0, left = Number(sys.reactions?.value) || 0;
+    await this.actor.update({ "system.reactions.used": left > 0 ? used + 1 : 0 });
   }
 
   static #onToggleEdit() {

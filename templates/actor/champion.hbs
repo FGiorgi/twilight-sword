@@ -71,6 +71,11 @@
       </div>
     </div></div>
 
+    {{!-- reaction (core p. 47): lit = available; back at the start of this Champion's Turn --}}
+    <div class="tws-blk tws-b-react"><span class="tws-reactw">
+      <button type="button" class="tws-react{{#if reaction.left}} tws-on{{/if}}" data-action="reaction" aria-label="{{reaction.tip}}" data-tooltip="{{reaction.tip}}" {{#unless owner}}disabled{{/unless}}><i class="fa-solid fa-rotate-left" inert></i><span class="tws-react-p">{{#each reaction.pips}}<i class="{{#if this}}on{{/if}}"></i>{{/each}}</span></button>
+      <span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.reaction"}}</span>
+    </span></div>
     <div class="tws-blk tws-b-armor"><div class="tws-resb">
       <div class="tws-plaque"><i class="fa-solid fa-shield-halved" inert></i>{{sys.armor.value}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.armor"}}</span></div>
     </div></div>
