@@ -1,9 +1,8 @@
 /* Rests mock-up (2026-12-10): only the new pieces; everything else is styles/tws.css. */
 
-/* Champion sheet: the second row of combat buttons is wider (5 columns each), so "Short Rest" fits on one line */
-.tws-p-srest { grid-column: 2 / span 5; }
-.tws-p-rest { grid-column: 8 / span 5; }
-.tws-p-craft { grid-column: 14 / span 4; }
+/* Champion sheet: Short Rest / Rest / Craft stay centred under the first row (original layout); the longer labels
+   fit on one line with a little less letter spacing and padding (user, 2026-12-10) */
+.tws-app .tws-p-srest .tws-abtn, .tws-app .tws-p-rest .tws-abtn, .tws-app .tws-p-craft .tws-abtn { padding: 0 3px; gap: 4px; letter-spacing: .02em; }
 
 /* Champion sheet: Short Rest already taken since the last Rest (pill on the bottom edge of the button) */
 .tws-p-srest { position: relative; }

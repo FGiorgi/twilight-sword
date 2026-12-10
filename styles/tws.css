@@ -1513,10 +1513,9 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 
 /* ===== Rests (approved mock-up rests v2, 2026-12-10) ===== */
 
-/* Champion sheet: the second row of combat buttons is wider (5 columns each), so "Short Rest" fits on one line */
-.tws-p-srest { grid-column: 2 / span 5; }
-.tws-p-rest { grid-column: 8 / span 5; }
-.tws-p-craft { grid-column: 14 / span 4; }
+/* Champion sheet: Short Rest / Rest / Craft stay centred under the first row (original layout); the longer labels
+   fit on one line with a little less letter spacing and padding (user, 2026-12-10) */
+.tws-app .tws-p-srest .tws-abtn, .tws-app .tws-p-rest .tws-abtn, .tws-app .tws-p-craft .tws-abtn { padding: 0 3px; gap: 4px; letter-spacing: .02em; }
 
 /* Champion sheet: Short Rest already taken since the last Rest (pill on the bottom edge of the button) */
 .tws-p-srest { position: relative; }
@@ -1586,3 +1585,8 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-xpop .tws-rs-opt input:not(:checked)::after { content: none; }
 .tws-xpop .tws-rs-opt input:disabled { opacity: .5; cursor: default; }
 .tws-xpop .tws-rs-opt.tws-off { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+
+/* minimized windows (user, 2026-12-10): a wider bar and the title in it, so sheets can be told apart */
+.tws-app { --minimized-width: 260px; }
+.tws-app.minimized .tws-wt, .tws-app.minimizing .tws-wt { position: static; transform: none; flex: 1; min-width: 0; max-width: none; display: block;
+  overflow: hidden; text-overflow: ellipsis; font-size: 13px; letter-spacing: .04em; pointer-events: auto; }
