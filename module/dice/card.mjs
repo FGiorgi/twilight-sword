@@ -53,11 +53,56 @@ function reasonsHTML(s, x) {
   return lines.length ? `<div class="tws-reasons">${lines.join("")}</div>` : "";
 }
 
-function damageHTML(s, x) {
+/** "× 2 critical" under the damage dice. */
+const dmgExtra = s => (s.damage?.doubled ? `<div class="tws-rd-x">× 2 ${esc(loc("TWS.Card.critical"))}</div>` : "");
+
+function damageHTML(s, x, clickable = false) {
   if (!s.damage?.formula) return "";
   const parts = (x.damageParts ?? []).map(p => `${esc(String(p.formula).toUpperCase())}${p.element ? ` ${esc(loc(`TWS.Element.${p.element}`))}` : ""} (${esc(p.total)})`).join(" + ");
   const crit = s.damage.doubled ? ` × 2 ${esc(loc("TWS.Card.critical"))}` : "";
-  return `<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${parts}${crit}</span></div>`;
+  return `<div class="tws-dmg"${clickable ? ' data-tws-rd="dmg"' : ""}><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${parts}${crit}</span></div>`;
+}
+
+/* ---------------------------------------- roll details (user, 2026-12-10): click a result to see the dice, like Foundry's own */
+
+/** Which parts are open, per message ("id|test", "id|dmg"): kept while the chat redraws. */
+const OPEN = new Set();
+
+/** The card's rolls split by part: { test: Roll[], dmg: Roll[] } (message.rolls in the order they were made). */
+function rollParts(s, x, rolls = []) {
+  const list = [...(rolls ?? [])];
+  if (!list.length) return { test: [], dmg: [] };
+  if (s.kind === "monster") {
+    let i = 0;
+    if (x.dieRoll != null) i++;              // the action die (shown in the subtitle)
+    const test = Number(s.target) > 0 ? list.slice(i, ++i) : [];
+    return { test, dmg: s.damage?.formula ? list.slice(i) : [] };
+  }
+  return { test: list.slice(0, 1), dmg: list.slice(1) };
+}
+
+/** One part's panel: each roll's formula and total, then every die (dropped struck, highest teal, lowest red). */
+function detailHTML(rolls, { id, part, extra = "" }) {
+  if (!rolls.length) return "";
+  const rows = rolls.map(r => {
+    const terms = (r.dice ?? []).map(d => {
+      const dice = (d.results ?? []).map(res => {
+        const c = ["tws-fd"];
+        if (res.discarded || res.active === false) c.push("tws-drop");
+        else if (res.result === d.faces) c.push("tws-max");
+        else if (res.result === 1) c.push("tws-min");
+        return `<span class="${c.join(" ")}">${esc(res.result)}</span>`;
+      }).join("");
+      // like Foundry's tooltip: each dice part as "formula … total", its dice under it
+      return `<div class="tws-rd-t"><div class="tws-rd-h"><span>${esc(String(d.expression ?? d.formula ?? "").toUpperCase())}</span><b>${esc(d.total)}</b></div><div class="tws-rd-d">${dice}</div></div>`;
+    }).join("");
+    // the whole formula only when it has more than one dice part or a modifier ("1D8 + 1")
+    const single = (r.dice ?? []).length === 1 && Number(r.dice[0].total) === Number(r.total);
+    const head = single ? "" : `<div class="tws-rd-h tws-rd-all"><span>${esc(String(r.formula ?? "").toUpperCase())}</span><b>${esc(r.total)}</b></div>`;
+    return `<div class="tws-rd-r">${terms}${head}</div>`;
+  }).join("");
+  const open = OPEN.has(`${id}|${part}`);
+  return `<div class="tws-rd" data-tws-rdp="${part}"${open ? "" : " hidden"}>${rows}${extra}</div>`;
 }
 
 /** The whole card as HTML. Never throws on odd data. */
@@ -71,8 +116,9 @@ export function cardHTML(s, o = {}) {
     const list = (x.dice ?? []).length ? x.dice : [{ v: s.result, kept: true }];
     const dice = list.map(d => dieHTML(d, "", list.length === 1)).join("");
     const edge = list.length > 1 || (s.advSources ?? []).length || (s.disSources ?? []).length ? `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>` : "";
-    return `${open}${head}<div class="tws-cb"><div class="tws-init"><div class="tws-dice">${dice}</div>`
-      + `<div class="tws-vs">${esc(loc("TWS.Sheet.initiative"))} <b>${esc(s.result)}</b>${edge}</div></div>${reasonsHTML(s, x)}</div></div>`;
+    const rp = rollParts(s, x, o.rolls);
+    return `${open}${head}<div class="tws-cb"><div class="tws-init"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div>`
+      + `<div class="tws-vs">${esc(loc("TWS.Sheet.initiative"))} <b>${esc(s.result)}</b>${edge}</div></div>${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}</div></div>`;
   }
   if (s.kind === "monster") return monsterHTML(s, x, o, open);
   if (s.kind === "feat" || s.kind === "use") {
@@ -92,9 +138,10 @@ export function cardHTML(s, o = {}) {
     const resKey = s.outcome === "critical" && s.kind === "attack" ? "TWS.Card.res.critHit" : RESULT[s.outcome];
     if (resKey) res = `<div class="tws-res ${RESULT_CLS[s.outcome]}">${esc(loc(resKey))}</div>`;
   }
+  const rp = rollParts(s, x, o.rolls);
   return `${open}${head}<div class="tws-cb">${tgt}`
-    + `<div class="tws-rl"><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
-    + `${reasonsHTML(s, x)}${res}${damageHTML(s, x)}${afterHTML(s, x, o.after)}</div></div>`;
+    + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
+    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${afterHTML(s, x, o.after)}</div></div>`;
 }
 
 /** "X took N (D − Armor A)". */
@@ -164,16 +211,19 @@ function monsterHTML(s, x, o, open) {
   const head = (o.meta ?? "") + headerHTML({ ...x, sub: [monsterSub(x)] }, {});
   if (x.none) return `${open}${head}<div class="tws-cb"><div class="tws-ctext">${esc(fmt("TWS.Card.noActionFor", { n: x.dieRoll }))}</div></div></div>`;
   const parts = [];
+  const rp = rollParts(s, x, o.rolls);
   if (Number(s.target) > 0) {
     const d = (x.dice ?? [])[0] ?? { v: s.result, kept: true };
     const hit = s.outcome === "success";
-    parts.push(`<div class="tws-rl"><div class="tws-dice">${dieHTML(d, "", true)}</div><div class="tws-vs">${fmt("TWS.Card.rolledVs", { r: `<b>${esc(s.result)}</b>`, t: `<b>[${esc(s.target)}]</b>` })}</div></div>`
+    parts.push(`<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dieHTML(d, "", true)}</div><div class="tws-vs">${fmt("TWS.Card.rolledVs", { r: `<b>${esc(s.result)}</b>`, t: `<b>[${esc(s.target)}]</b>` })}</div></div>`
+      + detailHTML(rp.test, { id: o.id, part: "test" })
       + `<div class="tws-res ${hit ? "tws-ok" : "tws-fail"}">${esc(loc(hit ? "TWS.Card.res.hit" : "TWS.Card.res.miss"))}</div>`);
   }
   const landed = s.outcome !== "failure";
   if (s.damage?.formula) {
     const el = s.damage.element ? ` · ${esc(loc(`TWS.Element.${s.damage.element}`))}` : "";
-    parts.push(`<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${esc(String(s.damage.formula).toUpperCase())} (${esc(s.damage.total)})${el}</span></div>`);
+    parts.push(`<div class="tws-dmg"${rp.dmg.length ? ' data-tws-rd="dmg"' : ""}><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${esc(String(s.damage.formula).toUpperCase())} (${esc(s.damage.total)})${el}</span></div>`
+      + detailHTML(rp.dmg, { id: o.id, part: "dmg" }));
   }
   if (x.effect) parts.push(`<div class="tws-ctext">${esc(x.effect)}</div>`);
   if (x.kind === "red") parts.push(`<div class="tws-ckind tws-red"><i class="fa-solid fa-hand-fist" inert></i>${esc(loc("TWS.Card.noParry"))}</div>`);
@@ -290,7 +340,7 @@ export function onRenderChatMessage(message, html) {
     const wrap = document.createElement("div");
     const monster = message.system?.kind === "monster" ? monsterViewer(message) : null;
     const after = monster ? null : afterViewer(message);
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after });
+    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after, rolls: message.rolls, id: message.id });
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
@@ -299,6 +349,15 @@ export function onRenderChatMessage(message, html) {
       ev.currentTarget.disabled = true;
       try { const { useBoon } = await import("./roll.mjs"); await useBoon(message); }
       catch (err) { console.error("twilight-sword | use BOON", err); }
+    });
+    // a result opens its dice (Foundry's own behaviour, in our colours)
+    for (const row of html.querySelectorAll("[data-tws-rd]")) row.addEventListener("click", ev => {
+      if (ev.target.closest("button, a")) return;
+      const part = row.dataset.twsRd, panel = html.querySelector(`[data-tws-rdp="${part}"]`);
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      const key = `${message.id}|${part}`;
+      if (panel.hidden) OPEN.delete(key); else OPEN.add(key);
     });
     for (const b of html.querySelectorAll("[data-tws-m]")) b.addEventListener("click", async ev => {
       ev.preventDefault();

@@ -9,10 +9,11 @@ import { RollPopup } from "../apps/roll-popup.mjs";
 import { cardHTML } from "./card.mjs";
 import { collectEdges, consumeOnce } from "../data/effects.mjs";
 import { ammoOf } from "../sheets/item-view.mjs";
+import { isBroken } from "../data/durability.mjs";
 import { lineEdges, lineMods } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
 
-const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system }));
+const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
 
 const L = k => game.i18n.localize(k);
 
@@ -174,6 +175,8 @@ export async function useBoon(message) {
     const r = await rollDamage(dmg, "critical", s.kind);
     update["system.damage"] = r.damage;
     update["system.extra.damageParts"] = r.damageParts;
+    // keep the new damage dice on the message, for the card's roll details
+    update.rolls = [...(message.rolls ?? []), ...r.rolls].map(x => (typeof x.toJSON === "function" ? x.toJSON() : x));
     try { game.dice3d?.showForRoll?.(r.rolls[0], game.user, true); } catch {}
     foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, false);
   }
@@ -220,6 +223,8 @@ export function rollCheck(actor, ability, { reason = "", vs = null, ...o } = {})
  * (Gear, category Ammunition, any carried kind) with at least 1 left; each attack uses 1.
  */
 export async function rollAttack(actor, item, o = {}) {
+  // a broken weapon or shield can't be used (user, 2026-12-10)
+  if (isBroken(item)) return ui.notifications.warn(game.i18n.format("TWS.Roll.broken", { name: item.name }));
   const w = R.weaponAttack(item);
   const s = item.system;
   let ammo = null;
@@ -314,7 +319,7 @@ export async function rollInitiative(actor, { combatant = null, noCombat = false
   if (!noCombat) combatant ??= game.combat?.combatants.find(c => c.actor?.id === actor.id) ?? null;
   if (combatant) await combatant.update({ initiative: total });
   const system = { kind: "initiative", result: total, modifier, edge, advSources: R.uniq(adv), disSources: R.uniq(dis), extra: { action: "initiative", title: "TWS.Sheet.initiative",
-    sub: ["TWS.Card.initiativeRule", ...(combatant?.name && combatant.name !== actor.name ? [combatant.name] : [])], icon: "fa-hourglass-half", dice, mods,
+    sub: [...(combatant?.name && combatant.name !== actor.name ? [combatant.name] : [])], icon: "fa-hourglass-half", dice, mods,
     cancelled: adv.length > 0 && dis.length > 0 } };
   return postCard(actor, system, [roll]);
 }

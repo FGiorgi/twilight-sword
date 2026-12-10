@@ -239,7 +239,8 @@
       "noStamina": "You have no Stamina to spend.",
       "silenced": "You can't cast spells while Silenced.",
       "armorNoCast": "You can't cast spells while wearing {armor}.",
-      "expendedNoStamina": "This spell is expended: you need 1 Stamina to cast it again."
+      "expendedNoStamina": "This spell is expended: you need 1 Stamina to cast it again.",
+      "broken": "{name} is broken and can't be used."
     },
     "Sheet": {
       "championSheet": "Champion sheet",
@@ -410,7 +411,6 @@
       "attack": "Attack",
       "cast": "Cast",
       "durability": "Durability test",
-      "initiativeRule": "Lowest acts first · Champions win ties",
       "rolledVs": "Rolled {r} vs {t}",
       "dropped": "{n}, not counted",
       "edgeAdv": "Advantage: keep the lowest",

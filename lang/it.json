@@ -239,7 +239,8 @@
       "noStamina": "Non hai Stamina da spendere.",
       "silenced": "Non puoi lanciare incantesimi sotto Silenzio.",
       "armorNoCast": "Non puoi lanciare incantesimi indossando {armor}.",
-      "expendedNoStamina": "Questo incantesimo è consumato: serve 1 Stamina per lanciarlo di nuovo."
+      "expendedNoStamina": "Questo incantesimo è consumato: serve 1 Stamina per lanciarlo di nuovo.",
+      "broken": "{name} è rotta e non si può usare."
     },
     "Sheet": {
       "championSheet": "Scheda del Campione",
@@ -410,7 +411,6 @@
       "attack": "Attacco",
       "cast": "Lancio",
       "durability": "Prova di durabilità",
-      "initiativeRule": "Agisce prima il più basso · a parità vincono i Campioni",
       "rolledVs": "Tirato {r} contro {t}",
       "dropped": "{n}, scartato",
       "edgeAdv": "Vantaggio: tieni il più basso",
