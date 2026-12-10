@@ -15,6 +15,37 @@ let RING = null;
 /** Short labels in the narrow edit boxes (mock-up): "Red", "Blue". */
 const KIND_SHORT = { normal: "TWS.ActionKind.normal", red: "TWS.ActionKind.redShort", blue: "TWS.ActionKind.blueShort" };
 
+const FX_ICON = { fear: "fa-ghost", prone: "fa-person-falling", poison: "fa-skull-crossbones", stun: "fa-face-dizzy", confusion: "fa-question",
+  wound: "fa-droplet", freeze: "fa-snowflake", blind: "fa-eye-slash", silence: "fa-volume-xmark", burn: "fa-fire", ko: "fa-bed",
+  adv: "fa-circle-up", dis: "fa-circle-down", heal: "fa-heart", stamina: "fa-bolt", removeStatus: "fa-eraser", other: "fa-pen-nib" };
+
+/** A line's chip text: { icon, name, detail } (localized, not escaped). */
+export function fxLabel(line) {
+  const l = k => game.i18n.localize(k);
+  const icon = line.kind === "giveStatus" ? (FX_ICON[line.status] ?? "fa-circle-exclamation") : (FX_ICON[line.kind] ?? "fa-wand-magic-sparkles");
+  let name;
+  if (line.kind === "giveStatus") name = l(`TWS.Status.${line.status}`);
+  else if (line.kind === "removeStatus") name = `${l("TWS.FxKind.removeStatus")}: ${l(`TWS.Status.${line.status}`)}`;
+  else if (line.kind === "adv" || line.kind === "dis") name = l(`TWS.FxKind.${line.kind}`) + (line.on && line.on !== "all" ? ` · ${l(TWS.FX_ON[line.on] ?? line.on)}` : "");
+  else if (line.kind === "heal" || line.kind === "stamina") name = `${l(`TWS.FxKind.${line.kind}`)} ${line.amount || 1}`;
+  else name = String(line.text || l("TWS.FxKind.other")).slice(0, 40);
+  const bits = [];
+  if (line.kind !== "other") bits.push(l(line.who === "self" ? "TWS.Monster.fxSelf" : "TWS.Monster.fxTarget"));
+  if (["giveStatus", "adv", "dis"].includes(line.kind)) {
+    const n = String(line.durN || "1").toUpperCase();
+    if (line.dur === "rounds") bits.push(n === "1" ? l("TWS.Monster.round1") : F("TWS.Monster.roundsN", { n }));
+    else if (line.dur === "days") bits.push(F("TWS.Monster.daysN", { n }));
+    else if (line.dur) bits.push(l(`TWS.Duration.${line.dur}`).toLocaleLowerCase(game.i18n.lang));
+  }
+  return { icon, name, detail: bits.join(" · ") };
+}
+
+/** A chip; tools = the pen that opens the editor (edit mode). */
+export function fxChip(line, { detail = true, tools = "" } = {}) {
+  const f = fxLabel(line);
+  return `<span class="tws-fxc"><i class="fa-solid ${f.icon}" inert></i>${esc(f.name)}${detail && f.detail ? `<small>· ${esc(f.detail)}</small>` : ""}${tools}</span>`;
+}
+
 function kindTag(kind) {
   if (kind === "red") return `<span class="tws-ms-kind tws-red"><i class="fa-solid fa-hand-fist" inert></i>${L("TWS.ActionKind.redShort")}</span>`;
   if (kind === "blue") return `<span class="tws-ms-kind tws-blue"><i class="fa-solid fa-bolt" inert></i>${L("TWS.ActionKind.blueShort")}</span>`;
@@ -22,13 +53,13 @@ function kindTag(kind) {
 }
 
 /** A play-mode row. sp = special action. */
-function actRow(a, i, { sp = false, next = false, owner = false } = {}) {
+function actRow(a, i, { sp = false, next = false, last = false, owner = false } = {}) {
   const label = sp ? F("TWS.Monster.useSpecial", { name: a.name }) : F("TWS.Monster.useAction", { name: a.name });
   const num = sp ? `<i class="fa-solid fa-star" inert></i>` : esc(a.num || i + 1);
   return `<div class="tws-ms-act${next ? " tws-next" : ""}">`
     + `<button type="button" class="tws-ms-num${sp ? " tws-sp" : ""}" data-action="${sp ? "useSpecial" : "useAction"}" data-index="${i}" aria-label="${esc(label)}" data-tooltip="${esc(label)}"${owner ? "" : " disabled"}>${num}</button>`
     + `<span class="tws-ms-an">${esc(a.name)}${Number(a.toHit) > 0 ? `<span class="tws-ms-hit">[${esc(a.toHit)}]</span>` : ""}${kindTag(a.kind)}`
-    + `${sp ? `<span class="tws-ms-sta"><i class="fa-solid fa-bolt" inert></i>${esc(Math.max(1, Number(a.stamina) || 1))}</span>` : ""}${next ? `<span class="tws-ms-nextt">${T("next")}</span>` : ""}</span>`
+    + `${sp ? `<span class="tws-ms-sta"><i class="fa-solid fa-bolt" inert></i>${esc(Math.max(1, Number(a.stamina) || 1))}</span>` : ""}${last ? `<span class="tws-ms-lastt">${T("last")}</span>` : ""}${next ? `<span class="tws-ms-nextt">${T("next")}</span>` : ""}</span>`
     + `<span class="tws-ms-dmg">${esc(String(a.damage ?? "").toUpperCase())}</span><span class="tws-ms-at">${esc(a.effect)}</span></div>`;
 }
 
@@ -46,7 +77,15 @@ function edRow(a, i, list) {
     + `<select name="${p}kind" aria-label="${T("kind")}">${opt(KIND_SHORT, a.kind)}</select>`
     + `<button type="button" class="tws-tbtn tws-del" data-action="delAction" data-list="${list}" data-index="${i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark" inert></i></button>`
     + `<span></span><textarea name="${p}effect" aria-label="${T("what")}">${esc(a.effect)}</textarea>`
-    + `<select class="tws-ms-elsel" name="${p}element" aria-label="${L("TWS.Field.element")}" data-tooltip="${L("TWS.Field.element")}">${opt(elements, a.element || "monster")}</select></div>`;
+    + `<select class="tws-ms-elsel" name="${p}element" aria-label="${L("TWS.Field.element")}" data-tooltip="${L("TWS.Field.element")}">${opt(elements, a.element || "monster")}</select>`
+    + fxRow(a, i, list) + `</div>`;
+}
+
+/** Edit mode: the action's effects as chips, each opening the effect editor, and "+ Effect". */
+function fxRow(a, i, list) {
+  const pen = `<button type="button" class="tws-tbtn" data-action="editFx" data-list="${list}" data-index="${i}" aria-label="${T("effects")}"><i class="fa-solid fa-pen" inert></i></button>`;
+  return `<div class="tws-ms-fxr"><span class="tws-ms-lbl">${T("effects")}</span>${(a.fx ?? []).map(l => fxChip(l, { tools: pen })).join("")}`
+    + `<button type="button" class="tws-fxadd" data-action="editFx" data-list="${list}" data-index="${i}" data-add="1"><i class="fa-solid fa-plus" inert></i>${T("addEffect")}</button></div>`;
 }
 
 const edHead = sp => `<div class="tws-ms-edh"><span class="tws-ms-lbl">${sp ? T("cost") : T("num")}</span><span class="tws-ms-lbl">${T("name")}</span>`
@@ -117,10 +156,10 @@ export function monsterSheetHTML(actor, ctx) {
 
   const actions = ed
     ? `<div class="tws-ms-acts">${acts.length ? edHead(false) : ""}${acts.map((a, i) => edRow(a, i, "actions")).join("")}</div>${add("addAction", T("addAction"))}`
-    : (acts.length ? `<div class="tws-ms-acts">${acts.map((a, i) => actRow(a, i, { next: rot.on && i === rot.next, owner: ctx.owner })).join("")}</div>` : empty(T("noActions")));
+    : (acts.length ? `<div class="tws-ms-acts">${acts.map((a, i) => actRow(a, i, { next: rot.on && i === rot.next, last: !!rot.last && !rot.last.special && rot.last.i === i, owner: ctx.owner })).join("")}</div>` : empty(T("noActions")));
   const sp = ed
     ? `<div class="tws-ms-acts">${specials.length ? edHead(true) : ""}${specials.map((a, i) => edRow(a, i, "specials")).join("")}</div>${add("addSpecial", T("addSpecial"))}`
-    : (specials.length ? `<div class="tws-ms-acts">${specials.map((a, i) => actRow(a, i, { sp: true, owner: ctx.owner })).join("")}</div>` : "");
+    : (specials.length ? `<div class="tws-ms-acts">${specials.map((a, i) => actRow(a, i, { sp: true, last: !!rot.last?.special && rot.last.i === i, owner: ctx.owner })).join("")}</div>` : "");
   const feats = `<div class="tws-ms-feats">${(ctx.feats ?? []).map(f => featRow(f, ed)).join("")}</div>`
     + (ed ? `<div class="tws-ms-addrow">${add("addFeat", T("addFeat"))}<span class="tws-ms-drop">${T("dropFeat")}</span></div>` : ((ctx.feats ?? []).length ? "" : empty(T("noFeats"))));
 

@@ -454,7 +454,13 @@
       "take": "Take damage",
       "took": "{name} took {n} ({dmg} − Armor {armor})",
       "weak": "weakness ×2",
-      "resist": "resistance ½"
+      "resist": "resistance ½",
+      "deal": "Deal damage",
+      "apply": "Apply effects",
+      "applied": "{fx} applied to {names}",
+      "testDura": "Test durability",
+      "duraWorn": "Durability tested: worn to {n}",
+      "duraBroken": "Durability tested: broken"
     },
     "Boon": {
       "title": "BOON",
@@ -671,10 +677,24 @@
       "addFeat": "Add feat",
       "dropFeat": "or drop a Feat here",
       "onlyFeats": "Only Feats can be added to a Monster.",
-      "newFeat": "New feat"
+      "newFeat": "New feat",
+      "last": "Last",
+      "effects": "Effects",
+      "addEffect": "Effect",
+      "fxTarget": "target",
+      "fxSelf": "itself",
+      "round1": "1 round",
+      "roundsN": "{n} rounds",
+      "daysN": "{n} days"
     },
     "Socket": {
       "noGM": "No GM is connected: ask the GM to join, then try again."
+    },
+    "Reaction": {
+      "title": "Reaction",
+      "none": "{name} has no reaction left.",
+      "anyway": "{action} anyway",
+      "cancel": "Cancel"
     }
   }
 }

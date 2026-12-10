@@ -7,6 +7,8 @@ import { themeClasses } from "../theme.mjs";
 import { SMALLFL } from "./art.mjs";
 import { monsterSheetHTML } from "./monster-sheet-html.mjs";
 import * as Turn from "../monster/turn.mjs";
+import { ActionFxEditor } from "./action-fx.mjs";
+import { newLine } from "../data/fx.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -32,6 +34,7 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       addAction: MonsterSheet.#onAddAction,
       addSpecial: MonsterSheet.#onAddSpecial,
       delAction: MonsterSheet.#onDelAction,
+      editFx: MonsterSheet.#onEditFx,
       addFeat: MonsterSheet.#onAddFeat,
       editItem: MonsterSheet.#onEditItem,
       deleteItem: MonsterSheet.#onDeleteItem
@@ -173,6 +176,19 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const rows = [...(this.actor._source.system[list] ?? [])];
     rows.splice(Number(target.dataset.index), 1);
     await this.actor.update({ [`system.${list}`]: rows });
+  }
+
+  /** An action's effects (batch E): "+ Effect" adds a line first; both open the effect editor. */
+  static async #onEditFx(event, target) {
+    if (!this.isEditable) return;
+    const list = target.dataset.list === "specials" ? "specials" : "actions", index = Number(target.dataset.index) || 0;
+    if (target.dataset.add) {
+      const rows = foundry.utils.deepClone(this.actor._source.system[list] ?? []);
+      if (!rows[index]) return;
+      rows[index].fx = [...(rows[index].fx ?? []), newLine("action")];
+      await this.actor.update({ [`system.${list}`]: rows });
+    }
+    ActionFxEditor.open(this.actor, list, index);
   }
 
   static async #onAddFeat() {

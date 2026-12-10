@@ -253,7 +253,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       .sort((a, b) => (a.system.favoriteSort - b.system.favoriteSort) || bySort(a, b)).map(i => views.get(i.id));
 
     Object.assign(context, {
-      editing: this.editing && this.isEditable, owner: this.isEditable,
+      editing: this.editing && this.isEditable, owner: this.isEditable, heartsNeg: (Number(this.actor.system.hearts?.value) || 0) < 0,
       reaction: (() => {
         const max = Math.max(1, Number(sys.reactions?.max) || 1), left = Math.min(max, Number(sys.reactions?.value) || 0);
         return { left, pips: Array.from({ length: max }, (_, k) => k < left),
@@ -518,13 +518,27 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /** +/− buttons: data-path, data-delta; clamps to 0..max (data-max path optional). */
+  /** Typed Hearts (batch E): no lower limit (core p. 49), never above the maximum. */
+  _processFormData(event, form, formData) {
+    const data = super._processFormData(event, form, formData);
+    const v = data.system?.hearts?.value;
+    if (v !== undefined && v !== null && v !== "") {
+      const max = Number(this.actor.system.hearts?.max);
+      const n = Math.trunc(Number(v) || 0);
+      data.system.hearts.value = Number.isFinite(max) ? Math.min(max, n) : n;
+    }
+    return data;
+  }
+
   static async #onAdjust(event, target) {
     if (!this.isEditable) return;
     const path = target.dataset.path, delta = Number(target.dataset.delta) || 0;
     const cur = Number(foundry.utils.getProperty(this.actor, path)) || 0;
     const maxPath = target.dataset.max;
     const max = maxPath ? Number(foundry.utils.getProperty(this.actor, maxPath)) : Infinity;
-    const next = Math.max(0, Math.min(Number.isFinite(max) ? max : Infinity, cur + delta));
+    // Hearts may go below 0 (data-neg, core p. 49); everything else stops at 0
+    const floor = target.dataset.neg ? -Infinity : 0;
+    const next = Math.max(floor, Math.min(Number.isFinite(max) ? max : Infinity, cur + delta));
     if (next !== cur) await this.actor.update({ [path]: next });
   }
 

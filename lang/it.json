@@ -454,7 +454,13 @@
       "take": "Subisci danno",
       "took": "{name} ha subito {n} ({dmg} − Armatura {armor})",
       "weak": "debolezza ×2",
-      "resist": "resistenza ½"
+      "resist": "resistenza ½",
+      "deal": "Infliggi danno",
+      "apply": "Applica effetti",
+      "applied": "{fx} applicato a {names}",
+      "testDura": "Prova di durabilità",
+      "duraWorn": "Durabilità provata: scende a {n}",
+      "duraBroken": "Durabilità provata: si rompe"
     },
     "Boon": {
       "title": "FAVORE",
@@ -671,10 +677,24 @@
       "addFeat": "Aggiungi talento",
       "dropFeat": "o trascina qui un Talento",
       "onlyFeats": "A un Mostro si possono aggiungere solo Talenti.",
-      "newFeat": "Nuovo talento"
+      "newFeat": "Nuovo talento",
+      "last": "Ultima",
+      "effects": "Effetti",
+      "addEffect": "Effetto",
+      "fxTarget": "bersaglio",
+      "fxSelf": "se stesso",
+      "round1": "1 round",
+      "roundsN": "{n} round",
+      "daysN": "{n} giorni"
     },
     "Socket": {
       "noGM": "Nessun GM connesso: chiedi al GM di entrare, poi riprova."
+    },
+    "Reaction": {
+      "title": "Reazione",
+      "none": "{name} non ha più reazioni.",
+      "anyway": "{action} lo stesso",
+      "cancel": "Annulla"
     }
   }
 }

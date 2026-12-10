@@ -46,10 +46,10 @@
     <div class="tws-blk tws-b-hearts"><div class="tws-resb">
       <div class="tws-field tws-gold-frame">
         <span class="tws-socket"><i class="fa-solid fa-heart tws-heart-ic" inert></i></span>
-        <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="-1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.minusHeart'}}" {{#unless owner}}disabled{{/unless}}>−</button>
+        <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="-1" data-max="system.hearts.max" data-neg="1" aria-label="{{localize 'TWS.Sheet.minusHeart'}}" {{#unless owner}}disabled{{/unless}}>−</button>
         <span class="tws-fval">
-          {{#if editing}}<input type="number" name="system.hearts.value" value="{{sys.hearts.value}}" min="0" aria-label="{{localize 'TWS.Sheet.hearts'}}">
-          {{else}}{{sys.hearts.value}}{{/if}}<small>/ {{sys.hearts.max}}</small>
+          {{!-- typed in play mode too (batch E); below 0 is allowed (core p. 49) --}}
+          <input type="number" name="system.hearts.value" value="{{sys.hearts.value}}" class="{{#unless editing}}tws-hv{{/unless}}{{#if heartsNeg}} tws-neg{{/if}}" aria-label="{{localize 'TWS.Sheet.hearts'}}" {{#unless owner}}disabled{{/unless}}><small>/ {{sys.hearts.max}}</small>
         </span>
         {{#if editing}}
           <label class="tws-tmpb tws-tmp-edit"><i class="fa-solid fa-heart-circle-plus" inert></i>+<input type="number" name="system.hearts.temp" value="{{sys.hearts.temp}}" min="0" aria-label="{{localize 'TWS.Sheet.tempTip'}}"></label>

@@ -6,6 +6,7 @@
 import { TWS, FX_KINDS, FX_MOMENT, FX_WHOSE, FX_WHOSE_KINDS, DURATION_COUNTED, fxTriggers } from "../config.mjs";
 import { ringSVG } from "./art.mjs";
 import { TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
+import { ACTION_FX_KINDS } from "../data/fx.mjs";
 
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
 const L = k => esc(game.i18n.localize(k));
@@ -14,7 +15,7 @@ const abbr = k => L(`TWS.Ability.${k}.abbr`);
 const T = k => L(`TWS.ItemSheet.${k}`);
 
 /** Builders. `ro` (read-only) disables every control. */
-function kit(ro) {
+export function kit(ro) {
   const dis = ro ? " disabled" : "";
   const sel = (name, choices, cur, extra = "") => `<select name="${name}"${extra}${dis}>${Object.entries(choices).map(([k, v]) =>
     `<option value="${esc(k)}"${String(k) === String(cur ?? "") ? " selected" : ""}>${v}</option>`).join("")}</select>`;
@@ -46,10 +47,12 @@ function durPick(k, prefix, line, units) {
 }
 
 /** The shared effect editor (when · what · ×; target row for moment lines; only the boxes "what" needs). */
-function fxEditor(k, item, ctx) {
+export function fxEditor(k, item, ctx) {
   const s = item.system, trig = fxTriggers(item.type, s);
   if (!trig.length) return "";
-  const kinds = Object.fromEntries(Object.keys(FX_KINDS).filter(x => !(x === "cast" && item.type === "spell")).map(x => [x, L(`TWS.FxKind.${x}`)]));
+  // Monster actions (batch E): only what the GM can apply from the card, plus "other"
+  const kindKeys = item.type === "action" ? ACTION_FX_KINDS : Object.keys(FX_KINDS).filter(x => !(x === "cast" && item.type === "spell"));
+  const kinds = Object.fromEntries(kindKeys.map(x => [x, L(`TWS.FxKind.${x}`)]));
   const elements = { none: T("anyElement"), ...Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)])) };
   const statuses = Object.fromEntries(TWS.STATUS_KEYS.map(x => [x, L(`TWS.Status.${x}`)]));
   const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
