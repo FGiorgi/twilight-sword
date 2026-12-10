@@ -1,0 +1,31 @@
+/* Batch E mock-up (2026-12-10): combat buttons. Only the new pieces; everything else is styles/tws.css. */
+
+/* Monster sheet: the last used action */
+.tws-ms-lastt { font: 700 9px/14px var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; background: #5f5749; color: #fff; }
+.tws-ms.theme-dark .tws-ms-lastt { background: #c9c1b2; color: #1b1f26; }
+
+/* effect chips (action edit box, action cards) */
+.tws-fxc { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font: 600 12.5px/1 var(--tws-f-head); color: var(--t-ink);
+  background: rgb(208 162 77 / .16); box-shadow: inset 0 0 0 1px var(--t-goldLine, rgb(160 120 50 / .6)); white-space: nowrap; }
+.tws-fxc > i { color: var(--tws-ms-teal, var(--t-tealInk)); font-size: 11px; }
+.tws-fxc small { font: 400 12px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+
+/* edit mode: the effects line under each action box */
+.tws-ms-ed .tws-ms-fxr { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 2px 0 4px; }
+.tws-ms-ed .tws-ms-fxr > .tws-ms-lbl { margin-right: 2px; }
+.tws-ms-fxr .tws-fxc .tws-tbtn { width: 18px; height: 18px; min-height: 0; padding: 0; margin-right: -4px; border: 0; background: none; color: var(--t-inkSoft); font-size: 10px; cursor: pointer; }
+.tws-ms-fxr .tws-fxadd { height: 22px; min-height: 0; padding: 0 9px; border-radius: 11px; border: 1px dashed var(--tws-ms-teal); background: transparent; color: var(--tws-ms-teal);
+  font: 600 12.5px/1 var(--tws-f-head); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+/* cards: what the GM is about to apply, and what was applied */
+.tws-card .tws-cfx { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-cfx .tws-arrow { color: var(--t-inkSoft); }
+.tws-card .tws-ctook.tws-fxdone > i { color: var(--t-tealInk); }
+.tws-card .tws-ctook.tws-duradone > i { color: var(--t-inkSoft); }
+.tws-card .tws-cbtn.tws-apply { flex: none; width: 100%; background: transparent; color: var(--t-tealInk); text-shadow: none; box-shadow: inset 0 0 0 1.3px currentColor; }
+.tws-card .tws-cbtn.tws-dura { flex: none; width: 100%; }
+
+/* Champion sheet: Hearts typed in play mode; below 0 in red */
+.tws-app .tws-grid .tws-fval input.tws-hv { width: 2.1em; text-align: right; border: 0; border-bottom: 1px dashed transparent; border-radius: 0; background: transparent; padding: 0; height: auto; color: inherit; }
+.tws-app .tws-grid .tws-fval input.tws-hv:hover, .tws-app .tws-grid .tws-fval input.tws-hv:focus { border-bottom-color: var(--t-inkSoft); outline: none; box-shadow: none; }
+.tws-app .tws-grid .tws-fval input.tws-hv.tws-neg { color: var(--t-dis); }
