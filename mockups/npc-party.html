@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · NPC and Party sheets mock-up</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/npc-party.css">
+<style>
+/* VOICE: a review board for one person approving the NPC sheet and the Party sheet.
+   IDEA: each sheet with the pop-ups and chat cards it makes, switches for each state.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate.
+   LAYOUT: switches on top, two theme bands, notes and questions below. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px}
+.win{position:relative;display:flex;flex-direction:column}
+.win.npc{width:520px}.win.party{width:600px}
+.win>.window-header{display:flex;align-items:center;position:relative;height:37px;flex:none}
+.win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.win>.window-header .header-control:first-of-type{margin-left:auto}
+.win>.window-header .tws-wt{font-size:15px}
+.win>.window-content{display:block}
+.col{display:flex;flex-direction:column;gap:14px}
+.col>div>.cap{margin-bottom:6px}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.popw .tws-boonpop{position:relative}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+.note table{border-collapse:collapse;width:100%;font-size:14px}
+.note td,.note th{border-top:1px solid #3a404b;padding:5px 8px;text-align:left;vertical-align:top}
+.note th{color:#b9b0a0;font-weight:600}
+.note .rec{color:#7fd8cf}
+</style></head><body>
+<div class="bar">
+  <h1>NPC &amp; Party sheets · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>NPC sheet</span><div class="seg" data-k="edit"><button data-v="0">Play</button><button data-v="1">Edit (lock open)</button></div></div>
+  <div class="grp"><span>Party tab</span><div class="seg" data-k="tab"><button data-v="inv">Inventory</button><button data-v="jr">Journal</button></div></div>
+  <div class="grp"><span>Party picture</span><div class="seg" data-k="bg"><button data-v="1">Set</button><button data-v="0">None</button></div></div>
+  <div class="grp"><span>Seen by</span><div class="seg" data-k="who"><button data-v="pl">Bella's player</button><button data-v="gm">GM</button></div></div>
+</div>
+<section class="band light" data-th="light"><h2>Light</h2></section>
+<section class="band dark" data-th="dark"><h2>Dark</h2></section>
+<div class="notes">
+  <section class="note"><h3>NPC sheet (compact, core p. 117–121)</h3><ol>
+    <li>Same size and look as the Monster sheet: picture, name, an <b>NPC</b> tag, then <b>Kin · Role · Disposition</b> (Friendly teal, Neutral, Hostile red).</li>
+    <li>Tiles: <b>Hearts</b> and <b>Stamina</b> with −/+ and the number typed in play mode, <b>Armor</b>, <b>Reaction</b> (same pip and rules as the Champion's). Buttons: <b>Initiative</b>, <b>Dodge</b>, <b>Parry</b>.</li>
+    <li>The <b>8 abilities</b> in one row; click one to roll a check (same roll dialog as Champions). In edit mode they become boxes with the book's check: "<b>48</b> points · each 4 to 8" (or the 4, 5, 5, 6, 6, 7, 7, 8 array). Max Hearts and Stamina are worked out as for Champions (p. 18), not typed.</li>
+    <li><b>Kin feat</b> line, <b>Items</b> (counter "3 / 4": the book gives up to 4), <b>Feats</b> ("1 / 2", optional), <b>Spells</b> (only shown when the NPC has some), Statuses, Notes. Items, feats and spells are the usual items: drag them in, click the icon to attack/cast/use.</li>
+    <li>No HOPE, BOON, Advancement, Ways, Origin, slots or Zin (not in the book's NPC rules).</li>
+    <li>Rules from the book: all Champion rules apply to NPCs in combat; a <b>Hostile</b> NPC also counts as a Monster for feats, spells and effect lines aimed at Monsters ("Champions against this Monster" etc.); at <b>0 Hearts</b> an NPC is K.O., flees or surrenders.</li>
+  </ol></section>
+  <section class="note"><h3>Party sheet</h3><ol>
+    <li><b>Banner</b>: the party's name over its picture (optional, set in edit mode or by clicking the pen); with no picture, plain paper.</li>
+    <li><b>Members</b>: Champions and NPCs, dragged in from the sidebar. Each shows picture, name (click: opens their sheet), Kin or "NPC", and <b>Hearts / Stamina</b> with −/+ and typed numbers. Whoever owns that member (and the GM) can change them; for others the buttons are greyed. × removes a member (GM only).</li>
+    <li>Two tabs: <b>Inventory</b> and <b>Journal</b> (a text editor, like Notes).</li>
+    <li><b>Zin</b>: the party's Green / Blue / Red, then <b>Take Zin</b> and <b>Split evenly</b>.</li>
+    <li><b>Inventory</b>: the same four groups as the Champion's (Weapons &amp; Armor, Gear, Consumables, Ingredients &amp; Components), same rows. Each row has <b>Take</b>. Ingredients &amp; Components also has <b>Take ingredients</b> at the top.</li>
+    <li>Anything dragged onto the Party sheet goes into its inventory (moved from the Champion who dragged it, like Foundry does between actors).</li>
+  </ol></section>
+  <section class="note"><h3>Take, Take ingredients, Take Zin, Split</h3><ol>
+    <li><b>Take</b> on a row with quantity 1: moves it to your Champion at once. With quantity 2 or more: pop-up "How many?" (−/+, typed, up to what the party has). The same item already on the Champion (same name and type) just gets its quantity raised.</li>
+    <li><b>Take ingredients</b>: pop-up listing every ingredient and component with how many the party has; set a number on each (or <b>All</b> per line, <b>All / None</b> on top), then "Take 5".</li>
+    <li><b>Take Zin</b>: pop-up with one box per colour, up to what the party has, then Take.</li>
+    <li><b>Split evenly</b>: everything is counted in Green (1 Red = 10 Blue = 100 Green, core p. 59), divided by the number of Champions, and each gets their share in the biggest coins possible. What can't be split stays on the party. Example: 1 Red, 2 Blue, 5 Green = 125 Green; 3 Champions get 41 each (4 Blue, 1 Green) and 2 Green stay.</li>
+    <li>Each Take and Split posts a short chat card, so everyone sees who took what.</li>
+    <li>Players don't own the Party actor, so these go through the GM relay (as Take damage does): it needs the GM logged in.</li>
+  </ol></section>
+  <section class="note"><h3>Also in this batch</h3><ol>
+    <li><b>Copy Monster actions</b>: drag an action row (by its number) from one Monster sheet onto another: it's added at the end of that Monster's actions (or special actions). No new window.</li>
+  </ol></section>
+  <section class="note"><h3>Questions (my recommendation in teal)</h3><ol>
+    <li><b>NPC Hearts below 0.</b> Batch E let Champions and NPCs go below 0. The book says NPCs are K.O. at 0 Hearts. <span class="rec">Recommended: NPCs stop at 0, like Monsters.</span></li>
+    <li><b>4 items / 2 feats.</b> Block more, or only show the counter in red when over? <span class="rec">Recommended: counter only (red when over), never block.</span></li>
+    <li><b>Split evenly</b>: among Champions only, or every member including NPCs? <span class="rec">Recommended: Champions only.</span></li>
+    <li><b>Take Zin</b> when the party lacks the colour asked (e.g. 5 Green wanted, only 1 Red there): make change automatically, or refuse? <span class="rec">Recommended: make change (the party is left with 9 Blue, 5 Green).</span></li>
+    <li><b>The GM</b> clicking Take: the pop-up has a "Give to" list of the members. <span class="rec">Recommended: yes.</span> For a player with one Champion, it goes straight to them.</li>
+    <li><b>Who can Split evenly</b>: the GM only, or any player in the party? <span class="rec">Recommended: anyone in the party (it's posted in chat).</span></li>
+  </ol></section>
+  <section class="note"><h3>New text (EN / IT)</h3><table>
+    <tr><th>Key</th><th>EN</th><th>IT</th></tr>
+    <tr><td>TWS.Npc.tag / role / disposition / kinFeat / items / points</td><td>NPC · Role · Disposition · Kin feat · Items · {n} points · each 4 to 8</td><td>PNG · Ruolo · Atteggiamento · Talento di Kin · Oggetti · {n} punti · ognuna da 4 a 8</td></tr>
+    <tr><td>TWS.Party.members / dropHere / inventory / journal / npc</td><td>Members · Drag Champions or NPCs here · Inventory · Journal · NPC</td><td>Membri · Trascina qui Campioni o PNG · Inventario · Diario · PNG</td></tr>
+    <tr><td>TWS.Party.take / takeIngr / takeZin / split / howMany / giveTo / all / none / takeN</td><td>Take · Take ingredients · Take Zin · Split evenly · How many? · Give to · All · None · Take {n}</td><td>Prendi · Prendi ingredienti · Prendi Zin · Dividi in parti uguali · Quanti? · Dai a · Tutti · Nessuno · Prendi {n}</td></tr>
+    <tr><td>TWS.Party.took / splitCard / each / left</td><td>{name} took {what} from the party · Zin split among {n} · each · Stays with the party</td><td>{name} ha preso {what} dal gruppo · Zin divisi fra {n} · a testa · Resta al gruppo</td></tr>
+  </table></section>
+</div>
+<script type="module">
+import { ringSVG } from "../module/sheets/art.mjs";
+const RING = ringSVG("night");
+const T = {
+  en: { npc: "NPC", name: "Name", kin: "Kin", role: "Role", disp: "Disposition", friendly: "Friendly", neutral: "Neutral", hostile: "Hostile",
+    hearts: "Hearts", stamina: "Stamina", armor: "Armor", react: "Reaction", init: "Initiative", dodge: "Dodge", parry: "Parry",
+    AB: ["STR", "AGL", "VIT", "PER", "WIL", "KNO", "CHA", "STE"], pts: (n) => `<b>${n}</b> points · each 4 to 8`, ok: "✓ 48",
+    kinFeat: "Kin feat", items: "Items", feats: "Feats", spells: "Spells", statuses: "Statuses", addStatus: "Add status", notes: "Notes",
+    roleV: "Harbour warden", kinFeatV: "Depends on the Kin", notesV: "Keeps the night watch on the docks. Owes Bella a favour.",
+    members: "Members", drop: "Drag Champions or NPCs here", inv: "Inventory", jr: "Journal", partyName: "The Lantern Company",
+    weap: "Weapons & Armor", gear: "Gear", cons: "Consumables", ingr: "Ingredients & Components",
+    take: "Take", takeIngr: "Take ingredients", takeZin: "Take Zin", split: "Split evenly", howMany: "How many?", of: n => `of ${n}`, takeN: n => `Take ${n}`,
+    cancel: "Cancel", giveTo: "Give to", all: "All", none: "None", allNone: "All · None", zinHint: "The party has 1 Red, 2 Blue, 5 Green",
+    took: (w, x) => `<b>${w}</b> took ${x} from the party`, splitCard: n => `Zin split among ${n}`, each: "each", left: "Stays with the party", party: "Party",
+    edit: "Edit", del: "Delete", details: "Show description", pic: "Change picture", remove: "Remove from the party",
+    jText: "<h4>Day 12 · Harbour town</h4><p>Paid the ferryman 2 Blue. Marta says the lighthouse keeper saw lights on the cliffs.</p><p>Owe the smith one Red for the repaired shield.</p>",
+    caps: { npc: "NPC sheet", party: "Party sheet", pop1: "Take on Health Potion ×3", pop2: "Take ingredients", pop3: "Take Zin", cards: "Chat cards" } },
+  it: { npc: "PNG", name: "Nome", kin: "Kin", role: "Ruolo", disp: "Atteggiamento", friendly: "Amichevole", neutral: "Neutrale", hostile: "Ostile",
+    hearts: "Cuori", stamina: "Stamina", armor: "Armatura", react: "Reazione", init: "Iniziativa", dodge: "Schiva", parry: "Para",
+    AB: ["FOR", "AGL", "VIT", "PER", "VOL", "SAP", "CAR", "FUR"], pts: (n) => `<b>${n}</b> punti · ognuna da 4 a 8`, ok: "✓ 48",
+    kinFeat: "Talento di Kin", items: "Oggetti", feats: "Talenti", spells: "Incantesimi", statuses: "Status", addStatus: "Aggiungi status", notes: "Note",
+    roleV: "Guardiana del porto", kinFeatV: "Dipende dal Kin", notesV: "Fa la guardia notturna ai moli. Deve un favore a Bella.",
+    members: "Membri", drop: "Trascina qui Campioni o PNG", inv: "Inventario", jr: "Diario", partyName: "The Lantern Company",
+    weap: "Armi e armature", gear: "Equipaggiamento", cons: "Consumabili", ingr: "Ingredienti e componenti",
+    take: "Prendi", takeIngr: "Prendi ingredienti", takeZin: "Prendi Zin", split: "Dividi in parti uguali", howMany: "Quanti?", of: n => `su ${n}`, takeN: n => `Prendi ${n}`,
+    cancel: "Annulla", giveTo: "Dai a", all: "Tutti", none: "Nessuno", allNone: "Tutti · Nessuno", zinHint: "Il gruppo ha 1 Rosso, 2 Blu, 5 Verdi",
+    took: (w, x) => `<b>${w}</b> ha preso ${x} dal gruppo`, splitCard: n => `Zin divisi fra ${n}`, each: "a testa", left: "Resta al gruppo", party: "Gruppo",
+    edit: "Modifica", del: "Elimina", details: "Mostra la descrizione", pic: "Cambia immagine", remove: "Togli dal gruppo",
+    jText: "<h4>Giorno 12 · Città del porto</h4><p>Pagati 2 Blu al traghettatore. Marta dice che il guardiano del faro ha visto luci sulle scogliere.</p><p>Dobbiamo un Rosso al fabbro per lo scudo riparato.</p>",
+    caps: { npc: "Scheda del PNG", party: "Scheda del gruppo", pop1: "Prendi su Health Potion ×3", pop2: "Prendi ingredienti", pop3: "Prendi Zin", cards: "Carte in chat" } }
+};
+const S = { lang: "en", edit: "0", tab: "inv", bg: "1", who: "pl" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const BG = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset=".55" stop-color="#7a3f5c"/><stop offset="1" stop-color="#1d2340"/></linearGradient></defs><rect width="600" height="220" fill="url(#s)"/><circle cx="460" cy="120" r="46" fill="#ffd89a" opacity=".85"/><path d="M0 170 L80 120 L150 150 L240 95 L330 150 L420 110 L520 160 L600 130 L600 220 L0 220Z" fill="#141a2e"/><path d="M0 195 L120 165 L260 190 L400 160 L600 190 L600 220 L0 220Z" fill="#0b0f1d"/></svg>`);
+
+// ---------- rows (same markup as templates/actor/parts/item-row.hbs) ----------
+function row(t, { icon, name, meta, qty, take = true, use = false, own = true }) {
+  return `<div class="tws-row"><button type="button" class="tws-ricon${use ? " tws-use" : ""}" aria-label="${esc(name)}"><span><i class="fa-solid ${icon}" inert></i></span></button>
+    <span class="tws-rtext"><span class="tws-rname">${esc(name)}</span><span class="tws-rmeta">${esc(meta)}</span></span>
+    ${qty ? `<span class="tws-qty">×${qty}</span>` : ""}
+    ${take ? `<button type="button" class="pt-take" aria-label="${t.take} · ${esc(name)}"><i class="fa-solid fa-hand-holding" inert></i>${t.take}</button>` : ""}
+    ${own ? `<span class="tws-rtools"><button type="button" class="tws-tbtn" aria-label="${t.edit} · ${esc(name)}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="tws-tbtn tws-del" aria-label="${t.del} · ${esc(name)}"><i class="fa-solid fa-trash-can" inert></i></button></span>` : ""}
+    <button type="button" class="tws-xbtn" aria-expanded="false" aria-label="${t.details}"><i class="fa-solid fa-chevron-down" inert></i></button></div>`;
+}
+const pm = (lbl, dis) => `<button type="button" class="tws-ms-pm" aria-label="${lbl}"${dis ? " disabled" : ""}>${lbl}</button>`;
+
+// ---------- NPC ----------
+function npc(t, th) {
+  const ed = S.edit === "1", gm = S.who === "gm";
+  const AV = [5, 7, 6, 6, 8, 4, 7, 5];
+  const tile = (lbl, inner) => `<div class="tws-is-tile tws-gold-frame"><span>${lbl}</span>${inner}</div>`;
+  const pool = (v, m) => `<span class="tws-ms-pool">${pm("−")}<input class="tws-hv" type="number" value="${v}" style="width:1.6em" aria-label="">${m != null ? `<small>/ ${m}</small>` : ""}${pm("+")}</span>`;
+  const facts = ed
+    ? `<span><span class="tws-lbl">${t.kin}</span><select aria-label="${t.kin}"><option>Huma</option></select></span><span><span class="tws-lbl">${t.role}</span><input value="${esc(t.roleV)}" aria-label="${t.role}"></span><span><span class="tws-lbl">${t.disp}</span><select aria-label="${t.disp}"><option>${t.friendly}</option></select></span>`
+    : `<span><span class="tws-lbl">${t.kin}</span><b>Huma</b></span><span><span class="tws-lbl">${t.role}</span><b>${esc(t.roleV)}</b></span><span class="np-disp np-friendly"><i class="fa-solid fa-handshake" inert></i>${t.friendly}</span>`;
+  const abil = `<div class="np-abil">${t.AB.map((a, i) => ed
+      ? `<label class="np-ab tws-gold-frame"><span>${a}</span><input type="number" value="${AV[i]}" min="4" max="8" aria-label="${a}"></label>`
+      : `<button type="button" class="np-ab tws-gold-frame" aria-label="${a} ${AV[i]}"><span>${a}</span><b>${AV[i]}</b></button>`).join("")}</div>
+    ${ed ? `<div class="np-pts">${t.pts(48)} <span class="np-ok">✓</span></div>` : ""}`;
+  const items = [
+    row(t, { icon: "fa-khanda", name: "Halberd", meta: "Melee · STR · 1D10", take: false, use: true, own: gm || ed }),
+    row(t, { icon: "fa-shield-halved", name: "Round shield", meta: "Shield · +1 Armor", take: false, own: gm || ed }),
+    row(t, { icon: "fa-shirt", name: "Chain shirt", meta: "Armor · 1", take: false, own: gm || ed })
+  ].join("");
+  const feats = row(t, { icon: "fa-star", name: "Steady hand", meta: "Feat · +1 Parry", take: false, own: gm || ed });
+  return `<div class="win npc application tws-app tws-skin tws-look-hud tws-item-sheet tws-ms themed theme-${th}">
+    <header class="window-header"><span class="tws-wt"><span class="tws-wt-text">Marta Hollow</span></span><a class="header-control" aria-label="${t.edit}"><i class="fa-solid fa-${ed ? "lock-open" : "lock"}"></i></a><a class="header-control"><i class="fa-solid fa-ellipsis-vertical"></i></a><a class="header-control"><i class="fa-solid fa-xmark"></i></a></header>
+    <section class="window-content"><div class="tws-is">
+      <div class="tws-ms-top"><button type="button" class="tws-ms-pic" aria-label="${t.pic}">${RING}<span class="tws-ms-img"><i class="fa-solid fa-user-shield"></i></span></button>
+        <div class="tws-ms-side"><div class="tws-ms-nm"><input class="tws-is-name" value="Marta Hollow" aria-label="${t.name}"${ed ? "" : " readonly"}><span class="tws-is-type">${t.npc}</span></div>
+          <div class="np-facts">${facts}</div></div></div>
+          <div class="tws-is-tiles np-tiles">
+            ${tile(t.hearts, pool(12, 18))}
+            ${tile(t.stamina, pool(3, 3))}
+            ${tile(t.armor, `<input value="2" readonly aria-label="${t.armor}">`)}
+            ${tile(t.react, `<button type="button" class="np-react" aria-label="${t.react}"><i class="fa-solid fa-rotate-left" inert></i></button>`)}
+          </div>
+      ${ed ? "" : `<div class="tws-ms-turn"><div class="tws-ms-btns">
+        <button type="button" class="tws-ms-btn"><i class="fa-solid fa-hourglass-half"></i>${t.init}</button>
+        <button type="button" class="tws-ms-btn"><i class="fa-solid fa-person-running"></i>${t.dodge} <small>· ${t.AB[1]}</small></button>
+        <button type="button" class="tws-ms-btn"><i class="fa-solid fa-shield"></i>${t.parry} <small>· ${t.AB[0]}</small></button></div></div>`}
+      ${abil}
+      <div class="np-statusrow"><span class="tws-lbl">${t.statuses}</span><button type="button" class="tws-chip tws-add"><i class="fa-solid fa-plus" inert></i>${t.addStatus}</button></div>
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.kinFeat}</h3>${ed ? `<input value="${esc(t.kinFeatV)}" aria-label="${t.kinFeat}">` : `<div class="np-kinfeat">${esc(t.kinFeatV)}</div>`}</section>
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.items}<span class="np-sec-n">3 / 4</span></h3><div class="tws-rows">${items}</div></section>
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.feats}<span class="np-sec-n">1 / 2</span></h3><div class="tws-rows">${feats}</div></section>
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.notes}</h3><div class="np-notes">${esc(t.notesV)}</div></section>
+    </div></section></div>`;
+}
+
+// ---------- Party ----------
+function member(t, { name, tag, npc, icon, h, hm, s, sm, mine }) {
+  const gm = S.who === "gm", can = gm || mine;
+  return `<div class="pt-mem"><span class="pt-face"><i class="fa-solid ${icon}" inert></i></span>
+    <span class="pt-who"><button type="button" class="pt-name">${esc(name)}</button><span class="pt-tag${npc ? " pt-npc" : ""}">${tag}</span></span>
+    <div class="pt-res"><span><i class="fa-solid fa-heart" inert></i>${pm("−", !can)}<input type="number" value="${h}" aria-label="${t.hearts} · ${esc(name)}"${can ? "" : " readonly"}><small>/ ${hm}</small>${pm("+", !can)}</span>
+      <span><i class="fa-solid fa-bolt" inert></i>${pm("−", !can)}<input type="number" value="${s}" aria-label="${t.stamina} · ${esc(name)}"${can ? "" : " readonly"}><small>/ ${sm}</small>${pm("+", !can)}</span></div>
+    ${gm ? `<button type="button" class="tws-tbtn tws-del" aria-label="${t.remove} · ${esc(name)}"><i class="fa-solid fa-xmark" inert></i></button>` : ""}</div>`;
+}
+function party(t, th) {
+  const gm = S.who === "gm", bg = S.bg === "1";
+  const mems = [
+    member(t, { name: "Bella", tag: "Kedi", icon: "fa-cat", h: 11, hm: 18, s: 4, sm: 5, mine: true }),
+    member(t, { name: "Orrin", tag: "Groda", icon: "fa-frog", h: 15, hm: 20, s: 2, sm: 4 }),
+    member(t, { name: "Pip", tag: "Strix", icon: "fa-feather", h: 9, hm: 14, s: 5, sm: 6 }),
+    member(t, { name: "Marta Hollow", tag: t.npc, npc: true, icon: "fa-user-shield", h: 12, hm: 18, s: 3, sm: 3 })
+  ].join("");
+  const grp = (title, kind, rows, extra = "") => `<section class="tws-invgroup"><div class="pt-ghead"><div class="tws-lhead ${kind}"><span>${title}</span></div>${extra}</div><div class="tws-rows">${rows}</div></section>`;
+  const inv = `<div class="pt-zinbar"><div class="tws-zin"><span class="tws-lbl">Zin</span>
+      <label><i class="tws-coin tws-green" inert></i>5</label><label><i class="tws-coin tws-blue" inert></i>2</label><label><i class="tws-coin tws-red" inert></i>1</label></div>
+      <div class="pt-zbtns"><button type="button" class="pt-btn"><i class="fa-solid fa-hand-holding-dollar" inert></i>${t.takeZin}</button><button type="button" class="pt-btn"><i class="fa-solid fa-scale-balanced" inert></i>${t.split}</button></div></div>
+    <div class="tws-invcol">
+    ${grp(t.weap, "tws-night", row(t, { icon: "fa-khanda", name: "Old spear", meta: "Melee · STR · 1D8", own: gm }) + row(t, { icon: "fa-shirt", name: "Padded armor", meta: "Armor · 1", own: gm }))}
+    ${grp(t.gear, "tws-day", row(t, { icon: "fa-toolbox", name: "Rope (10 m)", meta: "Item · 1 slot", own: gm }) + row(t, { icon: "fa-fire", name: "Torch", meta: "Item · 1 slot", qty: 4, own: gm }))}
+    ${grp(t.cons, "tws-day", row(t, { icon: "fa-flask", name: "Health Potion", meta: "Potion · 1 slot", qty: 3, own: gm }) + row(t, { icon: "fa-bread-slice", name: "Rations", meta: "Food · 1 slot", qty: 6, own: gm }))}
+    ${grp(t.ingr, "tws-night", row(t, { icon: "fa-leaf", name: "Moonleaf", meta: "Ingredient · Herb", qty: 6, own: gm }) + row(t, { icon: "fa-gem", name: "Ember shard", meta: "Component · Mineral", qty: 2, own: gm }) + row(t, { icon: "fa-feather", name: "Owl feather", meta: "Component · Animal", qty: 1, own: gm }),
+      `<button type="button" class="pt-btn"><i class="fa-solid fa-basket-shopping" inert></i>${t.takeIngr}</button>`)}
+    </div>`;
+  const jr = `<div class="pt-journal"><div class="pt-jbar"><i class="fa-solid fa-bold"></i><i class="fa-solid fa-italic"></i><i class="fa-solid fa-list-ul"></i><i class="fa-solid fa-link"></i></div><div class="pt-jtext">${t.jText}</div></div>`;
+  return `<div class="win party application tws-app tws-skin tws-look-hud tws-item-sheet themed theme-${th}">
+    <header class="window-header"><span class="tws-wt"><span class="tws-wt-text">${t.party}: ${esc(t.partyName)}</span></span><a class="header-control"><i class="fa-solid fa-lock"></i></a><a class="header-control"><i class="fa-solid fa-ellipsis-vertical"></i></a><a class="header-control"><i class="fa-solid fa-xmark"></i></a></header>
+    <section class="window-content"><div class="tws-is">
+      <div class="pt-banner ${bg ? "pt-img" : "pt-plain"}" style="--pt-bg:url('${BG}')">
+        <h3 class="pt-title"><i class="fa-solid fa-campground" inert></i>${esc(t.partyName)}${gm ? `<button type="button" class="tws-tbtn" aria-label="${t.pic}"><i class="fa-solid fa-image" inert></i></button>` : ""}</h3>
+        <div class="pt-members">${mems}${gm ? `<div class="pt-drop"><i class="fa-solid fa-user-plus" inert></i>${t.drop}</div>` : ""}</div>
+      </div>
+      <div class="pt-tabs" role="tablist"><button type="button" class="pt-tab" role="tab" aria-selected="${S.tab === "inv"}"><i class="fa-solid fa-sack-xmark" inert></i>${t.inv}</button><button type="button" class="pt-tab" role="tab" aria-selected="${S.tab === "jr"}"><i class="fa-solid fa-book-open" inert></i>${t.jr}</button></div>
+      ${S.tab === "inv" ? inv : jr}
+    </div></section></div>`;
+}
+
+// ---------- pop-ups ----------
+const pop = (th, title, icon, body) => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop themed theme-${th}" role="dialog" aria-label="${title}"><div class="tws-bp">
+  <div class="tws-bp-ribw"><div class="tws-bp-rib"><span><i class="fa-solid ${icon}" inert></i>${title}</span></div></div>${body}</div></div></div>`;
+const giveTo = t => S.who === "gm" ? `<label class="pt-to">${t.giveTo}<select><option>Bella</option><option>Orrin</option><option>Pip</option><option>Marta Hollow</option></select></label>` : "";
+const btns = (t, go, icon) => `<div class="tws-xp-btns"><button type="button" class="tws-bp-use"><i class="fa-solid ${icon}" inert></i><span><b>${go}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`;
+function popHow(t, th) {
+  return pop(th, t.howMany, "fa-hand-holding", `<div class="tws-xp-what"><b>Health Potion</b></div>
+    <div class="pt-q"><button type="button" class="pt-pm" aria-label="−">−</button><input type="number" value="2" min="1" max="3" aria-label="${t.howMany}"><button type="button" class="pt-pm" aria-label="+">+</button><small>${t.of(3)}</small></div>
+    ${giveTo(t)}${btns(t, t.takeN(2), "fa-hand-holding")}`);
+}
+function popIngr(t, th) {
+  const L = [["fa-leaf", "Moonleaf", 6, 3], ["fa-gem", "Ember shard", 2, 2], ["fa-feather", "Owl feather", 1, 0]];
+  const li = ([ic, n, have, v]) => `<div class="pt-li${v ? " pt-on" : ""}"><span class="pt-lic"><i class="fa-solid ${ic}" inert></i></span><span>${esc(n)} <small>${t.of(have)}</small></span>
+    <span class="pt-q"><input type="number" value="${v}" min="0" max="${have}" aria-label="${esc(n)}"></span><button type="button" class="pt-all">${t.all}</button></div>`;
+  return pop(th, t.takeIngr, "fa-basket-shopping", `<div class="pt-allrow"><span>${t.ingr}</span><span><button type="button" class="pt-all">${t.all}</button> · <button type="button" class="pt-all">${t.none}</button></span></div>
+    <div class="pt-list">${L.map(li).join("")}</div>${giveTo(t)}${btns(t, t.takeN(5), "fa-basket-shopping")}`);
+}
+function popZin(t, th) {
+  const c = (cls, v, max, lbl) => `<label><i class="tws-coin ${cls}" inert></i><input type="number" value="${v}" min="0" aria-label="${lbl}"><span>${t.of(max)}</span></label>`;
+  return pop(th, t.takeZin, "fa-hand-holding-dollar", `<div class="pt-zin3">${c("tws-green", 0, 5, "Green")}${c("tws-blue", 2, 2, "Blue")}${c("tws-red", 0, 1, "Red")}</div>
+    ${giveTo(t)}${btns(t, t.take, "fa-hand-holding-dollar")}`);
+}
+
+// ---------- chat cards ----------
+function card(t, th, { who, title, sub, icon, body }) {
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">
+    <div class="tws-cm"><span class="tws-who"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%23555'/%3E%3C/svg%3E" alt="">${who}</span><time>now</time></div>
+    <div class="tws-ch"><span class="tws-ico"><i class="fa-solid ${icon}"></i></span><span class="tws-tt"><b>${title}</b><span>${sub}</span></span></div>
+    <div class="tws-cb">${body}</div></div></li>`;
+}
+function cards(t, th) {
+  const coin = (cls, n) => `<i class="tws-coin ${cls}" inert></i>${n}`;
+  return [
+    card(t, th, { who: "Bella", title: "Health Potion ×2", sub: esc(t.partyName), icon: "fa-hand-holding", body: `<div class="pt-cline">${t.took("Bella", "Health Potion ×2")}</div>` }),
+    card(t, th, { who: "Bella", title: t.split, sub: t.splitCard(3), icon: "fa-scale-balanced", body: `<div class="pt-cgrid"><span>Bella</span><span class="pt-cline">${coin("tws-blue", 4)} ${coin("tws-green", 1)}</span><span>Orrin</span><span class="pt-cline">${coin("tws-blue", 4)} ${coin("tws-green", 1)}</span><span>Pip</span><span class="pt-cline">${coin("tws-blue", 4)} ${coin("tws-green", 1)}</span></div>
+      <div class="pt-cleft pt-cline">${t.left}: ${coin("tws-green", 2)}</div>` })
+  ].join("");
+}
+
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th;
+    band.querySelectorAll(".col").forEach(c => c.remove());
+    band.insertAdjacentHTML("beforeend", `
+      <div class="col"><div><p class="cap">${t.caps.npc}</p>${npc(t, th)}</div></div>
+      <div class="col"><div><p class="cap">${t.caps.party}</p>${party(t, th)}</div></div>
+      <div class="col"><div><p class="cap">${t.caps.pop1}</p>${popHow(t, th)}</div><div><p class="cap">${t.caps.pop2}</p>${popIngr(t, th)}</div><div><p class="cap">${t.caps.pop3}</p>${popZin(t, th)}</div>
+        <div><p class="cap">${t.caps.cards}</p><ol class="chat">${cards(t, th)}</ol></div></div>`);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+for (const seg of document.querySelectorAll(".seg")) seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[seg.dataset.k] = b.dataset.v; render(); });
+render();
+</script>
+</body></html>
