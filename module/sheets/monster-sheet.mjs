@@ -19,7 +19,7 @@ const newAction = (list, n) => ({ id: foundry.utils.randomID(), ...(list === "ac
 export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["tws-app", "tws-skin", "tws-look-hud", "tws-item-sheet", "tws-ms"],
-    position: { width: 520, height: 760 },
+    position: { width: 540, height: 780 },
     window: { resizable: true, icon: "fa-solid fa-dragon" },
     form: { submitOnChange: true },
     actions: {
@@ -37,7 +37,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       editFx: MonsterSheet.#onEditFx,
       addFeat: MonsterSheet.#onAddFeat,
       editItem: MonsterSheet.#onEditItem,
-      deleteItem: MonsterSheet.#onDeleteItem
+      deleteItem: MonsterSheet.#onDeleteItem,
+      reaction: MonsterSheet.#onReaction
     }
   };
 
@@ -98,6 +99,15 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // drag an action row onto another Monster's sheet to copy it there (batch G)
+    for (const row of this.element.querySelectorAll("[data-drag-act]")) {
+      row.addEventListener("dragstart", ev => {
+        const list = row.dataset.dragAct, a = this.actor.system[list]?.[Number(row.dataset.index)];
+        if (!a) return;
+        ev.stopPropagation();
+        ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "TwsMonsterAction", list, actorUuid: this.actor.uuid, action: foundry.utils.deepClone(a) }));
+      });
+    }
     const editing = this.editing && this.isEditable;
     this.element.classList.toggle("tws-editing", editing);
     const lock = this.element.querySelector(".tws-edit-toggle");
@@ -136,6 +146,22 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return data;
   }
 
+  /** A Monster action dragged from another Monster's sheet is added at the end of the same list. */
+  async _onDrop(event) {
+    let data = null;
+    try { data = JSON.parse(event.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
+    if (data?.type !== "TwsMonsterAction") return super._onDrop(event);
+    if (!this.isEditable || data.actorUuid === this.actor.uuid || !data.action) return null;
+    const list = data.list === "specials" ? "specials" : "actions";
+    const rows = foundry.utils.deepClone(this.actor._source.system[list] ?? []);
+    const a = { ...data.action, id: foundry.utils.randomID() };
+    if (list === "actions") a.num = rows.length + 1;
+    rows.push(a);
+    await this.actor.update({ [`system.${list}`]: rows });
+    ui.notifications.info(game.i18n.format("TWS.Monster.copied", { name: a.name || "?" }));
+    return a;
+  }
+
   /** Only Feats can be dropped on a Monster (its feats). */
   async _onDropItem(event, item) {
     if (!this.actor.isOwner) return null;
@@ -146,6 +172,14 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /* ---------------------------------------- actions */
 
   static #onToggleEdit() { this.editing = !this.editing; this.render(); }
+
+  /** Reaction pip: a click uses one; with none left it gives them all back (as on the Champion sheet). */
+  static async #onReaction() {
+    if (!this.isEditable) return;
+    const r = this.actor.system.reactions ?? {};
+    const used = Number(r.used) || 0, left = Number(r.value) || 0;
+    await this.actor.update({ "system.reactions.used": left > 0 ? used + 1 : 0 });
+  }
 
   static async #onAdjust(event, target) {
     if (!this.isEditable) return;

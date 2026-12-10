@@ -169,7 +169,7 @@ export function vsLines(monster, roll) {
 
 /** Uses a reaction; with none left asks first (the system pop-up, batch E). false = cancelled. */
 export async function spendReaction(actor, actionLabel, { icon, event } = {}) {
-  if (actor?.type !== "champion") return true;
+  if (!actor?.system?.reactions) return true; // Champions, NPCs and Monsters have reactions (batch G)
   const left = Number(actor.system.reactions?.value) || 0;
   if (left < 1) {
     const { askNoReaction } = await import("../apps/reaction-popup.mjs");
@@ -194,8 +194,8 @@ export async function defend(message, actor, how, event = null) {
 
 const taking = new Set(); // "message|actor" being taken now (double clicks)
 /**
- * Take the card's damage: element first, then Armor (p. 68, 88); temporary Hearts go first. Monsters stop at 0;
- * Champions and NPCs can go below 0 (core p. 49, batch E).
+ * Take the card's damage: element first, then Armor (p. 68, 88); temporary Hearts go first. Monsters and NPCs stop
+ * at 0 (core p. 117, batch G); Champions can go below 0 (core p. 49, batch E).
  */
 export async function takeDamage(message, actor) {
   const s = message.system, x = s.extra ?? {};
@@ -218,7 +218,8 @@ async function applyTaken(message, actor, token = null) {
   const temp = Number(h.temp) || 0, value = Number(h.value) || 0;
   const fromTemp = Math.min(temp, res.taken);
   const left = value - (res.taken - fromTemp);
-  const update = { "system.hearts.value": actor.type === "monster" ? Math.max(0, left) : left };
+  // Monsters and NPCs stop at 0 (core p. 117: NPCs are K.O. at 0); Champions can go below
+  const update = { "system.hearts.value": actor.type === "champion" ? left : Math.max(0, left) };
   if ("temp" in h) update["system.hearts.temp"] = temp - fromTemp;
   await actor.update(update);
   await asGM("cardTook", { messageId: message.id, entry: { uuid: actor.uuid, token, name: token ? (fromUuidSync(token)?.name ?? actor.name) : actor.name, n: res.taken, dmg: res.afterElement, raw: Number(s.damage?.total) || 0, armor: res.armor, mult: res.mult } });
@@ -369,9 +370,9 @@ export async function migrateMonsterFeats(actor) {
   await actor.update({ "system.feats": [] });
 }
 
-/** Reset the reactions of a combatant's Champion. */
+/** Reset the reactions of a combatant (Champion, NPC or Monster). */
 async function resetReactions(actor) {
-  if (actor?.type === "champion" && (Number(actor.system.reactions?.used) || 0) > 0) await actor.update({ "system.reactions.used": 0 });
+  if (actor?.system?.reactions && actor.isOwner && (Number(actor.system.reactions.used) || 0) > 0) await actor.update({ "system.reactions.used": 0 });
 }
 
 /** Hooks (all must never throw). */
@@ -456,7 +457,7 @@ export function registerMonsterHooks() {
       if (!root || !combat) return;
       for (const li of root.querySelectorAll("[data-combatant-id]")) {
         const actor = combat.combatants.get(li.dataset.combatantId)?.actor;
-        if (actor?.type !== "champion") continue;
+        if (!actor?.system?.reactions) continue;
         const left = Number(actor.system.reactions?.value) || 0, max = Number(actor.system.reactions?.max) || 1;
         const name = li.querySelector(".token-name .name, .token-name strong, .token-name h4, .name");
         if (!name || li.querySelector(".tws-trk-r")) continue;
@@ -472,7 +473,7 @@ export function registerMonsterHooks() {
   });
   // the pips follow the Champions
   Hooks.on("updateActor", (actor, changes) => {
-    try { if (actor.type === "champion" && foundry.utils.hasProperty(changes, "system.reactions") && game.combat) ui.combat?.render(); }
+    try { if (foundry.utils.hasProperty(changes, "system.reactions") && game.combat) ui.combat?.render(); }
     catch (err) { console.error("twilight-sword | tracker reactions", err); }
   });
 }

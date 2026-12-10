@@ -1323,3 +1323,20 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-isbroken .tws-ricon, .tws-isbroken > .tws-ring { filter: grayscale(1); opacity: .55; }
 .tws-app .tws-favbroken { color: var(--t-dis); font-weight: 700; }
 .tws-app .tws-favbroken > i { font-size: .9em; margin-right: 3px; }
+
+/* batch G: Monster big picture with Reaction pip, Stamina diamonds */
+.tws-ms { --tws-react-on: #41f9f1; }
+.tws-ms.theme-dark, body.theme-dark .tws-ms:not(.theme-light) { --tws-react-on: #08504c; }
+/* the big picture (NPC and Monster): bigger than its block, cut at the window's left edge (approved mock-up v3) */
+.tws-bigpic { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 6px; margin-left: -14px; align-items: start; }
+.tws-picw { position: relative; height: 214px; clip-path: inset(-30px -60px -30px 0); }
+.tws-app .tws-picw .tws-ms-pic { position: absolute; left: -44px; top: -6px; width: 226px; height: 226px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .5)); }
+.tws-picw .tws-ms-img > i { font-size: 64px; }
+.tws-picw .tws-reactw { position: absolute; right: 6px; bottom: 4px; z-index: 2; }
+.tws-picw .tws-react.tws-on > i { color: var(--tws-react-on); }
+.tws-ms-dp { gap: 2px; }
+.tws-ms-dp .tws-dpips { flex: none; }
+.tws-app .tws-ms-dp .tws-pm { width: 16px; height: 22px; font-size: 16px; }
+.tws-ms-btns-side { flex-wrap: nowrap; gap: 5px; }
+.tws-app .tws-ms-btns-side .tws-ms-btn { padding: 0 8px; gap: 5px; white-space: nowrap; }
+.tws-bigpic + .tws-ms-turn { margin-top: -4px; }

@@ -685,7 +685,9 @@
       "fxSelf": "se stesso",
       "round1": "1 round",
       "roundsN": "{n} round",
-      "daysN": "{n} giorni"
+      "daysN": "{n} giorni",
+      "staminaMax": "Stamina massima",
+      "copied": "Azione aggiunta: {name}"
     },
     "Socket": {
       "noGM": "Nessun GM connesso: chiedi al GM di entrare, poi riprova."

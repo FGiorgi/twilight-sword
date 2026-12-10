@@ -57,7 +57,7 @@ function prepareCreature(model, { withAdvancement }) {
 const creatureSchema = () => ({
   kin: choice(KINS, "huma"),
   abilities: abilities(7),
-  /** Hearts can go below 0 (core p. 49: Wound and a Will roll; K.O. once the negative Hearts pass Will). */
+  /** Champions' Hearts can go below 0 (core p. 49); NPCs stop at 0 (p. 117), enforced where Hearts change. */
   hearts: new fields.SchemaField({ value: int(17), max: nonNeg(17), temp: nonNeg(0), bonus: int(0) }),
   stamina: new fields.SchemaField({ value: nonNeg(3), max: nonNeg(3), bonus: int(0) }),
   /** Extra Armor from effects (Active Effects can target system.armorBonus). */
@@ -95,7 +95,9 @@ export class NpcData extends foundry.abstract.TypeDataModel {
       ...creatureSchema(),
       disposition: choice(DISPOSITIONS, "neutral"),
       role: str(""),
-      kinFeat: str("")
+      kinFeat: str(""),
+      /** reactions used since the start of this NPC's last Turn, like a Champion's (batch G) */
+      reactions: new fields.SchemaField({ used: nonNeg(0), bonus: int(0) })
     };
   }
   prepareDerivedData() { prepareCreature(this, { withAdvancement: false }); }
@@ -120,6 +122,8 @@ const actionSchema = withNum => new fields.SchemaField({
 /** Old Monster data: boolean "stamina" on actions (→ cost), "rotation" as action mode (→ D6; rotation is fight state). */
 function migrateMonster(src) {
   if (!src || typeof src !== "object") return src;
+  // max Stamina (batch G, drawn as diamonds): at first the Monster's current Stamina
+  if (src.stamina && typeof src.stamina === "object" && src.stamina.max === undefined) src.stamina.max = Math.max(0, Number(src.stamina.value) || 0);
   if (src.actionMode === "rotation") src.actionMode = "d6";
   for (const [list, def] of [["actions", 0], ["specials", 1]]) {
     for (const a of Array.isArray(src[list]) ? src[list] : []) {
@@ -140,7 +144,9 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
       threat: nonNeg(1),
       hearts: pool(5, 5),
       armor: new fields.SchemaField({ value: nonNeg(0) }),
-      stamina: new fields.SchemaField({ value: nonNeg(0) }),
+      stamina: new fields.SchemaField({ value: nonNeg(0), max: nonNeg(0) }),
+      /** reactions (batch G: some Monsters dodge, parry or do other things as reactions); max/value derived */
+      reactions: new fields.SchemaField({ used: nonNeg(0), bonus: int(0) }),
       actionMode: choice(MONSTER_ACTION_MODES, "d6"),
       affinity: choice(ELEMENTS, "none"),
       actions: new fields.ArrayField(actionSchema(true)),
@@ -149,6 +155,11 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
       feats: new fields.ArrayField(new fields.SchemaField({ id: str(""), name: str(""), text: str("") })),
       notes: html()
     };
+  }
+  prepareDerivedData() {
+    const bonus = passiveBonuses(plainItems(this.parent));
+    this.reactions.max = Math.max(0, 1 + bonus.reactions + (Number(this.reactions.bonus) || 0));
+    this.reactions.value = Math.max(0, this.reactions.max - (Number(this.reactions.used) || 0));
   }
 }
 

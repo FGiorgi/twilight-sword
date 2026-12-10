@@ -56,7 +56,7 @@ function kindTag(kind) {
 function actRow(a, i, { sp = false, next = false, last = false, owner = false } = {}) {
   const label = sp ? F("TWS.Monster.useSpecial", { name: a.name }) : F("TWS.Monster.useAction", { name: a.name });
   const num = sp ? `<i class="fa-solid fa-star" inert></i>` : esc(a.num || i + 1);
-  return `<div class="tws-ms-act${next ? " tws-next" : ""}">`
+  return `<div class="tws-ms-act${next ? " tws-next" : ""}"${owner ? ` draggable="true" data-drag-act="${sp ? "specials" : "actions"}" data-index="${i}"` : ""}>`
     + `<button type="button" class="tws-ms-num${sp ? " tws-sp" : ""}" data-action="${sp ? "useSpecial" : "useAction"}" data-index="${i}" aria-label="${esc(label)}" data-tooltip="${esc(label)}"${owner ? "" : " disabled"}>${num}</button>`
     + `<span class="tws-ms-an">${esc(a.name)}${Number(a.toHit) > 0 ? `<span class="tws-ms-hit">[${esc(a.toHit)}]</span>` : ""}${kindTag(a.kind)}`
     + `${sp ? `<span class="tws-ms-sta"><i class="fa-solid fa-bolt" inert></i>${esc(Math.max(1, Number(a.stamina) || 1))}</span>` : ""}${last ? `<span class="tws-ms-lastt">${T("last")}</span>` : ""}${next ? `<span class="tws-ms-nextt">${T("next")}</span>` : ""}</span>`
@@ -101,6 +101,22 @@ function featRow(f, ed) {
     + (f.html ? `<div class="tws-ms-ftext">${f.html}</div>` : "") + `</div>`;
 }
 
+/** Reaction pip, like the Champion's (lit = available). */
+export function reactionHTML(actor, owner) {
+  const r = actor.system.reactions ?? {};
+  const max = Math.max(1, Number(r.max) || 1), left = Math.min(max, Number(r.value) || 0);
+  const tip = esc(F(left > 0 ? "TWS.Sheet.reactionOn" : "TWS.Sheet.reactionOff", { n: left, max }));
+  return `<span class="tws-reactw"><button type="button" class="tws-react${left > 0 ? " tws-on" : ""}" data-action="reaction" aria-label="${tip}" data-tooltip="${tip}"${owner ? "" : " disabled"}>`
+    + `<i class="fa-solid fa-rotate-left" inert></i><span class="tws-react-p">${Array.from({ length: max }, (_, k) => `<i${k < left ? ' class="on"' : ""}></i>`).join("")}</span></button></span>`;
+}
+
+/** The big picture (NPC and Monster, batch G): bigger than its block and cut at the window's left edge, like the Champion's. */
+export function bigPicture(actor, ctx) {
+  RING ??= ringSVG("night");
+  return `<div class="tws-picw"><button type="button" class="tws-ms-pic"${ctx.owner ? ` data-action="editImage" data-edit="img"` : ""} aria-label="${T("picture")}">${RING}`
+    + `<span class="tws-ms-img"><img src="${esc(actor.img)}" alt=""></span></button>${reactionHTML(actor, ctx.owner)}</div>`;
+}
+
 /**
  * The whole sheet body.
  * ctx: { editing, owner, gm, rotation: {on, next}, group, feats: [{id, name, img, html}] }
@@ -110,6 +126,7 @@ export function monsterSheetHTML(actor, ctx) {
   const s = actor.system, ed = ctx.editing, rot = ctx.rotation ?? { on: false, next: 0 };
   const dis = ctx.owner ? "" : " disabled";
   const tile = (label, inner) => `<div class="tws-is-tile tws-gold-frame"><span>${label}</span>${inner}</div>`;
+  const smallPm = (path, delta, label, max = "") => `<button type="button" class="tws-pm" data-action="adjust" data-path="${path}" data-delta="${delta}"${max ? ` data-max="${max}"` : ""} aria-label="${label}"${dis}>${delta < 0 ? "−" : "+"}</button>`;
   const pm = (path, delta, max, label) => `<button type="button" class="tws-ms-pm" data-action="adjust" data-path="${path}" data-delta="${delta}"${max ? ` data-max="${max}"` : ""} aria-label="${label}"${dis}>${delta < 0 ? "−" : "+"}</button>`;
   const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${L(v)}</option>`).join("");
 
@@ -117,7 +134,11 @@ export function monsterSheetHTML(actor, ctx) {
     ? `<span class="tws-ms-pool"><input type="number" name="system.hearts.value" value="${esc(s.hearts.value)}" min="0" aria-label="${L("TWS.Sheet.hearts")}"><small>/</small><input type="number" name="system.hearts.max" value="${esc(s.hearts.max)}" min="0" aria-label="${T("heartsMax")}"></span>`
     // typed in play mode too, like the Champion's (user, 2026-12-10); Monsters stop at 0
     : `<span class="tws-ms-pool">${pm("system.hearts.value", -1, "system.hearts.max", L("TWS.Sheet.minusHeart"))}<input type="number" class="tws-hv" name="system.hearts.value" value="${esc(s.hearts.value)}" min="0" max="${esc(s.hearts.max)}" aria-label="${L("TWS.Sheet.hearts")}"${dis}><small>/ ${esc(s.hearts.max)}</small>${pm("system.hearts.value", 1, "system.hearts.max", L("TWS.Sheet.plusHeart"))}</span>`;
-  const stamina = `<span class="tws-ms-pool">${pm("system.stamina.value", -1, "", L("TWS.Sheet.minusStamina"))}<b>${esc(s.stamina.value)}</b>${pm("system.stamina.value", 1, "", L("TWS.Sheet.plusStamina"))}</span>`;
+  // Stamina as diamonds like the Champion's (batch G); max set in edit mode
+  const sv = Math.max(0, Number(s.stamina.value) || 0), smax = Math.max(sv, Number(s.stamina.max) || 0);
+  const stamina = ed
+    ? `<span class="tws-ms-pool"><input type="number" name="system.stamina.value" value="${esc(sv)}" min="0" aria-label="${L("TWS.Sheet.stamina")}"><small>/</small><input type="number" name="system.stamina.max" value="${esc(Number(s.stamina.max) || 0)}" min="0" aria-label="${T("staminaMax")}"></span>`
+    : `<span class="tws-ms-pool tws-ms-dp">${smallPm("system.stamina.value", -1, L("TWS.Sheet.minusStamina"))}<span class="tws-dpips" role="img" aria-label="${L("TWS.Sheet.stamina")} ${sv}/${smax}">${Array.from({ length: smax }, (_, k) => `<i${k < sv ? ' class="on"' : ""}></i>`).join("")}</span>${smallPm("system.stamina.value", 1, L("TWS.Sheet.plusStamina"), "system.stamina.max")}</span>`;
   const n = Math.max(0, Number(s.threat) || 0);
   const threat = ed ? `<input type="number" name="system.threat" value="${esc(n)}" min="1" aria-label="${T("threat")}">`
     : `<span class="tws-ms-threat" role="img" aria-label="${esc(F("TWS.Monster.threatN", { n }))}">${Array.from({ length: Math.max(4, n) }, (_, k) => `<i${k < n ? ' class="on"' : ""}></i>`).join("")}</span>`;
@@ -127,15 +148,14 @@ export function monsterSheetHTML(actor, ctx) {
     : `<input type="text" value="${L(TWS.ELEMENTS[s.affinity] ?? "TWS.Element.none")}" readonly aria-label="${L("TWS.Field.element")}">`;
   const armor = `<input type="number" name="system.armor.value" value="${esc(s.armor.value)}" min="0"${ed ? "" : " readonly"} aria-label="${L("TWS.Sheet.armor")}">`;
 
-  const top = `<div class="tws-ms-top"><button type="button" class="tws-ms-pic"${ctx.owner ? ` data-action="editImage" data-edit="img"` : ""} aria-label="${T("picture")}">${RING}`
-    + `<span class="tws-ms-img"><img src="${esc(actor.img)}" alt=""></span></button>`
+  const top = `<div class="tws-ms-top tws-bigpic">${bigPicture(actor, ctx)}`
     + `<div class="tws-ms-side"><div class="tws-ms-nm"><input class="tws-is-name" type="text" name="name" value="${esc(actor.name)}" aria-label="${T("name")}"${ed ? "" : " readonly"}>`
     + `<span class="tws-is-type">${L("TYPES.Actor.monster")}</span></div><div class="tws-is-tiles">`
     + tile(L("TWS.Sheet.hearts"), hearts) + tile(L("TWS.Sheet.stamina"), stamina) + tile(L("TWS.Sheet.armor"), armor)
-    + tile(T("threat"), threat) + tile(T("die"), die) + tile(L("TWS.Field.element"), element) + `</div></div></div>`;
+    + tile(T("threat"), threat) + tile(T("die"), die) + tile(L("TWS.Field.element"), element) + `</div>@@TURN@@</div></div>`;
 
   const acts = s.actions ?? [], specials = s.specials ?? [];
-  let turn = "";
+  let turn = "", rotLine = "";
   if (!ed && ctx.owner) {
     const nextA = acts[rot.next];
     const actSub = rot.on && nextA ? esc(nextA.num || rot.next + 1) : esc(String(s.actionMode).toUpperCase());
@@ -143,11 +163,12 @@ export function monsterSheetHTML(actor, ctx) {
     const line = rot.on && nextA
       ? `${F("TWS.Monster.rotOn", { next: `<b>${esc(nextA.num || rot.next + 1)}. ${esc(nextA.name)}</b>` })}${shared}`
       : T("rotOff");
-    turn = `<div class="tws-ms-turn"><div class="tws-ms-btns">`
+    // buttons in the side column beside the picture (approved mock-up v3); the rotation line under the top block
+    turn = `<div class="tws-ms-btns tws-ms-btns-side">`
       + `<button type="button" class="tws-ms-btn tws-go" data-action="act"><i class="fa-solid fa-play" inert></i>${T("act")} <small>· ${actSub}</small></button>`
       + `<button type="button" class="tws-ms-btn" data-action="randomAction"><i class="fa-solid fa-dice" inert></i>${T("random")}</button>`
-      + `<button type="button" class="tws-ms-btn" data-action="initiative"><i class="fa-solid fa-hourglass-half" inert></i>${L("TWS.Sheet.initiative")}</button></div>`
-      + `<div class="tws-ms-rot${rot.on ? " tws-on" : ""}"><span class="tws-ms-dot"></span><span>${line}</span>`
+      + `<button type="button" class="tws-ms-btn" data-action="initiative"><i class="fa-solid fa-hourglass-half" inert></i>${L("TWS.Sheet.initiative")}</button></div>`;
+    rotLine = `<div class="tws-ms-turn"><div class="tws-ms-rot${rot.on ? " tws-on" : ""}"><span class="tws-ms-dot"></span><span>${line}</span>`
       + (rot.on && ctx.gm ? `<button type="button" class="tws-ms-link" data-action="stopRotation">${T("stop")}</button>` : "") + `</div></div>`;
   }
 
@@ -164,5 +185,5 @@ export function monsterSheetHTML(actor, ctx) {
   const feats = `<div class="tws-ms-feats">${(ctx.feats ?? []).map(f => featRow(f, ed)).join("")}</div>`
     + (ed ? `<div class="tws-ms-addrow">${add("addFeat", T("addFeat"))}<span class="tws-ms-drop">${T("dropFeat")}</span></div>` : ((ctx.feats ?? []).length ? "" : empty(T("noFeats"))));
 
-  return `<div class="tws-is tws-ms-body">${top}${turn}${sec(T("actions"), actions)}${ed || specials.length ? sec(T("specials"), sp) : ""}${sec(T("feats"), feats)}</div>`;
+  return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${sec(T("actions"), actions)}${ed || specials.length ? sec(T("specials"), sp) : ""}${sec(T("feats"), feats)}</div>`;
 }

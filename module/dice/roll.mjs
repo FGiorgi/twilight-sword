@@ -61,7 +61,8 @@ export async function rollFor(actor, spec, o = {}) {
   // attacks on a targeted Monster: its feats' lines against Champions (batch D, 2026-12-06)
   if (spec.kind === "attack") {
     for (const t of game.user.targets ?? []) {
-      if (t.actor?.type !== "monster") continue;
+      // a Hostile NPC counts as a Monster (core p. 117)
+      if (!(t.actor?.type === "monster" || (t.actor?.type === "npc" && t.actor.system.disposition === "hostile"))) continue;
       const vs = vsLines(t.actor, { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
       spec = { ...spec, adv: [...(spec.adv ?? []), ...vs.adv], dis: [...(spec.dis ?? []), ...vs.dis], mods: [...(spec.mods ?? []), ...vs.mods] };
     }
