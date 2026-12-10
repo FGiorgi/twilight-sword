@@ -2,7 +2,7 @@
   "id": "twilight-sword",
   "title": "Twilight Sword",
   "description": "Unofficial native Foundry VTT system for Twilight Sword. No rulebook content included.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371"
@@ -41,5 +41,5 @@
   "secondaryTokenAttribute": "stamina",
   "url": "https://github.com/FGiorgi/twilight-sword",
   "manifest": "https://github.com/FGiorgi/twilight-sword/releases/latest/download/system.json",
-  "download": "https://github.com/FGiorgi/twilight-sword/releases/download/0.1.0/system.zip"
+  "download": "https://github.com/FGiorgi/twilight-sword/releases/download/0.2.0/system.zip"
 }
