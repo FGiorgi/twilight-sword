@@ -68,8 +68,9 @@
 .tws-app > .window-header, .tws-app > .window-content { position: relative; z-index: 1; }
 .tws-app > .window-resize-handle { z-index: 2; }
 /* the sheet opens scaled to fit (position.scale); Foundry's 100vh cap is applied before scaling and would crop it */
-.tws-app.tws-champion { max-height: none !important; }
-.tws-app.minimized .tws-ribbons { display: none; }
+/* ...but not while minimizing: Foundry collapses the window through an inline max-height (to the header height) */
+.tws-app.tws-champion:not(.minimizing):not(.minimized) { max-height: none !important; }
+.tws-app.minimizing .tws-ribbons, .tws-app.minimized .tws-ribbons { display: none; }
 
 .tws-app > .window-header {
   border: 0; overflow: visible; color: var(--on-surf); font-weight: 700; padding: 0 14px; gap: 10px;
