@@ -697,6 +697,15 @@
       "none": "{name} has no reaction left.",
       "anyway": "{action} anyway",
       "cancel": "Cancel"
+    },
+    "Npc": {
+      "role": "Role",
+      "disposition": "Disposition",
+      "kinFeat": "Kin feat",
+      "items": "Items",
+      "noItems": "No items.",
+      "points": "{n} / {total} points · each {min} to {max}",
+      "sheet": "Twilight Sword NPC"
     }
   }
 }

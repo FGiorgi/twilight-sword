@@ -697,6 +697,15 @@
       "none": "{name} non ha più reazioni.",
       "anyway": "{action} lo stesso",
       "cancel": "Annulla"
+    },
+    "Npc": {
+      "role": "Ruolo",
+      "disposition": "Atteggiamento",
+      "kinFeat": "Talento di Kin",
+      "items": "Oggetti",
+      "noItems": "Nessun oggetto.",
+      "points": "{n} / {total} punti · ognuna da {min} a {max}",
+      "sheet": "PNG di Twilight Sword"
     }
   }
 }

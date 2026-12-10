@@ -24,7 +24,7 @@ export const SECTIONS = {
 };
 
 /** Status chip icons; "good" statuses are drawn teal, the others red. */
-const STATUS_ICON = {
+export const STATUS_ICON = {
   poison: "fa-skull-crossbones", stun: "fa-star-half-stroke", confusion: "fa-spiral", wound: "fa-droplet", fear: "fa-ghost",
   freeze: "fa-snowflake", blind: "fa-eye-slash", silence: "fa-comment-slash", burn: "fa-fire", ko: "fa-bed", prone: "fa-person-falling",
   dead: "fa-skull"

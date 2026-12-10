@@ -1,0 +1,72 @@
+{{!-- NPC sheet (approved mock-up mockups/npc-party.html v3, batch G). --}}
+<div class="tws-is tws-ms-body">
+  <div class="tws-bigpic">{{{picture}}}
+    <div class="tws-np-side">
+      <div class="tws-ms-nm"><input class="tws-is-name" type="text" name="name" value="{{npcName}}" aria-label="{{localize 'TWS.Monster.name'}}" {{#unless editing}}readonly{{/unless}}><span class="tws-is-type">{{localize "TYPES.Actor.npc"}}</span></div>
+      <div class="tws-np-facts">
+        {{#if editing}}
+        <span><span class="tws-lbl">{{localize "TWS.Sheet.kin"}}</span><select name="system.kin" aria-label="{{localize 'TWS.Sheet.kin'}}">{{selectOptions kinOptions selected=sys.kin}}</select></span>
+        <span><span class="tws-lbl">{{localize "TWS.Npc.role"}}</span><input type="text" name="system.role" value="{{sys.role}}" aria-label="{{localize 'TWS.Npc.role'}}"></span>
+        <span><span class="tws-lbl">{{localize "TWS.Npc.disposition"}}</span><select name="system.disposition" aria-label="{{localize 'TWS.Npc.disposition'}}">{{selectOptions dispOptions selected=sys.disposition}}</select></span>
+        {{else}}
+        <span><span class="tws-lbl">{{localize "TWS.Sheet.kin"}}</span><b>{{kinLabel}}</b></span>
+        {{#if sys.role}}<span><span class="tws-lbl">{{localize "TWS.Npc.role"}}</span><b>{{sys.role}}</b></span>{{/if}}
+        <span class="tws-np-disp {{disp.cls}}"><i class="fa-solid {{disp.icon}}" inert></i>{{disp.label}}</span>
+        {{/if}}
+      </div>
+      <div class="tws-np-res">
+        <div class="tws-resb"><div class="tws-field tws-gold-frame">
+          <span class="tws-socket"><i class="fa-solid fa-heart tws-heart-ic" inert></i></span>
+          <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="-1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.minusHeart'}}" {{#unless owner}}disabled{{/unless}}>−</button>
+          <span class="tws-fval"><input type="number" name="system.hearts.value" value="{{sys.hearts.value}}" min="0" max="{{sys.hearts.max}}" aria-label="{{localize 'TWS.Sheet.hearts'}}" {{#unless owner}}disabled{{/unless}}><small>/ {{sys.hearts.max}}</small></span>
+          <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.plusHeart'}}" {{#unless owner}}disabled{{/unless}}>+</button>
+          <span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.hearts"}}</span>
+        </div></div>
+        <div class="tws-resb"><div class="tws-field tws-gold-frame">
+          <span class="tws-socket"><i class="fa-solid fa-bolt tws-bolt-ic" inert></i></span>
+          <button type="button" class="tws-pm" data-action="adjust" data-path="system.stamina.value" data-delta="-1" aria-label="{{localize 'TWS.Sheet.minusStamina'}}" {{#unless owner}}disabled{{/unless}}>−</button>
+          <span class="tws-dpips">{{#each stamina}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>
+          <button type="button" class="tws-pm" data-action="adjust" data-path="system.stamina.value" data-delta="1" data-max="system.stamina.max" aria-label="{{localize 'TWS.Sheet.plusStamina'}}" {{#unless owner}}disabled{{/unless}}>+</button>
+          <span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.stamina"}} {{sys.stamina.value}}/{{sys.stamina.max}}</span>
+        </div></div>
+        <div class="tws-resb"><div class="tws-plaque"><i class="fa-solid fa-shield-halved" inert></i>{{sys.armor.value}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.armor"}}</span></div></div>
+      </div>
+      {{#unless editing}}{{#if owner}}
+      <div class="tws-ms-btns tws-ms-btns-side">
+        <button type="button" class="tws-ms-btn" data-action="combat" data-kind="initiative"><i class="fa-solid fa-hourglass-half" inert></i>{{localize "TWS.Sheet.initiative"}}</button>
+        <button type="button" class="tws-ms-btn" data-action="combat" data-kind="dodge"><i class="fa-solid fa-person-running" inert></i>{{localize "TWS.Sheet.dodge"}} <small>· {{localize "TWS.Ability.agl.abbr"}}</small></button>
+        <button type="button" class="tws-ms-btn" data-action="combat" data-kind="parry"><i class="fa-solid fa-shield" inert></i>{{localize "TWS.Sheet.parry"}} <small>· {{localize "TWS.Ability.str.abbr"}}</small></button>
+      </div>
+      {{/if}}{{/unless}}
+    </div>
+  </div>
+
+  <div class="tws-np-abil">
+    {{#each abilities}}
+    {{#if @root.editing}}<label class="tws-np-ab tws-gold-frame"><span>{{abbr}}</span><input type="number" name="system.abilities.{{key}}.value" value="{{value}}" min="0" max="20" aria-label="{{long}}"></label>
+    {{else}}<button type="button" class="tws-np-ab tws-gold-frame" data-ability="{{key}}" data-action="rollAbility" aria-label="{{long}} {{value}}" {{#unless @root.owner}}disabled{{/unless}}>
+      {{#if adv}}<span class="tws-pip tws-adv" role="img" aria-label="{{advTip}}"></span>{{/if}}{{#if dis}}<span class="tws-pip tws-dis" role="img" aria-label="{{disTip}}"></span>{{/if}}
+      <span>{{abbr}}</span><b>{{value}}</b></button>{{/if}}
+    {{/each}}
+  </div>
+  {{#if editing}}<div class="tws-np-pts">{{points.text}} {{#if points.ok}}<span class="tws-np-ok">✓</span>{{else}}<span class="tws-np-bad">✗</span>{{/if}}</div>{{/if}}
+
+  <div class="tws-np-statusrow"><span class="tws-lbl">{{localize "TWS.Sheet.statuses"}}</span>
+    {{#each statuses}}<button type="button" class="tws-chip tws-gold-frame tws-bad" data-action="removeStatus" {{#if effectId}}data-effect="{{effectId}}"{{else}}data-status="{{id}}"{{/if}} {{#unless @root.owner}}disabled{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}{{label}}</button>{{/each}}
+    {{#if owner}}<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i>{{localize "TWS.Sheet.addStatus"}}</button></span>{{/if}}
+  </div>
+
+  <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Npc.kinFeat"}}</h3>
+    {{#if editing}}<input type="text" name="system.kinFeat" value="{{sys.kinFeat}}" aria-label="{{localize 'TWS.Npc.kinFeat'}}">
+    {{else}}<div class="tws-np-kinfeat">{{#if sys.kinFeat}}{{sys.kinFeat}}{{else}}<em class="tws-nodesc">—</em>{{/if}}</div>{{/if}}
+  </section>
+  <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Npc.items"}}<span class="tws-np-n{{#if itemsN.over}} tws-over{{/if}}">{{itemsN.n}} / {{itemsN.max}}</span></h3>
+    <div class="tws-rows">{{#each items}}{{> "tws-item-row"}}{{else}}<p class="tws-is-note">{{localize "TWS.Npc.noItems"}}</p>{{/each}}</div></section>
+  <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Monster.feats"}}<span class="tws-np-n{{#if featsN.over}} tws-over{{/if}}">{{featsN.n}} / {{featsN.max}}</span></h3>
+    <div class="tws-rows">{{#each feats}}{{> "tws-item-row"}}{{else}}<p class="tws-is-note">{{localize "TWS.Monster.noFeats"}}</p>{{/each}}</div></section>
+  {{#if spells.length}}<section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Sheet.section.spells"}}</h3>
+    <div class="tws-rows">{{#each spells}}{{> "tws-item-row"}}{{/each}}</div></section>{{/if}}
+  <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Sheet.notes"}}</h3>
+    {{#if owner}}<prose-mirror class="tws-np-notes" name="system.notes" value="{{sys.notes}}" toggled>{{{notesHTML}}}</prose-mirror>{{else}}<div class="tws-np-notes">{{{notesHTML}}}</div>{{/if}}
+  </section>
+</div>
