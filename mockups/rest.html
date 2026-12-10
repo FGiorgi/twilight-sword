@@ -27,7 +27,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
 .win{position:relative;display:flex;flex-direction:column}
 .win>.window-content{display:block;padding:0}
-.champ{width:420px}.champ .tws-content{position:relative;height:118px;margin:0}
+.champ{width:506px}.champ .tws-content{position:relative;height:118px;margin:0}
 .champ .tws-tabbody{position:absolute;inset:0}
 .npcw{width:350px}.npcw .window-content{padding:10px 12px}
 .partyw{width:640px}.partyw .window-content{padding:0}
@@ -39,16 +39,17 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
 </style></head><body>
 <div class="bar">
-  <h1>Rests · mock-up v1</h1>
+  <h1>Rests · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Bella is</span><div class="seg" data-k="st"><button data-v="ok">Fine (Fear, Prone)</button><button data-v="ko">K.O.</button><button data-v="used">Short Rest used</button></div></div>
-  <div class="grp"><span>Short Rest choice</span><div class="seg" data-k="ch"><button data-v="a">1D12 + 2</button><button data-v="b">2D12</button><button data-v="c">4 Stamina</button><button data-v="d">Status</button></div></div>
+  <div class="grp"><span>Short Rest choice</span><div class="seg" data-k="ch"><button data-v="a">1D12 + 2</button><button data-v="b">2D12</button><button data-v="c">4 Stamina</button><button data-v="d">Status</button><button data-v="e">Forage</button></div></div>
 </div>
 <section class="band light" data-th="light"></section>
 <section class="band dark" data-th="dark"></section>
 <div class="notes">
   <section class="note"><h3>How it works</h3><ol>
     <li><b>Short Rest</b> (Champion and NPC sheets) opens the Short Rest pop-up. Pick one of the four choices; "Remove 1 status" shows a list of the statuses you have. If you are <b>K.O.</b>, only that choice is open and it removes K.O.</li>
+    <li><b>Forage instead</b> is a fifth choice: it uses up the Short Rest (the book: you forgo it to forage) and posts a short card. Foraging itself (rolls, ingredients) comes later; until then nothing else happens.</li>
     <li><b>Recharge a spell</b> lists your expended spells (Champions only); hidden when none is expended.</li>
     <li>Feats with a new effect-line trigger <b>On Short Rest</b> (Hearts or Stamina) add their amount; the pop-up and the card name them. Item uses "per Short Rest" refill too.</li>
     <li>After a Short Rest the button shows <b>Used</b> until the next Rest. Clicking it then asks first (third pop-up).</li>
@@ -63,7 +64,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 const T = {
   en: { sr: "Short Rest", rest: "Rest", init: "Initiative", unarmed: "Unarmed", dodge: "Dodge", parry: "Parry", craft: "Craft", used: "Used",
     usedTip: "Short Rest already taken since the last Rest",
-    hp: "Hearts", st: "Stamina", o1: n => `<b>1D12</b> Hearts and <b>2</b> Stamina`, o2: `<b>2D12</b> Hearts`, o3: `<b>4</b> Stamina`, o4: "Remove 1 status",
+    hp: "Hearts", st: "Stamina", o1: n => `<b>1D12</b> Hearts and <b>2</b> Stamina`, o2: `<b>2D12</b> Hearts`, o3: `<b>4</b> Stamina`, o4: "Remove 1 status", o5: "Forage instead", o5s: "coming later", foraged: "Foraged instead of resting", forageLater: "Foraging is not built yet: nothing else happens.",
     statusPick: "Status", spellPick: "Recharge a spell", none: "— none —", fear: "Fear", prone: "Prone", ko: "K.O.",
     koNote: n => `<b>${n}</b> is K.O.: this rest must remove it.`, feat: "Fireside tune", featAdds: "+2 Hearts",
     refills: "Uses refilled", go: "Short Rest", goRest: "Rest", cancel: "Cancel",
@@ -75,7 +76,7 @@ const T = {
     cap: { champ: "Champion sheet · combat tab", npc: "NPC sheet · side buttons", party: "Party sheet · GM only", popSr: "Short Rest pop-up", popRest: "Rest pop-up", popUsed: "Short Rest again (only when Used)", popParty: "Party: GM clicks Short Rest", cards: "Chat cards" } },
   it: { sr: "Riposo Breve", rest: "Riposo", init: "Iniziativa", unarmed: "A mani nude", dodge: "Schiva", parry: "Para", craft: "Cucinare", used: "Fatto",
     usedTip: "Riposo Breve già fatto dall'ultimo Riposo",
-    hp: "Cuori", st: "Stamina", o1: n => `<b>1D12</b> Cuori e <b>2</b> Stamina`, o2: `<b>2D12</b> Cuori`, o3: `<b>4</b> Stamina`, o4: "Rimuovi 1 status",
+    hp: "Cuori", st: "Stamina", o1: n => `<b>1D12</b> Cuori e <b>2</b> Stamina`, o2: `<b>2D12</b> Cuori`, o3: `<b>4</b> Stamina`, o4: "Rimuovi 1 status", o5: "Cerca invece", o5s: "in arrivo", foraged: "Ha cercato invece di riposare", forageLater: "La ricerca non è ancora pronta: non succede altro.",
     statusPick: "Status", spellPick: "Ricarica un incantesimo", none: "— nessuno —", fear: "Paura", prone: "Prono", ko: "K.O.",
     koNote: n => `<b>${n}</b> è K.O.: questo riposo deve rimuoverlo.`, feat: "Fireside tune", featAdds: "+2 Cuori",
     refills: "Usi ricaricati", go: "Riposo Breve", goRest: "Riposo", cancel: "Annulla",
@@ -130,16 +131,16 @@ function statusSel(t, ko, label = t.statusPick) {
 }
 function popSr(t, th) {
   const ko = S.st === "ko", ch = ko ? "d" : S.ch;
-  const opt = (v, html) => { const off = ko && v !== "d"; return `<label class="tws-rs-opt${ch === v ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="rs-${th}" ${ch === v ? "checked" : ""} ${off ? "disabled" : ""} data-ch="${v}"><span>${html}</span></label>`; };
+  const opt = (v, html, cls = "") => { const off = ko && v !== "d"; return `<label class="tws-rs-opt${cls}${ch === v ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="rs-${th}" ${ch === v ? "checked" : ""} ${off ? "disabled" : ""} data-ch="${v}"><span>${html}</span></label>`; };
   return pop(th, t.sr, ribbon("fa-mug-hot", t.sr)
     + `<div class="tws-xp-what"><b>Bella</b> <small>· ${t.hp} 12/33 · ${t.st} 2/5</small></div>`
     + (ko ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${t.koNote("Bella")}</span></div>` : "")
-    + `<div class="tws-rs-opts">${opt("a", `${I("fa-heart")} ${t.o1()}`)}${opt("b", `${I("fa-heart")} ${t.o2}`)}${opt("c", `${I("fa-bolt")} ${t.o3}`)}${opt("d", t.o4)}</div>`
+    + `<div class="tws-rs-opts">${opt("a", `${I("fa-heart")} ${t.o1()}`)}${opt("b", `${I("fa-heart")} ${t.o2}`)}${opt("c", `${I("fa-bolt")} ${t.o3}`)}${opt("d", t.o4)}${opt("e", `${I("fa-seedling")} ${t.o5} <small>· ${t.o5s}</small>`, " tws-rs-forage")}</div>`
     + (ch === "d" ? statusSel(t, ko) : "")
-    + `<div class="tws-rs-sep"></div>`
+    + (ch === "e" ? `<div class="tws-rs-hint">${t.forageLater}</div>` : `<div class="tws-rs-sep"></div>`
     + `<label class="tws-rs-pick">${t.spellPick}<select><option>Ember dart</option><option>Soft light</option><option>${t.none}</option></select></label>`
-    + `<div class="tws-rs-sum">${I("fa-fire")}<span><b>${t.feat}</b>: ${t.featAdds}</span>${I("fa-rotate")}<span>${t.refills}: Lucky charm</span></div>`
-    + btns("fa-mug-hot", t.go, t));
+    + `<div class="tws-rs-sum">${I("fa-fire")}<span><b>${t.feat}</b>: ${t.featAdds}</span>${I("fa-rotate")}<span>${t.refills}: Lucky charm</span></div>`)
+    + btns(ch === "e" ? "fa-seedling" : "fa-mug-hot", ch === "e" ? t.o5 : t.go, t));
 }
 function popRest(t, th) {
   const ko = S.st === "ko";
@@ -169,6 +170,9 @@ function cardSr(t, th) {
   if (ch === "b") { roll = `<div class="tws-rs-roll"><div class="tws-dice">${DIE(5)}${DIE(9)}</div><div class="tws-vs">${t.rolled("2D12", 14)}</div></div>`;
     lines = `${I("fa-heart")}<span>${t.hp} ${t.toFull(12, 28)} <small>(+14, +2 ${t.feat})</small></span>`; }
   if (ch === "c") lines = `${I("fa-bolt")}<span>${t.st} ${t.toFull(2, 5)} <small>(+4, max 5)</small></span>${I("fa-heart")}<span>${t.hp} ${t.toFull(12, 14)} <small>(+2 ${t.feat})</small></span>`;
+  if (ch === "e") return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Bella")}
+    <div class="tws-ch"><span class="tws-ico">${I("fa-seedling")}</span><span class="tws-tt"><b>${t.sr}</b><span>Bella</span></span></div>
+    <div class="tws-cb"><div class="tws-rs-sum">${I("fa-seedling")}<span>${t.foraged}</span></div></div></div></li>`;
   if (ch === "d") lines = `${I("fa-circle-minus")}<span>${t.removed(ko ? t.ko : t.fear)}</span>${I("fa-heart")}<span>${t.hp} ${t.toFull(ko ? -3 : 12, ko ? -1 : 14)} <small>(+2 ${t.feat})</small></span>`;
   lines += `${I("fa-wand-sparkles")}<span>${t.recharged("Ember dart")}</span>${I("fa-rotate")}<span>${t.refills}: Lucky charm</span>`;
   return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Bella")}
