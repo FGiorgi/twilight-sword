@@ -127,6 +127,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Typed Hearts stop between 0 (NPCs are K.O. at 0, core p. 117) and the max. */
   _processFormData(event, form, formData) {
     const data = super._processFormData(event, form, formData);
+    delete data.img; // the picture button's data-edit="img" (changed only through the file picker)
     const v = data.system?.hearts?.value;
     if (v !== undefined && v !== null && v !== "") {
       const max = Number(this.actor.system.hearts?.max);
