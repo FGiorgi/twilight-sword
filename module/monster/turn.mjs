@@ -377,7 +377,9 @@ async function resetReactions(actor) {
 
 /** Hooks (all must never throw). */
 export function registerMonsterHooks() {
-  // Threat N: N tracker entries for the same token, "(1/2)", "(2/2)" (p. 51)
+  // Threat N: N tracker entries for the same token, "(1/2)", "(2/2)" (p. 51).
+  // The extra entries get fixed ids made from the first one: when the GM has two windows open (both are
+  // "the active GM"), the second window's copy is refused by the server instead of doubling the entries.
   Hooks.on("createCombatant", async (combatant, options) => {
     try {
       if (!game.user.isActiveGM || options?.twsThreat) return;
@@ -389,11 +391,15 @@ export function registerMonsterHooks() {
       const base = combatant.token?.name ?? actor.name;
       await combatant.update({ name: M.threatName(base, 1, n), [`flags.${SYSTEM_ID}.turn`]: 1 });
       const more = Array.from({ length: n - 1 }, (_, k) => ({
+        _id: combatant.id.slice(0, 14) + String(k + 2).padStart(2, "0"),
         tokenId: combatant.tokenId, sceneId: combatant.sceneId, actorId: combatant.actorId, hidden: combatant.hidden,
         name: M.threatName(base, k + 2, n), flags: { [SYSTEM_ID]: { turn: k + 2 } }
       }));
-      await combat.createEmbeddedDocuments("Combatant", more, { twsThreat: true });
-    } catch (err) { console.error("twilight-sword | threat combatants", err); }
+      if (more.some(d => combat.combatants.has(d._id))) return;
+      await combat.createEmbeddedDocuments("Combatant", more, { twsThreat: true, keepId: true });
+    } catch (err) {
+      if (!/exist/i.test(String(err?.message))) console.error("twilight-sword | threat combatants", err);
+    }
   });
 
   // crits break rotations: new attack cards, and cards turned critical by BOON
