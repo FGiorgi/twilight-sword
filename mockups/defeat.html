@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Defeat mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: what happens when a Champion drops to 0 Hearts or below. A pop-up asks the player to roll Will, the chat card shows Wound and K.O., other Champions can save with BOON, and a card says the fight is lost when every Champion is K.O. Switches change language, the case and the viewer, in light and dark themes.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/rest.css">
+<link rel="stylesheet" href="../mockups/defeat.css">
+<style>
+/* VOICE: a review board for one person approving the defeat pop-up and cards before they are built.
+   PICTURE: per theme: the Will pop-up, the Will card in its current case, the fight-lost card. Page chrome stays neutral slate. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:300px}
+.popw .tws-boonpop{position:relative}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.none{width:300px;font:italic 13px/1.4 "Segoe UI",system-ui,sans-serif;opacity:.85}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Defeat · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="hang">Will passed</button><button data-v="ko">Will failed</button><button data-v="auto">Too far below</button><button data-v="saved">Saved with BOON</button></div></div>
+  <div class="grp"><span>Card seen by</span><div class="seg" data-k="who"><button data-v="gm">GM</button><button data-v="arlo">Arlo's player</button><button data-v="bella">Bella's player</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li><b>When:</b> damage leaves a Champion or NPC at <b>0 Hearts or below</b> (Take damage, Deal damage, the − button). Monsters stop at 0 as now and are not part of this.</li>
+    <li><b>Wound</b> is added at once. If the Hearts below 0 are <b>not more than Will</b>, the player gets the <b>Defeat pop-up</b> and rolls Will from it (no Cancel: the roll must be made). Champions without a player online, and NPCs, get it on the GM's screen.</li>
+    <li>The roll posts the usual Will card with the defeat lines under it. <b>Passed:</b> they hang on. <b>Failed:</b> <b>K.O.</b> right away.</li>
+    <li><b>Too far below</b> (more below 0 than Will): no pop-up and no roll; the card says so and K.O. is added at once.</li>
+    <li>Every new damage while at 0 or below asks for the roll again (the book: "every time you suffer additional damage").</li>
+    <li><b>Save with BOON</b> (book: save a Champion about to go K.O., yourself included): on a K.O. card, each viewer sees one button per Champion they control that has BOON; the GM sees one for every Champion with BOON. It spends that BOON, removes K.O. and rolls <b>1D12 Hearts</b>; the card then says who saved them. Wound stays. NPCs can't be saved with BOON.</li>
+    <li>The clover on your own failed Will card still works as today (BOON → critical success): it also takes the K.O. away.</li>
+    <li><b>Fight lost:</b> when every Champion in the combat is K.O. at the same time, a card says so to everyone and the combat ends.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { title: "Defeat", will: "Will", wil: "WIL", hp: "Hearts", wound: "Wound", ko: "K.O.", boon: "BOON",
+    drops: n => `drops to`, woundNote: "Wound: Disadvantage on STR and AGL.",
+    rollTo: (w) => `Roll <b>Will</b> (${w}) to hang on.`, failKo: "Fail: K.O.", again: "Roll again every time you take more damage.",
+    roll: "Roll Will", rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, success: "SUCCESS", failure: "FAILURE",
+    hangs: n => `${n} hangs on`, isKo: n => `${n} is K.O.`, woundAdded: "Wound", hpLine: (a) => `Hearts <b>${a}</b>`,
+    auto: (n, b, w) => `<b>${n}</b> is <b>${b}</b> below 0, more than Will (${w}).`,
+    save: "Save with BOON", saveOf: n => `Save with ${n}'s BOON`, saveHint: "Removes K.O. and recovers 1D12 Hearts.",
+    saved: n => `Saved with ${n}'s BOON: K.O. removed`, heal: (a, b) => `1D12 → <b>7</b> Hearts (${a} → <b>${b}</b>)`,
+    lostT: "The fight is lost", lost: "All Champions are K.O.", ended: "Combat ended",
+    noBtn: "Bella's player has no BOON left, so no button (the clover on her own failed roll is the existing BOON rule).",
+    cap: { pop: "Defeat pop-up (Bella's player)", popNone: "Defeat pop-up", card: "Will card", lost: "Fight lost (everyone)" },
+    noPop: "No pop-up in this case: the card below is all." },
+  it: { title: "Sconfitta", will: "Volontà", wil: "VOL", hp: "Cuori", wound: "Ferita", ko: "K.O.", boon: "FAVORE",
+    drops: n => `scende a`, woundNote: "Ferita: Svantaggio su FOR e AGL.",
+    rollTo: (w) => `Tira <b>Volontà</b> (${w}) per resistere.`, failKo: "Se fallisci: K.O.", again: "Ritira ogni volta che subisci altro danno.",
+    roll: "Tira Volontà", rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, success: "SUCCESSO", failure: "FALLIMENTO",
+    hangs: n => `${n} resiste`, isKo: n => `${n} è K.O.`, woundAdded: "Ferita", hpLine: (a) => `Cuori <b>${a}</b>`,
+    auto: (n, b, w) => `<b>${n}</b> è a <b>${b}</b> sotto 0, più della Volontà (${w}).`,
+    save: "Salva con FAVORE", saveOf: n => `Salva con il FAVORE di ${n}`, saveHint: "Rimuove K.O. e recupera 1D12 Cuori.",
+    saved: n => `Salvataggio con il FAVORE di ${n}: K.O. rimosso`, heal: (a, b) => `1D12 → <b>7</b> Cuori (${a} → <b>${b}</b>)`,
+    lostT: "Il combattimento è perso", lost: "Tutti i Campioni sono K.O.", ended: "Combattimento terminato",
+    noBtn: "Il giocatore di Bella non ha più FAVORE, quindi nessun pulsante (il quadrifoglio sul suo tiro fallito è la regola FAVORE già esistente).",
+    cap: { pop: "Pop-up Sconfitta (giocatore di Bella)", popNone: "Pop-up Sconfitta", card: "Messaggio Volontà", lost: "Combattimento perso (tutti)" },
+    noPop: "Nessun pop-up in questo caso: basta il messaggio." }
+};
+const S = { lang: "en", cs: "ko", who: "gm" };
+const DIE = (n, cls = "") => `<span class="tws-die ${cls}"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${n}</span></span>`;
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const ribbon = (ic, text) => `<div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I(ic)}${text}</span></div></div>`;
+const pop = (th, label, inner) => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop themed theme-${th}" role="dialog" aria-label="${label}"><div class="tws-bp">${inner}</div></div></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const HP = S.cs === "auto" ? -9 : -4;
+
+function popDefeat(t, th) {
+  return pop(th, t.title, ribbon("fa-heart-crack", t.title)
+    + `<div class="tws-df-hp"><span><b style="font:inherit;color:inherit">Bella</b> ${t.drops()}</span><b>−4</b><span>${t.hp}</span></div>`
+    + `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${t.woundNote}</span></div>`
+    + `<div class="tws-df-will">${I("fa-dice-d20")}<span>${t.rollTo(7)} ${t.failKo}</span>${I("fa-rotate")}<span>${t.again}</span></div>`
+    + `<div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-dice-d20")}<span><b>${t.roll}</b></span></button></div>`);
+}
+function saveBox(t) {
+  if (S.who === "bella") return `<div class="tws-df-hint">${t.noBtn}</div>`;
+  const btn = n => `<button type="button" class="tws-cbtn">${I("fa-clover")}${S.who === "gm" ? t.saveOf(n) : t.save}</button>`;
+  return `<div class="tws-df-save">${btn("Arlo")}${S.who === "gm" ? btn("Cora") : ""}<div class="tws-df-hint">${t.saveHint}</div></div>`;
+}
+function cardWill(t, th) {
+  const cs = S.cs, hp = cs === "auto" ? -9 : -4;
+  const open = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Bella")}`;
+  if (cs === "auto") {
+    return `${open}${head("fa-heart-crack", t.title, "Bella")}<div class="tws-cb"><div class="tws-df-auto">${t.auto("Bella", 9, 7)}</div>
+      <div class="tws-rs-sum tws-df-sum">${I("fa-heart-crack")}<span>${t.woundAdded} · ${t.hpLine("−9")}</span>${I("fa-face-dizzy")}<span><b>${t.isKo("Bella")}</b></span></div>
+      ${saveBox(t)}</div></div></li>`;
+  }
+  const pass = cs === "hang", r = pass ? 5 : 10;
+  const res = `<div class="tws-res ${pass ? "tws-ok" : "tws-fail"}">${pass ? t.success : t.failure}</div>`;
+  let lines = `${I("fa-heart-crack")}<span>${t.woundAdded} · ${t.hpLine(cs === "saved" ? "−4" : "−4")}</span>`;
+  if (pass) lines += `${I("fa-person-walking")}<span><b>${t.hangs("Bella")}</b></span>`;
+  else if (cs === "ko") lines += `${I("fa-face-dizzy")}<span><b>${t.isKo("Bella")}</b></span>`;
+  else lines += `${I("fa-face-dizzy")}<span><s>${t.isKo("Bella")}</s></span>${I("fa-clover")}<span>${t.saved("Arlo")}</span>${I("fa-heart")}<span>${t.heal("−4", 3)}</span>`;
+  return `${open}${head("fa-dice-d20", t.will, `Bella · ${t.title}`)}<div class="tws-cb">
+    <div class="tws-rl"><div class="tws-dice">${DIE(r)}</div><div class="tws-vs">${t.rolled(r, 7)}</div></div>${res}
+    <div class="tws-rs-sum tws-df-sum">${lines}</div>${cs === "ko" ? saveBox(t) : ""}</div></div></li>`;
+}
+function cardLost(t, th) {
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Gamemaster")}
+    ${head("fa-skull", t.lostT, "")}<div class="tws-cb"><div class="tws-df-lost"><span>${t.lost}</span><small>${I("fa-flag")} ${t.ended}</small></div></div></div></li>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th;
+    const popHtml = S.cs === "auto" ? cap(t.cap.popNone, `<p class="none">${t.noPop}</p>`) : cap(t.cap.pop, popDefeat(t, th));
+    band.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>${popHtml}`
+      + cap(t.cap.card, `<ul class="chat">${cardWill(t, th)}</ul>`) + cap(t.cap.lost, `<ul class="chat">${cardLost(t, th)}</ul>`);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.children) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
