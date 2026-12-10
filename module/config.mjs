@@ -91,6 +91,7 @@ export function fxTriggers(type, system = {}) {
     case "armor": return ["worn"];
     case "gear": return system.category === "ammunition" ? ["hit"] : ["used", "equipped"];
     case "consumable": return ["used"];
+    case "action": return ["used"]; // Monster actions: applied by the GM from the card (batch E)
     case "spell": return ["success", "failure", "critFail"];
     case "feat": return system.mode === "active" ? ["used", "always"] : ["always"];
     default: return [];

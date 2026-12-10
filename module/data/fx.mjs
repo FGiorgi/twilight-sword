@@ -10,6 +10,9 @@ const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 /** A fresh line for an item type: its first trigger; aimed at one enemy for hits and spell successes, else at yourself. */
 export function newLine(type, system = {}) {
+  // Monster actions (batch E): a status on the target for 1 round
+  if (type === "action") return { when: "used", kind: "giveStatus", who: "one", of: "enemies", within: "near", count: 2,
+    amount: "", element: "none", on: "all", status: "prone", spell: "", dur: "rounds", durN: "1", text: "" };
   const when = fxTriggers(type, system)[0] ?? "used";
   const kind = { weapon: "extraDamage", armor: "armor", spell: "damage" }[type]
     ?? (type === "feat" && system.mode !== "active" ? "maxHearts"
@@ -147,3 +150,44 @@ export function migrateToFx(type, src) {
 /** Lasting kinds after a moment need a duration; passive lines last as long as they are equipped/worn/always. */
 export const needsDuration = line => !!FX_KINDS[line.kind]?.last && FX_MOMENT.includes(line.when);
 export const needsTarget = line => FX_MOMENT.includes(line.when);
+
+/* ---------------------------------------- effects the GM applies from a Monster action card (batch E, 2026-12-10) */
+
+/** The kinds a Monster action can carry; "other" is shown as text only. */
+export const ACTION_FX_KINDS = ["giveStatus", "removeStatus", "adv", "dis", "heal", "stamina", "other"];
+
+/**
+ * Foundry duration for a line, or null (no end): rounds = number or dice, already rolled into `rounds`.
+ * "fight" has no Foundry duration: the effect carries a flag and goes when the fight ends.
+ */
+export function lineDuration(line, rounds = null) {
+  if (line.dur === "rounds") {
+    const n = Math.max(1, Math.trunc(num(rounds ?? line.durN) || 1));
+    return { value: n, units: "rounds", expiry: "roundStart" };
+  }
+  if (line.dur === "days") return { value: Math.max(1, Math.trunc(num(line.durN) || 1)), units: "days" };
+  return null;
+}
+
+/**
+ * What applying a line does, as a plan (no Foundry calls):
+ * { type: "status", status, duration, fight } · { type: "unstatus", status } · { type: "edge", change, key, once, duration, fight }
+ * · { type: "heal" | "stamina", amount } · null (nothing automatic).
+ */
+export function linePlan(line, rounds = null) {
+  if (!line) return null;
+  const fight = line.dur === "fight";
+  const duration = lineDuration(line, rounds);
+  switch (line.kind) {
+    case "giveStatus": return line.status ? { type: "status", status: line.status, duration, fight } : null;
+    case "removeStatus": return line.status ? { type: "unstatus", status: line.status } : null;
+    case "adv": case "dis":
+      return { type: "edge", change: line.kind === "adv" ? "twsAdvantage" : "twsDisadvantage", key: line.on || "all",
+        once: line.dur === "nextRoll", duration, fight };
+    case "heal": case "stamina": return { type: line.kind, amount: String(line.amount ?? "").trim() || "1" };
+    default: return null;
+  }
+}
+
+/** Does a line apply to the Monster itself (who = Yourself) rather than its targets? */
+export const lineOnSelf = line => line?.who === "self";

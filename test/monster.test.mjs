@@ -84,3 +84,25 @@ test("reactions and element lines from feats and worn armor", () => {
   assert.deepEqual([...el.resist], ["fire"]);
   assert.deepEqual([...el.weak], []);
 });
+
+test("batch E: action effect lines become plans", () => {
+  const base = fx.newLine("action");
+  assert.equal(base.kind, "giveStatus");
+  assert.equal(base.when, "used");
+  assert.deepEqual(fx.linePlan(base), { type: "status", status: "prone", duration: { value: 1, units: "rounds", expiry: "roundStart" }, fight: false });
+  // dice rounds are rolled outside and passed in
+  assert.equal(fx.linePlan({ ...base, durN: "1D4" }, 3).duration.value, 3);
+  assert.deepEqual(fx.linePlan({ ...base, dur: "fight" }), { type: "status", status: "prone", duration: null, fight: true });
+  assert.deepEqual(fx.linePlan({ ...base, kind: "removeStatus", status: "fear" }), { type: "unstatus", status: "fear" });
+  const adv = fx.linePlan({ ...base, kind: "dis", on: "attack", dur: "nextRoll" });
+  assert.equal(adv.change, "twsDisadvantage");
+  assert.equal(adv.key, "attack");
+  assert.equal(adv.once, true);
+  assert.equal(adv.duration, null);
+  assert.deepEqual(fx.linePlan({ ...base, kind: "heal", amount: "1D6" }), { type: "heal", amount: "1D6" });
+  assert.equal(fx.linePlan({ ...base, kind: "other", text: "Hides" }), null);
+  assert.equal(fx.linePlan({ ...base, kind: "giveStatus", status: "" }), null);
+  assert.deepEqual(fx.lineDuration({ dur: "days", durN: "2" }), { value: 2, units: "days" });
+  assert.ok(fx.lineOnSelf({ who: "self" }));
+  assert.ok(fx.ACTION_FX_KINDS.includes("giveStatus") && !fx.ACTION_FX_KINDS.includes("cast"));
+});

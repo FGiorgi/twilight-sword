@@ -1,6 +1,6 @@
 /** Actor TypeDataModels: champion, npc, monster, party. */
 import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ACTION_ELEMENTS, ELEMENTS, DISPOSITIONS, ABILITY_KEYS } from "../config.mjs";
-import { int, nonNeg, str, choice, bool, html, pool, abilities, zin } from "./fields.mjs";
+import { int, nonNeg, str, choice, bool, html, pool, abilities, zin, fxLines } from "./fields.mjs";
 import * as derive from "./derive.mjs";
 import { collectEdges } from "./effects.mjs";
 import { passiveBonuses, lineEdges } from "./fx.mjs";
@@ -56,7 +56,8 @@ function prepareCreature(model, { withAdvancement }) {
 const creatureSchema = () => ({
   kin: choice(KINS, "huma"),
   abilities: abilities(7),
-  hearts: new fields.SchemaField({ value: nonNeg(17), max: nonNeg(17), temp: nonNeg(0), bonus: int(0) }),
+  /** Hearts can go below 0 (core p. 49: Wound and a Will roll; K.O. once the negative Hearts pass Will). */
+  hearts: new fields.SchemaField({ value: int(17), max: nonNeg(17), temp: nonNeg(0), bonus: int(0) }),
   stamina: new fields.SchemaField({ value: nonNeg(3), max: nonNeg(3), bonus: int(0) }),
   /** Extra Armor from effects (Active Effects can target system.armorBonus). */
   armorBonus: int(0),
@@ -110,7 +111,9 @@ const actionSchema = withNum => new fields.SchemaField({
   element: choice(ACTION_ELEMENTS, "monster"),
   effect: str(""),
   /** special actions: Stamina cost (core p. 52; any number, user 2026-12-06) */
-  stamina: nonNeg(withNum ? 0 : 1)
+  stamina: nonNeg(withNum ? 0 : 1),
+  /** effect lines the GM applies from the card (batch E): statuses, Advantage, … on the targets or itself */
+  fx: fxLines()
 });
 
 /** Old Monster data: boolean "stamina" on actions (→ cost), "rotation" as action mode (→ D6; rotation is fight state). */
