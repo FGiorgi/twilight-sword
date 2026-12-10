@@ -6,7 +6,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
-import { lineEdges, lineMods, elementLines } from "../data/fx.mjs";
+import { lineEdges, lineMods, elementLines, linePlan } from "../data/fx.mjs";
 import { asGM, onGM } from "../socket.mjs";
 
 const L = k => game.i18n.localize(k);
@@ -22,11 +22,12 @@ function fightOf(actor) {
   return c.combatants.some(x => x.actor?.type === "monster" && M.groupKey(x.actor.name) === key) ? c : null;
 }
 
-/** { on, next } for the Monster's group. */
+/** { on, next, last } for the Monster's group; last = the last used action { special, i } or null (batch E). */
 export function getRotation(actor) {
   const fight = fightOf(actor);
   const r = fight ? fight.getFlag(SYSTEM_ID, `rotation.${M.groupKey(actor.name)}`) : actor.getFlag(SYSTEM_ID, "rotation");
-  return { on: !!r?.on, next: M.clampIndex(actor.system.actions, r?.next) };
+  const last = Number.isInteger(r?.last?.i) ? { special: !!r.last.special, i: r.last.i } : null;
+  return { on: !!r?.on, next: M.clampIndex(actor.system.actions, r?.next), last };
 }
 
 /** Change the group's rotation (GM only: the combat and Monsters are the GM's). */
@@ -91,6 +92,9 @@ export async function useAction(actor, { how = "act", index = 0 } = {}) {
   }
   const a = list[i];
   if (!a) return null;
+  // the group's last used action (the sheet's "Last" tag)
+  await setRotation(actor, { last: { special, i } });
+  refreshMonsterSheets(actor);
 
   // to-hit "[n]": a D12 equal or under hits; no number = the action lands (p. 52)
   let hitRoll = 0, outcome = "";
@@ -117,6 +121,7 @@ export async function useAction(actor, { how = "act", index = 0 } = {}) {
     extra: {
       action: "monster", title: special ? `★ ${a.name}` : `${a.num || i + 1}. ${a.name}`, icon: "fa-dragon", img: actor.img,
       by, die: s.actionMode, dieRoll, index: i, special, cost, broken, kind: a.kind, effect: a.effect, hasDamage: !!dmgFormula,
+      fx: (a.fx ?? []).map(l => ({ ...l })), applied: null,
       dice: hitRoll ? [{ v: hitRoll, kept: true }] : [], monsterUuid: actor.uuid, group: M.groupKey(actor.name),
       targetNames: targets.map(t => t.name), took: [], rotStarted: false
     }
@@ -161,29 +166,25 @@ export function vsLines(monster, roll) {
   return { adv, dis, mods: lineMods(items, roll, "vsThis") };
 }
 
-/** Uses a reaction; with none left asks first. false = cancelled. */
-export async function spendReaction(actor, actionLabel) {
+/** Uses a reaction; with none left asks first (the system pop-up, batch E). false = cancelled. */
+export async function spendReaction(actor, actionLabel, { icon, event } = {}) {
   if (actor?.type !== "champion") return true;
   const left = Number(actor.system.reactions?.value) || 0;
   if (left < 1) {
-    const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("TWS.Sheet.reaction") },
-      content: `<p>${foundry.utils.escapeHTML(game.i18n.format("TWS.Monster.noReaction", { action: actionLabel }))}</p>`,
-      rejectClose: false
-    });
-    if (!ok) return false;
+    const { askNoReaction } = await import("../apps/reaction-popup.mjs");
+    if (!(await askNoReaction({ actor, action: actionLabel, icon, event }))) return false;
   }
   await actor.update({ "system.reactions.used": (Number(actor.system.reactions?.used) || 0) + 1 });
   return true;
 }
 
 /** Dodge (AGL) or Parry (STR) against a Monster action card. */
-export async function defend(message, actor, how) {
+export async function defend(message, actor, how, event = null) {
   const s = message.system, x = s.extra ?? {};
   if (!actor?.isOwner) return;
   if (!M.canDefend(x.kind, how)) return;
   const label = L(`TWS.Sheet.${how}`);
-  if (!(await spendReaction(actor, label))) return;
+  if (!(await spendReaction(actor, label, { icon: how === "dodge" ? "fa-person-running" : "fa-shield-halved", event }))) return;
   const monster = x.monsterUuid ? await fromUuid(x.monsterUuid) : null;
   const ability = how === "dodge" ? "agl" : "str";
   const vs = vsLines(monster, { ability, action: how });
@@ -191,7 +192,10 @@ export async function defend(message, actor, how) {
 }
 
 const taking = new Set(); // "message|actor" being taken now (double clicks)
-/** Take the card's damage: element first, then Armor (p. 68, 88); temporary Hearts go first; Hearts stop at 0. */
+/**
+ * Take the card's damage: element first, then Armor (p. 68, 88); temporary Hearts go first. Monsters stop at 0;
+ * Champions and NPCs can go below 0 (core p. 49, batch E).
+ */
 export async function takeDamage(message, actor) {
   const s = message.system, x = s.extra ?? {};
   if (!actor?.isOwner) return;
@@ -204,7 +208,7 @@ export async function takeDamage(message, actor) {
   try { await applyTaken(message, actor); } finally { setTimeout(() => taking.delete(key), 3000); }
 }
 
-async function applyTaken(message, actor) {
+async function applyTaken(message, actor, token = null) {
   const s = message.system;
   const { weak, resist } = elementLines(plainItems(actor));
   const armor = Number(actor.system.armor?.value) || 0;
@@ -212,13 +216,124 @@ async function applyTaken(message, actor) {
   const h = actor.system.hearts ?? {};
   const temp = Number(h.temp) || 0, value = Number(h.value) || 0;
   const fromTemp = Math.min(temp, res.taken);
-  const update = { "system.hearts.value": Math.max(0, value - (res.taken - fromTemp)) };
+  const left = value - (res.taken - fromTemp);
+  const update = { "system.hearts.value": actor.type === "monster" ? Math.max(0, left) : left };
   if ("temp" in h) update["system.hearts.temp"] = temp - fromTemp;
   await actor.update(update);
-  await asGM("cardTook", { messageId: message.id, entry: { uuid: actor.uuid, name: actor.name, n: res.taken, dmg: res.afterElement, raw: Number(s.damage?.total) || 0, armor: res.armor, mult: res.mult } });
+  await asGM("cardTook", { messageId: message.id, entry: { uuid: actor.uuid, token, name: token ? (fromUuidSync(token)?.name ?? actor.name) : actor.name, n: res.taken, dmg: res.afterElement, raw: Number(s.damage?.total) || 0, armor: res.armor, mult: res.mult } });
+}
+
+/** GM: deal a Champion's (or NPC's) attack or spell damage to one of the card's targets (batch E). Hits only. */
+export async function dealDamage(message, tokenUuid) {
+  if (!game.user.isGM) return;
+  const s = message.system, x = s.extra ?? {};
+  if (!["attack", "spell"].includes(s.kind) || !R.isSuccess(s.outcome) || !((Number(s.damage?.total) || 0) > 0)) return;
+  const token = tokenUuid ? await fromUuid(tokenUuid) : null;
+  const actor = token?.actor;
+  if (!actor) return;
+  if ((x.took ?? []).some(t => t.token === tokenUuid || t.uuid === actor.uuid)) return;
+  const key = `${message.id}|${tokenUuid}`;
+  if (taking.has(key)) return;
+  taking.add(key);
+  try { await applyTaken(message, actor, tokenUuid); } finally { setTimeout(() => taking.delete(key), 3000); }
+}
+
+/** Weapon owner or GM: test the weapon's durability after a fumble (optional rule, p. 73); the card records it. */
+export async function testCardDurability(message) {
+  const s = message.system, x = s.extra ?? {};
+  if (s.kind !== "attack" || s.outcome !== "fumble" || x.dura) return;
+  const item = s.itemUuid ? await fromUuid(s.itemUuid) : null;
+  if (!item || item.type !== "weapon" || !(game.user.isGM || item.isOwner)) return;
+  if (!game.user.isGM && !game.users.activeGM && !message.isOwner) return ui.notifications.warn("TWS.Socket.noGM", { localize: true });
+  const key = `${message.id}|dura`;
+  if (taking.has(key)) return;
+  taking.add(key);
+  try {
+    const { testDurability } = await import("../dice/roll.mjs");
+    const had = item.system.durability?.value;
+    const out = await testDurability(item.parent, item);
+    let dura = null;
+    if (had == null && typeof out === "number") dura = { after: out, broken: false };
+    else if (out?.system?.extra?.action === "durability") dura = { after: out.system.extra.after, broken: !!out.system.extra.broken };
+    if (!dura) return;
+    if (message.isOwner) await message.update({ "system.extra.dura": dura });
+    else await asGM("cardDura", { messageId: message.id, dura });
+  } finally { setTimeout(() => taking.delete(key), 3000); }
+}
+
+/** GM: apply the Monster card's effects to its targets plus the GM's current targets (the Monster for "Yourself"). */
+export async function applyEffects(message) {
+  if (!game.user.isGM) return;
+  const x = message.system?.extra ?? {};
+  if (x.applied || message.system?.outcome === "failure") return;
+  const { applyTargets } = await import("../dice/card.mjs");
+  const a = applyTargets(message);
+  if (!a) return;
+  const key = `${message.id}|apply`;
+  if (taking.has(key)) return;
+  taking.add(key);
+  try {
+    const origin = x.monsterUuid ?? null;
+    const source = String(x.title ?? "").replace(/^(★|\d+\.)\s*/, "");
+    const names = new Set();
+    for (const line of a.lines) {
+      const actors = line.who === "self" ? (a.monster ? [a.monster] : []) : a.tokens.map(t => t.actor).filter(Boolean);
+      // dice rounds ("1D4") are rolled once for every target of the line
+      let rounds = null;
+      if (line.dur === "rounds" && /d/i.test(String(line.durN))) {
+        try { rounds = (await new Roll(String(line.durN)).evaluate()).total; } catch { rounds = 1; }
+      }
+      const plan = linePlan(line, rounds);
+      for (const actor of actors) {
+        try { await applyPlan(actor, plan, { origin, source }); names.add(actor.token?.name ?? actor.name); }
+        catch (err) { console.error("twilight-sword | apply effect", err); }
+      }
+    }
+    await message.update({ "system.extra.applied": { names: [...names].join(", ") || "—" } });
+  } finally { setTimeout(() => taking.delete(key), 3000); }
+}
+
+/** One plan (see linePlan) on one actor. */
+async function applyPlan(actor, plan, { origin, source }) {
+  if (!plan || !actor) return;
+  const flags = plan.fight ? { [SYSTEM_ID]: { untilFightEnd: true } } : {};
+  if (plan.type === "status") {
+    if (actor.statuses?.has(plan.status)) return;
+    const effect = await ActiveEffect.implementation.fromStatusEffect(plan.status);
+    const data = effect.toObject();
+    if (plan.duration) data.duration = plan.duration;
+    data.origin = origin;
+    data.flags = foundry.utils.mergeObject(data.flags ?? {}, flags);
+    await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+    return;
+  }
+  if (plan.type === "unstatus") return actor.toggleStatusEffect(plan.status, { active: false });
+  if (plan.type === "edge") {
+    await actor.createEmbeddedDocuments("ActiveEffect", [{
+      name: `${source} · ${L(plan.change === "twsAdvantage" ? "TWS.FxKind.adv" : "TWS.FxKind.dis")}`,
+      img: plan.change === "twsAdvantage" ? "icons/svg/upgrade.svg" : "icons/svg/downgrade.svg",
+      origin, flags, ...(plan.duration ? { duration: plan.duration } : {}),
+      system: { changes: [{ key: plan.key, type: plan.change, value: plan.once ? "once" : "" }] }
+    }]);
+    return;
+  }
+  if (plan.type === "heal" || plan.type === "stamina") {
+    let n = 0;
+    try { n = (await new Roll(plan.amount).evaluate()).total; } catch { n = Number(plan.amount) || 0; }
+    const path = plan.type === "heal" ? "hearts" : "stamina";
+    const cur = Number(actor.system[path]?.value) || 0, max = Number(actor.system[path]?.max);
+    const next = Number.isFinite(max) && max > 0 ? Math.min(max, cur + n) : cur + n;
+    await actor.update({ [`system.${path}.value`]: next });
+  }
 }
 
 /* ------------------------------------------------------------------ GM side */
+
+onGM("cardDura", async ({ messageId, dura }) => {
+  const m = game.messages.get(messageId);
+  if (!m || m.type !== "roll" || m.system.extra?.dura || !dura) return;
+  await m.update({ "system.extra.dura": { after: Number(dura.after) || 0, broken: !!dura.broken } });
+});
 
 onGM("cardTook", async ({ messageId, entry }) => {
   const m = game.messages.get(messageId);
@@ -301,6 +416,28 @@ export function registerMonsterHooks() {
   };
   Hooks.on("combatStart", resetAll);
   Hooks.on("deleteCombat", resetAll);
+
+  // effects "until the end of the fight" go when the fight ends (batch E)
+  Hooks.on("deleteCombat", combat => {
+    try {
+      if (!game.user.isActiveGM) return;
+      for (const c of combat?.combatants ?? []) {
+        const ids = c.actor?.effects?.filter(e => e.getFlag(SYSTEM_ID, "untilFightEnd")).map(e => e.id) ?? [];
+        if (ids.length) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch(err => console.error("twilight-sword | fight effects", err));
+      }
+    } catch (err) { console.error("twilight-sword | fight effects", err); }
+  });
+
+  // the GM's Apply effects names the GM's current targets: redraw the cards still waiting
+  Hooks.on("targetToken", user => {
+    try {
+      if (user !== game.user || !game.user.isGM || !ui.chat?.rendered) return;
+      for (const m of game.messages.contents.slice(-30)) {
+        const x = m.system?.extra;
+        if (m.type === "roll" && m.system?.kind === "monster" && x?.fx?.length && !x.applied) ui.chat.updateMessage(m);
+      }
+    } catch (err) { console.error("twilight-sword | target redraw", err); }
+  });
 
   // rotation flags live on the combat: redraw open Monster sheets when they change
   Hooks.on("updateCombat", (combat, changes) => {
