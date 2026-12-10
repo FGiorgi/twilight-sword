@@ -28,13 +28,12 @@ export function membersOf(party) {
 /** Can this user act on the party (GM, or owner of one of its members)? */
 const userCan = (party, user) => !!user && (user.isGM || membersOf(party).some(a => a.testUserPermission(user, "OWNER")));
 
-/** Who can receive for this viewer: GM → every member; a player → the members they own (their character first). */
+/** Who can receive for this viewer: only Champions take from the party (user, 2026-12-10). GM → every Champion; a player → the Champions they own (their character first). */
 export function receivers(party) {
-  const mem = membersOf(party);
-  if (game.user.isGM) return mem;
-  const own = mem.filter(a => a.isOwner);
+  const champs = membersOf(party).filter(a => a.type === "champion");
+  if (game.user.isGM) return champs;
   const ch = game.user.character;
-  return own.sort((a, b) => (b === ch) - (a === ch) || (b.type === "champion") - (a.type === "champion"));
+  return champs.filter(a => a.isOwner).sort((a, b) => (b === ch) - (a === ch));
 }
 
 /* ------------------------------------------------------------------ GM side */
@@ -71,7 +70,7 @@ async function resolve({ partyUuid, toUuid }, userId) {
   const user = game.users.get(userId);
   if (party?.type !== "party" || !userCan(party, user)) return {};
   const to = toUuid ? await fromUuid(toUuid) : null;
-  const okTo = to && membersOf(party).some(a => a.uuid === to.uuid) && (user.isGM || to.testUserPermission(user, "OWNER"));
+  const okTo = to?.type === "champion" && membersOf(party).some(a => a.uuid === to.uuid) && (user.isGM || to.testUserPermission(user, "OWNER"));
   return { party, user, to: okTo ? to : null };
 }
 

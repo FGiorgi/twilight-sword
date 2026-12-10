@@ -1503,3 +1503,9 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-pt-ctext { font: 400 14px/1.4 var(--tws-f-head); color: var(--t-ink); }
 .tws-pt-ctext b { font-weight: 700; }
 .tws-pt-ctext .tws-coin { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; }
+/* member pills grow to fit their content (two-digit Hearts, 5+ Stamina diamonds); columns line up at the usual sizes */
+.tws-pt-f { width: auto; min-width: 124px; box-sizing: border-box; }
+.tws-pt-f.tws-pt-fs { width: auto; min-width: 116px; }
+.tws-pt-f > * { flex: none; }
+.tws-pt-fs .tws-dpips { flex: 1 0 auto; }
+.tws-pt-gap { width: 96px; }

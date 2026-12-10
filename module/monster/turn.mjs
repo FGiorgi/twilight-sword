@@ -478,6 +478,20 @@ export function registerMonsterHooks() {
   });
 }
 
+/**
+ * GM: Monsters made before max Stamina existed (batch G) get max = their current Stamina, saved on the actor. Done here and
+ * not in migrateData, which also sees token deltas (partial data: it would set the max to the lowered value).
+ */
+export async function fillMonsterStaminaMax() {
+  if (!game.user.isActiveGM) return;
+  for (const actor of game.actors?.filter(a => a.type === "monster") ?? []) {
+    const st = actor.system.stamina ?? {}, v = Number(st.value) || 0;
+    if ((Number(st.max) || 0) < v) {
+      try { await actor.update({ "system.stamina.max": v }); } catch (err) { console.error("twilight-sword | monster stamina", err); }
+    }
+  }
+}
+
 /** GM, once: turn old Monster feats into items. */
 export async function migrateAllMonsterFeats() {
   if (!game.user.isActiveGM) return;

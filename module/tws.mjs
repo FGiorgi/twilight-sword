@@ -112,5 +112,6 @@ Hooks.on("updateActor", (actor, changes) => {
 Hooks.once("ready", () => {
   registerSocket();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
+  monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);
 });

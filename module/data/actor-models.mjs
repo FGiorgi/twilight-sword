@@ -122,8 +122,6 @@ const actionSchema = withNum => new fields.SchemaField({
 /** Old Monster data: boolean "stamina" on actions (→ cost), "rotation" as action mode (→ D6; rotation is fight state). */
 function migrateMonster(src) {
   if (!src || typeof src !== "object") return src;
-  // max Stamina (batch G, drawn as diamonds): at first the Monster's current Stamina
-  if (src.stamina && typeof src.stamina === "object" && src.stamina.max === undefined) src.stamina.max = Math.max(0, Number(src.stamina.value) || 0);
   if (src.actionMode === "rotation") src.actionMode = "d6";
   for (const [list, def] of [["actions", 0], ["specials", 1]]) {
     for (const a of Array.isArray(src[list]) ? src[list] : []) {
