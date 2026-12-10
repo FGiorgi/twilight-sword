@@ -404,6 +404,16 @@ Approved mock-up `mockups/rest.html/.css` v2 (artifact https://claude.ai/artifac
 - **Verified in `tws-dev`:** Player2 (dark, EN + IT): Short Rest 1D12 (+2 from an On Short Rest feat, spell recharged, uses refilled, Used pill), again → confirm, remove Prone, K.O. forced and removed, Forage card, Rest (−1 → 33, Fear removed, spell, uses, "until time passes" effect ended, Used cleared). GM (EN): NPC Short Rest and Rest; Party Short Rest → Player2's pop-up on their screen, the playerless Champion's on the GM's. Feat item sheet offers "On Short Rest" with Hearts / Stamina / Other. Contrast ≥ 7.5 on pop-ups and cards in both themes. No console errors from the system.
 - **Pitfalls:** a disabled Foundry radio draws its own ::before circle: cancel it in our pop-ups. `[hidden]` loses to a class with `display: flex`: pop-ups add `[hidden] { display: none !important }`. Italian status names have different genders: write "Status rimosso: {s}".
 
+### 11.17 Batch I: Defeat (user, 2026-12-10; mock-up `mockups/defeat.html/.css` v3, artifact https://claude.ai/artifact/3z3aDpbkQLFAi7dbajnSMa; not built yet)
+| # | Decision |
+|---|---|
+| 1 | Damage to 0 or below (Champion, NPC): Wound at once; the owner's player gets a **Defeat pop-up** and rolls Will from it (GM if no player online). Passed: hang on. Failed: **K.O. right away**. Below 0 by more than Will: K.O. at once, no roll. Each new damage while at 0 or below asks again. |
+| 2 | **Hearts / Stamina boxes:** typing `-2` subtracts, `+2` adds, a plain number sets. Subtracting this way counts as damage. |
+| 3 | **BOON save:** a pop-up only for the K.O. Champion's own player when that Champion has BOON; everyone else uses Save with BOON buttons on the card (GM: one per Champion with BOON; player: their own Champions). NPCs can't be saved. |
+| 4 | **Saved with BOON (user, not in the mock-up):** K.O. removed and Hearts **become** the 1D12 roll (−4 and a 5 → 5 Hearts, not 1). Never lowers Hearts already above the roll. Wound stays. |
+| 5 | **Turn start:** in combat, a Champion or NPC at 0 Hearts or below and not K.O. gets a card at the start of their turn to roll Will; failed → K.O. |
+| 6 | **Fight lost:** every Champion in the combat K.O. (and the K.O. player's BOON pop-up answered) → card to everyone and the combat ends. |
+
 ### Phase 0.1 status (2026-11-30)
 - **Built (commit `ac0a306` + mock-up):** `system.json` (0.1.0), CONFIG (`module/config.mjs`), 4 actor + 7 item models + ChatMessage `roll`, pure derived rules in `module/data/derive.mjs` (Hearts/Stamina max, slots, encumbrance, equipped count, Advancement, Adv/Dis sources), statuses as AE (`CONFIG.statusEffects`), item key flag, Champion linked / Monster unlinked tokens, EN + IT (`TYPES.*`, `TWS.*`, IT terms from the IT Core Rulebook). `npm test`: 11 tests (derived rules + i18n parity/leftovers).
 - **Verified in `tws-dev`:** loads with zero console errors/warnings in EN and IT (GM). Created a Champion + items, Monster, NPC, Party, `roll` message: derived values correct. Player login and sheets not tested yet (no sheets exist).
