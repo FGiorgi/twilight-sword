@@ -1,0 +1,58 @@
+/* Rests mock-up (2026-12-10): only the new pieces; everything else is styles/tws.css. */
+
+/* Champion sheet: Short Rest already taken since the last Rest */
+.tws-p-srest { position: relative; }
+.tws-rs-used { position: absolute; top: -6px; right: -4px; height: 15px; padding: 0 5px; border-radius: 8px; pointer-events: none;
+  font: 700 9.5px/15px var(--tws-f-title); letter-spacing: .05em; text-transform: uppercase; background: #5f5749; color: #fff; box-shadow: 0 0 0 1px var(--t-goldLine); }
+.theme-dark .tws-rs-used { background: #c9c1b2; color: #1b1f26; }
+
+/* pop-ups: the four Short Rest choices (radio rows) */
+.tws-xpop .tws-rs-opts { width: 100%; display: grid; gap: 2px; }
+.tws-xpop .tws-rs-opt { width: 100%; display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 8px; cursor: pointer; font: 400 14px/1.25 var(--tws-f-head); color: var(--t-ink); }
+.tws-xpop .tws-rs-opt:hover { background: rgb(208 162 77 / .14); }
+.tws-xpop .tws-rs-opt.tws-on { background: rgb(14 122 117 / .12); box-shadow: inset 0 0 0 1px rgb(14 122 117 / .45); }
+.tws-xpop .tws-rs-opt.tws-off { cursor: default; color: var(--t-inkSoft); text-decoration: line-through; text-decoration-color: rgb(0 0 0 / .35); }
+.tws-xpop .tws-rs-opt input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1.5px solid var(--t-goldLo); background: var(--t-paper1); }
+.tws-xpop .tws-rs-opt input:checked { border-color: #0e7a75; }
+.tws-xpop .tws-rs-opt input:checked::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #0e7a75; }
+.tws-xpop .tws-rs-opt input:focus-visible { outline: 2px solid var(--t-teal); outline-offset: 2px; }
+.tws-xpop .tws-rs-opt b { font-weight: 700; }
+.tws-xpop .tws-rs-opt .fa-heart { color: var(--t-dis); }
+.tws-xpop .tws-rs-opt .fa-bolt { color: var(--t-stamina); }
+
+/* pop-ups: a labelled select (status to remove, spell to recharge) */
+.tws-xpop .tws-rs-pick { width: 100%; display: flex; align-items: center; gap: 8px; font: 400 14px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-xpop .tws-rs-pick select { flex: 1; height: 28px; min-height: 0; padding: 0 6px; border-radius: 6px; border: 1px solid var(--t-paperLine); background: var(--t-paper1);
+  font: 400 14px/1 var(--tws-f-head); color: var(--t-ink); }
+.tws-xpop .tws-rs-pick select:disabled { opacity: 1; color: var(--t-ink); }
+.tws-xpop .tws-rs-pick select option { background: var(--t-paper1); color: var(--t-ink); }
+.tws-xpop .tws-rs-ko { width: 100%; display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 7px; font: 400 13.5px/1.3 var(--tws-f-head); color: var(--t-ink);
+  background: rgb(179 38 30 / .1); box-shadow: inset 0 0 0 1px rgb(179 38 30 / .4); }
+.tws-xpop .tws-rs-ko > i { color: var(--t-dis); margin-top: 2px; }
+
+/* pop-ups: what a Rest refills / extra lines (feats, item uses) */
+.tws-xpop .tws-rs-sum, .tws-card .tws-rs-sum { width: 100%; display: grid; grid-template-columns: 18px 1fr; gap: 4px 7px; align-items: center; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-rs-sum > i { justify-self: center; font-size: 13px; color: var(--t-inkSoft); }
+.tws-rs-sum > i.fa-heart { color: var(--t-dis); }
+.tws-rs-sum > i.fa-bolt { color: var(--t-stamina); }
+.tws-rs-sum > i.fa-wand-sparkles, .tws-rs-sum > i.fa-fire { color: var(--t-tealInk); }
+.tws-rs-sum b { font-weight: 700; }
+.tws-rs-sum small { font-size: 12.5px; color: var(--t-inkSoft); }
+.tws-xpop .tws-rs-sep { width: 100%; height: 1px; background: var(--t-paperLine); }
+.tws-xpop .tws-rs-hint { width: 100%; font: italic 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: center; }
+
+/* party pop-up: who chooses */
+.tws-xpop .tws-rs-who { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-xpop .tws-rs-who b { font-weight: 700; }
+.tws-xpop .tws-rs-who span:nth-child(even) { color: var(--t-inkSoft); text-align: right; }
+
+/* party banner: the GM's rest buttons beside the title */
+.tws-pt-title .tws-rs-pbtns { margin-left: auto; display: inline-flex; gap: 6px; }
+
+/* cards: the dice line for a Short Rest roll */
+.tws-card .tws-rs-roll { display: flex; align-items: center; gap: 10px; }
+.tws-card .tws-rs-roll .tws-vs { font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+
+/* NPC sheet: the side buttons wrap to a second line for the two rests */
+.tws-app .tws-ms-btns-side.tws-rs-wrap { flex-wrap: wrap; }

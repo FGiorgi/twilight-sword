@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Rests mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: Short Rest and Rest buttons on the Champion, NPC and Party sheets, the Short Rest and Rest pop-ups with choices, status removal and spell recharge, and the chat cards they post. Switches change language, the Champion's state and the Short Rest choice, in light and dark themes.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/rest.css">
+<style>
+/* VOICE: a review board for one person approving the rest pop-ups before they are built.
+   PICTURE: per theme: the buttons on three sheets, the three pop-ups, the two chat cards. Page chrome stays neutral slate. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:330px}
+.row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.win{position:relative;display:flex;flex-direction:column}
+.win>.window-content{display:block;padding:0}
+.champ{width:420px}.champ .tws-content{position:relative;height:118px;margin:0}
+.champ .tws-tabbody{position:absolute;inset:0}
+.npcw{width:350px}.npcw .window-content{padding:10px 12px}
+.partyw{width:640px}.partyw .window-content{padding:0}
+.popw .tws-boonpop{position:relative}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Rests · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Bella is</span><div class="seg" data-k="st"><button data-v="ok">Fine (Fear, Prone)</button><button data-v="ko">K.O.</button><button data-v="used">Short Rest used</button></div></div>
+  <div class="grp"><span>Short Rest choice</span><div class="seg" data-k="ch"><button data-v="a">1D12 + 2</button><button data-v="b">2D12</button><button data-v="c">4 Stamina</button><button data-v="d">Status</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li><b>Short Rest</b> (Champion and NPC sheets) opens the Short Rest pop-up. Pick one of the four choices; "Remove 1 status" shows a list of the statuses you have. If you are <b>K.O.</b>, only that choice is open and it removes K.O.</li>
+    <li><b>Recharge a spell</b> lists your expended spells (Champions only); hidden when none is expended.</li>
+    <li>Feats with a new effect-line trigger <b>On Short Rest</b> (Hearts or Stamina) add their amount; the pop-up and the card name them. Item uses "per Short Rest" refill too.</li>
+    <li>After a Short Rest the button shows <b>Used</b> until the next Rest. Clicking it then asks first (third pop-up).</li>
+    <li><b>Rest</b> shows what it will refill: all Hearts and Stamina, all spells, item uses per Rest / Short Rest / day, effects lasting "until time passes" end. You pick 1 status to remove (K.O. forced). Not limited to once a day: Foundry has no in-game day.</li>
+    <li>Each rest posts a card (who rolled, what changed). The rest is done by the Champion's owner; if they can't update something, the GM does it through the relay, like the party.</li>
+    <li><b>Party sheet (GM only):</b> Short Rest / Rest beside the title. The GM confirms; each Champion's player gets their own pop-up; Champions with no player online get theirs on the GM's screen. NPC members are not included (the GM rests them from their sheet).</li>
+    <li>Monsters have no rest buttons.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { sr: "Short Rest", rest: "Rest", init: "Initiative", unarmed: "Unarmed", dodge: "Dodge", parry: "Parry", craft: "Craft", used: "Used",
+    usedTip: "Short Rest already taken since the last Rest",
+    hp: "Hearts", st: "Stamina", o1: n => `<b>1D12</b> Hearts and <b>2</b> Stamina`, o2: `<b>2D12</b> Hearts`, o3: `<b>4</b> Stamina`, o4: "Remove 1 status",
+    statusPick: "Status", spellPick: "Recharge a spell", none: "— none —", fear: "Fear", prone: "Prone", ko: "K.O.",
+    koNote: n => `<b>${n}</b> is K.O.: this rest must remove it.`, feat: "Fireside tune", featAdds: "+2 Hearts",
+    refills: "Uses refilled", go: "Short Rest", goRest: "Rest", cancel: "Cancel",
+    usedQ: n => `<b>${n}</b> already took a Short Rest since the last Rest.`, anyway: "Short Rest anyway",
+    restSub: "Eat and sleep somewhere safe", toFull: (a, b) => `${a} → <b>${b}</b>`, spells: n => `${n} spells recharged`, ends: "Ends", untilTime: "until time passes",
+    removed: s => `${s} removed`, recharged: s => `${s} recharged`, rolled: (f, n) => `${f} → <b>${n}</b> Hearts`,
+    party: "Test Party", pTitleSr: "Short Rest for the party", pTitleRest: "Rest for the party", pWho: "Each Champion chooses on their player's screen.",
+    pBy: p => `${p}'s screen`, pYou: "your screen (no player online)", start: "Start", npcs: "NPCs rest from their own sheet.",
+    cap: { champ: "Champion sheet · combat tab", npc: "NPC sheet · side buttons", party: "Party sheet · GM only", popSr: "Short Rest pop-up", popRest: "Rest pop-up", popUsed: "Short Rest again (only when Used)", popParty: "Party: GM clicks Short Rest", cards: "Chat cards" } },
+  it: { sr: "Riposo Breve", rest: "Riposo", init: "Iniziativa", unarmed: "A mani nude", dodge: "Schiva", parry: "Para", craft: "Cucinare", used: "Fatto",
+    usedTip: "Riposo Breve già fatto dall'ultimo Riposo",
+    hp: "Cuori", st: "Stamina", o1: n => `<b>1D12</b> Cuori e <b>2</b> Stamina`, o2: `<b>2D12</b> Cuori`, o3: `<b>4</b> Stamina`, o4: "Rimuovi 1 status",
+    statusPick: "Status", spellPick: "Ricarica un incantesimo", none: "— nessuno —", fear: "Paura", prone: "Prono", ko: "K.O.",
+    koNote: n => `<b>${n}</b> è K.O.: questo riposo deve rimuoverlo.`, feat: "Fireside tune", featAdds: "+2 Cuori",
+    refills: "Usi ricaricati", go: "Riposo Breve", goRest: "Riposo", cancel: "Annulla",
+    usedQ: n => `<b>${n}</b> ha già fatto un Riposo Breve dall'ultimo Riposo.`, anyway: "Riposo Breve lo stesso",
+    restSub: "Mangiare e dormire in un posto sicuro", toFull: (a, b) => `${a} → <b>${b}</b>`, spells: n => `${n} incantesimi ricaricati`, ends: "Finisce", untilTime: "finché passa il tempo",
+    removed: s => `${s} rimosso`, recharged: s => `${s} ricaricato`, rolled: (f, n) => `${f} → <b>${n}</b> Cuori`,
+    party: "Test Party", pTitleSr: "Riposo Breve per il gruppo", pTitleRest: "Riposo per il gruppo", pWho: "Ogni Campione sceglie sullo schermo del suo giocatore.",
+    pBy: p => `schermo di ${p}`, pYou: "il tuo schermo (giocatore non connesso)", start: "Inizia", npcs: "I PNG riposano dalla loro scheda.",
+    cap: { champ: "Scheda Campione · scheda combattimento", npc: "Scheda PNG · pulsanti a lato", party: "Scheda Gruppo · solo GM", popSr: "Pop-up Riposo Breve", popRest: "Pop-up Riposo", popUsed: "Di nuovo Riposo Breve (solo se Fatto)", popParty: "Gruppo: il GM clicca Riposo Breve", cards: "Messaggi in chat" } }
+};
+const S = { lang: "en", st: "ok", ch: "a" };
+const DIE = n => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${n}</span></span>`;
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const ribbon = (ic, text) => `<div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I(ic)}${text}</span></div></div>`;
+const pop = (th, label, inner) => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop themed theme-${th}" role="dialog" aria-label="${label}"><div class="tws-bp">${inner}</div></div></div>`;
+const btns = (ic, go, t) => `<div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I(ic)}<span><b>${go}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+
+function champ(t, th) {
+  const used = S.st === "used" ? `<span class="tws-rs-used" title="${t.usedTip}">${t.used}</span>` : "";
+  return `<div class="win application tws-app tws-skin tws-champion tws-look-hud themed theme-${th} champ"><section class="window-content">
+    <section class="tws-blk tws-content tws-gold-frame"><div class="tws-tabbody tws-tab-combat">
+      <button type="button" class="tws-abtn tws-gold tws-p-init">${I("fa-hourglass-half")}${t.init}</button>
+      <button type="button" class="tws-abtn tws-p-unarmed">${I("fa-hand-fist")}${t.unarmed}</button>
+      <button type="button" class="tws-abtn tws-p-dodge">${I("fa-person-running")}${t.dodge}</button>
+      <button type="button" class="tws-abtn tws-p-parry">${I("fa-shield-halved")}${t.parry}</button>
+      <span class="tws-p-srest"><button type="button" class="tws-abtn">${I("fa-mug-hot")}${t.sr}</button>${used}</span>
+      <span class="tws-p-rest"><button type="button" class="tws-abtn">${I("fa-campground")}${t.rest}</button></span>
+      <span class="tws-p-craft"><button type="button" class="tws-abtn" disabled>${I("fa-mortar-pestle")}${t.craft}</button></span>
+    </div></section></section></div>`;
+}
+function npc(t, th) {
+  return `<div class="win application tws-app tws-skin tws-look-hud tws-item-sheet tws-ms tws-npc themed theme-${th} npcw"><section class="window-content">
+    <div class="tws-ms-btns tws-ms-btns-side tws-rs-wrap">
+      <button type="button" class="tws-ms-btn">${I("fa-hourglass-half")}${t.init}</button>
+      <button type="button" class="tws-ms-btn">${I("fa-person-running")}${t.dodge} <small>· AGL</small></button>
+      <button type="button" class="tws-ms-btn">${I("fa-shield")}${t.parry} <small>· STR</small></button>
+      <button type="button" class="tws-ms-btn">${I("fa-mug-hot")}${t.sr}</button>
+      <button type="button" class="tws-ms-btn">${I("fa-campground")}${t.rest}</button>
+    </div></section></div>`;
+}
+function party(t, th) {
+  return `<div class="win application tws-app tws-skin tws-look-hud tws-item-sheet tws-party themed theme-${th} partyw"><section class="window-content"><div class="tws-is tws-pt-body">
+    <div class="tws-pt-banner tws-pt-plain"><h3 class="tws-pt-title">${I("fa-campground")}<span>${t.party}</span>
+      <button type="button" class="tws-tbtn">${I("fa-image")}</button>
+      <span class="tws-rs-pbtns"><button type="button" class="tws-ms-btn">${I("fa-mug-hot")}${t.sr}</button><button type="button" class="tws-ms-btn">${I("fa-campground")}${t.rest}</button></span></h3>
+    </div></div></section></div>`;
+}
+function statusSel(t, ko, label = t.statusPick) {
+  const opts = ko ? `<option>${t.ko}</option>` : `<option>${t.fear}</option><option>${t.prone}</option>`;
+  return `<label class="tws-rs-pick">${label}<select ${ko ? "disabled" : ""}>${opts}</select></label>`;
+}
+function popSr(t, th) {
+  const ko = S.st === "ko", ch = ko ? "d" : S.ch;
+  const opt = (v, html) => { const off = ko && v !== "d"; return `<label class="tws-rs-opt${ch === v ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="rs-${th}" ${ch === v ? "checked" : ""} ${off ? "disabled" : ""} data-ch="${v}"><span>${html}</span></label>`; };
+  return pop(th, t.sr, ribbon("fa-mug-hot", t.sr)
+    + `<div class="tws-xp-what"><b>Bella</b> <small>· ${t.hp} 12/33 · ${t.st} 2/5</small></div>`
+    + (ko ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${t.koNote("Bella")}</span></div>` : "")
+    + `<div class="tws-rs-opts">${opt("a", `${I("fa-heart")} ${t.o1()}`)}${opt("b", `${I("fa-heart")} ${t.o2}`)}${opt("c", `${I("fa-bolt")} ${t.o3}`)}${opt("d", t.o4)}</div>`
+    + (ch === "d" ? statusSel(t, ko) : "")
+    + `<div class="tws-rs-sep"></div>`
+    + `<label class="tws-rs-pick">${t.spellPick}<select><option>Ember dart</option><option>Soft light</option><option>${t.none}</option></select></label>`
+    + `<div class="tws-rs-sum">${I("fa-fire")}<span><b>${t.feat}</b>: ${t.featAdds}</span>${I("fa-rotate")}<span>${t.refills}: Lucky charm</span></div>`
+    + btns("fa-mug-hot", t.go, t));
+}
+function popRest(t, th) {
+  const ko = S.st === "ko";
+  return pop(th, t.rest, ribbon("fa-campground", t.rest)
+    + `<div class="tws-xp-what"><b>Bella</b> <small>· ${t.restSub}</small></div>`
+    + (ko ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${t.koNote("Bella")}</span></div>` : "")
+    + `<div class="tws-rs-sum">${I("fa-heart")}<span>${t.hp} ${t.toFull(ko ? -3 : 12, 33)}</span>${I("fa-bolt")}<span>${t.st} ${t.toFull(2, 5)}</span>`
+    + `${I("fa-wand-sparkles")}<span>${t.spells(2)} <small>(Ember dart, Soft light)</small></span>${I("fa-rotate")}<span>${t.refills}: Lucky charm, Healer's kit</span>`
+    + `${I("fa-hourglass-end")}<span>${t.ends}: Blessing <small>(${t.untilTime})</small></span></div>`
+    + `<div class="tws-rs-sep"></div>${statusSel(t, ko, t.o4)}`
+    + btns("fa-campground", t.goRest, t));
+}
+function popUsed(t, th) {
+  return pop(th, t.sr, ribbon("fa-mug-hot", t.sr) + `<div class="tws-xp-what">${t.usedQ("Bella")}</div>` + btns("fa-mug-hot", t.anyway, t));
+}
+function popParty(t, th) {
+  return pop(th, t.pTitleSr, ribbon("fa-mug-hot", t.pTitleSr) + `<div class="tws-xp-cost">${t.pWho}</div>`
+    + `<div class="tws-rs-who"><b>Bella</b><span>${t.pBy("Anna")}</span><b>Arlo</b><span>${t.pYou}</span></div><div class="tws-rs-hint">${t.npcs}</div>`
+    + btns("fa-mug-hot", t.start, t));
+}
+function meta(name) { return `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`; }
+function cardSr(t, th) {
+  const ko = S.st === "ko", ch = ko ? "d" : S.ch;
+  let roll = "", lines = "";
+  if (ch === "a") { roll = `<div class="tws-rs-roll"><div class="tws-dice">${DIE(7)}</div><div class="tws-vs">${t.rolled("1D12", 7)}</div></div>`;
+    lines = `${I("fa-heart")}<span>${t.hp} ${t.toFull(12, 21)} <small>(+7, +2 ${t.feat})</small></span>${I("fa-bolt")}<span>${t.st} ${t.toFull(2, 4)}</span>`; }
+  if (ch === "b") { roll = `<div class="tws-rs-roll"><div class="tws-dice">${DIE(5)}${DIE(9)}</div><div class="tws-vs">${t.rolled("2D12", 14)}</div></div>`;
+    lines = `${I("fa-heart")}<span>${t.hp} ${t.toFull(12, 28)} <small>(+14, +2 ${t.feat})</small></span>`; }
+  if (ch === "c") lines = `${I("fa-bolt")}<span>${t.st} ${t.toFull(2, 5)} <small>(+4, max 5)</small></span>${I("fa-heart")}<span>${t.hp} ${t.toFull(12, 14)} <small>(+2 ${t.feat})</small></span>`;
+  if (ch === "d") lines = `${I("fa-circle-minus")}<span>${t.removed(ko ? t.ko : t.fear)}</span>${I("fa-heart")}<span>${t.hp} ${t.toFull(ko ? -3 : 12, ko ? -1 : 14)} <small>(+2 ${t.feat})</small></span>`;
+  lines += `${I("fa-wand-sparkles")}<span>${t.recharged("Ember dart")}</span>${I("fa-rotate")}<span>${t.refills}: Lucky charm</span>`;
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Bella")}
+    <div class="tws-ch"><span class="tws-ico">${I("fa-mug-hot")}</span><span class="tws-tt"><b>${t.sr}</b><span>Bella</span></span></div>
+    <div class="tws-cb">${roll}<div class="tws-rs-sum">${lines}</div></div></div></li>`;
+}
+function cardRest(t, th) {
+  const ko = S.st === "ko";
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Bella")}
+    <div class="tws-ch"><span class="tws-ico">${I("fa-campground")}</span><span class="tws-tt"><b>${t.rest}</b><span>Bella</span></span></div>
+    <div class="tws-cb"><div class="tws-rs-sum">${I("fa-heart")}<span>${t.hp} ${t.toFull(ko ? -3 : 12, 33)}</span>${I("fa-bolt")}<span>${t.st} ${t.toFull(2, 5)}</span>
+      ${I("fa-wand-sparkles")}<span>${t.spells(2)}</span>${I("fa-rotate")}<span>${t.refills}: Lucky charm, Healer's kit</span>
+      ${I("fa-circle-minus")}<span>${t.removed(ko ? t.ko : t.fear)}</span>${I("fa-hourglass-end")}<span>${t.ends}: Blessing</span></div></div></div></li>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th;
+    band.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>`
+      + `<div class="row">${cap(t.cap.champ, champ(t, th))}${cap(t.cap.npc, npc(t, th))}</div>`
+      + `<div class="row">${cap(t.cap.party, party(t, th))}</div>`
+      + `<div class="row">${cap(t.cap.popSr, popSr(t, th))}${cap(t.cap.popRest, popRest(t, th))}<div>${cap(t.cap.popUsed, popUsed(t, th))}<div style="height:18px"></div>${cap(t.cap.popParty, popParty(t, th))}</div>`
+      + `${cap(t.cap.cards, `<ul class="chat">${cardSr(t, th)}${cardRest(t, th)}</ul>`)}</div>`;
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.children) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+document.addEventListener("change", e => { const r = e.target.closest("[data-ch]"); if (r && S.st !== "ko") { S.ch = r.dataset.ch; render(); } });
+render();
+}
+</script>
+</body></html>
