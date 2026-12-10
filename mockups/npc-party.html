@@ -46,7 +46,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note .rec{color:#7fd8cf}
 </style></head><body>
 <div class="bar">
-  <h1>NPC &amp; Party sheets · mock-up v2</h1>
+  <h1>NPC &amp; Party sheets · mock-up v3</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>NPC sheet</span><div class="seg" data-k="edit"><button data-v="0">Play</button><button data-v="1">Edit (lock open)</button></div></div>
   <div class="grp"><span>Party tab</span><div class="seg" data-k="tab"><button data-v="inv">Inventory</button><button data-v="jr">Journal</button></div></div>
@@ -56,6 +56,15 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <section class="band light" data-th="light"><h2>Light</h2></section>
 <section class="band dark" data-th="dark"><h2>Dark</h2></section>
 <div class="notes">
+  <section class="note"><h3>v3: your notes</h3><ol>
+    <li><b>Monsters get a Reaction</b> too: the same pip on the lower right of the picture (core: some Monsters dodge, parry or do other things as reactions). Same rules: one per round, back at the start of its turn, Dodge/Parry from a Champion card don't use it.</li>
+    <li><b>Stamina as diamonds</b> like the Champion, on the NPC, the Monster and the party members. Monsters have no max Stamina today: I add one (set in edit mode; at first equal to its current Stamina) so the diamonds know how many to draw.</li>
+    <li><b>Party colours</b>: the brown came from my sample picture (a sunset). Now the banner is our night-blue enamel with no picture (gold in dark), and a picture gets a blue veil. Hearts and Stamina icons in the Champion's round sockets with their usual colours.</li>
+    <li>Each member's <b>abilities are buttons</b>: click to roll that check for them (only for whoever owns them, and the GM). Their <b>Zin</b> (green, blue, red) is on the right of that line.</li>
+    <li><b>Take multiple</b> instead of Take ingredients (same pop-up). It lists the Ingredients &amp; Components; say if you want every item of the party in it instead.</li>
+    <li><b>Take Zin</b> has an <b>All</b> button like Take multiple; Take multiple lost <b>None</b> (Cancel does that).</li>
+    <li><b>Party inventory quantities</b>: − ×3 + on every row (type the number too). The GM and the players in the party can change them; going below 1 asks "Remove Health Potion from the party?" first.</li>
+  </ol></section>
   <section class="note"><h3>v2: your notes</h3><ol>
     <li><b>Bigger picture</b> on the NPC and the Monster sheet, as on the Champion's: the ring is bigger than its block and is cut by the window's left edge (simple ring, no spikes). The NPC's <b>Reaction</b> pip sits on the lower right of the picture, like the Champion's.</li>
     <li><b>NPC Hearts and Stamina</b> now use the Champion's fields: big number you can type, light − and + on its sides, label under it. Armor is the Champion's plaque.</li>
@@ -104,7 +113,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <tr><th>Key</th><th>EN</th><th>IT</th></tr>
     <tr><td>TWS.Npc.tag / role / disposition / kinFeat / items / points</td><td>NPC · Role · Disposition · Kin feat · Items · {n} points · each 4 to 8</td><td>PNG · Ruolo · Atteggiamento · Talento di Kin · Oggetti · {n} punti · ognuna da 4 a 8</td></tr>
     <tr><td>TWS.Party.members / dropHere / inventory / journal / npc / boonYes / boonNo</td><td>Members · Drag Champions or NPCs here · Inventory · Journal · NPC · BOON: yes · BOON: no</td><td>Membri · Trascina qui Campioni o PNG · Inventario · Diario · PNG · BOON: sì · BOON: no</td></tr>
-    <tr><td>TWS.Party.take / takeIngr / takeZin / split / howMany / giveTo / all / none / takeN</td><td>Take · Take ingredients · Take Zin · Split evenly · How many? · Give to · All · None · Take {n}</td><td>Prendi · Prendi ingredienti · Prendi Zin · Dividi in parti uguali · Quanti? · Dai a · Tutti · Nessuno · Prendi {n}</td></tr>
+    <tr><td>TWS.Party.take / takeIngr / takeZin / split / howMany / giveTo / all / none / takeN</td><td>Take · Take multiple · Take Zin · Split evenly · How many? · Give to · All · None · Take {n}</td><td>Prendi · Prendi più oggetti · Prendi Zin · Dividi in parti uguali · Quanti? · Dai a · Tutti · Nessuno · Prendi {n}</td></tr>
     <tr><td>TWS.Party.took / splitCard / each / left</td><td>{name} took {what} from the party · Zin split among {n} · each · Stays with the party</td><td>{name} ha preso {what} dal gruppo · Zin divisi fra {n} · a testa · Resta al gruppo</td></tr>
   </table></section>
 </div>
@@ -119,7 +128,7 @@ const T = {
     roleV: "Harbour warden", kinFeatV: "Depends on the Kin", notesV: "Keeps the night watch on the docks. Owes Bella a favour.",
     members: "Members", drop: "Drag Champions or NPCs here", inv: "Inventory", jr: "Journal", partyName: "The Lantern Company",
     weap: "Weapons & Armor", gear: "Gear", cons: "Consumables", ingr: "Ingredients & Components",
-    take: "Take", takeIngr: "Take ingredients", takeZin: "Take Zin", split: "Split evenly", howMany: "How many?", of: n => `of ${n}`, takeN: n => `Take ${n}`,
+    take: "Take", takeIngr: "Take multiple", takeZin: "Take Zin", split: "Split evenly", howMany: "How many?", of: n => `of ${n}`, takeN: n => `Take ${n}`,
     cancel: "Cancel", giveTo: "Give to", all: "All", none: "None", allNone: "All · None", zinHint: "The party has 1 Red, 2 Blue, 5 Green",
     took: (w, x) => `<b>${w}</b> took ${x} from the party`, splitCard: n => `Zin split among ${n}`, each: "each", left: "Stays with the party", party: "Party",
     edit: "Edit", del: "Delete", details: "Show description", pic: "Change picture", remove: "Remove from the party",
@@ -132,7 +141,7 @@ const T = {
     roleV: "Guardiana del porto", kinFeatV: "Dipende dal Kin", notesV: "Fa la guardia notturna ai moli. Deve un favore a Bella.",
     members: "Membri", drop: "Trascina qui Campioni o PNG", inv: "Inventario", jr: "Diario", partyName: "The Lantern Company",
     weap: "Armi e armature", gear: "Equipaggiamento", cons: "Consumabili", ingr: "Ingredienti e componenti",
-    take: "Prendi", takeIngr: "Prendi ingredienti", takeZin: "Prendi Zin", split: "Dividi in parti uguali", howMany: "Quanti?", of: n => `su ${n}`, takeN: n => `Prendi ${n}`,
+    take: "Prendi", takeIngr: "Prendi più oggetti", takeZin: "Prendi Zin", split: "Dividi in parti uguali", howMany: "Quanti?", of: n => `su ${n}`, takeN: n => `Prendi ${n}`,
     cancel: "Annulla", giveTo: "Dai a", all: "Tutti", none: "Nessuno", allNone: "Tutti · Nessuno", zinHint: "Il gruppo ha 1 Rosso, 2 Blu, 5 Verdi",
     took: (w, x) => `<b>${w}</b> ha preso ${x} dal gruppo`, splitCard: n => `Zin divisi fra ${n}`, each: "a testa", left: "Resta al gruppo", party: "Gruppo",
     edit: "Modifica", del: "Elimina", details: "Mostra la descrizione", pic: "Cambia immagine", remove: "Togli dal gruppo",
@@ -141,7 +150,7 @@ const T = {
 };
 const S = { lang: "en", edit: "0", tab: "inv", bg: "1", who: "pl" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const BG = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset=".55" stop-color="#7a3f5c"/><stop offset="1" stop-color="#1d2340"/></linearGradient></defs><rect width="600" height="220" fill="url(#s)"/><circle cx="460" cy="120" r="46" fill="#ffd89a" opacity=".85"/><path d="M0 170 L80 120 L150 150 L240 95 L330 150 L420 110 L520 160 L600 130 L600 220 L0 220Z" fill="#141a2e"/><path d="M0 195 L120 165 L260 190 L400 160 L600 190 L600 220 L0 220Z" fill="#0b0f1d"/></svg>`);
+const BG = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4f86"/><stop offset="1" stop-color="#0c1a36"/></linearGradient></defs><rect width="600" height="220" fill="url(#s)"/><circle cx="470" cy="62" r="26" fill="#e9f1ff" opacity=".8"/><g fill="#dfe9ff" opacity=".7"><circle cx="60" cy="30" r="1.6"/><circle cx="160" cy="60" r="1.2"/><circle cx="260" cy="24" r="1.5"/><circle cx="340" cy="70" r="1.1"/><circle cx="560" cy="120" r="1.4"/></g><path d="M0 170 L80 120 L150 150 L240 95 L330 150 L420 110 L520 160 L600 130 L600 220 L0 220Z" fill="#0a1428"/><path d="M0 195 L120 165 L260 190 L400 160 L600 190 L600 220 L0 220Z" fill="#060c1a"/></svg>`);
 
 Object.assign(T.en, { hope: "HOPE", boon: "BOON", boonYes: "BOON: yes", boonNo: "BOON: no", way: "Way", monster: "Monster", threat: "Threat", die: "Action die", element: "Element", darkness: "Darkness",
   act: "Act", random: "Random action", minus: "−1", plus: "+1", npcRole: "NPC", caps2: { ms: "Monster sheet, top (same bigger picture)" } });
@@ -152,7 +161,7 @@ Object.assign(T.it, { hope: "SPERANZA", boon: "BOON", boonYes: "BOON: sì", boon
 function row(t, { icon, name, meta, qty, take = true, use = false, own = true }) {
   return `<div class="tws-row"><button type="button" class="tws-ricon${use ? " tws-use" : ""}" aria-label="${esc(name)}"><span><i class="fa-solid ${icon}" inert></i></span></button>
     <span class="tws-rtext"><span class="tws-rname">${esc(name)}</span><span class="tws-rmeta">${esc(meta)}</span></span>
-    ${qty ? `<span class="tws-qty">×${qty}</span>` : ""}
+    ${qty ? `<span class="pt-qty" data-pm><button type="button" class="tws-pm" data-step="-1" aria-label="${t.minus} · ${esc(name)}">−</button><span class="pt-x">×</span><input type="number" value="${qty}" min="0" aria-label="${t.qty} · ${esc(name)}"><button type="button" class="tws-pm" data-step="1" aria-label="${t.plus} · ${esc(name)}">+</button></span>` : ""}
     ${take ? `<button type="button" class="pt-take" aria-label="${t.take} · ${esc(name)}" title="${t.take}"><i class="fa-solid fa-hand-holding" inert></i></button>` : ""}
     ${own ? `<span class="tws-rtools"><button type="button" class="tws-tbtn" aria-label="${t.edit} · ${esc(name)}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="tws-tbtn tws-del" aria-label="${t.del} · ${esc(name)}"><i class="fa-solid fa-trash-can" inert></i></button></span>` : ""}
     <button type="button" class="tws-xbtn" aria-expanded="false" aria-label="${t.details}"><i class="fa-solid fa-chevron-down" inert></i></button></div>`;
@@ -161,6 +170,7 @@ function row(t, { icon, name, meta, qty, take = true, use = false, own = true })
 const num = (v, min, max, lbl, cls = "") => `<input type="number" class="${cls}" value="${v}" min="${min}" max="${max}" aria-label="${lbl}">`;
 const fieldPM = (t, cls) => [`<button type="button" class="${cls}" data-step="-1" aria-label="${t.minus}">−</button>`, `<button type="button" class="${cls}" data-step="1" aria-label="${t.plus}">+</button>`];
 
+const dpips = (v, mx, lbl) => `<span class="tws-dpips" data-v="${v}" data-max="${mx}" role="img" aria-label="${lbl} ${v}/${mx}">${Array.from({ length: mx }, (_, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</span>`;
 // ---------- big portrait block (NPC and Monster) ----------
 function portrait(t, icon, react) {
   return `<div class="np-picw"><button type="button" class="tws-ms-pic" aria-label="${t.pic}">${RING}<span class="tws-ms-img"><i class="fa-solid ${icon}"></i></span></button>
@@ -193,7 +203,7 @@ function npc(t, th) {
       <div class="np-top">${portrait(t, "fa-user-shield", true)}
         <div class="np-side"><div class="tws-ms-nm"><input class="tws-is-name" value="Marta Hollow" aria-label="${t.name}"${ed ? "" : " readonly"}><span class="tws-is-type">${t.npc}</span></div>
           <div class="np-facts">${facts}</div>
-          <div class="np-res">${field("fa-heart tws-heart-ic", t.hearts, 12, 18)}${field("fa-bolt tws-bolt-ic", t.stamina, 3, 3)}
+          <div class="np-res">${field("fa-heart tws-heart-ic", t.hearts, 12, 18)}<div class="tws-resb" data-pm><div class="tws-field tws-gold-frame"><span class="tws-socket"><i class="fa-solid fa-bolt tws-bolt-ic" inert></i></span>${m}${dpips(3, 3, t.stamina)}${p}<span class="tws-fcap tws-lbl">${t.stamina} 3/3</span></div></div>
             <div class="tws-resb"><div class="tws-plaque"><i class="fa-solid fa-shield-halved" inert></i>2<span class="tws-fcap tws-lbl">${t.armor}</span></div></div></div>
           ${ed ? "" : `<div class="tws-ms-btns">
             <button type="button" class="tws-ms-btn"><i class="fa-solid fa-hourglass-half"></i>${t.init}</button>
@@ -216,9 +226,9 @@ function monsterTop(t, th) {
   return `<div class="win npc ms-crop application tws-app tws-skin tws-look-hud tws-item-sheet tws-ms themed theme-${th}">
     <header class="window-header"><span class="tws-wt"><span class="tws-wt-text">${t.monster}: Gloomhound</span></span><a class="header-control"><i class="fa-solid fa-lock"></i></a><a class="header-control"><i class="fa-solid fa-ellipsis-vertical"></i></a><a class="header-control"><i class="fa-solid fa-xmark"></i></a></header>
     <section class="window-content"><div class="tws-is">
-      <div class="np-top">${portrait(t, "fa-dragon", false)}
+      <div class="np-top">${portrait(t, "fa-dragon", true)}
         <div class="np-side"><div class="tws-ms-nm"><input class="tws-is-name" value="Gloomhound" readonly aria-label="${t.name}"><span class="tws-is-type">${t.monster}</span></div>
-          <div class="tws-is-tiles">${tile(t.hearts, pool(9, 12))}${tile(t.stamina, pool(1))}${tile(t.armor, `<input value="1" readonly aria-label="${t.armor}">`)}
+          <div class="tws-is-tiles">${tile(t.hearts, pool(9, 12))}${tile(t.stamina, `<span class="tws-ms-pool ms-dp" data-pm><button type="button" class="tws-pm" data-step="-1" aria-label="−1">−</button>${dpips(1, 2, t.stamina)}<button type="button" class="tws-pm" data-step="1" aria-label="+1">+</button></span>`)}${tile(t.armor, `<input value="1" readonly aria-label="${t.armor}">`)}
             ${tile(t.threat, `<span class="tws-ms-threat"><i class="on"></i><i class="on"></i><i></i><i></i></span>`)}${tile(t.die, `<input value="D6" readonly aria-label="${t.die}">`)}${tile(t.element, `<input value="${t.darkness}" readonly aria-label="${t.element}">`)}</div>
           <div class="tws-ms-btns"><button type="button" class="tws-ms-btn tws-go"><i class="fa-solid fa-play"></i>${t.act}</button><button type="button" class="tws-ms-btn"><i class="fa-solid fa-dice"></i>${t.random}</button><button type="button" class="tws-ms-btn"><i class="fa-solid fa-hourglass-half"></i>${t.init}</button></div>
         </div></div>
@@ -227,31 +237,34 @@ function monsterTop(t, th) {
 
 // ---------- Party ----------
 function member(t, d) {
-  const gm = S.who === "gm", can = gm || d.mine;
-  const f = (icon, v, mx, lbl) => `<span class="pt-f tws-gold-frame" data-pm><i class="fa-solid ${icon}" inert></i><button type="button" class="tws-pm" data-step="-1" aria-label="${t.minus}"${can ? "" : " disabled"}>−</button>${num(v, d.npc ? 0 : -99, mx, `${lbl} · ${esc(d.name)}`)}<small>/ ${mx}</small><button type="button" class="tws-pm" data-step="1" aria-label="${t.plus}"${can ? "" : " disabled"}>+</button></span>`;
+  const gm = S.who === "gm", can = gm || d.mine, dis = can ? "" : " disabled";
+  const pmB = s => `<button type="button" class="tws-pm" data-step="${s}" aria-label="${s < 0 ? t.minus : t.plus}"${dis}>${s < 0 ? "−" : "+"}</button>`;
+  const hearts = `<span class="pt-f tws-gold-frame" data-pm><span class="pt-sock"><i class="fa-solid fa-heart tws-heart-ic" inert></i></span>${pmB(-1)}${num(d.h, d.npc ? 0 : -99, d.hm, `${t.hearts} · ${esc(d.name)}`)}<small>/ ${d.hm}</small>${pmB(1)}</span>`;
+  const stam = `<span class="pt-f pt-fs tws-gold-frame" data-pm><span class="pt-sock"><i class="fa-solid fa-bolt tws-bolt-ic" inert></i></span>${pmB(-1)}${dpips(d.s, d.sm, `${t.stamina} · ${esc(d.name)}`)}${pmB(1)}</span>`;
   const tag = d.npc ? `${d.kin} · <b>${t.npcRole}</b> · ${esc(d.role)}` : `${d.kin} · ${esc(d.way)}`;
+  const zin = d.zin ? `<span class="pt-zin tws-zin"><label><i class="tws-coin tws-green" inert></i>${d.zin[0]}</label><label><i class="tws-coin tws-blue" inert></i>${d.zin[1]}</label><label><i class="tws-coin tws-red" inert></i>${d.zin[2]}</label></span>` : "";
   return `<div class="pt-mem"><span class="pt-face"><i class="fa-solid ${d.icon}" inert></i></span>
     <div class="pt-l1"><span class="pt-who"><button type="button" class="pt-name">${esc(d.name)}</button><span class="pt-tag">${tag}</span></span>
-      ${f("fa-heart", d.h, d.hm, t.hearts)}${f("fa-bolt", d.s, d.sm, t.stamina)}
-      ${d.npc ? `<span class="pt-gap"></span>` : `<span class="pt-hope tws-gold-frame" title="${t.hope}" aria-label="${t.hope} ${d.hope}"><i class="fa-solid fa-sun" inert></i>${d.hope}</span><span class="pt-boon tws-gold-frame${d.boon ? "" : " pt-no"}" title="${d.boon ? t.boonYes : t.boonNo}" aria-label="${d.boon ? t.boonYes : t.boonNo}"><i class="fa-solid fa-clover" inert></i></span>`}
+      ${hearts}${stam}
+      ${d.npc ? `<span class="pt-gap"></span>` : `<span class="pt-hope tws-plaque" title="${t.hope}" aria-label="${t.hope} ${d.hope}"><i class="fa-solid fa-sun" inert></i>${d.hope}</span><span class="pt-boon tws-plaque${d.boon ? "" : " pt-no"}" title="${d.boon ? t.boonYes : t.boonNo}" aria-label="${d.boon ? t.boonYes : t.boonNo}"><i class="fa-solid fa-clover" inert></i></span>`}
       ${gm ? `<button type="button" class="tws-tbtn tws-del" aria-label="${t.remove} · ${esc(d.name)}"><i class="fa-solid fa-xmark" inert></i></button>` : ""}</div>
-    <div class="pt-abil">${t.AB.map((a, i) => `<span>${a}<b>${d.ab[i]}</b></span>`).join("")}</div></div>`;
+    <div class="pt-l2"><span class="pt-abil">${t.AB.map((a, i) => `<button type="button" class="pt-ab" aria-label="${a} ${d.ab[i]}"${dis}>${a}<b>${d.ab[i]}</b></button>`).join("")}</span>${zin}</div></div>`;
 }
 function party(t, th) {
   const gm = S.who === "gm", bg = S.bg === "1";
   const mems = [
-    member(t, { name: "Bella", kin: "Kedi", way: "Blade · Shadow", icon: "fa-cat", h: 11, hm: 18, s: 4, sm: 5, hope: 2, boon: true, mine: true, ab: [5, 8, 6, 7, 6, 6, 5, 8] }),
-    member(t, { name: "Orrin", kin: "Groda", way: "Shield · Magic", icon: "fa-frog", h: 15, hm: 20, s: 2, sm: 4, hope: 1, boon: false, ab: [8, 5, 8, 6, 7, 5, 6, 5] }),
-    member(t, { name: "Pip", kin: "Strix", way: "Magic · Wild", icon: "fa-feather", h: 9, hm: 14, s: 5, sm: 6, hope: 3, boon: true, ab: [5, 6, 5, 8, 7, 8, 6, 6] }),
-    member(t, { name: "Marta Hollow", kin: "Huma", npc: true, role: t.roleV, icon: "fa-user-shield", h: 12, hm: 18, s: 3, sm: 3, ab: [5, 7, 6, 6, 8, 4, 7, 5] })
+    member(t, { zin: [3, 4, 0], name: "Bella", kin: "Kedi", way: "Blade · Shadow", icon: "fa-cat", h: 11, hm: 18, s: 4, sm: 5, hope: 2, boon: true, mine: true, ab: [5, 8, 6, 7, 6, 6, 5, 8] }),
+    member(t, { zin: [12, 1, 1], name: "Orrin", kin: "Groda", way: "Shield · Magic", icon: "fa-frog", h: 15, hm: 20, s: 2, sm: 4, hope: 1, boon: false, ab: [8, 5, 8, 6, 7, 5, 6, 5] }),
+    member(t, { zin: [0, 6, 0], name: "Pip", kin: "Strix", way: "Magic · Wild", icon: "fa-feather", h: 9, hm: 14, s: 5, sm: 6, hope: 3, boon: true, ab: [5, 6, 5, 8, 7, 8, 6, 6] }),
+    member(t, { zin: [0, 0, 0], name: "Marta Hollow", kin: "Huma", npc: true, role: t.roleV, icon: "fa-user-shield", h: 12, hm: 18, s: 3, sm: 3, ab: [5, 7, 6, 6, 8, 4, 7, 5] })
   ].join("");
   const grp = (title, kind, rows, extra = "") => `<section class="tws-invgroup"><div class="pt-ghead"><div class="tws-lhead ${kind}"><span>${title}</span></div>${extra}</div><div class="tws-rows">${rows}</div></section>`;
   const inv = `<div class="pt-zinbar"><div class="tws-zin"><span class="tws-lbl">Zin</span>
       <label><i class="tws-coin tws-green" inert></i>5</label><label><i class="tws-coin tws-blue" inert></i>2</label><label><i class="tws-coin tws-red" inert></i>1</label></div>
       <div class="tws-ms-btns"><button type="button" class="tws-ms-btn"><i class="fa-solid fa-hand-holding-dollar" inert></i>${t.takeZin}</button><button type="button" class="tws-ms-btn"><i class="fa-solid fa-scale-balanced" inert></i>${t.split}</button></div></div>
     <div class="tws-invcol">
-    ${grp(t.weap, "tws-night", row(t, { icon: "fa-khanda", name: "Old spear", meta: "Melee · STR · 1D8", own: gm }) + row(t, { icon: "fa-shirt", name: "Padded armor", meta: "Armor · 1", own: gm }))}
-    ${grp(t.gear, "tws-day", row(t, { icon: "fa-toolbox", name: "Rope (10 m)", meta: "Item · 1 slot", own: gm }) + row(t, { icon: "fa-fire", name: "Torch", meta: "Item · 1 slot", qty: 4, own: gm }))}
+    ${grp(t.weap, "tws-night", row(t, { icon: "fa-khanda", qty: 1, name: "Old spear", meta: "Melee · STR · 1D8", own: gm }) + row(t, { icon: "fa-shirt", qty: 1, name: "Padded armor", meta: "Armor · 1", own: gm }))}
+    ${grp(t.gear, "tws-day", row(t, { icon: "fa-toolbox", qty: 1, name: "Rope (10 m)", meta: "Item · 1 slot", own: gm }) + row(t, { icon: "fa-fire", name: "Torch", meta: "Item · 1 slot", qty: 4, own: gm }))}
     ${grp(t.cons, "tws-day", row(t, { icon: "fa-flask", name: "Health Potion", meta: "Potion · 1 slot", qty: 3, own: gm }) + row(t, { icon: "fa-bread-slice", name: "Rations", meta: "Food · 1 slot", qty: 6, own: gm }))}
     ${grp(t.ingr, "tws-night", row(t, { icon: "fa-leaf", name: "Moonleaf", meta: "Ingredient · Herb", qty: 6, own: gm }) + row(t, { icon: "fa-gem", name: "Ember shard", meta: "Component · Mineral", qty: 2, own: gm }) + row(t, { icon: "fa-feather", name: "Owl feather", meta: "Component · Animal", qty: 1, own: gm }),
       `<div class="tws-ms-btns"><button type="button" class="tws-ms-btn"><i class="fa-solid fa-basket-shopping" inert></i>${t.takeIngr}</button></div>`)}
@@ -282,15 +295,15 @@ function popHow(t, th) {
 function popIngr(t, th) {
   const L = [["fa-leaf", "Moonleaf", 6, 3], ["fa-gem", "Ember shard", 2, 2], ["fa-feather", "Owl feather", 1, 0]];
   const li = ([ic, n, have, v]) => `<div class="pt-li${v ? " pt-on" : ""}"><span class="pt-lic"><i class="fa-solid ${ic}" inert></i></span><span>${esc(n)} <small>${t.of(have)}</small></span>${stepper(t, v, 0, have, n)}</div>`;
-  return pop(th, t.takeIngr, "fa-basket-shopping", `<div class="pt-allrow"><span>${t.ingr}</span><span><button type="button" class="pt-all">${t.all}</button> · <button type="button" class="pt-all">${t.none}</button></span></div>
+  return pop(th, t.takeIngr, "fa-basket-shopping", `<div class="pt-allrow"><span>${t.ingr}</span><span><button type="button" class="pt-all">${t.all}</button></span></div>
     <div class="pt-list">${L.map(li).join("")}</div>${giveTo(t)}${btns(t, t.takeN(5), "fa-basket-shopping")}`);
 }
 function popZin(t, th) {
   const c = (cls, v, max, lbl) => `<div><i class="tws-coin ${cls}" inert></i><span>${lbl} <small>${t.of(max)}</small></span>${stepper(t, v, 0, max, lbl)}</div>`;
-  return pop(th, t.takeZin, "fa-hand-holding-dollar", `<div class="pt-zin3">${c("tws-green", 0, 5, t.green)}${c("tws-blue", 2, 2, t.blue)}${c("tws-red", 0, 1, t.red)}</div>
+  return pop(th, t.takeZin, "fa-hand-holding-dollar", `<div class="pt-allrow"><span>Zin</span><button type="button" class="pt-all">${t.all}</button></div><div class="pt-zin3">${c("tws-green", 0, 5, t.green)}${c("tws-blue", 2, 2, t.blue)}${c("tws-red", 0, 1, t.red)}</div>
     ${giveTo(t)}${btns(t, t.take, "fa-hand-holding-dollar")}`);
 }
-Object.assign(T.en, { green: "Green", blue: "Blue", red: "Red" }); Object.assign(T.it, { green: "Verdi", blue: "Blu", red: "Rossi" });
+Object.assign(T.en, { green: "Green", blue: "Blue", red: "Red", qty: "Quantity" }); Object.assign(T.it, { green: "Verdi", blue: "Blu", red: "Rossi", qty: "Quantità" });
 
 // ---------- chat cards ----------
 function card(t, th, { who, title, sub, icon, body }) {
@@ -327,11 +340,17 @@ for (const seg of document.querySelectorAll(".seg")) seg.addEventListener("click
 // every −/+ in the mock-up works: steps the number next to it, inside its min/max
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-step]"); if (!b || b.disabled) return;
-  const inp = b.closest("[data-pm]")?.querySelector("input[type=number]"); if (!inp) return;
+  const box = b.closest("[data-pm]"), dp = box?.querySelector(".tws-dpips");
+  if (dp) { const v = Math.max(0, Math.min(Number(dp.dataset.max), Number(dp.dataset.v) + Number(b.dataset.step))); dp.dataset.v = v; dp.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < v)); return; }
+  const inp = box?.querySelector("input[type=number]"); if (!inp) return;
   const v = Number(inp.value) + Number(b.dataset.step);
   const lo = inp.min === "" ? -Infinity : Number(inp.min), hi = inp.max === "" ? Infinity : Number(inp.max);
   inp.value = Math.max(lo, Math.min(hi, v));
   inp.closest(".pt-li")?.classList.toggle("pt-on", Number(inp.value) > 0);
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest(".pt-all"); if (!a) return;
+  a.closest(".tws-bp").querySelectorAll("[data-pm] input").forEach(i => { i.value = i.max; i.closest(".pt-li")?.classList.add("pt-on"); });
 });
 render();
 </script>
