@@ -34,7 +34,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note ol,.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
 </style></head><body>
 <div class="bar">
-  <h1>Defeat · mock-up v2</h1>
+  <h1>Defeat · mock-up v3</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="hang">Will passed</button><button data-v="ko">Will failed</button><button data-v="auto">Too far below</button><button data-v="saved">Saved with BOON</button><button data-v="turn">Turn start</button></div></div>
   <div class="grp"><span>Card seen by</span><div class="seg" data-k="who"><button data-v="gm">GM</button><button data-v="arlo">Arlo's player</button><button data-v="bella">Bella's player</button></div></div>
@@ -49,11 +49,11 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <li>The roll posts the usual Will card with the defeat lines under it. <b>Passed:</b> they hang on. <b>Failed:</b> <b>K.O.</b> right away.</li>
     <li><b>Too far below</b> (more below 0 than Will): no pop-up and no roll; the card says so and K.O. is added at once.</li>
     <li>Every new damage while at 0 or below asks for the roll again (the book: "every time you suffer additional damage").</li>
-    <li><b>BOON pop-up (v2):</b> when a Champion goes K.O., every player whose Champion has BOON (the K.O. Champion included) gets a pop-up: save them with that BOON, or Not now. Champions with BOON and no player online ask the GM. The first save wins; the other pop-ups close.</li>
-    <li><b>Save with BOON</b> buttons stay on the K.O. card too, for whoever closed the pop-up and changes their mind: on a K.O. card, each viewer sees one button per Champion they control that has BOON; the GM sees one for every Champion with BOON. It spends that BOON, removes K.O. and rolls <b>1D12 Hearts</b>; the card then says who saved them. Wound stays. NPCs can't be saved with BOON.</li>
+    <li><b>BOON pop-up (v3):</b> only when the Champion going K.O. has BOON themselves: their own player gets a pop-up to save themselves with it, or Not now (no player online: the GM). Nobody else gets a pop-up.</li>
+    <li><b>Save with BOON</b> buttons on the K.O. card, as in v1, for everyone else (and for the K.O. player who said Not now): on a K.O. card, each viewer sees one button per Champion they control that has BOON; the GM sees one for every Champion with BOON. It spends that BOON, removes K.O. and rolls <b>1D12 Hearts</b>; the card then says who saved them. Wound stays. NPCs can't be saved with BOON.</li>
     <li>The clover on your own failed Will card still works as today (BOON → critical success): it also takes the K.O. away.</li>
     <li><b>Turn start (v2):</b> in combat, at the start of the turn of a Champion or NPC at 0 Hearts or below who is not K.O., a card asks them to roll Will (seen by their owners and the GM). Passed: they act normally. Failed: K.O. (and the BOON pop-ups).</li>
-    <li><b>Fight lost:</b> when every Champion in the combat is K.O. at the same time and no BOON pop-up is still open, a card says so to everyone and the combat ends.</li>
+    <li><b>Fight lost:</b> when every Champion in the combat is K.O. at the same time and the K.O. player's BOON pop-up (if any) is answered, a card says so to everyone and the combat ends.</li>
   </ol></section>
 </div>
 <script>
@@ -71,9 +71,9 @@ const T = {
     noBtn: "Bella's player has no BOON left, so no button (the clover on her own failed roll is the existing BOON rule).",
     cap: { pop: "Defeat pop-up (Bella's player)", popNone: "Defeat pop-up", card: "Will card", lost: "Fight lost (everyone)" },
     noPop: "No pop-up in this case: the card below is all.",
-    boonQ: (s, n) => `<b>${n}</b> is K.O. Use <b>${s}'s BOON</b> to save them?`, notNow: "Not now",
+    boonQ: n => `<b>${n}</b> is K.O. Use <b>your BOON</b> to save yourself?`, notNow: "Not now",
     turnT: n => `${n}'s turn`, turnQ: (n, h, w) => `<b>${n}</b> is at <b>${h}</b> Hearts. Roll <b>Will</b> (${w}) to act this turn.`, turnHint: "Seen by Bella's owner and the GM.",
-    capBoon: "BOON pop-up (Arlo's player)", capTurn: "Turn start card" },
+    capBoon: "BOON pop-up (Bella's player, Bella has BOON)", capTurn: "Turn start card" },
   it: { title: "Sconfitta", will: "Volontà", wil: "VOL", hp: "Cuori", wound: "Ferita", ko: "K.O.", boon: "FAVORE",
     drops: n => `scende a`, woundNote: "Ferita: Svantaggio su FOR e AGL.",
     rollTo: (w) => `Tira <b>Volontà</b> (${w}) per resistere.`, failKo: "Se fallisci: K.O.", again: "Ritira ogni volta che subisci altro danno.",
@@ -86,9 +86,9 @@ const T = {
     noBtn: "Il giocatore di Bella non ha più FAVORE, quindi nessun pulsante (il quadrifoglio sul suo tiro fallito è la regola FAVORE già esistente).",
     cap: { pop: "Pop-up Sconfitta (giocatore di Bella)", popNone: "Pop-up Sconfitta", card: "Messaggio Volontà", lost: "Combattimento perso (tutti)" },
     noPop: "Nessun pop-up in questo caso: basta il messaggio.",
-    boonQ: (s, n) => `<b>${n}</b> è K.O. Usare il <b>FAVORE di ${s}</b> per un salvataggio?`, notNow: "Non ora",
+    boonQ: n => `<b>${n}</b> è K.O. Usare <b>il tuo FAVORE</b> per salvarti?`, notNow: "Non ora",
     turnT: n => `Turno di ${n}`, turnQ: (n, h, w) => `<b>${n}</b> è a <b>${h}</b> Cuori. Tira <b>Volontà</b> (${w}) per agire in questo turno.`, turnHint: "Visto dal proprietario di Bella e dal GM.",
-    capBoon: "Pop-up FAVORE (giocatore di Arlo)", capTurn: "Messaggio a inizio turno" }
+    capBoon: "Pop-up FAVORE (giocatore di Bella, Bella ha FAVORE)", capTurn: "Messaggio a inizio turno" }
 };
 const S = { lang: "en", cs: "ko", who: "gm" };
 const DIE = (n, cls = "") => `<span class="tws-die ${cls}"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${n}</span></span>`;
@@ -109,7 +109,7 @@ function popDefeat(t, th) {
 }
 function popBoon(t, th) {
   return pop(th, t.boon, ribbon("fa-clover", t.boon)
-    + `<div class="tws-rs-ko">${I("fa-face-dizzy")}<span>${t.boonQ("Arlo", "Bella")}</span></div>`
+    + `<div class="tws-rs-ko">${I("fa-face-dizzy")}<span>${t.boonQ("Bella")}</span></div>`
     + `<div class="tws-rs-hint">${t.saveHint}</div>`
     + `<div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-clover")}<span><b>${t.save}</b></span></button><button type="button" class="tws-xp-cancel">${t.notNow}</button></div>`);
 }
@@ -119,9 +119,8 @@ function cardTurn(t, th) {
     <div class="tws-df-save"><button type="button" class="tws-cbtn">${I("fa-dice-d20")}${t.roll}</button><div class="tws-df-hint">${t.turnHint}</div></div></div></div></li>`;
 }
 function saveBox(t) {
-  if (S.who === "bella") return `<div class="tws-df-hint">${t.noBtn}</div>`;
-  const btn = n => `<button type="button" class="tws-cbtn">${I("fa-clover")}${S.who === "gm" ? t.saveOf(n) : t.save}</button>`;
-  return `<div class="tws-df-save">${btn("Arlo")}${S.who === "gm" ? btn("Cora") : ""}<div class="tws-df-hint">${t.saveHint}</div></div>`;
+    const btn = n => `<button type="button" class="tws-cbtn">${I("fa-clover")}${S.who === "gm" ? t.saveOf(n) : t.save}</button>`;
+  return `<div class="tws-df-save">${S.who === "gm" ? btn("Bella") + btn("Arlo") + btn("Cora") : btn(S.who === "bella" ? "Bella" : "Arlo")}<div class="tws-df-hint">${t.saveHint}</div></div>`;
 }
 function cardWill(t, th) {
   const cs = S.cs === "turn" ? "ko" : S.cs, hp = cs === "auto" ? -9 : -4;
