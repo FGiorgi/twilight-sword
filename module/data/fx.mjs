@@ -25,6 +25,7 @@ export function newLine(type, system = {}) {
 /** Is a line in force right now (passive lines only: while equipped / worn / always)? */
 export function lineActive(item, line) {
   const s = item.system ?? {};
+  if (item.broken) return false; // a broken weapon or shield counts for nothing (user, 2026-12-10)
   if (line.when === "always") return item.type === "feat";
   if (line.when === "equipped") return ["weapon", "gear"].includes(item.type) && !!s.equipped;
   if (line.when === "worn") return item.type === "armor" && !!s.worn;

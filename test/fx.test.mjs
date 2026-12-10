@@ -65,3 +65,11 @@ test("first amount: a spell's damage on success", () => {
   const lines = [line({ when: "critFail", kind: "damage", amount: "1" }), line({ when: "success", kind: "damage", amount: "1D6" })];
   assert.equal(fx.firstAmount(lines, ["damage"], "success"), "1D6");
 });
+
+test("a broken weapon's lines stop counting (user, 2026-12-10)", () => {
+  const line = { when: "equipped", kind: "armor", amount: "1" };
+  const shield = { type: "weapon", name: "Shield", system: { equipped: true, fx: [line] } };
+  assert.equal(fx.lineActive(shield, line), true);
+  assert.equal(fx.lineActive({ ...shield, broken: true }, line), false);
+  assert.equal(fx.passiveBonuses([{ ...shield, broken: true }]).armor, 0);
+});

@@ -4,12 +4,13 @@ import { int, nonNeg, str, choice, bool, html, pool, abilities, zin, fxLines } f
 import * as derive from "./derive.mjs";
 import { collectEdges } from "./effects.mjs";
 import { passiveBonuses, lineEdges } from "./fx.mjs";
+import { isBroken } from "./durability.mjs";
 
 const { fields } = foundry.data;
 
 /** Plain view of embedded items for the pure derive functions. */
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({
-  type: i.type, name: i.name, uuid: i.uuid, key: i.getFlag?.("twilight-sword", "key"), system: i.system
+  type: i.type, name: i.name, uuid: i.uuid, key: i.getFlag?.("twilight-sword", "key"), system: i.system, broken: isBroken(i)
 }));
 
 /** Shared derived data for creatures with abilities (Champion, NPC). */

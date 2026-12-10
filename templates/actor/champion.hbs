@@ -188,9 +188,9 @@
       <div class="tws-shead"><span>{{localize "TWS.Sheet.favourites"}}</span>
         <button type="button" data-action="collapseFavourites" aria-label="{{#if collapsed}}{{localize 'TWS.Sheet.expand'}}{{else}}{{localize 'TWS.Sheet.collapse'}}{{/if}}"><i class="fa-solid fa-angles-{{#if collapsed}}left{{else}}right{{/if}}" inert></i></button></div>
       <div class="tws-favs" data-drop-zone="favs">{{{flourish}}}
-        {{#each favourites}}<div class="tws-fav draggable {{#if act}}{{#unless later}}tws-can-use{{/unless}}{{/if}}" data-item-id="{{id}}" data-fav {{#if @root.collapsed}}data-tooltip="{{name}}" data-tooltip-direction="LEFT" data-tooltip-class="tws-tooltip"{{/if}} {{#if act}}{{#unless later}}data-action="useItem" role="button" tabindex="0" aria-label="{{actLabel}}"{{/unless}}{{/if}}>
+        {{#each favourites}}<div class="tws-fav draggable{{#if broken}} tws-isbroken{{/if}} {{#if act}}{{#unless later}}tws-can-use{{/unless}}{{/if}}" data-item-id="{{id}}" data-fav {{#if @root.collapsed}}data-tooltip="{{name}}" data-tooltip-direction="LEFT" data-tooltip-class="tws-tooltip"{{/if}} {{#if act}}{{#unless later}}data-action="useItem" role="button" tabindex="0" aria-label="{{actLabel}}"{{/unless}}{{/if}}>
           <span class="tws-ricon"><span>{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}</span></span>
-          <span class="tws-rtext"><span class="tws-rname">{{name}}</span><span class="tws-rmeta">{{meta}}</span></span>
+          <span class="tws-rtext"><span class="tws-rname">{{name}}</span><span class="tws-rmeta">{{#if broken}}<span class="tws-favbroken"><i class="fa-solid fa-hammer" inert></i>{{localize "TWS.Sheet.broken"}}</span> · {{/if}}{{meta}}</span></span>
           {{#if pips}}<span class="tws-upips">{{#each pips}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>{{/if}}
         </div>{{/each}}
         <div class="tws-drop"><i class="fa-solid fa-thumbtack" inert></i><br>{{localize "TWS.Sheet.dropHere"}}</div>

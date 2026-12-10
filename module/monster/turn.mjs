@@ -8,9 +8,10 @@ import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
 import { lineEdges, lineMods, elementLines, linePlan } from "../data/fx.mjs";
 import { asGM, onGM } from "../socket.mjs";
+import { isBroken } from "../data/durability.mjs";
 
 const L = k => game.i18n.localize(k);
-const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system }));
+const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
 
 /* ------------------------------------------------------------------ rotation state */
 

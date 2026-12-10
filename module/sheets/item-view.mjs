@@ -17,14 +17,8 @@ export const DEFAULT_IMGS = new Set(["icons/svg/item-bag.svg", "icons/svg/myster
 const L = k => game.i18n.localize(k);
 const abbr = key => key ? L(`TWS.Ability.${key}.abbr`) : "";
 
-/** Is the optional Durability rule on (world setting)? */
-export const durabilityOn = () => !!game.settings.get(SYSTEM_ID, "durability");
-
-/** Does this weapon track durability? Its own choice, or the world setting (user, 2026-12-04). */
-export function duraTracked(item) {
-  const t = item?.system?.durability?.track ?? "default";
-  return item?.type === "weapon" && (t === "on" || (t === "default" && durabilityOn()));
-}
+import { durabilityOn, duraTracked } from "../data/durability.mjs";
+export { durabilityOn, duraTracked };
 
 /** The ammunition a weapon has chosen: Gear of category Ammunition carried by the same actor, or null. */
 export function ammoOf(item) {
@@ -132,6 +126,7 @@ export async function itemView(item, { open, dura, enrich }) {
   if (duraTracked(item)) {
     const val = s.durability.value;
     v.dura = { value: val ?? "?", broken: val === 0, unset: val == null };
+    v.broken = val === 0; // greyed icon (user, 2026-12-10)
   }
   if (item.type === "weapon") {
     v.traits = traitsOf(item);
