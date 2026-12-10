@@ -105,6 +105,26 @@ function detailHTML(rolls, { id, part, extra = "" }) {
   return `<div class="tws-rd" data-tws-rdp="${part}"${open ? "" : " hidden"}>${rows}${extra}</div>`;
 }
 
+/** Zin as coins, biggest first. */
+const coinsHTML = z => ["red", "blue", "green"].filter(c => Number(z?.[c]) > 0).map(c => `<span class="tws-pt-coin"><i class="tws-coin tws-${c}" inert></i>${esc(z[c])}</span>`).join(" ") || "0";
+
+/** Party cards (batch G): Take, Take multiple, Take Zin, Split evenly. */
+function partyHTML(x, open, head) {
+  const who = `<b>${esc(x.who)}</b>`;
+  let body = "";
+  if (x.action === "split") {
+    const rows = (x.shares ?? []).map(s => `<span>${esc(s.name)}</span><span class="tws-pt-cline">${coinsHTML(x.share)}</span>`).join("");
+    body = `<div class="tws-pt-cgrid">${rows}</div>`
+      + (Object.values(x.rest ?? {}).some(v => Number(v) > 0) ? `<div class="tws-pt-cleft tws-pt-cline">${esc(loc("TWS.Party.left"))}: ${coinsHTML(x.rest)}</div>` : "");
+  } else if (x.action === "takeZin") {
+    body = `<div class="tws-pt-ctext">${fmt("TWS.Party.took", { name: who, what: coinsHTML(x.zin) })}</div>`;
+  } else {
+    const what = (x.items ?? []).map(i => `${esc(i.name)}${Number(i.n) > 1 ? ` ×${esc(i.n)}` : ""}`).join(", ");
+    body = `<div class="tws-pt-ctext">${fmt("TWS.Party.took", { name: who, what })}</div>`;
+  }
+  return `${open}${head}<div class="tws-cb">${body}</div></div>`;
+}
+
 /** The whole card as HTML. Never throws on odd data. */
 export function cardHTML(s, o = {}) {
   const x = s?.extra ?? {};
@@ -121,6 +141,7 @@ export function cardHTML(s, o = {}) {
       + `<div class="tws-vs">${esc(loc("TWS.Sheet.initiative"))} <b>${esc(s.result)}</b>${edge}</div></div>${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}</div></div>`;
   }
   if (s.kind === "monster") return monsterHTML(s, x, o, open);
+  if (s.kind === "party") return partyHTML(x, open, head);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }

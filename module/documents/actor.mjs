@@ -8,6 +8,8 @@ export class TwsActor extends Actor {
     const linked = ["champion", "party"].includes(this.type);
     const changes = { "prototypeToken.actorLink": linked };
     if (this.type === "champion") changes["prototypeToken.disposition"] = CONST.TOKEN_DISPOSITIONS.FRIENDLY;
+    // everyone can open a new party sheet (batch G): changes go through the GM
+    if (this.type === "party" && !(data.ownership && "default" in data.ownership)) changes["ownership.default"] = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
     this.updateSource(changes);
   }
 

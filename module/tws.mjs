@@ -14,6 +14,7 @@ import { ChampionSheet, SHEET_PARTIALS } from "./sheets/champion-sheet.mjs";
 import { TwsItemSheet } from "./sheets/item-sheet.mjs";
 import { MonsterSheet } from "./sheets/monster-sheet.mjs";
 import { NpcSheet } from "./sheets/npc-sheet.mjs";
+import { PartySheet } from "./party/party-sheet.mjs";
 import { registerSocket } from "./socket.mjs";
 import * as monster from "./monster/turn.mjs";
 import { TwsCombat } from "./documents/combat.mjs";
@@ -87,6 +88,9 @@ Hooks.once("init", () => {
   });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, NpcSheet, {
     types: ["npc"], makeDefault: true, label: "TWS.Npc.sheet"
+  });
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, PartySheet, {
+    types: ["party"], makeDefault: true, label: "TWS.Party.sheet"
   });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Item, SYSTEM_ID, TwsItemSheet, {
     makeDefault: true, label: "TWS.Sheet.itemSheet"
