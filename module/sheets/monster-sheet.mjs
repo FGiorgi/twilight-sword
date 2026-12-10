@@ -115,6 +115,13 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _processFormData(event, form, formData) {
     const data = super._processFormData(event, form, formData);
     delete data.img; // the picture button's data-edit="img" (changed only through the file picker)
+    // typed Hearts: 0 to max (an out-of-range value would make the whole update fail)
+    const h = data.system?.hearts;
+    if (h && h.value !== undefined && h.value !== null && h.value !== "") {
+      const max = Number(h.max ?? this.actor.system.hearts?.max);
+      const n = Math.max(0, Math.trunc(Number(h.value) || 0));
+      h.value = Number.isFinite(max) ? Math.min(max, n) : n;
+    }
     for (const list of ["actions", "specials"]) {
       const rows = data.system?.[list];
       if (!rows || typeof rows !== "object" || Array.isArray(rows)) continue;

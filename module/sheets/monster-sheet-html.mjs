@@ -115,7 +115,8 @@ export function monsterSheetHTML(actor, ctx) {
 
   const hearts = ed
     ? `<span class="tws-ms-pool"><input type="number" name="system.hearts.value" value="${esc(s.hearts.value)}" min="0" aria-label="${L("TWS.Sheet.hearts")}"><small>/</small><input type="number" name="system.hearts.max" value="${esc(s.hearts.max)}" min="0" aria-label="${T("heartsMax")}"></span>`
-    : `<span class="tws-ms-pool">${pm("system.hearts.value", -1, "system.hearts.max", L("TWS.Sheet.minusHeart"))}<b>${esc(s.hearts.value)}</b><small>/ ${esc(s.hearts.max)}</small>${pm("system.hearts.value", 1, "system.hearts.max", L("TWS.Sheet.plusHeart"))}</span>`;
+    // typed in play mode too, like the Champion's (user, 2026-12-10); Monsters stop at 0
+    : `<span class="tws-ms-pool">${pm("system.hearts.value", -1, "system.hearts.max", L("TWS.Sheet.minusHeart"))}<input type="number" class="tws-hv" name="system.hearts.value" value="${esc(s.hearts.value)}" min="0" max="${esc(s.hearts.max)}" aria-label="${L("TWS.Sheet.hearts")}"${dis}><small>/ ${esc(s.hearts.max)}</small>${pm("system.hearts.value", 1, "system.hearts.max", L("TWS.Sheet.plusHeart"))}</span>`;
   const stamina = `<span class="tws-ms-pool">${pm("system.stamina.value", -1, "", L("TWS.Sheet.minusStamina"))}<b>${esc(s.stamina.value)}</b>${pm("system.stamina.value", 1, "", L("TWS.Sheet.plusStamina"))}</span>`;
   const n = Math.max(0, Number(s.threat) || 0);
   const threat = ed ? `<input type="number" name="system.threat" value="${esc(n)}" min="1" aria-label="${T("threat")}">`
