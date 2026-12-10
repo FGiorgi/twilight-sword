@@ -30,7 +30,8 @@ test("new lines: first trigger; hits and spell success aim at one enemy, the res
   assert.equal(fx.newLine("consumable").who, "self");
   assert.equal(fx.newLine("gear", { category: "ammunition" }).when, "hit");
   assert.equal(fx.newLine("consumable", { category: "scroll" }).kind, "cast");
-  assert.deepEqual(fxTriggers("feat", { mode: "active" }), ["used", "always"]);
+  assert.deepEqual(fxTriggers("feat", { mode: "active" }), ["used", "always", "shortRest"]);
+  assert.deepEqual(fxTriggers("feat", {}), ["always", "shortRest"]);
 });
 
 test("old spell durations", () => {

@@ -125,6 +125,40 @@ function partyHTML(x, open, head) {
   return `${open}${head}<div class="tws-cb">${body}</div></div>`;
 }
 
+/** Rest cards (Short Rest, Forage, Rest), drawn in each viewer's language. */
+function restHTML(x, open, head) {
+  const I = c => `<i class="fa-solid ${c}" inert></i>`;
+  const n = v => Math.trunc(Number(v) || 0);
+  if (x.action === "forage") return `${open}${head}<div class="tws-cb"><div class="tws-rs-sum">${I("fa-seedling")}<span>${esc(loc("TWS.Rest.foraged"))}</span></div></div></div>`;
+  let roll = "";
+  if ((x.dice ?? []).length) {
+    const dice = x.dice.map(d => dieHTML({ v: d.v, kept: true }, "", x.dice.length === 1)).join("");
+    roll = `<div class="tws-rs-roll"><div class="tws-dice">${dice}</div><div class="tws-vs">${fmt("TWS.Rest.rolled", { f: esc(x.formula), n: `<b>${esc(x.total)}</b>` })}</div></div>`;
+  }
+  const pool = (p, icon, label, featAdd) => {
+    if (!p || (n(p.add) === 0 && x.action !== "rest")) return "";
+    const bits = [];
+    // the feat's part shown apart: "(+7, +2 Fireside tune)"; the rest's own part is what is left
+    const own = n(p.add) - Math.min(n(p.add), Math.max(0, n(featAdd)));
+    if (x.action !== "rest" && n(featAdd) > 0 && x.feat) {
+      if (own > 0) bits.push(`+${own}`);
+      bits.push(`+${n(p.add) - own} ${esc(x.feat)}`);
+    }
+    return `${I(icon)}<span>${esc(loc(label))} ${esc(p.from)} → <b>${esc(p.to)}</b>${bits.length ? ` <small>(${bits.join(", ")})</small>` : ""}</span>`;
+  };
+  const rows = [
+    x.removed ? `${I("fa-circle-minus")}<span>${esc(fmt("TWS.Rest.removed", { s: loc(`TWS.Status.${x.removed}`) }))}</span>` : "",
+    pool(x.hearts, "fa-heart", "TWS.Sheet.hearts", x.featHearts),
+    pool(x.stamina, "fa-bolt", "TWS.Sheet.stamina", x.featStamina),
+    x.spell ? `${I("fa-wand-sparkles")}<span>${esc(fmt("TWS.Rest.recharged", { s: x.spell }))}</span>` : "",
+    n(x.spellsN) > 0 ? `${I("fa-wand-sparkles")}<span>${esc(n(x.spellsN) === 1 ? loc("TWS.Rest.spells1") : fmt("TWS.Rest.spellsN", { n: x.spellsN }))}</span>` : "",
+    (x.uses ?? []).length ? `${I("fa-rotate")}<span>${esc(loc("TWS.Rest.refills"))}: ${esc(x.uses.join(", "))}</span>` : "",
+    (x.ended ?? []).length ? `${I("fa-hourglass-end")}<span>${esc(loc("TWS.Rest.ends"))}: ${esc(x.ended.join(", "))}</span>` : ""
+  ].join("");
+  const none = `${I("fa-check")}<span>${esc(loc("TWS.Rest.nothing"))}</span>`;
+  return `${open}${head}<div class="tws-cb">${roll}<div class="tws-rs-sum">${rows || none}</div></div></div>`;
+}
+
 /** The whole card as HTML. Never throws on odd data. */
 export function cardHTML(s, o = {}) {
   const x = s?.extra ?? {};
@@ -142,6 +176,7 @@ export function cardHTML(s, o = {}) {
   }
   if (s.kind === "monster") return monsterHTML(s, x, o, open);
   if (s.kind === "party") return partyHTML(x, open, head);
+  if (s.kind === "rest") return restHTML(x, open, head);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }

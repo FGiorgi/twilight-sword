@@ -524,7 +524,8 @@
       "used": "When used",
       "success": "On success",
       "failure": "On failure",
-      "critFail": "On critical failure"
+      "critFail": "On critical failure",
+      "shortRest": "On Short Rest"
     },
     "FxKind": {
       "heal": "Heal Hearts",
@@ -741,6 +742,43 @@
       "noChampions": "There are no Champions in the party to split with.",
       "onlyMembers": "Only Champions and NPCs can join a party.",
       "noFeats": "Feats and spells can't go in the party inventory."
+    },
+    "Rest": {
+      "short": "Short Rest",
+      "rest": "Rest",
+      "used": "Used",
+      "usedTip": "Short Rest already taken since the last Rest",
+      "o1": "{d} Hearts and {n} Stamina",
+      "o2": "{d} Hearts",
+      "o3": "{n} Stamina",
+      "o4": "Remove 1 status",
+      "o5": "Forage instead",
+      "o5s": "coming later",
+      "statusPick": "Status",
+      "spellPick": "Recharge a spell",
+      "none": "— none —",
+      "koNote": "{name} is K.O.: this rest must remove it.",
+      "refills": "Uses refilled",
+      "usedQ": "{name} already took a Short Rest since the last Rest.",
+      "anyway": "Short Rest anyway",
+      "restSub": "Eat and sleep somewhere safe",
+      "spellsN": "{n} spells recharged",
+      "ends": "Ends",
+      "removed": "{s} removed",
+      "recharged": "{s} recharged",
+      "rolled": "{f} → {n} Hearts",
+      "foraged": "Foraged instead of resting",
+      "forageLater": "Foraging is not built yet: nothing else happens.",
+      "pShort": "Short Rest for the party",
+      "pRest": "Rest for the party",
+      "pWho": "Each Champion chooses on their player's screen.",
+      "pBy": "{name}'s screen",
+      "pYou": "your screen (no player online)",
+      "start": "Start",
+      "npcs": "NPCs rest from their own sheet.",
+      "noChampions": "There is no Champion in this party.",
+      "spells1": "1 spell recharged",
+      "nothing": "Nothing to recover"
     }
   }
 }

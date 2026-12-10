@@ -46,7 +46,7 @@ export const INGREDIENT_PROPERTIES = labels("IngredientProperty", ["healthy", "i
 
 /* ---- Effect lines (items, spells, feats): when + what + target + details (item sheets, 2026-12-05) ---- */
 /** When a line happens. "Moment" triggers need a target and, for lasting effects, a duration. */
-export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail"]);
+export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail", "shortRest"]);
 export const FX_MOMENT = ["hit", "used", "success", "failure", "critFail"];
 /** What a line does, and which detail fields it uses. last = lasting (needs a duration after a moment); once = may last for the next roll only. */
 export const FX_KINDS = {
@@ -93,7 +93,7 @@ export function fxTriggers(type, system = {}) {
     case "consumable": return ["used"];
     case "action": return ["used"]; // Monster actions: applied by the GM from the card (batch E)
     case "spell": return ["success", "failure", "critFail"];
-    case "feat": return system.mode === "active" ? ["used", "always"] : ["always"];
+    case "feat": return system.mode === "active" ? ["used", "always", "shortRest"] : ["always", "shortRest"];
     default: return [];
   }
 }

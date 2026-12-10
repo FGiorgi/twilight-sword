@@ -524,7 +524,8 @@
       "used": "Quando si usa",
       "success": "Se riesce",
       "failure": "Se fallisce",
-      "critFail": "Se fallisce in modo critico"
+      "critFail": "Se fallisce in modo critico",
+      "shortRest": "Durante un Riposo Breve"
     },
     "FxKind": {
       "heal": "Cura Cuori",
@@ -741,6 +742,43 @@
       "noChampions": "Nel gruppo non ci sono Campioni fra cui dividere.",
       "onlyMembers": "Solo Campioni e PNG possono entrare in un gruppo.",
       "noFeats": "Talenti e incantesimi non vanno nell'inventario del gruppo."
+    },
+    "Rest": {
+      "short": "Riposo Breve",
+      "rest": "Riposo",
+      "used": "Fatto",
+      "usedTip": "Riposo Breve già fatto dall'ultimo Riposo",
+      "o1": "{d} Cuori e {n} Stamina",
+      "o2": "{d} Cuori",
+      "o3": "{n} Stamina",
+      "o4": "Rimuovi 1 status",
+      "o5": "Cerca invece",
+      "o5s": "in arrivo",
+      "statusPick": "Status",
+      "spellPick": "Ricarica un incantesimo",
+      "none": "— nessuno —",
+      "koNote": "{name} è K.O.: questo riposo deve rimuoverlo.",
+      "refills": "Usi ricaricati",
+      "usedQ": "{name} ha già fatto un Riposo Breve dall'ultimo Riposo.",
+      "anyway": "Riposo Breve lo stesso",
+      "restSub": "Mangiare e dormire in un posto sicuro",
+      "spellsN": "{n} incantesimi ricaricati",
+      "ends": "Finisce",
+      "removed": "Status rimosso: {s}",
+      "recharged": "{s} ricaricato",
+      "rolled": "{f} → {n} Cuori",
+      "foraged": "Ha cercato invece di riposare",
+      "forageLater": "La ricerca non è ancora pronta: non succede altro.",
+      "pShort": "Riposo Breve per il gruppo",
+      "pRest": "Riposo per il gruppo",
+      "pWho": "Ogni Campione sceglie sullo schermo del suo giocatore.",
+      "pBy": "schermo di {name}",
+      "pYou": "il tuo schermo (giocatore non connesso)",
+      "start": "Inizia",
+      "npcs": "I PNG riposano dalla loro scheda.",
+      "noChampions": "Non ci sono Campioni in questo gruppo.",
+      "spells1": "1 incantesimo ricaricato",
+      "nothing": "Niente da recuperare"
     }
   }
 }

@@ -9,6 +9,7 @@ import { SMALLFL } from "./art.mjs";
 import { bigPicture } from "./monster-sheet-html.mjs";
 import { itemView, durabilityOn, bySort } from "./item-view.mjs";
 import { STATUS_ICON } from "./champion-sheet.mjs";
+import { shortRest, longRest } from "../rest/rest.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -160,6 +161,8 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (kind === "initiative") return this.actor.rollInitiativeCard();
     if (kind === "dodge") return this.actor.rollCheck("agl", { ...o, reason: "dodge" });
     if (kind === "parry") return this.actor.rollCheck("str", { ...o, reason: "parry" });
+    if (kind === "shortRest") return shortRest(this.actor, { event });
+    if (kind === "rest") return longRest(this.actor, { event });
   }
 
   /** Reaction pip: a click uses one; with none left it gives them all back (as on the Champion sheet). */

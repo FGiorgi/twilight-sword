@@ -8,6 +8,7 @@ import { themeClasses } from "../theme.mjs";
 import { SMALLFL } from "../sheets/art.mjs";
 import { itemView, durabilityOn, bySort } from "../sheets/item-view.mjs";
 import * as P from "./party.mjs";
+import { partyRest } from "../rest/rest.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -25,6 +26,7 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true },
     actions: {
       tab: PartySheet.#onTab,
+      partyRest: PartySheet.#onPartyRest,
       openMember: PartySheet.#onOpenMember,
       removeMember: PartySheet.#onRemoveMember,
       memberAdjust: PartySheet.#onMemberAdjust,
@@ -125,7 +127,9 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const bg = sys.background;
     const banner = `<div class="tws-pt-banner ${bg ? "tws-pt-img" : "tws-pt-plain"}"${bg ? ` style="--tws-pt-bg:url('${esc(bg)}')"` : ""}>`
       + `<h3 class="tws-pt-title"><i class="fa-solid fa-campground" inert></i><span>${esc(party.name)}</span>`
-      + (gm ? `<button type="button" class="tws-tbtn" data-action="background" aria-label="${L("TWS.Party.picture")}" data-tooltip="${L("TWS.Party.picture")}"><i class="fa-solid fa-image" inert></i></button>` : "") + `</h3>`
+      + (gm ? `<button type="button" class="tws-tbtn" data-action="background" aria-label="${L("TWS.Party.picture")}" data-tooltip="${L("TWS.Party.picture")}"><i class="fa-solid fa-image" inert></i></button>`
+        + `<span class="tws-rs-pbtns"><button type="button" class="tws-ms-btn" data-action="partyRest" data-kind="short"><i class="fa-solid fa-mug-hot" inert></i>${L("TWS.Sheet.shortRest")}</button>`
+        + `<button type="button" class="tws-ms-btn" data-action="partyRest" data-kind="rest"><i class="fa-solid fa-campground" inert></i>${L("TWS.Sheet.rest")}</button></span>` : "") + `</h3>`
       + `<div class="tws-pt-members">${members.map(a => this.#memberHTML(a)).join("")}`
       + (gm ? `<div class="tws-pt-drop"><i class="fa-solid fa-user-plus" inert></i>${L("TWS.Party.drop")}</div>` : "") + `</div></div>`;
     const tabs = `<div class="tws-pt-tabs" role="tablist">`
@@ -264,6 +268,8 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onTakeZin(event) { return P.takeZin(this.actor, event); }
+  static #onPartyRest(event, target) { return partyRest(this.actor, target.dataset.kind, event); }
+
   static #onSplit() { return P.splitZin(this.actor); }
   static #onTakeMulti(event) { return P.takeMultiple(this.actor, event); }
   static #onTakeItem(event, target) { const item = this.#item(target); if (item) return P.takeItem(this.actor, item, event); }

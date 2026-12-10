@@ -298,7 +298,7 @@ export async function applyEffects(message) {
 /** One plan (see linePlan) on one actor. */
 async function applyPlan(actor, plan, { origin, source }) {
   if (!plan || !actor) return;
-  const flags = plan.fight ? { [SYSTEM_ID]: { untilFightEnd: true } } : {};
+  const flags = plan.fight ? { [SYSTEM_ID]: { untilFightEnd: true } } : plan.time ? { [SYSTEM_ID]: { untilTime: true } } : {};
   if (plan.type === "status") {
     if (actor.statuses?.has(plan.status)) return;
     const effect = await ActiveEffect.implementation.fromStatusEffect(plan.status);

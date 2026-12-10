@@ -230,7 +230,7 @@ const setVal = (pop, k, v) => { const i = inputOf(pop, k); if (i) { i.value = St
 
 let openPop = null;
 /** A pop-up in the reaction pop-up's style. Resolves read(pop) on the main button, null on Cancel / Esc / outside. */
-function popup({ title, icon, body, event, go, read, ok = () => true, all = null }) {
+export function popup({ title, icon, body, event, go, read, ok = () => true, all = null }) {
   openPop?.(null);
   return new Promise(resolvePop => {
     const pop = document.createElement("div");

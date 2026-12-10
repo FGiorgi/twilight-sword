@@ -59,6 +59,7 @@ export function fxEditor(k, item, ctx) {
   const lines = (s.fx ?? []).map((x, i) => {
     const p = `system.fx.${i}.`, K = FX_KINDS[x.kind] ?? FX_KINDS.other;
     const when = trig.includes(x.when) ? x.when : trig[0];
+    const kindsHere = when === "shortRest" ? Object.fromEntries(["heal", "stamina", "other"].map(y => [y, L(`TWS.FxKind.${y}`)])) : kinds;
     const moment = FX_MOMENT.includes(when);
     let det = "";
     if (moment) {
@@ -92,7 +93,7 @@ export function fxEditor(k, item, ctx) {
       ? k.sel(`${p}when`, Object.fromEntries(trig.map(w => [w, L(`TWS.FxWhen.${w}`)])), when)
       : `<span class="tws-is-when1">${L(`TWS.FxWhen.${when}`)}</span><input type="hidden" name="${p}when" value="${when}">`;
     const del = ctx.editable ? `<button type="button" class="tws-is-x" data-action="delFx" data-index="${i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark"></i></button>` : "<span></span>";
-    return `<div class="tws-is-fxc"><div class="tws-is-fxtop">${whenEl}${k.sel(`${p}kind`, kinds, x.kind)}${del}</div><div class="tws-is-fxd">${det}</div></div>`;
+    return `<div class="tws-is-fxc"><div class="tws-is-fxtop">${whenEl}${k.sel(`${p}kind`, kindsHere, x.kind)}${del}</div><div class="tws-is-fxd">${det}</div></div>`;
   }).join("");
   const fx = s.fx ?? [];
   const add = ctx.editable ? `<button type="button" class="tws-is-add" data-action="addFx"><i class="fa-solid fa-plus"></i>${T("addEffect")}</button>` : "";

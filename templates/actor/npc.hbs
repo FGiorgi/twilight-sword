@@ -32,10 +32,12 @@
         <div class="tws-resb"><div class="tws-plaque"><i class="fa-solid fa-shield-halved" inert></i>{{sys.armor.value}}<span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.armor"}}</span></div></div>
       </div>
       {{#unless editing}}{{#if owner}}
-      <div class="tws-ms-btns tws-ms-btns-side">
+      <div class="tws-ms-btns tws-ms-btns-side tws-rs-wrap">
         <button type="button" class="tws-ms-btn" data-action="combat" data-kind="initiative"><i class="fa-solid fa-hourglass-half" inert></i>{{localize "TWS.Sheet.initiative"}}</button>
         <button type="button" class="tws-ms-btn" data-action="combat" data-kind="dodge"><i class="fa-solid fa-person-running" inert></i>{{localize "TWS.Sheet.dodge"}} <small>· {{localize "TWS.Ability.agl.abbr"}}</small></button>
         <button type="button" class="tws-ms-btn" data-action="combat" data-kind="parry"><i class="fa-solid fa-shield" inert></i>{{localize "TWS.Sheet.parry"}} <small>· {{localize "TWS.Ability.str.abbr"}}</small></button>
+        <button type="button" class="tws-ms-btn" data-action="combat" data-kind="shortRest"{{#if sys.rest.shortUsed}} data-tooltip="{{localize "TWS.Rest.usedTip"}}"{{/if}}><i class="fa-solid fa-mug-hot" inert></i>{{localize "TWS.Sheet.shortRest"}}</button>
+        <button type="button" class="tws-ms-btn" data-action="combat" data-kind="rest"><i class="fa-solid fa-campground" inert></i>{{localize "TWS.Sheet.rest"}}</button>
       </div>
       {{/if}}{{/unless}}
     </div>

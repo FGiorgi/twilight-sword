@@ -178,13 +178,14 @@ export function lineDuration(line, rounds = null) {
 export function linePlan(line, rounds = null) {
   if (!line) return null;
   const fight = line.dur === "fight";
+  const time = line.dur === "untilTime";   // ended by a Rest (batch H)
   const duration = lineDuration(line, rounds);
   switch (line.kind) {
-    case "giveStatus": return line.status ? { type: "status", status: line.status, duration, fight } : null;
+    case "giveStatus": return line.status ? { type: "status", status: line.status, duration, fight, ...(time ? { time } : {}) } : null;
     case "removeStatus": return line.status ? { type: "unstatus", status: line.status } : null;
     case "adv": case "dis":
       return { type: "edge", change: line.kind === "adv" ? "twsAdvantage" : "twsDisadvantage", key: line.on || "all",
-        once: line.dur === "nextRoll", duration, fight };
+        once: line.dur === "nextRoll", duration, fight, ...(time ? { time } : {}) };
     case "heal": case "stamina": return { type: line.kind, amount: String(line.amount ?? "").trim() || "1" };
     default: return null;
   }

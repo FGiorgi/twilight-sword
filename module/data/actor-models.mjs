@@ -65,6 +65,8 @@ const creatureSchema = () => ({
   slotsBonus: int(0),
   initiative: new fields.SchemaField({ bonus: int(0) }),
   zin: zin(),
+  /** Short Rest taken since the last Rest (core p. 57: once between Rests); cleared by a Rest */
+  rest: new fields.SchemaField({ shortUsed: bool(false) }),
   biography: html(),
   notes: html()
 });
