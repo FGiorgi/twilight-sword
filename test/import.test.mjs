@@ -1,0 +1,114 @@
+// Phase 0.4: old builder data → new documents, and the new effect lines. All data here is made up.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as map from "../module/import/csb-map.mjs";
+import * as fx from "../module/data/fx.mjs";
+import { outcomeOf, damageMultiplier } from "../module/dice/rules.mjs";
+
+const line = o => map.fxLine(o);
+const feat = (name, lines) => ({ type: "feat", name, system: { fx: lines.map(line) } });
+
+test("elements and traits in English and Italian", () => {
+  assert.equal(map.elementOf("Fuoco"), "fire");
+  assert.equal(map.elementOf("Ice"), "ice");
+  assert.equal(map.elementOf("Twilight"), "none");
+  assert.deepEqual(map.elementsIn("Resistant to Fire and Thunder"), ["fire", "thunder"]);
+  assert.equal(map.elementsIn("tutti gli elementi").length, 8);
+  assert.deepEqual([...map.traitsOf("LANCIO, AGILE, PICCOLA")].sort(), ["finesse", "small", "thrown"]);
+  assert.deepEqual([...map.traitsOf("TWO-HANDED, HEAVY, MAGIC [x]")].sort(), ["heavy", "magic", "twoHanded"]);
+});
+
+test("weapon: category, auto ability, family, element in brackets, durability", () => {
+  const w = map.itemFromCsb({ name: "Test Sword", template: "Weapon", flags: { "twilight-sword-automation": { key: "Test Sword" } },
+    props: { wtype: "M", damage: "1D8", wfeats: "VERSATILE, ELEMENTAL [FIRE]", ability: "str", durability: "3", equipped: "true" } });
+  assert.equal(w.type, "weapon");
+  assert.equal(w.system.damage, "1d8");
+  assert.equal(w.system.ability, "");            // STR is already the melee default
+  assert.equal(w.system.family, "sword");
+  assert.equal(w.system.element, "fire");
+  assert.deepEqual([w.system.durability.value, w.system.equipped], [3, true]);
+  assert.equal(w.flags["twilight-sword"].key, "Test Sword");
+});
+
+test("gear splits into gear, consumable, ingredient", () => {
+  const g = props => map.itemFromCsb({ name: "X", template: "Gear", folder: "Fruits & Vegetables", props }).type;
+  assert.equal(g({ gcat: "item" }), "gear");
+  assert.equal(g({ gcat: "potion", consumable: "true", gdice: "1d4", gapply: "hearts" }), "consumable");
+  const i = map.itemFromCsb({ name: "Y", template: "Gear", folder: "Fruits & Vegetables", props: { gcat: "ingredient", description: "<p>Dado: 1D6 · Salutare</p>" } });
+  assert.deepEqual([i.type, i.system.die, i.system.properties, i.system.group], ["ingredient", "d6", ["healthy"], "fruit"]);
+});
+
+test("spell with no roll, feat source and bonuses", () => {
+  const s = map.itemFromCsb({ name: "Z", template: "Spell", props: { category: "Arcane", sability: "none", sduration: "Instant" } });
+  assert.equal(s.system.ability, "");
+  const f = map.itemFromCsb({ name: "F", template: "Feat", props: { source: "Blade", activation: "Passive", bonus_hearts: "3" } });
+  assert.deepEqual([f.system.source, f.system.way, f.system.mode], ["way", "blade", "passive"]);
+  assert.equal(f.system.fx[0].kind, "maxHearts");
+});
+
+test("Champion: abilities, statuses, bonuses, advancement", () => {
+  const a = map.actorFromCsb({ _id: "abcdefghijklmnop", name: "Test", system: { template: "rS7RPeMOkIUpkDyr", props: {
+    str: "9", agl: "8", vit: "7", per: "7", wil: "6", kno: "7", cha: "5", ste: "8", kin: "Kedi", way1: "shadow", way2: "", hearts: "10",
+    stamina: "2", hope: "3", boon: true, st_poison: true, st_stun: false, hearts_bonus: "3", zin_green: "12" } },
+    flags: { "twilight-sword-automation": { advancement: { made: 2 } } }, items: [] });
+  assert.equal(a.type, "champion");
+  assert.equal(a.system.abilities.str.value, 9);
+  assert.deepEqual(a.statuses, ["poison"]);
+  assert.deepEqual([a.system.kin, a.system.ways.primary, a.system.hearts.bonus, a.system.advancement.made, a.system.boon.value], ["kedi", "shadow", 3, 2, 1]);
+  assert.equal(a.legacyId, "abcdefghijklmnop");
+});
+
+test("Monster: rows without deleted ones, feats as items, affinity, Party member ids", () => {
+  const m = map.actorFromCsb({ name: "Beast", system: { template: "ox9yimTcfipZGnzP", props: { threat: "2", hearts: "12", armor: "1", m_die: "6", affinity: "Ghiaccio",
+    actions: { r1: { a_num: 1, a_name: "Bite", a_hit: "8", a_dmg: "1d6", a_kind: "red" }, r2: { $deleted: true } },
+    mfeats: { f1: { f_name: "Thick", f_text: "Melee attacks against it have Disadvantage." } } } } });
+  assert.deepEqual([m.system.actions.length, m.system.actions[0].kind, m.system.affinity, m.featItems.length], [1, "red", "ice", 1]);
+  const p = map.actorFromCsb({ name: "P", system: { template: "pRtYtWlSwOrDt3mP", props: {} }, flags: { "twilight-sword-automation": { members: ["Actor.aaaa", "Actor.bbbb"] } } });
+  assert.deepEqual(p.members, ["aaaa", "bbbb"]);
+});
+
+test("Monster feat text → lines (unknown stays text)", () => {
+  const k = t => map.monsterFeatLines(t).map(l => `${l.whose}:${l.kind}:${l.weapon || l.rule || (["dis","adv","rollBonus"].includes(l.kind) ? l.on : l.element)}:${l.amount}`);
+  assert.deepEqual(k("Melee attacks against it have Disadvantage."), ["vsThis:dis:melee:"]);
+  assert.deepEqual(k("Heavy weapons deal +2 damage to it."), ["vsThis:weaponDamage:heavy:2"]);
+  assert.deepEqual(k("It recovers 1 Heart at the beginning of its turn."), ["self:regen:none:1"]);
+  assert.deepEqual(k("It can't be knocked Prone."), ["self:rule:noProne:"]);
+  assert.deepEqual(k("Weak to Fire."), ["self:weak:fire:"]);
+  assert.deepEqual(k("It sings a song."), []);
+});
+
+test("ownValues keeps the actor's equipped, quantity and durability", () => {
+  assert.deepEqual(map.ownValues({ system: { equipped: true, quantity: 3, durability: { value: 2, max: 3 } } }), { equipped: true, quantity: 3, durability: { value: 2, max: 3 } });
+  assert.equal(map.stableId("a"), map.stableId("a"));
+  assert.notEqual(map.stableId("a"), map.stableId("b"));
+  assert.match(map.stableId("x"), /^[A-Za-z0-9]{16}$/);
+});
+
+test("weapon lines: family, small, ranged; crit range and multiplier", () => {
+  const dagger = { type: "weapon", name: "Dagger", system: { equipped: true, category: "melee", traits: ["small", "finesse"], family: "dagger" } };
+  const bow = { type: "weapon", name: "Bow", system: { equipped: true, category: "ranged", traits: [], family: "bow" } };
+  const items = [dagger, bow,
+    feat("Fav", [{ when: "always", kind: "weaponDamage", amount: "2", weapon: "family", chosen: "dagger" }]),
+    feat("Cun", [{ when: "always", kind: "critMult", amount: "3", weapon: "small" }]),
+    feat("Sharp", [{ when: "always", kind: "critRange", amount: "2", weapon: "ranged" }])];
+  const d = fx.weaponLines(items, dagger), b = fx.weaponLines(items, bow);
+  assert.deepEqual([d.dmg.map(x => x.value), d.critMult, d.critOn], [[2], 3, 1]);
+  assert.deepEqual([b.dmg.length, b.critMult, b.critOn], [0, 2, 2]);
+  assert.equal(outcomeOf(2, 10, { critOn: 2 }), "critical");
+  assert.equal(outcomeOf(2, 10), "success");
+  assert.equal(damageMultiplier("critical", "attack", 3), 3);
+});
+
+test("rules, conditions, regen, choices", () => {
+  const plate = { type: "armor", name: "Plate", system: { worn: true, category: "heavy", fx: [] } };
+  const iron = feat("Iron", [{ when: "always", kind: "rule", rule: "noProne", cond: "mediumHeavy" }]);
+  assert.ok(fx.activeRules([plate, iron]).has("noProne"));
+  assert.ok(!fx.activeRules([iron]).has("noProne"));
+  assert.equal(fx.regenAmount([feat("R", [{ when: "always", kind: "regen", amount: "2" }])]), 2);
+  const alt = [line({ when: "always", kind: "maxHearts", amount: "3", alt: "a" }), line({ when: "always", kind: "maxStamina", amount: "1", alt: "a" })];
+  assert.ok(fx.needsChoice(alt));
+  alt[1].picked = true;
+  assert.ok(!fx.needsChoice(alt));
+  assert.deepEqual(fx.passiveBonuses([{ type: "feat", name: "A", system: { fx: alt } }]).hearts, 0);
+  assert.ok(fx.needsChoice([line({ kind: "ability", amount: "1", opts: "str vit" })]));
+});

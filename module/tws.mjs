@@ -26,6 +26,8 @@ import { registerRest } from "./rest/rest.mjs";
 import { registerDefeat } from "./defeat/defeat.mjs";
 import { registerPopupDrag } from "./apps/drag.mjs";
 import { registerAdvance } from "./advance/advance.mjs";
+import { registerFeatHooks } from "./feats/choice.mjs";
+import { registerImport } from "./import/import.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -107,6 +109,7 @@ Hooks.once("init", () => {
   });
 
   monster.registerMonsterHooks();
+  registerImport();   // sidebar buttons: hooked before the sidebar renders
 
   game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster };
   console.log(`${SYSTEM_ID} | init`);
@@ -125,6 +128,7 @@ Hooks.once("ready", () => {
   registerDefeat();
   registerPopupDrag();
   registerAdvance();
+  registerFeatHooks();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);

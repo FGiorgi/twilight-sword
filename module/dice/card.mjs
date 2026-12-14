@@ -58,7 +58,7 @@ const dmgExtra = s => (s.damage?.doubled ? `<div class="tws-rd-x">× 2 ${esc(loc
 
 function damageHTML(s, x, clickable = false) {
   if (!s.damage?.formula) return "";
-  const parts = (x.damageParts ?? []).map(p => `${esc(String(p.formula).toUpperCase())}${p.element ? ` ${esc(loc(`TWS.Element.${p.element}`))}` : ""} (${esc(p.total)})`).join(" + ");
+  const parts = (x.damageParts ?? []).map(p => p.label ? `${esc(p.total)} (${esc(p.label)})` : `${esc(String(p.formula).toUpperCase())}${p.element ? ` ${esc(loc(`TWS.Element.${p.element}`))}` : ""} (${esc(p.total)})`).join(" + ");
   const crit = s.damage.doubled ? ` × 2 ${esc(loc("TWS.Card.critical"))}` : "";
   return `<div class="tws-dmg"${clickable ? ' data-tws-rd="dmg"' : ""}><span class="tws-h">${esc(loc("TWS.Card.damage"))}</span><b>${esc(s.damage.total)}</b><span class="tws-grow">${parts}${crit}</span></div>`;
 }
@@ -219,6 +219,20 @@ function advanceHTML(x, open, head) {
     + `<small>${way ? `${esc(fmt("TWS.Adv.ofWay", { way }))} · ` : ""}${esc(mode)}</small></span></div></div></div>`;
 }
 
+/** Import report (phase 0.4, GM only): content counts and rules left as text, or the actors imported. */
+function importHTML(x, open, head) {
+  const m = x.imp ?? {};
+  const more = (summary, list) => list?.length
+    ? `<details class="tws-imp-more"><summary>${esc(summary)}</summary><ul>${list.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>` : "";
+  if (m.mode === "content") {
+    return `${open}${head}<div class="tws-cb"><div class="tws-imp-sum"><span>${esc(loc("TWS.Import.compendiums"))}</span><b>${esc(m.packs)}</b>`
+      + `<span>${esc(loc("TWS.Import.docs"))}</span><b>${esc(m.docs)}</b></div>${more(fmt("TWS.Import.asText", { n: (m.text ?? []).length }), m.text)}</div></div>`;
+  }
+  const rows = (m.rows ?? []).map(r => `<span>${esc(r.name)} · ${esc(loc(`TYPES.Actor.${r.type}`))}${r.items ? ` · ${esc(fmt("TWS.Import.items", { n: r.items }))}` : ""}</span>`
+    + `<b>${esc(loc(r.updated ? "TWS.Import.updated" : "TWS.Import.created"))}</b>`).join("");
+  return `${open}${head}<div class="tws-cb"><div class="tws-imp-sum">${rows}</div>${more(fmt("TWS.Import.notFound", { n: (m.notFound ?? []).length }), m.notFound)}</div></div>`;
+}
+
 /** The whole card as HTML. Never throws on odd data. */
 export function cardHTML(s, o = {}) {
   const x = s?.extra ?? {};
@@ -239,6 +253,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "rest") return restHTML(x, open, head);
   if (s.kind === "defeat") return defeatHTML(s, x, o, open);
   if (s.kind === "advance") return advanceHTML(x, open, head);
+  if (s.kind === "import") return importHTML(x, open, head);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }
