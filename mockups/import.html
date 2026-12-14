@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Import mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: the GM pop-ups that import game content and old characters, the pop-up that asks for a feat's choice, and the report chat cards. Switches change language and case, in light and dark themes.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/advance.css">
+<link rel="stylesheet" href="../mockups/import.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:340px}
+.popw .tws-boonpop{position:relative}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Import · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="content">Content</button><button data-v="actors">Actors</button><button data-v="choice">Feat choice</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li><b>Import content</b> (GM only): a button at the bottom of the Compendiums tab. Pick the converted content file; it fills world compendiums (one per kind and language). Running it again replaces them.</li>
+    <li><b>Import actors</b> (GM only): a button at the bottom of the Actors tab. Pick one or more files (Foundry's "Export Data" files from the old world, or the export macro's file). Tick the actors; one already imported is updated, not copied.</li>
+    <li>Items are taken from the compendium by their English name; the actor's own values (equipped, durability, quantity, uses) are kept. Items not found are copied as they are.</li>
+    <li>Party members are linked again to the imported Champions.</li>
+    <li>Each import posts a report to the GM only.</li>
+    <li><b>Feat choice</b>: opens when a feat that needs a choice lands on a Champion (Advancement, drag, import). The choice is saved on the feat; change it later on the feat sheet.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { content: "Import content", actors: "Import actors", choose: "Choose file", noFile: "No file chosen", chooseMany: "Choose files",
+    langs: "Languages", en: "English", it: "Italiano", import: "Import", cancel: "Cancel", importN: n => `Import ${n}`,
+    kinds: [["Weapons & Shields", 71], ["Armor & Clothing", 17], ["Gear & Consumables", 59], ["Ingredients & Components", 52], ["Spells & Blessings", 34], ["Feats", 72], ["Monsters & Bosses", 57], ["NPCs & Patrons", 11], ["Roll Tables", 26]],
+    replace: "Compendiums already there are replaced.", types: { champion: "Champion", npc: "NPC", monster: "Monster", party: "Party" },
+    isNew: "New", update: "Update", all: "All",
+    choice: "Feat choice", pickAbil: "<b>Iron Training</b> · +1 to one ability", pickOpt: "<b>Hardy Roots</b> · choose one",
+    hearts: "<b>+3</b> Max Hearts", stamina: "<b>+1</b> Max Stamina", pickFam: "<b>Chosen Steel</b> · weapon family", family: "Family",
+    fams: ["Swords", "Axes", "Spears", "Hammers", "Clubs", "Staves", "Daggers", "Claws"],
+    pickSp: "<b>Spark Studies</b> · learn 2 arcane spells", count: (n, m) => `<b>${n}</b> / ${m} chosen`, known: "Known", ok: "Confirm",
+    abil: { str: "STR", vit: "VIT", agl: "AGL" },
+    rContent: "Content imported", rActors: "Actors imported", docs: "Documents", compendiums: "Compendiums", asText: n => `${n} rules left as text`,
+    notFound: n => `${n} items not in the compendium, copied as they are`, items: n => `${n} items`, updated: "updated", created: "new",
+    cap: { empty: "Before a file is chosen", read: "File read", card: "Report (GM only)", abil: "Ability", opt: "Option", fam: "Weapon family", sp: "Spells" } },
+  it: { content: "Importa contenuti", actors: "Importa attori", choose: "Scegli file", noFile: "Nessun file scelto", chooseMany: "Scegli file",
+    langs: "Lingue", en: "English", it: "Italiano", import: "Importa", cancel: "Annulla", importN: n => `Importa ${n}`,
+    kinds: [["Armi e Scudi", 71], ["Armature e Abiti", 17], ["Equipaggiamento e Consumabili", 59], ["Ingredienti e Componenti", 52], ["Incantesimi e Benedizioni", 34], ["Tratti", 72], ["Mostri e Boss", 57], ["PNG e Patroni", 11], ["Tabelle Casuali", 26]],
+    replace: "I compendi già presenti vengono sostituiti.", types: { champion: "Campione", npc: "PNG", monster: "Mostro", party: "Gruppo" },
+    isNew: "Nuovo", update: "Aggiorna", all: "Tutti",
+    choice: "Scelta del tratto", pickAbil: "<b>Iron Training</b> · +1 a una caratteristica", pickOpt: "<b>Hardy Roots</b> · scegli uno",
+    hearts: "<b>+3</b> Cuori massimi", stamina: "<b>+1</b> Stamina massima", pickFam: "<b>Chosen Steel</b> · famiglia di armi", family: "Famiglia",
+    fams: ["Spade", "Asce", "Lance", "Martelli", "Mazze", "Bastoni", "Pugnali", "Artigli"],
+    pickSp: "<b>Spark Studies</b> · impari 2 incantesimi arcani", count: (n, m) => `<b>${n}</b> / ${m} scelti`, known: "Già noto", ok: "Conferma",
+    abil: { str: "FOR", vit: "VIT", agl: "AGL" },
+    rContent: "Contenuti importati", rActors: "Attori importati", docs: "Documenti", compendiums: "Compendi", asText: n => `${n} regole lasciate come testo`,
+    notFound: n => `${n} oggetti non presenti nel compendio, copiati così come sono`, items: n => `${n} oggetti`, updated: "aggiornato", created: "nuovo",
+    cap: { empty: "Prima di scegliere il file", read: "File letto", card: "Resoconto (solo GM)", abil: "Caratteristica", opt: "Opzione", fam: "Famiglia di armi", sp: "Incantesimi" } }
+};
+/* made-up actors, feats and spells (no book content) */
+const ACTORS = [["fa-user", "Bella", "champion", false, true], ["fa-user", "Arlo", "champion", true, true], ["fa-user-tie", "Old Fenn", "npc", true, true],
+  ["fa-dragon", "Brindle Toad", "monster", true, false], ["fa-people-group", "Monday Party", "party", true, true]];
+const SPELLS = [["fa-fire", "Spark Bolt", "1D6 fire damage to one enemy.", false], ["fa-snowflake", "Frost Bind", "One enemy is Frozen for 2 Rounds.", true],
+  ["fa-lightbulb", "Glow", "An object sheds light until time passes.", false], ["fa-wind", "Gust", "A gust of wind pushes small things away.", false]];
+const S = { lang: "en", cs: "content" }; let TH = "";
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const ribbon = (ic, text) => `<div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I(ic)}${text}</span></div></div>`;
+const pop = (th, cls, label, inner) => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop ${cls} themed theme-${th}" role="dialog" aria-label="${label}"><div class="tws-bp">${inner}</div></div></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const btns = (ic, label, off = false) => `<div class="tws-xp-btns"><button type="button" class="tws-bp-use"${off ? " disabled" : ""}>${I(ic)}<span><b>${label}</b></span></button><button type="button" class="tws-xp-cancel">${T[S.lang].cancel}</button></div>`;
+const tick = on => `<input type="checkbox" class="tws-imp-tick"${on ? " checked" : ""}>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const band = () => `<div class="tws-wb">${I("fa-user-secret")}<span>${S.lang === "it" ? "Sussurro a" : "Whisper to"} <b>Gamemaster</b></span></div>`;
+
+function popContent(t, th, read) {
+  const file = read ? `<div class="tws-imp-file tws-has">${I("fa-file-code")}<span>tws-content.json</span><button type="button">${t.choose}</button></div>`
+    : `<div class="tws-imp-file">${I("fa-file-arrow-up")}<span>${t.noFile}</span><button type="button">${t.choose}</button></div>`;
+  let body = file;
+  if (read) {
+    body += `<div class="tws-imp-counts">${t.kinds.map(([k, n]) => `<span>${k}</span><b>${n}</b>`).join("")}</div>`;
+    body += `<div class="tws-imp-langs"><span>${t.langs}</span><label>${tick(true)}${t.en}</label><label>${tick(true)}${t.it}</label></div>`;
+    body += `<div class="tws-fc-count">${t.replace}</div>`;
+  }
+  body += btns("fa-book-atlas", t.import, !read);
+  return pop(th, "tws-imp", t.content, ribbon("fa-book-atlas", t.content) + body);
+}
+function popActors(t, th) {
+  const rows = ACTORS.map(([ic, n, type, isNew, on]) => `<label class="tws-imp-row">${tick(on)}<span class="tws-imp-pic">${I(ic)}</span>
+    <span class="tws-adv-txt"><span class="tws-adv-name">${n}</span><span class="tws-adv-desc">${t.types[type]}</span></span>
+    <span class="tws-imp-tag${isNew ? " tws-new" : ""}">${isNew ? t.isNew : t.update}</span></label>`).join("");
+  const body = `<div class="tws-imp-file tws-has">${I("fa-file-code")}<span>bella.json, arlo.json +3</span><button type="button">${t.chooseMany}</button></div>    <div class="tws-adv-list">${rows}</div>${btns("fa-file-import", t.importN(4))}`;
+  return pop(th, "tws-imp", t.actors, ribbon("fa-file-import", t.actors) + body);
+}
+function popChoice(t, th, which) {
+  let body;
+  if (which === "abil") body = `<div class="tws-xp-what">${t.pickAbil}</div><div class="tws-fc-abils">${["str", "vit", "agl"].map((k, i) =>
+    `<button type="button" class="tws-adv-chip" aria-pressed="${i === 1}">${t.abil[k]}</button>`).join("")}</div>`;
+  else if (which === "opt") body = `<div class="tws-xp-what">${t.pickOpt}</div><div class="tws-rs-opts">
+    <label class="tws-rs-opt tws-on"><input type="radio" name="o${TH}" checked><span>${I("fa-heart")} ${t.hearts}</span></label>
+    <label class="tws-rs-opt"><input type="radio" name="o${TH}"><span>${I("fa-bolt")} ${t.stamina}</span></label></div>`;
+  else if (which === "fam") body = `<div class="tws-xp-what">${t.pickFam}</div><div class="tws-rs-pick">${t.family}<select>${t.fams.map(f => `<option>${f}</option>`).join("")}</select></div>`;
+  else body = `<div class="tws-xp-what">${t.pickSp}</div><div class="tws-adv-list">${SPELLS.map(([ic, n, d, known], i) =>
+    `<label class="tws-adv-feat${i === 0 || i === 2 ? " tws-on" : ""}${known ? " tws-taken" : ""}">${known ? "<span></span>" : tick(i === 0 || i === 2)}
+      <span class="tws-adv-ico">${I(ic)}</span><span class="tws-adv-txt"><span class="tws-adv-name">${n}${known ? `<span class="tws-adv-tag">${t.known}</span>` : ""}</span><span class="tws-adv-desc">${d}</span></span></label>`).join("")}</div>
+    <div class="tws-fc-count">${t.count(2, 2)}</div>`;
+  return pop(th, "tws-fc", t.choice, ribbon("fa-hand-sparkles", t.choice) + body + btns("fa-check", t.ok));
+}
+function cardContent(t, th) {
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Gamemaster")}${band()}${head("fa-book-atlas", t.rContent, "EN + IT")}
+    <div class="tws-cb"><div class="tws-imp-sum"><span>${t.compendiums}</span><b>18</b><span>${t.docs}</span><b>798</b></div>
+    <details class="tws-imp-more"><summary>${t.asText(38)}</summary><ul><li>Hardy Roots</li><li>Lantern Step</li><li>Brindle Toad · Croak</li></ul></details></div></div></li>`;
+}
+function cardActors(t, th) {
+  const row = (n, type, k, u) => `<span>${n} · ${t.types[type]}${k ? ` · ${t.items(k)}` : ""}</span><b>${u ? t.updated : t.created}</b>`;
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Gamemaster")}${band()}${head("fa-file-import", t.rActors, "4")}
+    <div class="tws-cb"><div class="tws-imp-sum">${row("Bella", "champion", 9, true)}${row("Arlo", "champion", 7, false)}${row("Old Fenn", "npc", 2, false)}${row("Monday Party", "party", 0, false)}</div>
+    <details class="tws-imp-more"><summary>${t.notFound(2)}</summary><ul><li>Bella · Lucky Pebble</li><li>Arlo · Grandpa's Pipe</li></ul></details></div></div></li>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) {
+    const th = b.dataset.th; TH = th;
+    let html = `<h2>${th === "light" ? "Light" : "Dark"}</h2>`;
+    if (S.cs === "content") html += cap(t.cap.empty, popContent(t, th, false)) + cap(t.cap.read, popContent(t, th, true)) + cap(t.cap.card, `<ul class="chat">${cardContent(t, th)}</ul>`);
+    else if (S.cs === "actors") html += cap(t.actors, popActors(t, th)) + cap(t.cap.card, `<ul class="chat">${cardActors(t, th)}</ul>`);
+    else html += ["abil", "opt", "fam", "sp"].map(w => cap(t.cap[w], popChoice(t, th, w))).join("");
+    b.innerHTML = html;
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
