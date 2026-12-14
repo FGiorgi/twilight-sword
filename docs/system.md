@@ -151,6 +151,7 @@ Built in JS (`module/dice/card.mjs`) from `message.system` in the `renderChatMes
 ## 9. Testing (local)
 - Unit tests (node) for the roll engine and derived data — no Foundry needed.
 - Browser tests: Claude Code drives the user's **local Foundry** (`http://localhost:30000`, world `tws-dev`) in the app's browser pane (Playwright is not installed; GM + player at once: `localhost` + `127.0.0.1`): open sheets, roll, read chat cards, screenshot both themes, measure contrast.
+- **Test content (2026-12-14):** `tools/seed-test-world.mjs` (made up, not book content, not in the zip). As GM in `tws-dev`: `(await import("/systems/twilight-sword/tools/seed-test-world.mjs")).seed()`. It wipes every actor, item, combat, Item/Actor folder and scene token, then makes 3 Champions (Bella owned by Player2), 1 NPC, 2 Monsters with tokens, 32 feats (8 for each of Blade, Song, Shadow, Light) and weapons, armor, spells, consumables, gear, ingredients in folders.
 - Before each release: no console errors on load (EN, IT; GM and player), every sheet opens, i18n audit = zero leftovers.
 
 ## 10. Open points
