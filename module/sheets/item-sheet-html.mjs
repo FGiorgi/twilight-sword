@@ -89,6 +89,15 @@ export function fxEditor(k, item, ctx) {
         return out;
       },
       rule: () => mini(T("rule"), k.sel(`${p}rule`, { "": "—", ...map(TWS.FX_RULES) }, x.rule), " tws-is-grow"),
+      /* phase 0.4 batch 2: card buttons */
+      act: () => {
+        let out = mini(T("act"), k.sel(`${p}act`, { "": "—", ...map(TWS.FX_ACTS) }, x.act), " tws-is-grow");
+        if (x.act === "secondAttack") out += mini(T("second"), k.sel(`${p}opts`, map(TWS.FX_SECOND), x.opts || "same"))
+          + `<div class="tws-is-inline">${k.tick(`${p}need`, x.need === "hit", T("afterHit"))}</div>`;
+        if (x.act === "reroll") out += mini(T("reroll"), k.sel(`${p}opts`, map(TWS.FX_REROLL), x.opts || "check"));
+        return out;
+      },
+      cost: () => mini(T("cost"), k.num(`${p}amount`, x.amount, 'min="0" max="3" placeholder="0"'), " tws-is-xs"),
       pick: () => mini(T("chosen"), `<span class="tws-is-when1">${x.chosen && TWS.ABILITIES[x.chosen] ? L(TWS.ABILITIES[x.chosen].label) : "—"}</span>`),
       spellCat: () => mini(T("spellCat"), k.sel(`${p}opts`, map(TWS.FX_SPELLCAT), x.opts || "any"))
         + (x.chosen ? mini(T("chosen"), `<span class="tws-is-when1">${esc(x.chosen)}</span>`, " tws-is-grow") : "")

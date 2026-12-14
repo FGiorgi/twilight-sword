@@ -102,7 +102,12 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const fx = data.system?.fx;
     if (fx && typeof fx === "object") {
       const base = foundry.utils.deepClone(this.item._source.system.fx ?? []);
-      for (const [i, v] of Object.entries(fx)) if (base[i]) Object.assign(base[i], v);
+      for (const [i, v] of Object.entries(fx)) {
+        if (!base[i]) continue;
+        Object.assign(base[i], v);
+        // card button "after a hit only" is a tick: unticked posts nothing (phase 0.4 batch 2)
+        if (base[i].kind === "cardBtn") base[i].need = v.need === true || v.need === "hit" ? "hit" : "";
+      }
       data.system.fx = base;
     }
     return data;

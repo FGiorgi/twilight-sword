@@ -180,16 +180,18 @@ export async function spendReaction(actor, actionLabel, { icon, event } = {}) {
 }
 
 /** Dodge (AGL) or Parry (STR) against a Monster action card. */
-export async function defend(message, actor, how, event = null) {
+export async function defend(message, actor, how, event = null, { free = false, from = null } = {}) {
   const s = message.system, x = s.extra ?? {};
   if (!actor?.isOwner) return;
   if (!M.canDefend(x.kind, how)) return;
   const label = L(`TWS.Sheet.${how}`);
-  if (!(await spendReaction(actor, label, { icon: how === "dodge" ? "fa-person-running" : "fa-shield-halved", event }))) return;
+  // free: a feat's Dodge / Parry without a reaction, or a reroll (phase 0.4 batch 2)
+  if (!free && !(await spendReaction(actor, label, { icon: how === "dodge" ? "fa-person-running" : "fa-shield-halved", event }))) return;
   const monster = x.monsterUuid ? await fromUuid(x.monsterUuid) : null;
   const ability = how === "dodge" ? "agl" : "str";
   const vs = vsLines(monster, { ability, action: how });
-  return actor.rollCheck(ability, { reason: how, vs: { ...vs, name: String(x.title ?? "").replace(/^(★|\d+\.)\s*/, "") } });
+  const extra = { vsMsg: message.id, ...(from ? { from } : {}) };
+  return actor.rollCheck(ability, { reason: how, extra, vs: { ...vs, name: String(x.title ?? "").replace(/^(★|\d+\.)\s*/, "") } });
 }
 
 const taking = new Set(); // "message|actor" being taken now (double clicks)
@@ -373,6 +375,9 @@ export async function migrateMonsterFeats(actor) {
 /** Reset the reactions of a combatant (Champion, NPC or Monster). */
 async function resetReactions(actor) {
   if (actor?.system?.reactions && actor.isOwner && (Number(actor.system.reactions.used) || 0) > 0) await actor.update({ "system.reactions.used": 0 });
+  // feats "once per Round" come back with the reaction (phase 0.4 batch 2)
+  const { resetRoundUses } = await import("../feats/card-buttons.mjs");
+  await resetRoundUses(actor);
 }
 
 /** Hooks (all must never throw). */

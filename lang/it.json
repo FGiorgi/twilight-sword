@@ -144,7 +144,8 @@
       "rest": "Riposo",
       "shortRest": "Riposo Breve",
       "fight": "Scontro",
-      "day": "Giorno"
+      "day": "Giorno",
+      "round": "Round"
     },
     "GearCategory": {
       "item": "Oggetto",
@@ -560,7 +561,8 @@
       "rule": "Regola",
       "regen": "Cuori a ogni turno",
       "ability": "Caratteristica +",
-      "learn": "Impara incantesimi"
+      "learn": "Impara incantesimi",
+      "cardBtn": "Pulsante sulla carta"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -637,7 +639,12 @@
       "spellCat": "Incantesimi",
       "cond": "Quando",
       "picked": "Scelto",
-      "noRoll": "Nessun tiro"
+      "noRoll": "Nessun tiro",
+      "act": "Pulsante",
+      "cost": "Stamina",
+      "second": "Con",
+      "reroll": "Tiro",
+      "afterHit": "Solo dopo un colpo"
     },
     "FxList": {
       "temporary": "Temporanei",
@@ -853,7 +860,8 @@
       "small": "Piccola",
       "heavy": "Pesante",
       "meleeOneHanded": "Mischia a una mano",
-      "family": "Famiglia scelta"
+      "family": "Famiglia scelta",
+      "shield": "Scudi"
     },
     "FxRule": {
       "castLight": "Lanci con armatura leggera",
@@ -861,7 +869,8 @@
       "noWound": "Nessuna Ferita a 0 Cuori",
       "heavyOne": "Le armi pesanti contano 1 equipaggiamento",
       "noArmorDis": "Nessuno Svantaggio dall'armatura",
-      "noProne": "Non può essere reso prono"
+      "noProne": "Non può essere reso prono",
+      "spellOnes": "Ritira gli 1 sui danni degli incantesimi"
     },
     "FxCond": {
       "none": "Sempre",
@@ -937,6 +946,43 @@
       "noActors": "Nessun attore trovato in questi file.",
       "working": "Importazione…",
       "failed": "Importazione non riuscita: {error}"
+    },
+    "FxAct": {
+      "secondAttack": "Secondo attacco",
+      "counter": "Contrattacco",
+      "reroll": "Ritira un tiro fallito",
+      "double": "Danni dell'incantesimo doppi",
+      "avoid": "Nessun danno dopo una parata fallita",
+      "freeParry": "Para senza reazione",
+      "freeDodge": "Schiva senza reazione"
+    },
+    "FxSecond": {
+      "same": "Stessa arma",
+      "small": "Arma piccola nell'altra mano",
+      "shield": "Scudo nell'altra mano"
+    },
+    "FxReroll": {
+      "check": "Tiro di caratteristica",
+      "spell": "Incantesimo"
+    },
+    "CardFeat": {
+      "feats": "Tratti",
+      "used": "{name} usato",
+      "usedRound": "già usato in questo Round",
+      "usedRest": "usato fino a un Riposo",
+      "noStamina": "niente Stamina",
+      "noReaction": "senza reazione",
+      "secondAttack": "secondo attacco",
+      "counter": "contrattacca",
+      "reroll": "ritira",
+      "double": "danni doppi",
+      "avoid": "nessun danno",
+      "from": {
+        "second": "Secondo attacco · {name}",
+        "counter": "Contrattacco · {name}",
+        "reroll": "Ritirato · {name}"
+      },
+      "avoided": "{name} non subisce danni · {feat}"
     }
   }
 }

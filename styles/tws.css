@@ -1723,3 +1723,27 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-xpop .tws-adv-feat input.tws-imp-tick:checked::after { width: 5px; height: 9px; margin-top: -2px; border-radius: 0; background: none; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 /* sidebar import buttons (Actors, Compendiums tabs) */
 .directory-footer button.tws-imp-side, .sidebar-tab button.tws-imp-side { flex: 0 0 auto; }
+
+/* ---------------------------------------- feat buttons on cards (phase 0.4 batch 2, mock-up card-buttons v2) */
+
+/* the feat row under a card's result: owner and GM only */
+.tws-card .tws-cfeats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--t-paperLine); }
+.tws-card .tws-cfeats-h { flex-basis: 100%; display: flex; align-items: center; gap: 5px; font: 700 10.5px/1.2 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); }
+.tws-card .tws-cbtn.tws-feat { flex: 1 1 auto; background: transparent; color: var(--t-tealInk); text-shadow: none; box-shadow: inset 0 0 0 1.3px currentColor; }
+.tws-card .tws-cbtn.tws-feat .tws-cost { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 4px; font: 700 11px/16px var(--tws-f-title);
+  background: var(--t-tealInk); color: var(--t-paper1); }
+.tws-card .tws-cbtn.tws-feat:disabled { opacity: 1; color: var(--t-inkSoft); box-shadow: inset 0 0 0 1.3px var(--t-paperLine); cursor: default; }
+.tws-card .tws-cbtn.tws-feat:disabled .tws-cost { background: var(--t-inkSoft); }
+.tws-card .tws-cbtn.tws-feat small { font-style: italic; opacity: 1; }
+/* a feat already used from this card */
+.tws-card .tws-cfeat-done { flex-basis: 100%; display: flex; align-items: center; gap: 6px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-cfeat-done b { color: var(--t-ink); }
+
+/* "Rerolled" / "Second attack" line on the new card */
+.tws-card .tws-cfrom { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-tealInk); }
+.tws-card .tws-cfrom b { font-weight: 700; }
+
+/* Monster card: Dodge / Parry without a reaction, under the normal buttons, every time */
+.tws-card .tws-cacts.tws-cfree { flex-wrap: wrap; }
+.tws-card .tws-cbtn.tws-free { flex-wrap: wrap; height: auto; min-height: 30px; padding: 3px 8px; row-gap: 0; }
+.tws-card .tws-cbtn.tws-free small { flex-basis: 100%; text-align: center; font-size: 11px; line-height: 1.1; }

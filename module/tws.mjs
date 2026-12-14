@@ -27,6 +27,7 @@ import { registerDefeat } from "./defeat/defeat.mjs";
 import { registerPopupDrag } from "./apps/drag.mjs";
 import { registerAdvance } from "./advance/advance.mjs";
 import { registerFeatHooks } from "./feats/choice.mjs";
+import { registerCardFeatHooks } from "./feats/card-buttons.mjs";
 import { registerImport } from "./import/import.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
@@ -129,6 +130,7 @@ Hooks.once("ready", () => {
   registerPopupDrag();
   registerAdvance();
   registerFeatHooks();
+  registerCardFeatHooks();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);

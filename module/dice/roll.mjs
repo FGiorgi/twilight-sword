@@ -262,7 +262,8 @@ export async function rollAttack(actor, item, o = {}) {
   const msg = await rollFor(actor, {
     kind: "attack", action: "attack", ability: w.ability, item, title: item.name, sub,
     img: item.img, icon: "fa-khanda", mods: w.mods, ranged: w.ranged, critOn: wl.critOn, critMult: wl.critMult,
-    damage: { formula: w.damage, elemental: w.elemental, element: w.element, bonus: wl.dmg }
+    damage: { formula: w.damage, elemental: w.elemental, element: w.element, bonus: wl.dmg },
+    ...(o.from ? { extra: { from: o.from } } : {})
   }, o);
   if (msg && ammo) await ammo.update({ "system.quantity": Math.max(0, (Number(ammo.system.quantity) || 0) - 1) });
   return msg;
@@ -311,11 +312,7 @@ export async function castSpell(actor, item, o = {}) {
     if (msg && !wasExpended) await item.update({ "system.expended": true });
     return msg;
   }
-  const msg = await rollFor(actor, {
-    kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
-    sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
-    damage: s.damageFormula ? { formula: s.damageFormula } : null, extra: { paidExpended: pay }
-  }, o);
+  const msg = await rollFor(actor, spellSpec(actor, item, { paidExpended: pay }), o);
   if (!msg) {
     if (pay) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
     return null;
@@ -323,6 +320,26 @@ export async function castSpell(actor, item, o = {}) {
   const crit = msg.system.outcome === "critical";
   if (crit && pay) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
   if (!crit && !wasExpended) await item.update({ "system.expended": true });
+  return msg;
+}
+
+/** The roll spec of a spell. "Reroll all 1s on spell damage" (rule spellOnes, phase 0.4 batch 2). */
+function spellSpec(actor, item, extra = {}) {
+  const s = item.system;
+  const ones = actor.system.rules?.has?.("spellOnes");
+  const formula = s.damageFormula ? (ones ? R.rerollOnes(s.damageFormula) : s.damageFormula) : "";
+  return {
+    kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
+    sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
+    damage: formula ? { formula } : null, extra
+  };
+}
+
+/** Roll a failed spell again (a feat's reroll, phase 0.4 batch 2): no new cost; a 1 keeps it ready. */
+export async function recastSpell(actor, item, { from = null } = {}) {
+  if (!item || item.type !== "spell" || !item.system.ability) return null;
+  const msg = await rollFor(actor, spellSpec(actor, item, { paidExpended: false, ...(from ? { from } : {}) }));
+  if (msg?.system.outcome === "critical" && item.system.expended) await item.update({ "system.expended": false });
   return msg;
 }
 
