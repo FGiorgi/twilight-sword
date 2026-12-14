@@ -42,7 +42,8 @@ function cardFacts(message, actor) {
 export function featRowHTML(message) {
   try {
     const s = message?.system, x = s?.extra ?? {};
-    if (message?.type !== "roll" || !["attack", "check", "spell"].includes(s?.kind) || x.defeat || x.action === "durability" || x.action === "initiative") return "";
+    // no feat buttons on Forage / Cook / Brew checks: a reroll would not redo what the roll found or made
+    if (message?.type !== "roll" || !["attack", "check", "spell"].includes(s?.kind) || x.defeat || x.forage || x.craft || x.action === "durability" || x.action === "initiative") return "";
     const actor = speaker(message);
     if (!actor || !["champion", "npc"].includes(actor.type) || !actor.isOwner) return "";
     const used = x.featsUsed ?? [];

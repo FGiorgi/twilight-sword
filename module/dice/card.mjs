@@ -10,6 +10,7 @@ import { SYSTEM_ID, TWS } from "../config.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { featRowHTML, freeDefenseHTML } from "../feats/card-buttons.mjs";
 import { fxChip, fxLabel } from "../sheets/monster-sheet-html.mjs";
+import { lastingText } from "../craft/consume.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
@@ -124,6 +125,74 @@ function partyHTML(x, open, head) {
     body = `<div class="tws-pt-ctext">${fmt("TWS.Party.took", { name: who, what })}</div>`;
   }
   return `${open}${head}<div class="tws-cb">${body}</div></div>`;
+}
+
+/* ---------------------------------------- Foraging, cooking, brewing (approved mock-up forage-craft v3, 2026-12-14) */
+
+const CI = c => `<i class="fa-solid ${c}" inert></i>`;
+const plainDie = v => dieHTML({ v, kept: true }, "", false);
+const propTag = p => `<span class="tws-cr-tag tws-${esc(p)}">${esc(loc(`TWS.IngredientProperty.${p}`))}</span>`;
+const LINE_ICON = { slots: "fa-sack-xmark", rollBonus: "fa-dice-d20", adv: "fa-circle-up", dis: "fa-circle-down", weaponDamage: "fa-khanda", ability: "fa-arrow-up",
+  hot: "fa-temperature-high", cold: "fa-temperature-low", resist: "fa-shield-halved", immune: "fa-shield", maxHearts: "fa-heart", maxStamina: "fa-bolt", armor: "fa-shield-halved", reactions: "fa-person-running" };
+
+/** Effect rows of a use (and of a brewing mishap): icon + text grid. */
+function useRows(rows = []) {
+  const n = v => Math.trunc(Number(v) || 0);
+  return rows.map(r => {
+    switch (r.t) {
+      case "hearts": return `${CI("fa-heart")}<span>${esc(loc("TWS.Sheet.hearts"))} ${esc(r.from)} → <b>${esc(r.to)}</b>${r.f ? ` <small>(${esc(r.f)}: ${esc(r.n)})</small>` : ""}</span>`;
+      case "temp": return `${CI("fa-heart-circle-plus")}<span>${esc(fmt("TWS.Use.temp", { n: n(r.n) }))}</span>`;
+      case "stamina": return `${CI("fa-bolt")}<span>${esc(loc("TWS.Sheet.stamina"))} ${esc(r.from)} → <b>${esc(r.to)}</b></span>`;
+      case "removed": return `${CI("fa-circle-minus")}<span>${esc(fmt("TWS.Rest.removed", { s: loc(`TWS.Status.${r.s}`) }))}</span>`;
+      case "given": return `${CI("fa-circle-plus")}<span>${esc(fmt("TWS.Use.given", { s: loc(`TWS.Status.${r.s}`) }))}</span>`;
+      case "lasting": return `${CI(LINE_ICON[r.line?.kind] ?? "fa-hourglass-half")}<span>${esc(lastingText(r.line ?? {}))}</span>`;
+      case "ended": return `${CI("fa-hourglass-end")}<span>${esc(loc("TWS.Rest.ends"))}: ${esc((r.names ?? []).join(", "))}</span>`;
+      case "text": return `${CI("fa-circle-info")}<span>${esc(r.text)}</span>`;
+      default: return "";
+    }
+  }).join("");
+}
+
+/** Eating and drinking. */
+function consumeHTML(x, open, head) {
+  const rows = useRows(x.rows);
+  return `${open}${head}<div class="tws-cb"><div class="tws-rs-sum">${rows || `${CI("fa-check")}<span>${esc(loc("TWS.Use.nothing"))}</span>`}</div></div></div>`;
+}
+
+/** What foraging found (check card). */
+function forageHTML(f, s) {
+  if (f.trouble) return `<div class="tws-cr-warn">${CI("fa-triangle-exclamation")}<span class="tws-cr-trouble">${esc(loc("TWS.Forage.trouble"))}</span></div>`;
+  if (f.noTable) return `<div class="tws-cr-used">${esc(loc("TWS.Forage.noTable"))}</div>`;
+  if (!(f.found ?? []).length) return s.outcome === "failure" ? `<div class="tws-cr-used">${esc(loc("TWS.Forage.nothing"))}</div>` : "";
+  const rows = f.found.map(x => `<div class="tws-dice">${plainDie(x.d)}</div><span><b>${esc(x.n)}</b> × ${esc(x.name)} <small>(${esc(x.formula)})</small>${x.missing ? ` <small>· ${esc(loc("TWS.Forage.missing"))}</small>` : ""}</span>`).join("");
+  const added = f.found.some(x => !x.missing) ? `<div class="tws-cr-used">${CI("fa-check")} ${esc(loc("TWS.Forage.added"))}</div>` : "";
+  return `<div class="tws-fg-found">${rows}</div>${added}`;
+}
+
+/** What cooking or brewing made (check card). */
+function craftHTML(c) {
+  const out = [];
+  if (c.halved) out.push(`<div class="tws-cr-line">${fmt("TWS.Craft.halved", { a: esc(c.pool), b: `<b>${esc(c.after)}</b>` })}</div>`);
+  if (c.bonus > 0) out.push(`<div class="tws-cr-line">${esc(loc("TWS.Craft.critBonus"))}</div>`);
+  if (c.result === "ok") {
+    const tags = (c.props ?? []).map(propTag).join(" ");
+    out.push(`<div class="tws-fg-found"><div class="tws-dice">${(c.dice ?? []).map(plainDie).join("")}</div><span>${esc(loc("TWS.Craft.pool"))} ${esc(c.after)} ${tags} → <b>${esc(c.total)}</b></span></div>`);
+    if ((c.props ?? []).length > 1) out.push(`<div class="tws-cr-line">${fmt("TWS.Craft.half", { a: esc(c.total), b: `<b>${esc(c.value)}</b>` })}</div>`);
+  }
+  if (c.mishap) {
+    out.push(`<div class="tws-fg-found"><div class="tws-dice">${plainDie(c.mishap.d)}</div><span><b>${esc(loc("TWS.Craft.mishap"))}</b> · D12</span></div>`);
+    out.push(`<div class="tws-cr-warn">${CI("fa-burst")}<span>${esc(c.mishap.text)}</span></div>`);
+    if ((c.mishapRows ?? []).length) out.push(`<div class="tws-rs-sum">${useRows(c.mishapRows)}</div>`);
+  }
+  if (c.result === "nothing") out.push(`<div class="tws-cr-warn">${CI("fa-xmark")}<span>${esc(loc("TWS.Craft.nothingMade"))}</span></div>`);
+  if (c.noTable) out.push(`<div class="tws-cr-used">${esc(loc("TWS.Forage.noTable"))}</div>`);
+  if (c.made) {
+    out.push(`<div class="tws-cr-made">${CI("fa-box-open")}<span>${fmt("TWS.Craft.made", { n: `<b>${esc(c.made.n)}</b>`, name: `<b>${esc(c.made.name)}</b>` })}</span></div>`);
+    const fx = (c.fx ?? []).map(f => `${CI("fa-circle-info")}<span>${f.prop ? propTag(f.prop) + " " : ""}${esc(f.text)}</span>`).join("");
+    if (fx) out.push(`<div class="tws-cr-fx">${fx}</div>`);
+  }
+  if (c.used) out.push(`<div class="tws-cr-used">${esc(loc("TWS.Craft.used"))}: ${esc(c.used)}</div>`);
+  return out.join("");
 }
 
 /** Rest cards (Short Rest, Forage, Rest), drawn in each viewer's language. */
@@ -263,6 +332,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "defeat") return defeatHTML(s, x, o, open);
   if (s.kind === "advance") return advanceHTML(x, open, head);
   if (s.kind === "import") return importHTML(x, open, head);
+  if (s.kind === "consume") return consumeHTML(x, open, head);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }
@@ -286,13 +356,13 @@ export function cardHTML(s, o = {}) {
   const noRx = x.noRx ? `<div class="tws-cwarn"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc("TWS.Reaction.rolledAnyway"))}</span></div>` : "";
   return `${open}${head}<div class="tws-cb">${from}${noRx}${tgt}`
     + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
-    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
+    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${x.forage ? forageHTML(x.forage, s) : ""}${x.craft ? craftHTML(x.craft) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
 }
 
 /** "X took N (D − Armor A)". */
 function tookHTML(t) {
   if (t.by) return `<div class="tws-ctook"><i class="fa-solid fa-person-falling-burst" inert></i><span>${fmt("TWS.CardFeat.avoided", { name: `<b>${esc(t.name)}</b>`, feat: esc(t.by) })}</span></div>`;
-  const how = t.mult === "weak" ? ` · ${esc(loc("TWS.Card.weak"))}` : t.mult === "resist" ? ` · ${esc(loc("TWS.Card.resist"))}` : "";
+  const how = t.mult === "weak" ? ` · ${esc(loc("TWS.Card.weak"))}` : t.mult === "resist" ? ` · ${esc(loc("TWS.Card.resist"))}` : t.mult === "immune" ? ` · ${esc(loc("TWS.Card.immune"))}` : "";
   return `<div class="tws-ctook"><i class="fa-solid fa-heart-crack" inert></i><span>${fmt("TWS.Card.took", { name: esc(t.name), n: `<b>${esc(t.n)}</b>`, dmg: esc(t.dmg), armor: esc(t.armor) })}${how}</span></div>`;
 }
 
@@ -456,6 +526,7 @@ export function canUseBoon(message) {
   const s = message?.system, x = s?.extra ?? {};
   if (message?.type !== "roll" || !s) return false;
   if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return false;
+  if (x.forage || x.craft) return false;   // what the roll found or made is already done (2026-12-14)
   if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return false;
   const actor = speakerActor(message);
   if (actor?.type !== "champion" || !actor.isOwner) return false;

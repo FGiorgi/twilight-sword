@@ -8,6 +8,7 @@ import { onUser, toUser } from "../socket.mjs";
 import { popup, membersOf } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import * as R from "./rest-math.mjs";
+import { forage } from "../craft/forage.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -87,9 +88,8 @@ async function askShort(actor, event, feat) {
     + opt("h2", `${I("fa-heart")} ${F("TWS.Rest.o2", { d: "<b>2D12</b>" })}`)
     + opt("s4", `${I("fa-bolt")} ${F("TWS.Rest.o3", { n: "<b>4</b>" })}`)
     + opt("status", esc(L("TWS.Rest.o4")))
-    + opt("forage", `${I("fa-seedling")} ${esc(L("TWS.Rest.o5"))} <small>· ${esc(L("TWS.Rest.o5s"))}</small>`, " tws-rs-forage")
+    + opt("forage", `${I("fa-seedling")} ${esc(L("TWS.Rest.o5"))}`, " tws-rs-forage")
     + `</div>${statusSelect(actor, L("TWS.Rest.statusPick"), true)}`
-    + `<div class="tws-rs-hint" data-rs-forage hidden>${esc(L("TWS.Rest.forageLater"))}</div>`
     + `<div data-rs-more>${spellPick || extra ? `<div class="tws-rs-sep"></div>` : ""}${spellPick}${extra ? `<div class="tws-rs-sum">${extra}</div>` : ""}</div>`;
   const choiceOf = pop => pop.querySelector('input[name="tws-rs-choice"]:checked')?.value ?? "";
   return popup({
@@ -99,7 +99,6 @@ async function askShort(actor, event, feat) {
       for (const o of pop.querySelectorAll(".tws-rs-opt")) o.classList.toggle("tws-on", o.querySelector("input").checked);
       const st = pop.querySelector("[data-rs-status]");
       if (st) st.hidden = c !== "status";
-      pop.querySelector("[data-rs-forage]").hidden = c !== "forage";
       pop.querySelector("[data-rs-more]").hidden = c === "forage";
       const i = pop.querySelector('[data-xp="go"] i');
       if (i) i.className = `fa-solid ${c === "forage" ? "fa-seedling" : "fa-mug-hot"}`;
@@ -169,9 +168,10 @@ export async function shortRest(actor, { event = null } = {}) {
   const pick = await askShort(actor, event, feat);
   if (!pick?.choice) return;
   const extra = { icon: pick.choice === "forage" ? "fa-seedling" : "fa-mug-hot", title: "TWS.Rest.short", sub: [actor.name], action: pick.choice };
+  // Forage instead (p. 57): the Forage pop-up; the Short Rest is used once the roll is made
   if (pick.choice === "forage") {
-    await actor.update({ "system.rest.shortUsed": true });
-    return postCard(actor, extra);
+    if (await forage(actor, { event })) await actor.update({ "system.rest.shortUsed": true });
+    return null;
   }
   const ko = actor.statuses?.has("ko");
   const choice = ko ? "status" : pick.choice;

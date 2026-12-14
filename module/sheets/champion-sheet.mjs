@@ -16,6 +16,8 @@ import { effectGroup, cappedAt, lineRows } from "../data/effect-list.mjs";
 import { EDGE_CHANGE_TYPES } from "../data/effects.mjs";
 import { parseTargets } from "../dice/rules.mjs";
 import { shortRest, longRest } from "../rest/rest.mjs";
+import { forage } from "../craft/forage.mjs";
+import { craft } from "../craft/craft.mjs";
 import { advance } from "../advance/advance.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -627,7 +629,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     e?.sheet?.render({ force: true });
   }
 
-  /** Combat buttons: Initiative, Unarmed, Dodge (AGL), Parry (STR), Short Rest, Rest. Craft is a later phase (disabled). */
+  /** Combat buttons: Initiative, Unarmed, Dodge (AGL), Parry (STR), Short Rest, Rest, Forage, Craft. */
   static #onCombatButton(event, target) {
     if (target.disabled) return;
     const kind = target.dataset.kind;
@@ -639,6 +641,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (kind === "parry") return actor.rollCheck("str", { ...o, reason: "parry" });
     if (kind === "shortRest") return shortRest(actor, { event });
     if (kind === "rest") return longRest(actor, { event });
+    if (kind === "forage") return forage(actor, { event });
+    if (kind === "craft") return craft(actor, { event });
   }
 
   /* ---------------------------------------- item actions */

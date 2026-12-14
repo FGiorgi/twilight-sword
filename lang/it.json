@@ -77,7 +77,11 @@
     },
     "Effect": {
       "advantage": "Vantaggio (Twilight Sword)",
-      "disadvantage": "Svantaggio (Twilight Sword)"
+      "disadvantage": "Svantaggio (Twilight Sword)",
+      "bonus": "Bonus ai tiri (Twilight Sword)",
+      "damage": "Bonus ai danni (Twilight Sword)",
+      "resist": "Resistenza (Twilight Sword)",
+      "immune": "Immunità (Twilight Sword)"
     },
     "Status": {
       "poison": "Veleno",
@@ -289,7 +293,7 @@
       "parryTip": "Para · FOR",
       "shortRest": "Riposo Breve",
       "rest": "Riposo",
-      "craft": "Cucinare",
+      "craft": "Crea",
       "later": "Arriva in una versione successiva",
       "equipped": "Equipaggiato",
       "emptySlot": "Slot libero",
@@ -311,7 +315,8 @@
       "act": {
         "attack": "Attacca",
         "cast": "Lancia",
-        "use": "Usa"
+        "use": "Usa",
+        "eat": "Mangia"
       },
       "favourite": "Preferito",
       "perX": "per {x}",
@@ -354,7 +359,8 @@
       "reactionOn": "Reazioni rimaste: {n}/{max}. Clicca per segnarne una usata",
       "reactionOff": "Reazione usata. Clicca per restituirla",
       "reactionsLeft": "Reazioni rimaste: {n}/{max}",
-      "way": "Via"
+      "way": "Via",
+      "forage": "Cerca"
     },
     "Field": {
       "description": "Descrizione",
@@ -467,7 +473,8 @@
       "applied": "{fx} applicato a {names}",
       "testDura": "Prova di durabilità",
       "duraWorn": "Durabilità provata: scende a {n}",
-      "duraBroken": "Durabilità provata: si rompe"
+      "duraBroken": "Durabilità provata: si rompe",
+      "immune": "immunità"
     },
     "Boon": {
       "title": "FAVORE",
@@ -562,7 +569,9 @@
       "regen": "Cuori a ogni turno",
       "ability": "Caratteristica +",
       "learn": "Impara incantesimi",
-      "cardBtn": "Pulsante sulla carta"
+      "cardBtn": "Pulsante sulla carta",
+      "tempHearts": "Cuori temporanei",
+      "immune": "Immunità"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -780,7 +789,6 @@
       "o3": "{n} Stamina",
       "o4": "Rimuovi 1 status",
       "o5": "Cerca invece",
-      "o5s": "in arrivo",
       "statusPick": "Status",
       "spellPick": "Ricarica un incantesimo",
       "none": "— nessuno —",
@@ -794,8 +802,6 @@
       "removed": "Status rimosso: {s}",
       "recharged": "{s} ricaricato",
       "rolled": "{f} → {n} Cuori",
-      "foraged": "Ha cercato invece di riposare",
-      "forageLater": "La ricerca non è ancora pronta: non succede altro.",
       "pShort": "Riposo Breve per il gruppo",
       "pRest": "Riposo per il gruppo",
       "pWho": "Ogni Campione sceglie sullo schermo del suo giocatore.",
@@ -805,7 +811,8 @@
       "npcs": "I PNG riposano dalla loro scheda.",
       "noChampions": "Non ci sono Campioni in questo gruppo.",
       "spells1": "1 incantesimo ricaricato",
-      "nothing": "Niente da recuperare"
+      "nothing": "Niente da recuperare",
+      "foraged": "Ha cercato invece di riposare"
     },
     "Defeat": {
       "title": "Sconfitta",
@@ -978,6 +985,102 @@
         "reroll": "Ritirato · {name}"
       },
       "avoided": "{name} non subisce danni · {feat}"
+    },
+    "FxStatus": {
+      "anyNotKo": "Uno qualsiasi (non K.O.)",
+      "any": "Uno qualsiasi",
+      "allNotKo": "Tutti (non K.O.)",
+      "all": "Tutti"
+    },
+    "Forage": {
+      "title": "Cerca",
+      "k": {
+        "fruit": "Frutta e verdura",
+        "meat": "Carne",
+        "eggs": "Uova",
+        "fish": "Pesce",
+        "mush": "Funghi",
+        "critters": "Insetti e rettili"
+      },
+      "needRod": "serve una canna da pesca",
+      "trouble": "Guai! Stanno arrivando Mostri o di peggio.",
+      "noTable": "Importa i contenuti per usare le tabelle.",
+      "nothing": "Non hai trovato niente",
+      "missing": "non è nel compendio",
+      "added": "aggiunti all'inventario"
+    },
+    "Craft": {
+      "title": "Crea",
+      "cook": "Cucina",
+      "brew": "Distilla",
+      "main": "Ingrediente principale",
+      "mainC": "Componente principale",
+      "main2": "Secondo principale",
+      "sides": "Ingredienti secondari",
+      "sidesC": "Componenti secondari",
+      "base": "Base",
+      "baseNote": "consumata, nessun dado",
+      "upTo5": "fino a 5",
+      "none": "— nessuno —",
+      "of": "di {n}",
+      "countsAs": "Vale come:",
+      "pool": "Riserva",
+      "name": "Nome",
+      "noIngredients": "Nessun ingrediente con cui cucinare.",
+      "noComponents": "Nessun componente con cui distillare.",
+      "noSides": "Nessuno nell'inventario.",
+      "dishName": "Zuppa di {name}",
+      "potionName": {
+        "red": "Pozione rossa",
+        "green": "Pozione verde",
+        "yellow": "Pozione gialla",
+        "blue": "Pozione blu",
+        "purple": "Pozione viola"
+      },
+      "baseOf": "1 {name} (come base)",
+      "halved": "Riserva dimezzata: {a} → {b}",
+      "critBonus": "+10 alla riserva (critico)",
+      "half": "{a} → metà {b}",
+      "mishap": "Incidente",
+      "nothingMade": "Non hai fatto niente: i componenti sono consumati",
+      "made": "Ottenuti {n} × {name}",
+      "used": "Usati",
+      "slop": "Sbobba",
+      "slopFx": "Recupera 1 Cuore"
+    },
+    "Use": {
+      "eat": "Mangia",
+      "eats": "Mangia",
+      "drinks": "Beve",
+      "temp": "+{n} Cuori temporanei",
+      "given": "Status dato: {s}",
+      "removeQ": "Quale status rimuovi?",
+      "none": "{name}: non ne hai più.",
+      "nothing": "Nessun effetto",
+      "l": {
+        "slots": "+{n} slot inventario",
+        "rollBonus": "+{n} al prossimo tiro",
+        "adv": "Vantaggio al prossimo tiro",
+        "dis": "Svantaggio al prossimo tiro",
+        "damage": "+{n} danni",
+        "ability": "{a} +{n}",
+        "hot": "Sopporta CALDO {n}",
+        "cold": "Sopporta FREDDO {n}",
+        "resist": "Resistenza a {e}",
+        "immune": "Immunità a {e}",
+        "maxHearts": "+{n} Cuori massimi",
+        "maxStamina": "+{n} Stamina massima",
+        "armor": "+{n} Armatura",
+        "reactions": "+{n} reazioni"
+      },
+      "d": {
+        "round1": "per 1 Round",
+        "rounds": "per {n} Round",
+        "day1": "per 1 giorno",
+        "days": "per {n} giorni",
+        "untilTime": "finché passa il tempo",
+        "fight": "fino alla fine dello scontro"
+      }
     }
   }
 }

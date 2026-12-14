@@ -77,7 +77,11 @@
     },
     "Effect": {
       "advantage": "Advantage (Twilight Sword)",
-      "disadvantage": "Disadvantage (Twilight Sword)"
+      "disadvantage": "Disadvantage (Twilight Sword)",
+      "bonus": "Roll bonus (Twilight Sword)",
+      "damage": "Damage bonus (Twilight Sword)",
+      "resist": "Resistance (Twilight Sword)",
+      "immune": "Immunity (Twilight Sword)"
     },
     "Status": {
       "poison": "Poison",
@@ -311,7 +315,8 @@
       "act": {
         "attack": "Attack",
         "cast": "Cast",
-        "use": "Use"
+        "use": "Use",
+        "eat": "Eat"
       },
       "favourite": "Favourite",
       "perX": "per {x}",
@@ -354,7 +359,8 @@
       "reactionOn": "Reactions left: {n}/{max}. Click to mark one used",
       "reactionOff": "Reaction used. Click to give it back",
       "reactionsLeft": "Reactions left: {n}/{max}",
-      "way": "Way"
+      "way": "Way",
+      "forage": "Forage"
     },
     "Field": {
       "description": "Description",
@@ -467,7 +473,8 @@
       "applied": "{fx} applied to {names}",
       "testDura": "Test durability",
       "duraWorn": "Durability tested: worn to {n}",
-      "duraBroken": "Durability tested: broken"
+      "duraBroken": "Durability tested: broken",
+      "immune": "immune"
     },
     "Boon": {
       "title": "BOON",
@@ -562,7 +569,9 @@
       "regen": "Hearts each Turn",
       "ability": "Ability +",
       "learn": "Learn spells",
-      "cardBtn": "Card button"
+      "cardBtn": "Card button",
+      "tempHearts": "Temporary Hearts",
+      "immune": "Immunity"
     },
     "FxWho": {
       "self": "Yourself",
@@ -780,7 +789,6 @@
       "o3": "{n} Stamina",
       "o4": "Remove 1 status",
       "o5": "Forage instead",
-      "o5s": "coming later",
       "statusPick": "Status",
       "spellPick": "Recharge a spell",
       "none": "— none —",
@@ -794,8 +802,6 @@
       "removed": "{s} removed",
       "recharged": "{s} recharged",
       "rolled": "{f} → {n} Hearts",
-      "foraged": "Foraged instead of resting",
-      "forageLater": "Foraging is not built yet: nothing else happens.",
       "pShort": "Short Rest for the party",
       "pRest": "Rest for the party",
       "pWho": "Each Champion chooses on their player's screen.",
@@ -805,7 +811,8 @@
       "npcs": "NPCs rest from their own sheet.",
       "noChampions": "There is no Champion in this party.",
       "spells1": "1 spell recharged",
-      "nothing": "Nothing to recover"
+      "nothing": "Nothing to recover",
+      "foraged": "Foraged instead of resting"
     },
     "Defeat": {
       "title": "Defeat",
@@ -978,6 +985,102 @@
         "reroll": "Reroll · {name}"
       },
       "avoided": "{name} takes no damage · {feat}"
+    },
+    "FxStatus": {
+      "anyNotKo": "Any one (not K.O.)",
+      "any": "Any one",
+      "allNotKo": "All (not K.O.)",
+      "all": "All"
+    },
+    "Forage": {
+      "title": "Forage",
+      "k": {
+        "fruit": "Fruit & vegetables",
+        "meat": "Meat",
+        "eggs": "Eggs",
+        "fish": "Fish",
+        "mush": "Mushrooms",
+        "critters": "Critters"
+      },
+      "needRod": "needs a fishing rod",
+      "trouble": "Trouble! Monsters or worse are on the way.",
+      "noTable": "Import the content to use the tables.",
+      "nothing": "Nothing found",
+      "missing": "not in the compendium",
+      "added": "added to the inventory"
+    },
+    "Craft": {
+      "title": "Craft",
+      "cook": "Cook",
+      "brew": "Brew",
+      "main": "Main ingredient",
+      "mainC": "Main component",
+      "main2": "Second main",
+      "sides": "Side ingredients",
+      "sidesC": "Side components",
+      "base": "Base",
+      "baseNote": "used up, no die",
+      "upTo5": "up to 5",
+      "none": "— none —",
+      "of": "of {n}",
+      "countsAs": "Counts as:",
+      "pool": "Pool",
+      "name": "Name",
+      "noIngredients": "No ingredients to cook with.",
+      "noComponents": "No components to brew with.",
+      "noSides": "None in the inventory.",
+      "dishName": "{name} stew",
+      "potionName": {
+        "red": "Red potion",
+        "green": "Green potion",
+        "yellow": "Yellow potion",
+        "blue": "Blue potion",
+        "purple": "Purple potion"
+      },
+      "baseOf": "1 {name} (base)",
+      "halved": "Pool halved: {a} → {b}",
+      "critBonus": "+10 to the pool (critical)",
+      "half": "{a} → half {b}",
+      "mishap": "Mishap",
+      "nothingMade": "Nothing made: the components are used up",
+      "made": "Made {n} × {name}",
+      "used": "Used",
+      "slop": "Slop",
+      "slopFx": "Recover 1 Heart"
+    },
+    "Use": {
+      "eat": "Eat",
+      "eats": "Eats",
+      "drinks": "Drinks",
+      "temp": "+{n} temporary Hearts",
+      "given": "{s} given",
+      "removeQ": "Remove which status?",
+      "none": "No {name} left.",
+      "nothing": "No effect",
+      "l": {
+        "slots": "+{n} inventory slots",
+        "rollBonus": "+{n} to the next roll",
+        "adv": "Advantage on the next roll",
+        "dis": "Disadvantage on the next roll",
+        "damage": "+{n} damage",
+        "ability": "+{n} {a}",
+        "hot": "Endure HOT {n}",
+        "cold": "Endure COLD {n}",
+        "resist": "Resistance to {e}",
+        "immune": "Immunity to {e}",
+        "maxHearts": "+{n} Max Hearts",
+        "maxStamina": "+{n} Max Stamina",
+        "armor": "+{n} Armor",
+        "reactions": "+{n} reactions"
+      },
+      "d": {
+        "round1": "for 1 Round",
+        "rounds": "for {n} Rounds",
+        "day1": "for 1 day",
+        "days": "for {n} days",
+        "untilTime": "until time passes",
+        "fight": "until the end of the fight"
+      }
     }
   }
 }

@@ -6,6 +6,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { itemSlots } from "../data/derive.mjs";
 import { hasUseLines, firstAmount } from "../data/fx.mjs";
+import { canEatRaw } from "../craft/craft-math.mjs";
 
 /** Fallback icon per type when the item still has Foundry's default image. */
 export const TYPE_ICON = {
@@ -27,7 +28,7 @@ export function ammoOf(item) {
   return am?.type === "gear" && am.system.category === "ammunition" ? am : null;
 }
 
-/** What clicking the icon does: "attack" | "cast" | "use" | null. Consumables are a later phase (greyed). */
+/** What clicking the icon does: "attack" | "cast" | "use" | "eat" | null. */
 function actionOf(item) {
   const s = item.system;
   switch (item.type) {
@@ -36,6 +37,7 @@ function actionOf(item) {
     case "feat": return s.mode === "active" ? "use" : null;
     case "gear": return hasUseLines(s.fx) ? "use" : null;
     case "consumable": return "use";
+    case "ingredient": return canEatRaw(item) ? "eat" : null;
     default: return null;
   }
 }
@@ -99,7 +101,6 @@ export async function itemView(item, { open, dura, enrich }) {
     id: item.id, uuid: item.uuid, type: item.type, name: item.name, img, icon: TYPE_ICON[item.type] ?? "fa-circle",
     meta: metaOf(item), fav: !!s.favorite, act,
     actLabel: act ? `${L(`TWS.Sheet.act.${act}`)} · ${item.name}` : "",
-    later: item.type === "consumable",
     desc, open: open.has(item.id),
     qty: ["gear", "consumable", "ingredient"].includes(item.type) ? s.quantity : null,
     equipped: !!s.equipped, worn: !!s.worn,

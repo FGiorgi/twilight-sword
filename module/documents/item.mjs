@@ -1,6 +1,7 @@
 /** Twilight Sword Item. Every item stores its English name as flags.twilight-sword.key (EN/IT twins match). */
 import { rollAttack, castSpell, postItem, determineDurability } from "../dice/roll.mjs";
 import { duraTracked } from "../sheets/item-view.mjs";
+import { useConsumable, eatRaw } from "../craft/consume.mjs";
 
 /** Chat line for a durability rolled during creation (the roll itself isn't kept, so show the result). */
 function postDurability(item) {
@@ -29,8 +30,8 @@ export class TwsItem extends Item {
   }
 
   /**
-   * Use the item: weapons attack, spells are cast, feats and gear post their description.
-   * Consumables come in a later version.
+   * Use the item: weapons attack, spells are cast, feats and gear post their description, consumables apply their
+   * "when used" lines, raw fruit and vegetables are eaten (1 Heart).
    * @param {{dialog?:boolean, event?:Event}} [options]
    */
   async use(options = {}) {
@@ -41,6 +42,8 @@ export class TwsItem extends Item {
       case "spell": return castSpell(actor, this, options);
       case "feat":
       case "gear": return postItem(actor, this);
+      case "consumable": return useConsumable(actor, this, options);
+      case "ingredient": return eatRaw(actor, this);
       default:
         ui.notifications.info("TWS.Sheet.later", { localize: true });
         return null;
