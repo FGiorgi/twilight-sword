@@ -3,6 +3,7 @@
  * (core p. 117–121): 8 abilities from 48 points (each 4 to 8), up to 4 items and 2 feats (counters only, never blocking),
  * Hearts stop at 0, reactions like a Champion's. No HOPE, BOON, Ways, slots or Zin.
  */
+import { typedValue } from "../defeat/defeat-math.mjs";
 import { SYSTEM_ID, ABILITY_KEYS, KINS, DISPOSITIONS, STATUS_KEYS, HELPER_STATUS_KEYS } from "../config.mjs";
 import { themeClasses } from "../theme.mjs";
 import { SMALLFL } from "./art.mjs";
@@ -129,11 +130,17 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _processFormData(event, form, formData) {
     const data = super._processFormData(event, form, formData);
     delete data.img; // the picture button's data-edit="img" (changed only through the file picker)
+    // batch I (user, 2026-12-10): "-2" takes 2 away, "+2" adds 2, "5" sets 5
     const v = data.system?.hearts?.value;
-    if (v !== undefined && v !== null && v !== "") {
-      const max = Number(this.actor.system.hearts?.max);
-      const n = Math.max(0, Math.trunc(Number(v) || 0));
-      data.system.hearts.value = Number.isFinite(max) ? Math.min(max, n) : n;
+    if (v !== undefined) {
+      const cur = Number(this.actor.system.hearts?.value) || 0;
+      const t = String(v).trim() === String(cur) ? cur : typedValue(v, cur);
+      if (t === null) delete data.system.hearts.value;
+      else {
+        const max = Number(this.actor.system.hearts?.max);
+        const n = Math.max(0, t);
+        data.system.hearts.value = Number.isFinite(max) ? Math.min(max, n) : n;
+      }
     }
     return data;
   }

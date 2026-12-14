@@ -779,6 +779,35 @@
       "noChampions": "Non ci sono Campioni in questo gruppo.",
       "spells1": "1 incantesimo ricaricato",
       "nothing": "Niente da recuperare"
+    },
+    "Defeat": {
+      "title": "Sconfitta",
+      "drops": "{name} scende a",
+      "woundNote": "Ferita: Svantaggio su FOR e AGL.",
+      "rollTo": "Tira <b>Volontà</b> ({n}) per resistere. Se fallisci: K.O.",
+      "again": "Ritira ogni volta che subisci altro danno.",
+      "roll": "Tira Volontà",
+      "hangs": "{name} resiste",
+      "isKo": "{name} è K.O.",
+      "wound": "Ferita · Cuori {n}",
+      "auto": "{name} è a {n} sotto 0, più della Volontà ({w}).",
+      "npc": "{name} è a 0 Cuori: K.O.",
+      "save": "Salva con FAVORE",
+      "saveOf": "Salva con il FAVORE di {name}",
+      "saveHint": "Rimuove K.O.; i Cuori diventano 1D12.",
+      "saved": "Salvataggio con il FAVORE di {name}: K.O. rimosso",
+      "healed": "Cuori {from} → {to} (1D12: {roll})",
+      "boonQ": "{name} è K.O. Usare <b>il tuo FAVORE</b> per salvarti?",
+      "notNow": "Non ora",
+      "boonTitle": "FAVORE",
+      "turnT": "Turno di {name}",
+      "turnQ": "{name} è a {h} Cuori. Tira <b>Volontà</b> ({w}) per agire in questo turno. Se fallisci: K.O.",
+      "turnSeen": "Lo vedono solo i proprietari di {name} e il GM.",
+      "turnDone": "Volontà tirata",
+      "lostT": "Il combattimento è perso",
+      "lost": "Tutti i Campioni sono K.O.",
+      "ended": "Combattimento terminato",
+      "cantSave": "Questo K.O. non può più essere salvato."
     }
   }
 }

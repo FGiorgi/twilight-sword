@@ -1590,3 +1590,20 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app { --minimized-width: 260px; }
 .tws-app.minimized .tws-wt, .tws-app.minimizing .tws-wt { position: static; transform: none; flex: 1; min-width: 0; max-width: none; display: block;
   overflow: hidden; text-overflow: ellipsis; font-size: 13px; letter-spacing: .04em; pointer-events: auto; }
+
+/* ---------------------------------------- Defeat (batch I, approved mock-up defeat v3, 2026-12-10) */
+.tws-xpop .tws-df-hp { width: 100%; display: flex; align-items: baseline; justify-content: center; gap: 8px; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-xpop .tws-df-hp > b { font: 700 22px/1 var(--tws-f-title); color: var(--t-dis); }
+.tws-xpop .tws-df-will { width: 100%; display: grid; grid-template-columns: 18px 1fr; gap: 4px 7px; align-items: center; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-xpop .tws-df-will > i { justify-self: center; font-size: 13px; color: var(--t-inkSoft); }
+.tws-xpop .tws-df-will b { font-weight: 700; }
+.tws-card .tws-df-sum { margin-top: 2px; }
+.tws-rs-sum > i.fa-heart-crack, .tws-rs-sum > i.fa-face-dizzy { color: var(--t-dis); }
+.tws-rs-sum > i.fa-clover { color: var(--t-tealInk); }
+.tws-card .tws-df-auto { font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); text-align: center; }
+.tws-card .tws-df-auto b { font-weight: 700; }
+.tws-card .tws-df-save { display: grid; gap: 5px; margin-top: 6px; }
+.tws-card .tws-df-save .tws-cbtn { width: 100%; justify-content: center; }
+.tws-card .tws-df-hint { font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: center; }
+.tws-card .tws-df-lost { display: grid; gap: 4px; justify-items: center; text-align: center; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-df-lost small { font-size: 12.5px; color: var(--t-inkSoft); }

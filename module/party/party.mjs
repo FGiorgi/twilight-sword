@@ -230,8 +230,9 @@ const setVal = (pop, k, v) => { const i = inputOf(pop, k); if (i) { i.value = St
 
 let openPop = null;
 /** A pop-up in the reaction pop-up's style. Resolves read(pop) on the main button, null on Cancel / Esc / outside. */
-export function popup({ title, icon, body, event, go, read, ok = () => true, all = null }) {
-  openPop?.(null);
+export function popup({ title, icon, body, event, go, read, ok = () => true, all = null, cancel = null, modal = false }) {
+  // modal (Defeat, 2026-12-10): no Cancel, no closing by Escape or a click outside, and other pop-ups leave it open
+  if (!modal) openPop?.(null);
   return new Promise(resolvePop => {
     const pop = document.createElement("div");
     pop.className = `tws-skin tws-look-hud tws-boonpop tws-xpop tws-pt-pop${themeCls()}`;
@@ -240,7 +241,7 @@ export function popup({ title, icon, body, event, go, read, ok = () => true, all
     pop.style.position = "fixed";
     pop.innerHTML = `<div class="tws-bp"><div class="tws-bp-ribw"><div class="tws-bp-rib"><span><i class="fa-solid ${esc(icon)}" inert></i>${esc(title)}</span></div></div>`
       + `${body}<div class="tws-xp-btns"><button type="button" class="tws-bp-use" data-xp="go"><i class="fa-solid ${esc(icon)}" inert></i><span><b></b></span></button>`
-      + `<button type="button" class="tws-xp-cancel" data-xp="cancel">${esc(L("TWS.Reaction.cancel"))}</button></div></div>`;
+      + (modal && !cancel ? "" : `<button type="button" class="tws-xp-cancel" data-xp="cancel">${esc(cancel ?? L("TWS.Reaction.cancel"))}</button>`) + `</div></div>`;
     const goBtn = pop.querySelector('[data-xp="go"]');
     const refresh = () => { goBtn.querySelector("b").textContent = go(pop); goBtn.disabled = !ok(pop); };
     const finish = value => {
@@ -250,9 +251,9 @@ export function popup({ title, icon, body, event, go, read, ok = () => true, all
       if (openPop === finish) openPop = null;
       resolvePop(value);
     };
-    const outside = ev => { if (!pop.contains(ev.target)) finish(null); };
+    const outside = ev => { if (!modal && !pop.contains(ev.target)) finish(null); };
     const keys = ev => {
-      if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); finish(null); }
+      if (ev.key === "Escape" && !modal) { ev.preventDefault(); ev.stopPropagation(); finish(null); }
       else if (ev.key === "Enter" && pop.contains(ev.target) && ev.target.tagName === "INPUT") { ev.preventDefault(); if (!goBtn.disabled) finish(read(pop)); }
     };
     pop.addEventListener("click", ev => {
@@ -283,6 +284,6 @@ export function popup({ title, icon, body, event, go, read, ok = () => true, all
     (pop.querySelector("input[data-k]") ?? goBtn).focus();
     document.addEventListener("pointerdown", outside, true);
     document.addEventListener("keydown", keys, true);
-    openPop = finish;
+    if (!modal) openPop = finish;
   });
 }

@@ -159,6 +159,55 @@ function restHTML(x, open, head) {
   return `${open}${head}<div class="tws-cb">${roll}<div class="tws-rs-sum">${rows || none}</div></div></div>`;
 }
 
+/* ---------------------------------------- Defeat (batch I, approved mock-up defeat v3) */
+
+const DI = c => `<i class="fa-solid ${c}" inert></i>`;
+const minus = v => String(Math.trunc(Number(v) || 0)).replace("-", "\u2212");
+
+/** Save with BOON buttons for this viewer (o.savers) and the hint. */
+function saveButtons(o) {
+  const list = o.savers ?? [];
+  if (!list.length) return "";
+  const one = list.length === 1 && !game.user.isGM;
+  const btns = list.map(a => `<button type="button" class="tws-cbtn" data-tws-save="${esc(a.uuid)}">${DI("fa-clover")}${esc(one ? loc("TWS.Defeat.save") : fmt("TWS.Defeat.saveOf", { name: a.name }))}</button>`).join("");
+  return `<div class="tws-df-save">${btns}<div class="tws-df-hint">${esc(loc("TWS.Defeat.saveHint"))}</div></div>`;
+}
+
+/** The defeat lines under a Will card (or an auto K.O. card). */
+function defeatLines(d, s) {
+  let rows = `${DI("fa-heart-crack")}<span>${esc(fmt("TWS.Defeat.wound", { n: minus(d.hearts) }))}</span>`;
+  const passed = s && ["success", "critical"].includes(s.outcome) && !d.ko;
+  if (passed) rows += `${DI("fa-person-walking")}<span><b>${esc(fmt("TWS.Defeat.hangs", { name: d.name }))}</b></span>`;
+  else if (d.ko || d.saved) {
+    const ko = `<b>${esc(fmt("TWS.Defeat.isKo", { name: d.name }))}</b>`;
+    rows += `${DI("fa-face-dizzy")}<span>${d.saved ? `<s>${ko}</s>` : ko}</span>`;
+    if (d.saved) rows += `${DI("fa-clover")}<span>${esc(fmt("TWS.Defeat.saved", { name: d.saved.by }))}</span>`
+      + `${DI("fa-heart")}<span>${fmt("TWS.Defeat.healed", { from: esc(minus(d.saved.from)), to: `<b>${esc(d.saved.to)}</b>`, roll: esc(d.saved.roll) })}</span>`;
+  }
+  return `<div class="tws-rs-sum tws-df-sum">${rows}</div>`;
+}
+
+/** Cards of kind "defeat": auto K.O., NPC at 0, turn start, fight lost. */
+function defeatHTML(s, x, o, open) {
+  const d = x.defeat ?? {};
+  if (d.mode === "lost") {
+    const head = (o.meta ?? "") + headerHTML({ ...x, title: "TWS.Defeat.lostT", sub: [], icon: "fa-skull" }, o);
+    return `${open}${head}<div class="tws-cb"><div class="tws-df-lost"><span>${esc(loc("TWS.Defeat.lost"))}</span><small>${DI("fa-flag")} ${esc(loc("TWS.Defeat.ended"))}</small></div></div></div>`;
+  }
+  if (d.mode === "turnAsk") {
+    const head = (o.meta ?? "") + headerHTML({ ...x, title: fmt("TWS.Defeat.turnT", { name: d.name ?? "" }), sub: ["TWS.Defeat.title"] }, o);
+    const btn = d.done ? `<div class="tws-df-hint">${DI("fa-check")} ${esc(loc("TWS.Defeat.turnDone"))}</div>`
+      : o.turnRoll ? `<button type="button" class="tws-cbtn" data-tws-turnwill>${DI("fa-dice-d20")}${esc(loc("TWS.Defeat.roll"))}</button>` : "";
+    return `${open}${head}<div class="tws-cb"><div class="tws-df-auto">${fmt("TWS.Defeat.turnQ", { name: `<b>${esc(d.name)}</b>`, h: `<b>${esc(minus(d.hearts))}</b>`, w: esc(d.will) })}</div>`
+      + `<div class="tws-df-save">${btn}<div class="tws-df-hint">${esc(fmt("TWS.Defeat.turnSeen", { name: d.name ?? "" }))}</div></div></div></div>`;
+  }
+  const head = (o.meta ?? "") + headerHTML({ ...x, title: "TWS.Defeat.title", sub: [d.name ?? ""] }, o);
+  if (d.mode === "npc") return `${open}${head}<div class="tws-cb"><div class="tws-rs-sum tws-df-sum">${DI("fa-face-dizzy")}<span><b>${esc(fmt("TWS.Defeat.npc", { name: d.name ?? "" }))}</b></span></div></div></div>`;
+  // auto: more below 0 than Will
+  return `${open}${head}<div class="tws-cb"><div class="tws-df-auto">${fmt("TWS.Defeat.auto", { name: `<b>${esc(d.name)}</b>`, n: `<b>${esc(d.below)}</b>`, w: esc(d.will) })}</div>`
+    + `${defeatLines(d, null)}${saveButtons(o)}</div></div>`;
+}
+
 /** The whole card as HTML. Never throws on odd data. */
 export function cardHTML(s, o = {}) {
   const x = s?.extra ?? {};
@@ -177,6 +226,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "monster") return monsterHTML(s, x, o, open);
   if (s.kind === "party") return partyHTML(x, open, head);
   if (s.kind === "rest") return restHTML(x, open, head);
+  if (s.kind === "defeat") return defeatHTML(s, x, o, open);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }
@@ -197,7 +247,7 @@ export function cardHTML(s, o = {}) {
   const rp = rollParts(s, x, o.rolls);
   return `${open}${head}<div class="tws-cb">${tgt}`
     + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
-    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${afterHTML(s, x, o.after)}</div></div>`;
+    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${afterHTML(s, x, o.after)}</div></div>`;
 }
 
 /** "X took N (D − Armor A)". */
@@ -370,6 +420,18 @@ export function canUseBoon(message) {
   return (Number(actor.system.boon?.value) || 0) > 0;
 }
 
+/** Per viewer, for defeat cards: { savers: [{uuid, name}], turnRoll } (Champions whose BOON they may spend; their turn button). */
+function defeatViewer(message) {
+  const d = message.system?.extra?.defeat ?? {};
+  let target = null;
+  try { target = d.actorUuid ? fromUuidSync(d.actorUuid) : null; } catch { target = null; }
+  const out = { savers: [], turnRoll: d.mode === "turnAsk" && !d.done && !!target?.isOwner };
+  if (d.ko && !d.saved && message.system.outcome !== "critical" && target?.type === "champion" && target.statuses?.has("ko"))
+    out.savers = game.actors.filter(a => a.type === "champion" && (Number(a.system.boon?.value) || 0) > 0 && (game.user.isGM || a.isOwner))
+      .map(a => ({ uuid: a.uuid, name: a.name }));
+  return out;
+}
+
 /** Slim row: speaker, whisper mark, time (kept up to date by Foundry's ChatLog), delete (ChatLog's own action). */
 function metaHTML(message, o = {}) {
   const actor = speakerActor(message);
@@ -396,7 +458,8 @@ export function onRenderChatMessage(message, html) {
     const wrap = document.createElement("div");
     const monster = message.system?.kind === "monster" ? monsterViewer(message) : null;
     const after = monster ? null : afterViewer(message);
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after, rolls: message.rolls, id: message.id });
+    const defeat = message.system?.extra?.defeat ? defeatViewer(message) : {};
+    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after, rolls: message.rolls, id: message.id, ...defeat });
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
@@ -405,6 +468,19 @@ export function onRenderChatMessage(message, html) {
       ev.currentTarget.disabled = true;
       try { const { useBoon } = await import("./roll.mjs"); await useBoon(message); }
       catch (err) { console.error("twilight-sword | use BOON", err); }
+    });
+    // Defeat: Save with BOON, Roll Will from the turn-start card
+    for (const b of html.querySelectorAll("[data-tws-save]")) b.addEventListener("click", async ev => {
+      ev.preventDefault();
+      for (const x of html.querySelectorAll("[data-tws-save]")) x.disabled = true;
+      try { const { saveWithBoon } = await import("../defeat/defeat.mjs"); await saveWithBoon(message, b.dataset.twsSave); }
+      catch (err) { console.error("twilight-sword | defeat save", err); }
+    });
+    html.querySelector("[data-tws-turnwill]")?.addEventListener("click", async ev => {
+      ev.preventDefault();
+      ev.currentTarget.disabled = true;
+      try { const { rollFromTurnCard } = await import("../defeat/defeat.mjs"); await rollFromTurnCard(message); }
+      catch (err) { console.error("twilight-sword | defeat turn", err); }
     });
     // a result opens its dice (Foundry's own behaviour, in our colours)
     for (const row of html.querySelectorAll("[data-tws-rd]")) row.addEventListener("click", ev => {

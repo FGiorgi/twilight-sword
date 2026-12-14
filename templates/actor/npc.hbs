@@ -18,7 +18,7 @@
         <div class="tws-resb"><div class="tws-field tws-gold-frame">
           <span class="tws-socket"><i class="fa-solid fa-heart tws-heart-ic" inert></i></span>
           <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="-1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.minusHeart'}}" {{#unless owner}}disabled{{/unless}}>−</button>
-          <span class="tws-fval"><input type="number" name="system.hearts.value" value="{{sys.hearts.value}}" min="0" max="{{sys.hearts.max}}" aria-label="{{localize 'TWS.Sheet.hearts'}}" {{#unless owner}}disabled{{/unless}}><small>/ {{sys.hearts.max}}</small></span>
+          <span class="tws-fval"><input type="text" inputmode="text" autocomplete="off" class="tws-htyped" name="system.hearts.value" value="{{sys.hearts.value}}" aria-label="{{localize 'TWS.Sheet.hearts'}}" {{#unless owner}}disabled{{/unless}}><small>/ {{sys.hearts.max}}</small></span>
           <button type="button" class="tws-pm" data-action="adjust" data-path="system.hearts.value" data-delta="1" data-max="system.hearts.max" aria-label="{{localize 'TWS.Sheet.plusHeart'}}" {{#unless owner}}disabled{{/unless}}>+</button>
           <span class="tws-fcap tws-lbl">{{localize "TWS.Sheet.hearts"}}</span>
         </div></div>

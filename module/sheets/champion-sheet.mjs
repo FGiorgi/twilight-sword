@@ -5,6 +5,7 @@
  * The section ribbons sit outside the window on the right: the window look is drawn on a ::before layer and the
  * ribbons go one layer below it (see styles/tws.css).
  */
+import { typedValue } from "../defeat/defeat-math.mjs";
 import { SYSTEM_ID, ABILITY_KEYS, KINS, WAYS, STATUS_KEYS, HELPER_STATUS_KEYS, FX_KIND_LABELS, FX_WHEN, FX_ON } from "../config.mjs";
 import { medalSVG, cornerSVG, ringSVG, FLOURISH, SMALLFL } from "./art.mjs";
 import { itemView, durabilityOn, bySort, ammoOf, TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
@@ -519,14 +520,21 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /** +/− buttons: data-path, data-delta; clamps to 0..max (data-max path optional). */
-  /** Typed Hearts (batch E): no lower limit (core p. 49), never above the maximum. */
+  /**
+   * Typed Hearts (batch E): no lower limit (core p. 49), never above the maximum. Batch I (user, 2026-12-10): "-2" takes 2
+   * away, "+2" adds 2, "5" sets 5; an unchanged box keeps the current value.
+   */
   _processFormData(event, form, formData) {
     const data = super._processFormData(event, form, formData);
     const v = data.system?.hearts?.value;
-    if (v !== undefined && v !== null && v !== "") {
-      const max = Number(this.actor.system.hearts?.max);
-      const n = Math.trunc(Number(v) || 0);
-      data.system.hearts.value = Number.isFinite(max) ? Math.min(max, n) : n;
+    if (v !== undefined) {
+      const cur = Number(this.actor.system.hearts?.value) || 0;
+      const n = String(v).trim() === String(cur) ? cur : typedValue(v, cur);
+      if (n === null) delete data.system.hearts.value;
+      else {
+        const max = Number(this.actor.system.hearts?.max);
+        data.system.hearts.value = Number.isFinite(max) ? Math.min(max, n) : n;
+      }
     }
     return data;
   }

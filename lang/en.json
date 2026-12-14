@@ -779,6 +779,35 @@
       "noChampions": "There is no Champion in this party.",
       "spells1": "1 spell recharged",
       "nothing": "Nothing to recover"
+    },
+    "Defeat": {
+      "title": "Defeat",
+      "drops": "{name} drops to",
+      "woundNote": "Wound: Disadvantage on STR and AGL.",
+      "rollTo": "Roll <b>Will</b> ({n}) to hang on. Fail: K.O.",
+      "again": "Roll again every time you take more damage.",
+      "roll": "Roll Will",
+      "hangs": "{name} hangs on",
+      "isKo": "{name} is K.O.",
+      "wound": "Wound · Hearts {n}",
+      "auto": "{name} is {n} below 0, more than Will ({w}).",
+      "npc": "{name} is at 0 Hearts: K.O.",
+      "save": "Save with BOON",
+      "saveOf": "Save with {name}'s BOON",
+      "saveHint": "Removes K.O.; Hearts become 1D12.",
+      "saved": "Saved with {name}'s BOON: K.O. removed",
+      "healed": "Hearts {from} → {to} (1D12: {roll})",
+      "boonQ": "{name} is K.O. Use <b>your BOON</b> to save yourself?",
+      "notNow": "Not now",
+      "boonTitle": "BOON",
+      "turnT": "{name}'s turn",
+      "turnQ": "{name} is at {h} Hearts. Roll <b>Will</b> ({w}) to act this turn. Fail: K.O.",
+      "turnSeen": "Only {name}'s owners and the GM see this.",
+      "turnDone": "Will rolled",
+      "lostT": "The fight is lost",
+      "lost": "All Champions are K.O.",
+      "ended": "Combat ended",
+      "cantSave": "This K.O. can no longer be saved."
     }
   }
 }

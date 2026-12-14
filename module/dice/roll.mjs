@@ -181,8 +181,10 @@ export async function useBoon(message) {
     try { game.dice3d?.showForRoll?.(r.rolls[0], game.user, true); } catch {}
     foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, false);
   }
+  if (x.defeat?.ko && !x.defeat.saved) update["system.extra.defeat.ko"] = false;
   await message.update(update);
   await actor.update({ "system.boon.value": 0 });
+  if (x.defeat?.ko && !x.defeat.saved && actor.statuses?.has("ko")) await actor.toggleStatusEffect("ko", { active: false });
   if (s.kind === "spell") {
     const item = s.itemUuid ? await fromUuid(s.itemUuid) : null;
     if (x.paidExpended) await actor.update({ "system.stamina.value": (Number(actor.system.stamina?.value) || 0) + 1 });
@@ -209,12 +211,15 @@ const abbr = k => `TWS.Ability.${k}.abbr`; // key: each viewer reads it in their
 const ABILITY_ICON = { str: "fa-hand-fist", agl: "fa-feather", vit: "fa-heart-pulse", per: "fa-eye", wil: "fa-brain", kno: "fa-book-open", cha: "fa-comments", ste: "fa-user-ninja" };
 
 /** Ability check, Dodge (AGL) or Parry (STR). */
-export function rollCheck(actor, ability, { reason = "", vs = null, ...o } = {}) {
+export function rollCheck(actor, ability, { reason = "", vs = null, extra = null, sub = null, ...o } = {}) {
   const action = ["dodge", "parry"].includes(reason) ? reason : "check";
   const spec = action === "check"
     ? { kind: "check", action, ability, title: `TWS.Ability.${ability}.long`, sub: ["TWS.Card.check"], icon: ABILITY_ICON[ability] }
     : { kind: "check", action, ability, title: `TWS.Sheet.${action}`, sub: ["TWS.Card.check", abbr(ability)], icon: action === "dodge" ? "fa-person-running" : "fa-shield-halved" };
   // against a Monster action: its "against it" lines, and "vs Bite" on the card
+  // Defeat (batch I): the Will card carries its defeat lines
+  if (extra) spec.extra = extra;
+  if (sub) spec.sub = [...spec.sub, ...sub];
   if (vs) Object.assign(spec, { adv: vs.adv ?? [], dis: vs.dis ?? [], mods: vs.mods ?? [], sub: [...spec.sub, ...(vs.name ? [{ k: "TWS.Card.vsAction", d: { name: vs.name } }] : [])] });
   return rollFor(actor, spec, o);
 }
