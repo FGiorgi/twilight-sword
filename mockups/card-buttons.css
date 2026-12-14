@@ -17,11 +17,7 @@
 .tws-card .tws-cfrom { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-tealInk); }
 .tws-card .tws-cfrom b { font-weight: 700; }
 
-/* reaction pop-up: free ways to defend, above "anyway" */
-.tws-xpop .tws-rx-free { width: 100%; display: grid; gap: 5px; }
-.tws-xpop .tws-rx-free button { width: 100%; height: 32px; min-height: 0; display: flex; align-items: center; gap: 7px; padding: 0 10px; border: 0; border-radius: 7px; cursor: pointer;
-  background: transparent; color: var(--t-tealInk); box-shadow: inset 0 0 0 1.3px currentColor; font: 700 13.5px/1 var(--tws-f-head); text-align: left; }
-.tws-xpop .tws-rx-free button > span:not(.tws-cost) { flex: 1; }
-.tws-xpop .tws-rx-free .tws-cost { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 4px; font: 700 11px/16px var(--tws-f-title);
-  background: var(--t-tealInk); color: var(--t-paper1); }
-.tws-xpop .tws-rx-free button:hover, .tws-xpop .tws-rx-free button:focus-visible { outline: none; box-shadow: inset 0 0 0 1.3px currentColor, 0 0 8px 2px rgb(65 249 241 / .5); }
+/* Monster card: Dodge / Parry without a reaction, under the normal buttons, every time */
+.tws-card .tws-cacts.tws-cfree { flex-wrap: wrap; }
+.tws-card .tws-cbtn.tws-free { flex-wrap: wrap; height: auto; min-height: 30px; padding: 3px 8px; row-gap: 0; }
+.tws-card .tws-cbtn.tws-free small { flex-basis: 100%; text-align: center; font-size: 11px; line-height: 1.1; }

@@ -30,7 +30,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
 </style></head><body>
 <div class="bar">
-  <h1>Card buttons · mock-up v1</h1>
+  <h1>Card buttons · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="attack">Attacks</button><button data-v="reroll">Rerolls &amp; spells</button><button data-v="defense">Defense</button></div></div>
 </div>
@@ -42,8 +42,9 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <li>A cost tag (<i class="fa-solid fa-bolt"></i> 1) means 1 Stamina, paid on click. A feat you can't use now is greyed, with the reason (no Stamina, used this Round).</li>
     <li>After a click the button becomes a line ("Twin Strike used"), so it can't be used twice from the same card.</li>
     <li><b>Reroll</b> and <b>second attack</b> post a new card that says where it came from. <b>Avoid damage</b> and <b>double damage</b> change the card itself.</li>
-    <li>A second attack with another weapon uses it on its own; with two that fit, a small pick list opens.</li>
-    <li><b>Free Parry / Dodge</b>: only when you have no reaction left, inside the pop-up that already opens.</li>
+    <li>A second attack with another weapon: one button per weapon that fits. No pick list.</li>
+    <li><b>Parry / Dodge without a reaction</b>: extra buttons on the Monster card under Dodge and Parry, shown every time (also when a reaction is left). No pop-up.</li>
+    <li>No new pop-ups in this batch.</li>
     <li>Feat names here are made up.</li>
   </ol></section>
 </div>
@@ -56,22 +57,22 @@ const T = {
     second: "second attack", reroll: "reroll", double: "double damage", avoid: "no damage", counter: "attack back",
     usedLine: n => `<b>${n}</b> used`, fromSecond: n => `Second attack · <b>${n}</b>`, fromReroll: n => `Reroll · <b>${n}</b>`, fromCounter: n => `Attack back · <b>${n}</b>`,
     doubled: "doubled", avoided: "no damage", rxTitle: "Reaction", rxNone: n => `<b>${n}</b> has no reaction left.`, anyway: a => `${a} anyway`, cancel: "Cancel",
-    pickTitle: "Second attack", pickWhat: "<b>Off-hand Jab</b> · which weapon?", go: "Attack",
+    noRx: "no reaction", bite: "Bite", rand: "Random D6 → 2", dodge2: "Dodge",
     abil: { agl: "AGL", str: "STR", kno: "KNO", per: "PER" }, cold: "Ice", fire: "Fire", redNote: "Bite", stamina: "Stamina",
-    cap: { atk: "Attack hit: three feats, one greyed", atkUsed: "After Twin Strike", second: "The new card", pick: "Two weapons fit",
+    cap: { atk: "Attack hit: two weapons fit Off-hand Jab", atkUsed: "After Twin Strike", second: "The new card",
       fail: "Failed check", rerolled: "The reroll", spellFail: "Failed spell", spellOk: "Spell hit: Overcharge", spellDone: "After Overcharge",
-      pop: "No reaction left: free ways", parryOk: "Parry succeeded", parryFail: "Parry failed", parryAvoid: "After Grit" } },
+      mon: "Monster card: Dodge, Parry, and without a reaction", parryOk: "Parry succeeded", parryFail: "Parry failed", parryAvoid: "After Grit" } },
   it: { feats: "Tratti", attack: "Attacco", melee: "Mischia", check: "Tiro", cast: "Lancio", arcane: "Arcano", dodge: "Schiva", parry: "Para",
     rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", success: "SUCCESSO", failure: "FALLIMENTO", damage: "Danni",
     take: "Subisci danno", deal: "Infliggi danno", target: "Bersaglio", usedRound: "già usato in questo Round", noStamina: "niente Stamina", usedRest: "usato fino a un Riposo",
     second: "secondo attacco", reroll: "ritira", double: "danni doppi", avoid: "nessun danno", counter: "contrattacca",
     usedLine: n => `<b>${n}</b> usato`, fromSecond: n => `Secondo attacco · <b>${n}</b>`, fromReroll: n => `Ritirato · <b>${n}</b>`, fromCounter: n => `Contrattacco · <b>${n}</b>`,
     doubled: "raddoppiati", avoided: "nessun danno", rxTitle: "Reazione", rxNone: n => `<b>${n}</b> non ha più reazioni.`, anyway: a => `${a} lo stesso`, cancel: "Annulla",
-    pickTitle: "Secondo attacco", pickWhat: "<b>Off-hand Jab</b> · con quale arma?", go: "Attacca",
+    noRx: "senza reazione", bite: "Bite", rand: "Casuale D6 → 2", dodge2: "Schiva",
     abil: { agl: "AGL", str: "FOR", kno: "SAP", per: "PER" }, cold: "Ghiaccio", fire: "Fuoco", redNote: "Bite", stamina: "Stamina",
-    cap: { atk: "Attacco a segno: tre tratti, uno grigio", atkUsed: "Dopo Twin Strike", second: "La nuova carta", pick: "Due armi adatte",
+    cap: { atk: "Attacco a segno: due armi per Off-hand Jab", atkUsed: "Dopo Twin Strike", second: "La nuova carta",
       fail: "Tiro fallito", rerolled: "Il nuovo tiro", spellFail: "Incantesimo fallito", spellOk: "Incantesimo a segno: Overcharge", spellDone: "Dopo Overcharge",
-      pop: "Niente reazioni: modi gratuiti", parryOk: "Parata riuscita", parryFail: "Parata fallita", parryAvoid: "Dopo Grit" } }
+      mon: "Carta del Mostro: Schiva, Para e senza reazione", parryOk: "Parata riuscita", parryFail: "Parata fallita", parryAvoid: "Dopo Grit" } }
 };
 const S = { lang: "en", cs: "attack" }; let TH = "";
 const I = c => `<i class="fa-solid ${c}" inert></i>`;
@@ -97,14 +98,11 @@ function attack(t, th) {
   const sub = `${t.attack} · ${t.melee} · ${t.abil.str}`;
   const base = roll(t, 4, 9) + res(t, true) + dmg(t, 5, "1D6 (5)");
   const a = card(th, "Bella", "fa-khanda", "Iron Sword", sub, base + feats(t,
-    fbtn("fa-khanda", "Twin Strike", t.second, 1) + fbtn("fa-hand-back-fist", "Off-hand Jab", t.second) + fbtn("fa-shield", "Shield Slam", t.second, 0, t.usedRound)) + deal(t));
-  const b = card(th, "Bella", "fa-khanda", "Iron Sword", sub, base + feats(t, done(t, "Twin Strike") + fbtn("fa-hand-back-fist", "Off-hand Jab", t.second)) + deal(t));
+    fbtn("fa-khanda", "Twin Strike", t.second, 1) + fbtn("fa-hand-back-fist", "Off-hand Jab", "Twin Daggers") + fbtn("fa-hand-back-fist", "Off-hand Jab", "Hook Knife")
+    + fbtn("fa-shield", "Shield Slam", t.second, 0, t.usedRound)) + deal(t));
+  const b = card(th, "Bella", "fa-khanda", "Iron Sword", sub, base + feats(t, done(t, "Twin Strike") + fbtn("fa-hand-back-fist", "Off-hand Jab", "Twin Daggers") + fbtn("fa-hand-back-fist", "Off-hand Jab", "Hook Knife")) + deal(t));
   const c = card(th, "Bella", "fa-khanda", "Iron Sword", sub, from("fa-khanda", t.fromSecond("Twin Strike")) + roll(t, 7, 9) + res(t, true) + dmg(t, 3, "1D6 (3)") + deal(t));
-  const pk = pop(th, t.pickTitle, ribbon("fa-hand-back-fist", t.pickTitle) + `<div class="tws-xp-what">${t.pickWhat}</div><div class="tws-rs-opts">
-    <label class="tws-rs-opt tws-on"><input type="radio" name="w${TH}" checked><span>${I("fa-khanda")} <b>Twin Daggers</b> · 1D4</span></label>
-    <label class="tws-rs-opt"><input type="radio" name="w${TH}"><span>${I("fa-khanda")} <b>Hook Knife</b> · 1D4</span></label></div>
-    <div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-khanda")}<span><b>${t.go}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`);
-  return cap(t.cap.atk, chat(a)) + cap(t.cap.atkUsed, chat(b)) + cap(t.cap.second, chat(c)) + cap(t.cap.pick, pk);
+  return cap(t.cap.atk, chat(a)) + cap(t.cap.atkUsed, chat(b)) + cap(t.cap.second, chat(c));
 }
 function reroll(t, th) {
   const csub = `${t.check} · ${t.abil.per}`;
@@ -117,16 +115,19 @@ function reroll(t, th) {
   return cap(t.cap.fail, chat(a)) + cap(t.cap.rerolled, chat(b)) + cap(t.cap.spellFail, chat(c)) + cap(t.cap.spellOk, chat(d)) + cap(t.cap.spellDone, chat(e));
 }
 function defense(t, th) {
-  const rx = pop(th, t.rxTitle, ribbon("fa-rotate-left", t.rxTitle) + `<div class="tws-xp-what">${t.rxNone("Bella")}</div>
-    <div class="tws-rx-free"><button type="button">${I("fa-shield-halved")}<span>${t.parry} · Steel Wall</span>${cost(1)}</button>
-    <button type="button">${I("fa-shield")}<span>${t.parry} · Shield Ward</span></button></div>
-    <div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-shield-halved")}<span><b>${t.anyway(t.parry)}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`);
+  const cdef = (ic, how, ab) => `<button type="button" class="tws-cbtn">${I(ic)}${how} <small>${ab}</small></button>`;
+  const free = (ic, how, name, c) => `<button type="button" class="tws-cbtn tws-feat tws-free">${I(ic)}${how} · ${name}${c ? cost(c) : ""}<small>${t.noRx}</small></button>`;
+  const mon = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Brindle Toad")}${head("fa-dragon", "2. " + t.bite, t.rand)}<div class="tws-cb">
+    ${dmg(t, 4, `1D6 (4) · ${t.cold}`)}<div class="tws-ctgt"><span>${t.target}:</span><b>Bella</b></div>
+    <div class="tws-cdef"><div class="tws-cacts">${cdef("fa-person-running", t.dodge, t.abil.agl)}${cdef("fa-shield-halved", t.parry, t.abil.str)}</div>
+    <div class="tws-cacts tws-cfree">${free("fa-shield-halved", t.parry, "Steel Wall", 1)}${free("fa-shield", t.parry, "Shield Ward", 0)}</div>
+    <button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.take}</button></div></div></div></li>`;
   const psub = `${t.check} · ${t.abil.str}`;
   const ok = card(th, "Bella", "fa-shield-halved", t.parry, `${psub} · vs ${t.redNote}`, roll(t, 3, 9) + res(t, true) + feats(t, fbtn("fa-khanda", "Riposte", t.counter)));
   const bad = card(th, "Bella", "fa-shield-halved", t.parry, `${psub} · vs ${t.redNote}`, roll(t, 12, 9) + res(t, false) + dmg(t, 4, `1D6 (4) · ${t.cold}`)
     + feats(t, fbtn("fa-person-falling-burst", "Grit", t.avoid, 1)) + `<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.take}</button>`);
   const av = card(th, "Bella", "fa-shield-halved", t.parry, `${psub} · vs ${t.redNote}`, roll(t, 12, 9) + res(t, false) + dmg(t, 0, `1D6 (4) · ${t.cold} · Grit`) + feats(t, done(t, "Grit")));
-  return cap(t.cap.pop, rx) + cap(t.cap.parryOk, chat(ok)) + cap(t.cap.parryFail, chat(bad)) + cap(t.cap.parryAvoid, chat(av));
+  return cap(t.cap.mon, chat(mon)) + cap(t.cap.parryOk, chat(ok)) + cap(t.cap.parryFail, chat(bad)) + cap(t.cap.parryAvoid, chat(av));
 }
 function render() {
   const t = T[S.lang];
