@@ -9,17 +9,23 @@
 
 /* Forage pop-up: what to look for (radio rows, like the Short Rest choices) */
 .tws-xpop .tws-fg-opt { justify-content: flex-start; }
-.tws-xpop .tws-fg-opt > span:not(.tws-fg-need) { flex: 1; display: flex; align-items: center; gap: 6px; }
+.tws-xpop .tws-fg-opt > span:first-of-type { flex: 1; display: flex; align-items: center; gap: 6px; }
 .tws-xpop .tws-fg-opt small { margin-left: auto; font: 700 11.5px/1 var(--tws-f-title); letter-spacing: .04em; color: var(--t-inkSoft); white-space: nowrap; }
 .tws-xpop .tws-fg-opt.tws-off small { text-decoration: none; }
 .tws-xpop .tws-fg-need { flex-basis: 100%; padding-left: 27px; margin-top: -1px; font: italic 400 12.5px/1.2 var(--tws-f-head); color: var(--t-dis); text-decoration: none; display: block; }
 .tws-xpop .tws-fg-opt.tws-off { flex-wrap: wrap; row-gap: 0; text-decoration: none; }
-.tws-xpop .tws-fg-opt.tws-off > span:not(.tws-fg-need) { text-decoration: line-through; }
+.tws-xpop .tws-fg-opt.tws-off > span:first-of-type { text-decoration: line-through; }
 
-/* Forage pop-up: monster parts settings */
-.tws-xpop .tws-fg-parts { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; padding: 6px 8px; border-radius: 8px;
-  background: rgb(14 122 117 / .07); font: 400 14px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
-.tws-xpop .tws-fg-parts select { height: 28px; min-height: 0; padding: 0 6px; border-radius: 6px; border: 1px solid var(--t-paperLine); background: var(--t-paper1); color: var(--t-ink); font: inherit; }
+/* Forage pop-up: where each kind is found (the book's line from the imported table) */
+.tws-xpop .tws-fg-opt { flex-wrap: wrap; row-gap: 0; }
+.tws-xpop .tws-fg-where { flex-basis: 100%; display: block; padding-left: 27px; font: italic 400 12.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
+
+/* Forage pop-up: monster parts from the last fight (read only, one line per kind) */
+.tws-xpop .tws-fg-parts { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; padding: 6px 8px; border-radius: 8px;
+  background: rgb(14 122 117 / .07); font: 400 13.5px/1.25 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-xpop .tws-fg-pn { display: flex; align-items: center; gap: 6px; color: var(--t-ink); }
+.tws-xpop .tws-fg-pi { text-align: right; }
+.tws-xpop .tws-fg-parts-h { grid-column: 1 / -1; font: 700 11px/1.2 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; }
 .tws-xpop .tws-fg-parts b { color: var(--t-ink); }
 
 /* steppers and small segment buttons inside pop-ups */
@@ -47,6 +53,7 @@
 .tws-xpop .tws-cr-side small { color: var(--t-inkSoft); font-size: 12px; }
 .tws-xpop .tws-cr-pool { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px dashed var(--t-goldLo);
   font: 400 14px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-xpop .tws-cr-one { font: 700 14px/1 var(--tws-f-head); color: var(--t-ink); padding: 0 8px; }
 .tws-xpop .tws-cr-pool b { font: 700 17px/1 var(--tws-f-title); color: var(--t-ink); letter-spacing: .02em; }
 .tws-xpop .tws-cr-pool .tws-cr-tag { margin-left: auto; }
 .tws-cr-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 10px; font: 700 11.5px/1.3 var(--tws-f-title); letter-spacing: .03em; color: #fff; white-space: nowrap; }

@@ -35,7 +35,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .champ .tws-tabbody{position:absolute;inset:0}
 </style></head><body>
 <div class="bar">
-  <h1>Foraging &amp; crafting · mock-up v1</h1>
+  <h1>Foraging &amp; crafting · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="forage">Forage</button><button data-v="cook">Cook</button><button data-v="brew">Brew</button></div></div>
 </div>
@@ -44,11 +44,11 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <div class="notes">
   <section class="note"><h3>How it works</h3><ol>
     <li><b>Forage</b>: a new button on the Champion sheet (combat tab), and the Short Rest pop-up's <b>Forage instead</b> (it uses up the Short Rest). Both open the Forage pop-up.</li>
-    <li>Pick what to look for: each has its book ability and amount. Where you are is the GM's call. Fish needs a fishing rod in the inventory.</li>
-    <li><b>Monster parts</b>: the Monsters defeated in the last fight, one line per kind. Its Threat sets the die, the number defeated adds to 1D4. Both can be changed.</li>
+    <li>Pick what to look for: each has its book ability and amount, and a line saying where it can be found (the book's text from the imported tables; made up here). Where you are is the GM's call. Fish needs a fishing rod in the inventory.</li>
+    <li><b>Monster parts</b> (core p. 165): one Perception roll for the whole last fight. On a success, every kind of Monster defeated gets its own find: its Threat sets the die on the parts table (Threat 1 D6, 2 D12, 3+ D20), the amount is 1D4 + the number of that kind defeated. Nothing to pick.</li>
     <li>The roll is a normal check card. On a success the table and the amount are rolled at once and the items go to the forager's inventory. Critical success: two table rolls. Critical failure: trouble.</li>
     <li><b>Craft</b> (the sheet button, no longer greyed) opens one pop-up with <b>Cook</b> (CHA) and <b>Brew</b> (KNO). Only items in the inventory are listed, with how many you have.</li>
-    <li>Main ingredient + units (1–5), property if it has two, an optional second main, up to 5 sides. Brewing also takes a base component (no die). The pool updates as you pick.</li>
+    <li>Main ingredient + units (1–5), property if it has two, an optional second main, up to 5 sides. Brewing also takes 1 base component (one unit, no die). Each main ingredient or component shows its property; one with two properties asks which one counts. The pool updates as you pick.</li>
     <li>The result is an item in the inventory: 1D4 portions or potions with the effects from the book tables, applied when used. Potions get a coloured icon by property (purple = two properties).</li>
     <li>Using a food or potion with a lasting effect ends the one before (one at a time). Raw fruit and vegetables can be eaten from their icon: 1 Heart.</li>
     <li>Ingredient names and effects here are made up.</li>
@@ -59,7 +59,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 const T = {
   en: { sr: "Short Rest", rest: "Rest", init: "Initiative", unarmed: "Unarmed", dodge: "Dodge", parry: "Parry", craft: "Craft", forage: "Forage", cancel: "Cancel",
     fruit: "Fruit & vegetables", meat: "Meat", eggs: "Eggs", fish: "Fish", mush: "Mushrooms", critters: "Critters", parts: "Monster parts", needRod: "needs a fishing rod",
-    monster: "Monster", die: "Die", defeated: "Defeated", lastFight: "From the last fight", partsGet: "1D4 + 4 parts",
+    where: { fruit: "Old gardens near a village", meat: "Open fields and woods", eggs: "Open fields and woods", fish: "Any river or lake", mush: "Shady woods", critters: "Caves and wet places", parts: "After a fight, on the battlefield" }, lastFight: "Defeated in the last fight", noFight: "No Monsters defeated in the last fight",
     abil: { per: "PER", agl: "AGL", kno: "KNO", cha: "CHA" }, check: "Check", rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral",
     success: "SUCCESS", failure: "FAILURE", critical: "CRITICAL SUCCESS", fumble: "CRITICAL FAILURE",
     found: (n, x) => `<b>${n}</b> × ${x}`, added: "added to the inventory", nothing: "Nothing found", trouble: "Trouble! Monsters or worse are on the way.",
@@ -69,15 +69,15 @@ const T = {
     stew: "Sunny Cap stew", potion: "Red potion", fizz: "Purple potion",
     made: (n, x) => `Made <b>${n}</b> × <b>${x}</b>`, used: "Used", halved: (a, b) => `Pool halved: ${a} → <b>${b}</b>`, half: (a, b) => `${a} → half <b>${b}</b>`,
     slop: "Slop", slopFx: "Recover 1 Heart", mishap: "Mishap", nothingMade: "Nothing made: the components are used up",
-    fx: { h6: "Recover 1D6 Hearts", h8: "Recover 1D8 Hearts, remove a status (not K.O.)", c1: "Endure COLD 1 for 2D4 Rounds", st: "Recover 1 Stamina" },
+    fx: { h6: "Recover 1D6 Hearts", h8: "Recover 1D8 Hearts, remove a status (not K.O.)", c1: "Endure COLD 1 for 2D4 Rounds", h1: "Endure HOT 1 for 2D4 Rounds", st: "Recover 1 Stamina" },
     mishapT: "4. A cloud of glittering dust: you are Confused.", gave: s => `${s} given`, confusion: "Confusion",
     eat: "Eat", eats: n => `Eats ${n}`, hearts: "Hearts", ends: "Ends", drinks: "Drinks",
-    cap: { sheet: "Champion sheet · combat tab", fpop: "Forage pop-up", fparts: "Forage pop-up · monster parts", fok: "Success", fcrit: "Critical success", ffail: "Critical failure",
+    cap: { sheet: "Champion sheet · combat tab", fpop: "Forage pop-up", fparts: "Forage pop-up · monster parts", fok: "Success", fparts2: "Monster parts: one find per kind", fcrit: "Critical success", ffail: "Critical failure",
       cpop: "Craft pop-up · Cook", cok: "Cooked (one property)", ctwo: "Cooked (two properties)", cfail: "Failed: pool halved", cslop: "Critical failure: slop",
       bpop: "Craft pop-up · Brew", bok: "Brewed", bmis: "Critical failure: mishap", bnone: "Failed to 0 dice", use: "Using it later", raw: "Raw fruit, from its icon" } },
-  it: { sr: "Riposo Breve", rest: "Riposo", init: "Iniziativa", unarmed: "A mani nude", dodge: "Schiva", parry: "Para", craft: "Creare", forage: "Cerca", cancel: "Annulla",
+  it: { sr: "Riposo Breve", rest: "Riposo", init: "Iniziativa", unarmed: "A mani nude", dodge: "Schiva", parry: "Para", craft: "Crea", forage: "Cerca", cancel: "Annulla",
     fruit: "Frutta e verdura", meat: "Carne", eggs: "Uova", fish: "Pesce", mush: "Funghi", critters: "Insetti e rettili", parts: "Parti di mostro", needRod: "serve una canna da pesca",
-    monster: "Mostro", die: "Dado", defeated: "Sconfitti", lastFight: "Dall'ultimo scontro", partsGet: "1D4 + 4 parti",
+    where: { fruit: "Vecchi orti vicino a un villaggio", meat: "Campi aperti e boschi", eggs: "Campi aperti e boschi", fish: "Qualsiasi fiume o lago", mush: "Boschi ombrosi", critters: "Grotte e luoghi umidi", parts: "Dopo uno scontro, sul campo" }, lastFight: "Sconfitti nell'ultimo scontro", noFight: "Nessun Mostro sconfitto nell'ultimo scontro",
     abil: { per: "PER", agl: "AGL", kno: "SAP", cha: "CAR" }, check: "Tiro", rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro",
     success: "SUCCESSO", failure: "FALLIMENTO", critical: "SUCCESSO CRITICO", fumble: "FALLIMENTO CRITICO",
     found: (n, x) => `<b>${n}</b> × ${x}`, added: "aggiunti all'inventario", nothing: "Non hai trovato niente", trouble: "Guai! Stanno arrivando Mostri o di peggio.",
@@ -87,10 +87,10 @@ const T = {
     stew: "Zuppa di Sunny Cap", potion: "Pozione rossa", fizz: "Pozione viola",
     made: (n, x) => `Fatte <b>${n}</b> × <b>${x}</b>`, used: "Usati", halved: (a, b) => `Riserva dimezzata: ${a} → <b>${b}</b>`, half: (a, b) => `${a} → metà <b>${b}</b>`,
     slop: "Sbobba", slopFx: "Recupera 1 Cuore", mishap: "Incidente", nothingMade: "Non hai fatto niente: i componenti sono consumati",
-    fx: { h6: "Recupera 1D6 Cuori", h8: "Recupera 1D8 Cuori, rimuovi uno status (non K.O.)", c1: "Sopporta FREDDO 1 per 2D4 Round", st: "Recupera 1 Stamina" },
+    fx: { h6: "Recupera 1D6 Cuori", h8: "Recupera 1D8 Cuori, rimuovi uno status (non K.O.)", c1: "Sopporta FREDDO 1 per 2D4 Round", h1: "Sopporta CALDO 1 per 2D4 Round", st: "Recupera 1 Stamina" },
     mishapT: "4. Una nube di polvere scintillante: sei in Confusione.", gave: s => `Status dato: ${s}`, confusion: "Confusione",
     eat: "Mangia", eats: n => `Mangia ${n}`, hearts: "Cuori", ends: "Finisce", drinks: "Beve",
-    cap: { sheet: "Scheda Campione · scheda combattimento", fpop: "Pop-up Cerca", fparts: "Pop-up Cerca · parti di mostro", fok: "Successo", fcrit: "Successo critico", ffail: "Fallimento critico",
+    cap: { sheet: "Scheda Campione · scheda combattimento", fpop: "Pop-up Cerca", fparts: "Pop-up Cerca · parti di mostro", fok: "Successo", fparts2: "Parti di mostro: una per tipo", fcrit: "Successo critico", ffail: "Fallimento critico",
       cpop: "Pop-up Creare · Cucina", cok: "Cucinato (una proprietà)", ctwo: "Cucinato (due proprietà)", cfail: "Fallito: riserva dimezzata", cslop: "Fallimento critico: sbobba",
       bpop: "Pop-up Creare · Distilla", bok: "Distillato", bmis: "Fallimento critico: incidente", bnone: "Fallito fino a 0 dadi", use: "Quando lo usi", raw: "Frutta cruda, dalla sua icona" } }
 };
@@ -125,40 +125,44 @@ function sheet(t, th) {
     </div></section></section></div>`;
 }
 function forageOpts(t, th, on) {
-  const opt = (v, ic, label, ab, amt, off) => `<label class="tws-rs-opt tws-fg-opt${on === v ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="fg-${th}-${on}" ${on === v ? "checked" : ""} ${off ? "disabled" : ""}><span>${I(ic)}${label}<small>${ab} · ${amt}</small></span>${off ? `<span class="tws-fg-need">${off}</span>` : ""}</label>`;
+  const opt = (v, ic, label, ab, amt, off) => `<label class="tws-rs-opt tws-fg-opt${on === v ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="fg-${th}-${on}" ${on === v ? "checked" : ""} ${off ? "disabled" : ""}><span>${I(ic)}${label}<small>${ab} · ${amt}</small></span><span class="tws-fg-where">${t.where[v]}</span>${off ? `<span class="tws-fg-need">${off}</span>` : ""}</label>`;
   return `<div class="tws-rs-opts">${opt("fruit", "fa-apple-whole", t.fruit, t.abil.per, "1D6")}${opt("meat", "fa-drumstick-bite", t.meat, t.abil.per, "1D8")}${opt("eggs", "fa-egg", t.eggs, t.abil.per, "1D8")}`
     + `${opt("fish", "fa-fish", t.fish, t.abil.agl, "1D6", t.needRod)}${opt("mush", "fa-seedling", t.mush, t.abil.kno, "2D6")}${opt("critters", "fa-bug", t.critters, t.abil.per, "2D4")}${opt("parts", "fa-bone", t.parts, t.abil.per, "1D4+")}</div>`;
 }
 function forage(t, th) {
   const p1 = pop(th, t.forage, ribbon("fa-seedling", t.forage) + `<div class="tws-xp-what"><b>Bella</b></div>` + forageOpts(t, th, "mush") + btns("fa-seedling", `${t.forage} · ${t.abil.kno}`, t));
-  const parts = `<div class="tws-fg-parts"><span>${t.monster}</span><select><option>Mossback ×4 · Threat 1</option><option>Gloomhorn ×1 · Threat 2</option></select>`
-    + `<span>${t.die}</span><span class="tws-seg"><button aria-pressed="true">D6</button><button aria-pressed="false">D12</button><button aria-pressed="false">D20</button></span>`
-    + `<span>${t.defeated}</span><span>${step(4, 12, 1)} <small>· <b>${t.partsGet}</b></small></span></div>`;
+  const parts = `<div class="tws-fg-parts"><span class="tws-fg-parts-h">${t.lastFight}</span>`
+    + `<span class="tws-fg-pn">${I("fa-dragon")}<b>Mossback ×4</b></span><span class="tws-fg-pi">Threat 1 · D6 · <b>1D4+4</b></span>`
+    + `<span class="tws-fg-pn">${I("fa-dragon")}<b>Gloomhorn ×1</b></span><span class="tws-fg-pi">Threat 2 · D12 · <b>1D4+1</b></span></div>`;
   const p2 = pop(th, t.forage, ribbon("fa-seedling", t.forage) + `<div class="tws-xp-what"><b>Bella</b> <small>· ${t.lastFight}</small></div>` + forageOpts(t, th, "parts") + parts + btns("fa-seedling", `${t.forage} · ${t.abil.per}`, t));
   const sub = `${t.check} · ${t.abil.kno} · ${t.mush}`;
   const ok = card(th, "fa-seedling", t.forage, sub, roll(t, 4, 7) + res(t, "success")
     + `<div class="tws-fg-found"><div class="tws-dice">${die(3)}</div><span>${t.found(7, "Sunny Cap")} <small>(2D6)</small></span></div>`
     + `<div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`);
+  const partsOk = card(th, "fa-bone", t.forage, `${t.check} · ${t.abil.per} · ${t.parts}`, roll(t, 6, 8) + res(t, "success")
+    + `<div class="tws-fg-found"><div class="tws-dice">${die(5)}</div><span>${t.found(6, "Mossback Tooth")} <small>(Mossback · D6 · 1D4+4)</small></span><div class="tws-dice">${die(9)}</div><span>${t.found(3, "Gloomhorn Eye")} <small>(Gloomhorn · D12 · 1D4+1)</small></span></div>`
+    + `<div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`);
   const crit = card(th, "fa-seedling", t.forage, sub, roll(t, 1, 7) + res(t, "critical")
     + `<div class="tws-fg-found"><div class="tws-dice">${die(11)}</div><span>${t.found(5, "Dusk Cap")} <small>(2D6)</small></span><div class="tws-dice">${die(18)}</div><span>${t.found(8, "Golden Puff")} <small>(2D6)</small></span></div>`
     + `<div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`);
   const fail = card(th, "fa-seedling", t.forage, sub, roll(t, 12, 7) + res(t, "fumble") + `<div class="tws-cr-warn">${I("fa-triangle-exclamation")}<span class="tws-cr-trouble">${t.trouble}</span></div>`);
-  return `<div class="row">${cap(t.cap.sheet, sheet(t, th))}</div><div class="row">${cap(t.cap.fpop, p1)}${cap(t.cap.fparts, p2)}${cap(t.cap.fok, chat(ok))}${cap(t.cap.fcrit, chat(crit))}${cap(t.cap.ffail, chat(fail))}</div>`;
+  return `<div class="row">${cap(t.cap.sheet, sheet(t, th))}</div><div class="row">${cap(t.cap.fpop, p1)}${cap(t.cap.fparts, p2)}${cap(t.cap.fok, chat(ok))}${cap(t.cap.fcrit, chat(crit))}${cap(t.cap.ffail, chat(fail))}${cap(t.cap.fparts2, chat(partsOk))}</div>`;
 }
 function craftPop(t, th, brew) {
   const tabs = `<div class="tws-seg tws-cr-tabs"><button aria-pressed="${!brew}">${I("fa-utensils")}${t.cook} · ${t.abil.cha}</button><button aria-pressed="${brew}">${I("fa-flask")}${t.brew} · ${t.abil.kno}</button></div>`;
   const sel = (opts) => `<select>${opts.map(o => `<option>${o}</option>`).join("")}</select>`;
   const side = (n, have, c) => `<span class="tws-cr-side"><span>${n} <small>${t.have(have)}</small></span>${step(c, Math.min(have, 5))}</span>`;
+  const props = (list, on) => `<div class="tws-cr-props">${t.prop}: ${list.length === 1 ? tag(t, list[0])
+    : `<span class="tws-seg">${list.map(p => `<button aria-pressed="${p === on}">${t[p]}</button>`).join("")}</span>`}</div>`;
   const inner = brew
-    ? `<div class="tws-cr-h">${t.base}<em>${t.useBase}</em></div><div class="tws-cr-row">${sel(["Glow Goo · ×3", "Wing Dust · ×2"])}<span></span></div>`
-      + `<div class="tws-cr-h">${t.mainC}<em>${t.upTo5}</em></div><div class="tws-cr-row">${sel(["Ember Beetle · 1D6 · ×4", "Frost Moth · 1D8 · ×2"])}${step(3, 4, 1)}`
-      + `<div class="tws-cr-props">${t.prop}: <span class="tws-seg"><button aria-pressed="true">${t.healthy}</button><button aria-pressed="false">${t.spicy}</button></span></div></div>`
-      + `<div class="tws-cr-h">${t.main2C}</div><div class="tws-cr-row">${sel([t.none, "Frost Moth · 1D8 · ×2"])}<span></span></div>`
+    ? `<div class="tws-cr-h">${t.base}<em>${t.useBase}</em></div><div class="tws-cr-row">${sel(["Glow Goo · ×3", "Wing Dust · ×2"])}<span class="tws-cr-one">× 1</span></div>`
+      + `<div class="tws-cr-h">${t.mainC}<em>${t.upTo5}</em></div><div class="tws-cr-row">${sel(["Ember Beetle · 1D6 · ×4", "Frost Moth · 1D8 · ×2"])}${step(3, 4, 1)}${props(["healthy", "spicy"], "healthy")}</div>`
+      + `<div class="tws-cr-h">${t.main2C}<em>${t.upTo5}</em></div><div class="tws-cr-row">${sel(["Frost Moth · 1D8 · ×2", t.none])}${step(2, 2, 1)}${props(["healthy", "refreshing"], "refreshing")}</div>`
       + `<div class="tws-cr-h">${t.sidesC}<em>2 / 5</em></div><div class="tws-cr-sides">${side("Glow Goo", 2, 1)}${side("Wing Dust", 2, 1)}</div>`
-      + `<div class="tws-cr-pool"><span>${t.pool}</span><b>3D6+2</b>${tag(t, "healthy")}</div>`
-      + `<label class="tws-cr-name">${t.name}<input value="${t.potion}"></label>` + btns("fa-flask", `${t.brew} · ${t.abil.kno}`, t)
-    : `<div class="tws-cr-h">${t.main}<em>${t.upTo5}</em></div><div class="tws-cr-row">${sel(["Sunny Cap · 1D4 · ×7", "River Bass · 1D6 · ×2", "Ash Pepper · 1D8 · ×3"])}${step(3, 5, 1)}</div>`
-      + `<div class="tws-cr-h">${t.main2}</div><div class="tws-cr-row">${sel(["River Bass · 1D6 · ×2", t.none])}${step(2, 2, 1)}</div>`
+      + `<div class="tws-cr-pool"><span>${t.pool}</span><b>3D6+2D8+2</b><span class="tws-cr-tag tws-healthy" style="margin-left:auto">${t.healthy}</span>${tag(t, "refreshing")}</div>`
+      + `<label class="tws-cr-name">${t.name}<input value="${t.fizz}"></label>` + btns("fa-flask", `${t.brew} · ${t.abil.kno}`, t)
+    : `<div class="tws-cr-h">${t.main}<em>${t.upTo5}</em></div><div class="tws-cr-row">${sel(["Sunny Cap · 1D4 · ×7", "River Bass · 1D6 · ×2", "Ash Pepper · 1D8 · ×3"])}${step(3, 5, 1)}${props(["healthy"])}</div>`
+      + `<div class="tws-cr-h">${t.main2}<em>${t.upTo5}</em></div><div class="tws-cr-row">${sel(["River Bass · 1D6 · ×2", t.none])}${step(2, 2, 1)}${props(["healthy", "invigorating"], "healthy")}</div>`
       + `<div class="tws-cr-h">${t.sides}<em>2 / 5</em></div><div class="tws-cr-sides">${side("Plain Rice", 4, 2)}${side("Wild Herbs", 1, 0)}${side("Ash Pepper", 3, 0)}${side("Sunny Cap", 4, 0)}</div>`
       + `<div class="tws-cr-pool"><span>${t.pool}</span><b>3D4+2D6+2</b>${tag(t, "healthy")}</div>`
       + `<label class="tws-cr-name">${t.name}<input value="${t.stew}"></label>` + btns("fa-utensils", `${t.cook} · ${t.abil.cha}`, t);
@@ -181,8 +185,9 @@ function cook(t, th) {
 }
 function brew(t, th) {
   const sub = `${t.check} · ${t.abil.kno} · ${t.brew}`;
-  const ok = card(th, "fa-flask", t.brew, sub, roll(t, 3, 7) + res(t, "success") + poolRoll(t, [5, 2, 6], 15, "3D6+2 " + tag(t, "healthy"))
-    + made(t, 3, t.potion, [["fa-heart", t.fx.h8]], "1 Glow Goo (base), 3 Ember Beetle, 1 Glow Goo, 1 Wing Dust"));
+  const ok = card(th, "fa-flask", t.brew, sub, roll(t, 3, 7) + res(t, "success") + poolRoll(t, [5, 2, 6, 7, 3], 25, `3D6+2D8+2 ${tag(t, "healthy")} ${tag(t, "refreshing")}`)
+    + `<div class="tws-cr-used" style="font-style:normal">${t.half(25, 13)}</div>`
+    + made(t, 3, t.fizz, [["fa-heart", t.fx.h8], ["fa-temperature-high", t.fx.h1]], "1 Glow Goo (base), 3 Ember Beetle, 2 Frost Moth, 1 Glow Goo, 1 Wing Dust"));
   const mis = card(th, "fa-flask", t.brew, sub, roll(t, 12, 7) + res(t, "fumble")
     + `<div class="tws-fg-found"><div class="tws-dice">${die(4)}</div><span><b>${t.mishap}</b> · D12</span></div>`
     + `<div class="tws-cr-warn">${I("fa-burst")}<span>${t.mishapT}</span></div>` + sum([["fa-circle-plus", t.gave(t.confusion)]])
