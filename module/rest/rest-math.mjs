@@ -35,12 +35,19 @@ export function pool(cur, max, add, { floor = null } = {}) {
  * @param {object} a  { choice, hearts:{value,max}, stamina:{value,max}, rolled (dice total), featHearts, featStamina, npc }
  * @returns {{ hearts, stamina }} each { from, to, add } (add 0 = unchanged)
  */
-export function shortPlan({ choice, hearts = {}, stamina = {}, rolled = 0, featHearts = 0, featStamina = 0, npc = false }) {
+export function shortPlan({ choice, hearts = {}, stamina = {}, rolled = 0, featHearts = 0, featStamina = 0, npc = false, koOne = false }) {
   const floor = npc ? 0 : null;
   if (choice === "forage") return { hearts: pool(hearts.value, hearts.max, 0, { floor }), stamina: pool(stamina.value, stamina.max, 0) };
   const h = (choice === "hs" || choice === "h2" ? n(rolled) : 0) + n(featHearts);
   const s = (choice === "hs" ? 2 : choice === "s4" ? 4 : 0) + n(featStamina);
-  return { hearts: pool(hearts.value, hearts.max, h, { floor }), stamina: pool(stamina.value, stamina.max, s) };
+  const hp = pool(hearts.value, hearts.max, h, { floor });
+  // homebrew (user, 2026-12-14): removing K.O. with a Short Rest brings Hearts up to 1 (never lowers them)
+  if (koOne && hp.to < 1) {
+    hp.to = 1;
+    hp.add = hp.to - hp.from;
+    hp.koOne = true;
+  }
+  return { hearts: hp, stamina: pool(stamina.value, stamina.max, s) };
 }
 
 /** What a Rest changes: both pools to max. */

@@ -81,6 +81,12 @@ Hooks.once("init", () => {
     onChange: () => ChampionSheet.refreshAll()
   });
 
+  // homebrew (user, 2026-12-14): removing K.O. with a Short Rest brings Hearts up to 1
+  game.settings.register(SYSTEM_ID, "koShortRest", {
+    name: "TWS.Settings.koShortRest.name", hint: "TWS.Settings.koShortRest.hint",
+    scope: "world", config: true, type: Boolean, default: false
+  });
+
   foundry.applications.handlebars.loadTemplates(SHEET_PARTIALS);
 
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, ChampionSheet, {

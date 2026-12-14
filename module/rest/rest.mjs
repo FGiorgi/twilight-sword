@@ -42,8 +42,11 @@ const statusSelect = (actor, label, forced) => {
   return list.length ? `<label class="tws-rs-pick" data-rs-status>${esc(label)}<select data-k-status ${forced && ko ? "disabled" : ""}>${opts}</select></label>` : "";
 };
 
-const koNote = actor => (actor.statuses?.has("ko")
-  ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${F("TWS.Rest.koNote", { name: `<b>${esc(actor.name)}</b>` })}</span></div>` : "");
+/** Homebrew setting: removing K.O. with a Short Rest brings Hearts up to 1. */
+const koOneOn = () => { try { return !!game.settings.get(SYSTEM_ID, "koShortRest"); } catch { return false; } };
+
+const koNote = (actor, short = false) => (actor.statuses?.has("ko")
+  ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${F("TWS.Rest.koNote", { name: `<b>${esc(actor.name)}</b>` })}${short && koOneOn() ? ` ${esc(L("TWS.Rest.koOneNote"))}` : ""}</span></div>` : "");
 
 const pools = actor => {
   const h = actor.system.hearts ?? {}, s = actor.system.stamina ?? {};
@@ -78,7 +81,7 @@ async function askShort(actor, event, feat) {
     ...feat.names.map(n => `${I("fa-fire")}<span><b>${esc(n)}</b>: ${esc(featText(feat))}</span>`).slice(0, 1),
     refills.length ? `${I("fa-rotate")}<span>${esc(L("TWS.Rest.refills"))}: ${esc(refills.map(i => i.name).join(", "))}</span>` : ""
   ].join("");
-  const body = pools(actor) + koNote(actor)
+  const body = pools(actor) + koNote(actor, true)
     + `<div class="tws-rs-opts">`
     + opt("hs", `${I("fa-heart")} ${F("TWS.Rest.o1", { d: "<b>1D12</b>", n: "<b>2</b>" })}`)
     + opt("h2", `${I("fa-heart")} ${F("TWS.Rest.o2", { d: "<b>2D12</b>" })}`)
@@ -175,7 +178,7 @@ export async function shortRest(actor, { event = null } = {}) {
   const dice = R.shortDice(choice);
   const r = dice ? await rollOf(dice) : { total: 0, dice: [] };
   const plan = R.shortPlan({ choice, hearts: actor.system.hearts, stamina: actor.system.stamina, rolled: r.total,
-    featHearts: feat.hearts, featStamina: feat.stamina, npc: isNpc(actor) });
+    featHearts: feat.hearts, featStamina: feat.stamina, npc: isNpc(actor), koOne: ko && koOneOn() });
   await actor.update({ "system.hearts.value": plan.hearts.to, "system.stamina.value": plan.stamina.to, "system.rest.shortUsed": true });
   const removed = choice === "status" ? await removeStatus(actor, ko ? "ko" : pick.status) : "";
   let spell = "";

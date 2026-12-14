@@ -144,6 +144,7 @@ function restHTML(x, open, head) {
       if (own > 0) bits.push(`+${own}`);
       bits.push(`+${n(p.add) - own} ${esc(x.feat)}`);
     }
+    if (p.koOne) { bits.length = 0; if (n(featAdd) > 0 && x.feat) bits.push(`+${n(featAdd)} ${esc(x.feat)}`); bits.push(esc(loc("TWS.Rest.koOne"))); }
     return `${I(icon)}<span>${esc(loc(label))} ${esc(p.from)} → <b>${esc(p.to)}</b>${bits.length ? ` <small>(${bits.join(", ")})</small>` : ""}</span>`;
   };
   const rows = [

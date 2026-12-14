@@ -223,6 +223,10 @@
         "auto": "Follow Foundry",
         "light": "Light",
         "dark": "Dark"
+      },
+      "koShortRest": {
+        "name": "Short Rest gets you up from K.O. (homebrew)",
+        "hint": "Not in the book. When a K.O. Champion or NPC removes K.O. with a Short Rest, their Hearts go up to 1."
       }
     },
     "Roll": {
@@ -778,7 +782,9 @@
       "npcs": "NPCs rest from their own sheet.",
       "noChampions": "There is no Champion in this party.",
       "spells1": "1 spell recharged",
-      "nothing": "Nothing to recover"
+      "nothing": "Nothing to recover",
+      "koOneNote": "Homebrew: Hearts go up to 1.",
+      "koOne": "up to 1, homebrew"
     },
     "Defeat": {
       "title": "Defeat",

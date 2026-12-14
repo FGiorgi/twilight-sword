@@ -61,3 +61,12 @@ test("On Short Rest lines: Hearts and Stamina only", () => {
   const items = [{ name: "Tune", system: { fx: [{ when: "shortRest", kind: "heal", amount: "2" }, { when: "shortRest", kind: "stamina", amount: "1d4" }, { when: "used", kind: "heal", amount: "5" }, { when: "shortRest", kind: "fear", amount: "1" }, { when: "shortRest", kind: "heal", amount: "" }] } }];
   assert.deepEqual(R.shortRestLines(items), { hearts: [{ name: "Tune", amount: "2" }], stamina: [{ name: "Tune", amount: "1d4" }] });
 });
+
+test("homebrew: removing K.O. with a Short Rest brings Hearts up to 1, never lower", () => {
+  const h = (value, o = {}) => R.shortPlan({ choice: "status", hearts: { value, max: 20 }, stamina: { value: 0, max: 5 }, koOne: true, ...o }).hearts;
+  assert.deepEqual(h(-4), { from: -4, to: 1, add: 5, koOne: true });
+  assert.deepEqual(h(-4, { featHearts: 2 }), { from: -4, to: 1, add: 5, koOne: true });
+  assert.deepEqual(h(-1, { featHearts: 5 }), { from: -1, to: 4, add: 5 });
+  assert.deepEqual(h(3), { from: 3, to: 3, add: 0 });
+  assert.deepEqual(R.shortPlan({ choice: "status", hearts: { value: -4, max: 20 }, stamina: {} }).hearts, { from: -4, to: -4, add: 0 });
+});
