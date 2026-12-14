@@ -55,6 +55,8 @@ export function fxEditor(k, item, ctx) {
   const kinds = Object.fromEntries(kindKeys.map(x => [x, L(`TWS.FxKind.${x}`)]));
   const elements = { none: T("anyElement"), ...Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)])) };
   const statuses = Object.fromEntries(TWS.STATUS_KEYS.map(x => [x, L(`TWS.Status.${x}`)]));
+  // "remove a status" lines: also any one / all of them (with or without K.O.; food and potions, 2026-12-14)
+  const removable = { ...Object.fromEntries(["anyNotKo", "any", "allNotKo", "all"].map(x => [x, L(`TWS.FxStatus.${x}`)])), ...statuses };
   const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
   const lines = (s.fx ?? []).map((x, i) => {
     const p = `system.fx.${i}.`, K = FX_KINDS[x.kind] ?? FX_KINDS.other;
@@ -74,7 +76,7 @@ export function fxEditor(k, item, ctx) {
       level: () => mini(T("level"), k.num(`${p}amount`, x.amount, 'min="1" max="3"'), " tws-is-xs"),
       element: () => mini(L("TWS.Field.element"), k.sel(`${p}element`, elements, x.element)),
       on: () => mini(T("on"), k.sel(`${p}on`, map(TWS.FX_ON), x.on)),
-      status: () => mini(T("status"), k.sel(`${p}status`, statuses, x.status)),
+      status: () => mini(T("status"), k.sel(`${p}status`, x.kind === "removeStatus" ? removable : statuses, x.status)),
       spell: () => {
         const opts = { "": "—", ...(ctx.spells ?? {}) };
         if (x.spell && !opts[x.spell]) opts[x.spell] = "?";
@@ -98,7 +100,9 @@ export function fxEditor(k, item, ctx) {
         return out;
       },
       cost: () => mini(T("cost"), k.num(`${p}amount`, x.amount, 'min="0" max="3" placeholder="0"'), " tws-is-xs"),
-      pick: () => mini(T("chosen"), `<span class="tws-is-when1">${x.chosen && TWS.ABILITIES[x.chosen] ? L(TWS.ABILITIES[x.chosen].label) : "—"}</span>`),
+      // feats: chosen at Advancement; on items used (food), picked here
+      pick: () => (item.type === "feat" ? mini(T("chosen"), `<span class="tws-is-when1">${x.chosen && TWS.ABILITIES[x.chosen] ? L(TWS.ABILITIES[x.chosen].label) : "—"}</span>`)
+        : mini(T("chosen"), k.sel(`${p}chosen`, { "": "—", ...Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, L(TWS.ABILITIES[a].label)])) }, x.chosen ?? ""))),
       spellCat: () => mini(T("spellCat"), k.sel(`${p}opts`, map(TWS.FX_SPELLCAT), x.opts || "any"))
         + (x.chosen ? mini(T("chosen"), `<span class="tws-is-when1">${esc(x.chosen)}</span>`, " tws-is-grow") : "")
     };

@@ -7,7 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import * as R from "./rules.mjs";
 import { RollPopup } from "../apps/roll-popup.mjs";
 import { cardHTML } from "./card.mjs";
-import { collectEdges, consumeOnce } from "../data/effects.mjs";
+import { collectEdges, consumeOnce, effectMods, effectDamage } from "../data/effects.mjs";
 import { ammoOf } from "../sheets/item-view.mjs";
 import { isBroken } from "../data/durability.mjs";
 import { lineEdges, lineMods, weaponLines } from "../data/fx.mjs";
@@ -75,6 +75,11 @@ export async function rollFor(actor, spec, o = {}) {
   // the roller's own passive bonus lines (+1 to dodge, +1 to parry in this armor…; phase 0.4)
   const own = lineMods(plainItems(actor), { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
   if (own.length) spec = { ...spec, mods: [...(spec.mods ?? []), ...own] };
+  // bonuses from effects (food and potions: "+1 to your next roll", "+1 damage until time passes"; 2026-12-14)
+  const eff = effectMods(actor, { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
+  if (eff.mods.length) spec = { ...spec, mods: [...(spec.mods ?? []), ...eff.mods] };
+  const effDmg = spec.kind === "attack" && spec.damage?.formula ? effectDamage(actor) : [];
+  if (effDmg.length) spec = { ...spec, damage: { ...spec.damage, bonus: [...(spec.damage.bonus ?? []), ...effDmg] } };
   const sources = gatherSources(actor, spec);
   const base = Number(actor.system.abilities?.[spec.ability]?.value) || 0;
   const sheetMod = (spec.mods ?? []).reduce((t, m) => t + m.value, 0);
@@ -137,7 +142,7 @@ export async function rollFor(actor, spec, o = {}) {
   }
 
   // effects marked "once" are used up by the roll they applied to
-  if (sources.once?.length) await consumeOnce(sources.once);
+  if (sources.once?.length || eff.once.length) await consumeOnce([...(sources.once ?? []), ...eff.once]);
 
   const targets = spec.kind === "attack" || spec.kind === "spell" ? [...game.user.targets] : [];
   const system = {

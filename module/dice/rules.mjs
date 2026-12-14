@@ -137,12 +137,14 @@ export function durabilityStart(d12, { small = false, old = false, heavy = false
  * then Armor is subtracted. Never below 0.
  * @param {number} damage
  * @param {{element?:string, weak?:Set<string>, resist?:Set<string>, armor?:number}} o   "none" in weak/resist = every element
- * @returns {{taken:number, afterElement:number, armor:number, mult:"weak"|"resist"|""}}
+ * @returns {{taken:number, afterElement:number, armor:number, mult:"weak"|"resist"|"immune"|""}}
  */
-export function damageTaken(damage, { element = "", weak = new Set(), resist = new Set(), armor = 0 } = {}) {
+export function damageTaken(damage, { element = "", weak = new Set(), resist = new Set(), immune = new Set(), armor = 0 } = {}) {
   let n = Math.max(0, Math.trunc(Number(damage) || 0));
   const el = element && element !== "none" ? element : "";
   const hit = set => !!el && (set.has(el) || set.has("none"));
+  // immunity to the element (food and potions, 2026-12-14): no damage
+  if (hit(immune)) return { taken: 0, afterElement: 0, armor: Math.max(0, Math.trunc(Number(armor) || 0)), mult: "immune" };
   const w = hit(weak), r = hit(resist);
   let mult = "";
   if (w && !r) { n *= 2; mult = "weak"; }

@@ -9,6 +9,7 @@ import * as R from "../dice/rules.mjs";
 import { lineEdges, lineMods, elementLines, linePlan } from "../data/fx.mjs";
 import { asGM, onGM } from "../socket.mjs";
 import { isBroken } from "../data/durability.mjs";
+import { effectElements } from "../data/effects.mjs";
 
 const L = k => game.i18n.localize(k);
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
@@ -210,8 +211,10 @@ export async function takeDamage(message, actor) {
 async function applyTaken(message, actor, token = null) {
   const s = message.system;
   const { weak, resist } = elementLines(plainItems(actor));
+  const fx = effectElements(actor);   // food and potions
+  for (const e of fx.resist) resist.add(e);
   const armor = Number(actor.system.armor?.value) || 0;
-  const res = R.damageTaken(Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", weak, resist, armor });
+  const res = R.damageTaken(Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", weak, resist, immune: fx.immune, armor });
   const h = actor.system.hearts ?? {};
   const temp = Number(h.temp) || 0, value = Number(h.value) || 0;
   const fromTemp = Math.min(temp, res.taken);
@@ -293,10 +296,11 @@ export async function applyEffects(message) {
   } finally { setTimeout(() => taking.delete(key), 3000); }
 }
 
-/** One plan (see linePlan) on one actor. */
-async function applyPlan(actor, plan, { origin, source }) {
+/** One plan (see linePlan) on one actor. more = extra system flags (food and potions mark their effects). */
+export async function applyPlan(actor, plan, { origin, source, more = null }) {
   if (!plan || !actor) return;
   const flags = plan.fight ? { [SYSTEM_ID]: { untilFightEnd: true } } : plan.time ? { [SYSTEM_ID]: { untilTime: true } } : {};
+  if (more) flags[SYSTEM_ID] = { ...(flags[SYSTEM_ID] ?? {}), ...more };
   if (plan.type === "status") {
     if (actor.statuses?.has(plan.status)) return;
     const effect = await ActiveEffect.implementation.fromStatusEffect(plan.status);

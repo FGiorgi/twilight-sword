@@ -53,6 +53,8 @@ export const FX_MOMENT = ["hit", "used", "success", "failure", "critFail"];
 /** What a line does, and which detail fields it uses. last = lasting (needs a duration after a moment); once = may last for the next roll only. */
 export const FX_KINDS = {
   heal:         { f: ["amount"] },
+  /* foraging and crafting (2026-12-14): temporary Hearts (lost first) and immunity to an element */
+  tempHearts:   { f: ["plus"] },
   stamina:      { f: ["amount"] },
   damage:       { f: ["amount", "element"] },
   extraDamage:  { f: ["amount", "element"] },
@@ -68,6 +70,7 @@ export const FX_KINDS = {
   cold:         { f: ["level"], last: true },
   resist:       { f: ["element"], last: true },
   weak:         { f: ["element"], last: true },
+  immune:       { f: ["element"], last: true },
   giveStatus:   { f: ["status"], last: true },
   removeStatus: { f: ["status"] },
   cast:         { f: ["spell"] },

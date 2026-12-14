@@ -50,7 +50,8 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   amount: str(""),
   element: choice(ELEMENTS, "none"),
   on: choice(FX_ON, "all"),
-  status: choice(STATUSES, "poison"),
+  /** a status; "remove" lines may also say anyNotKo / any / allNotKo / all (food and potions, 2026-12-14) */
+  status: str("poison", { blank: false, choices: [...Object.keys(STATUSES), "anyNotKo", "any", "allNotKo", "all"] }),
   spell: str(""),
   dur: choice(DURATIONS, "rounds"),
   durN: str(""),
