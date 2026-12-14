@@ -30,6 +30,8 @@ export const ELEMENTS = labels("Element", ["none", "fire", "ice", "wind", "earth
 export const WEAPON_CATEGORIES = labels("WeaponCategory", ["melee", "ranged", "shield"]);
 export const WEAPON_TRAITS = labels("WeaponTrait", ["accurate", "arcane", "boomerang", "defensive", "elemental", "finesse", "heavy", "magic", "small", "thrown", "twoHanded", "versatile"]);
 export const WEAPON_ABILITIES = ["str", "agl", "per", "kno"];
+/** Weapon families (for feats like "+2 damage with one family", phase 0.4). "" = none. */
+export const WEAPON_FAMILIES = labels("WeaponFamily", ["sword", "axe", "spear", "hammer", "club", "staff", "dagger", "claw", "bow", "sling", "boomerang", "shield", "other"]);
 
 export const SPELL_CATEGORIES = labels("SpellCategory", ["arcane", "blessing", "common"]);
 export const FEAT_SOURCES = labels("FeatSource", ["way", "kin", "patron", "other"]);
@@ -69,8 +71,24 @@ export const FX_KINDS = {
   giveStatus:   { f: ["status"], last: true },
   removeStatus: { f: ["status"] },
   cast:         { f: ["spell"] },
+  /* phase 0.4: feat automation */
+  weaponDamage: { f: ["plus", "weapon"], last: true },
+  critRange:    { f: ["plus", "weapon"] },
+  critMult:     { f: ["plus", "weapon"] },
+  rule:         { f: ["rule"] },
+  regen:        { f: ["plus"] },
+  ability:      { f: ["plus", "pick"] },
+  learn:        { f: ["plus", "spellCat"] },
   other:        { f: ["text"] }
 };
+/** Which weapons a weapon line is for (several = any of them; "meleeOneHanded" = both). "family" = the chosen family. */
+export const FX_WEAPON = labels("FxWeapon", ["any", "melee", "ranged", "finesse", "small", "heavy", "meleeOneHanded", "family"]);
+/** Rule switches a feat can turn on. */
+export const FX_RULES = labels("FxRule", ["castLight", "castMedium", "noWound", "heavyOne", "noArmorDis", "noProne"]);
+/** Conditions for passive lines: only while not in medium/heavy armor, or only in clothing (or no armor). */
+export const FX_COND = { "": "TWS.FxCond.none", noMediumHeavy: "TWS.FxCond.noMediumHeavy", mediumHeavy: "TWS.FxCond.mediumHeavy", clothingOnly: "TWS.FxCond.clothingOnly" };
+/** Spells a "learn" line offers. */
+export const FX_SPELLCAT = labels("FxSpellCat", ["arcane", "blessing", "common", "any"]);
 export const FX_KIND_LABELS = labels("FxKind", Object.keys(FX_KINDS));
 export const FX_WHO = labels("FxWho", ["self", "one", "upTo", "all"]);
 /** Whose rolls a passive Advantage/Disadvantage/bonus line on a feat changes: its owner's, or Champions' rolls against it (Monster feats). */
@@ -79,7 +97,7 @@ export const FX_WHOSE_KINDS = ["adv", "dis", "rollBonus"];
 export const FX_OF = labels("FxOf", ["allies", "enemies", "creatures"]);
 export const FX_WITHIN = { close: "TWS.Range.close", near: "TWS.Range.near", far: "TWS.Range.far", any: "TWS.FxWithin.any" };
 /** Advantage/Disadvantage/bonus targets: the same keys the roll code reads (rules.parseTargets). */
-export const FX_ON = { all: "TWS.FxOn.all", attack: "TWS.FxOn.attack", ranged: "TWS.FxOn.ranged", dodge: "TWS.Sheet.dodge", parry: "TWS.Sheet.parry", initiative: "TWS.Sheet.initiative",
+export const FX_ON = { all: "TWS.FxOn.all", attack: "TWS.FxOn.attack", ranged: "TWS.FxOn.ranged", melee: "TWS.FxOn.melee", dodge: "TWS.Sheet.dodge", parry: "TWS.Sheet.parry", initiative: "TWS.Sheet.initiative",
   ...Object.fromEntries(ABILITY_KEYS.map(k => [k, `TWS.Ability.${k}.long`])) };
 /** The book's durations (core p. 7 and its effects): Rounds take a number or dice, Days a number. Plus line-only units. */
 export const DURATIONS = labels("Duration", ["instant", "rounds", "fight", "untilTime", "days", "nextRoll", "spell"]);
@@ -125,6 +143,6 @@ export const TWS = {
   WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, MONSTER_ACTION_MODES, ACTION_KINDS, DISPOSITIONS, LIMITS,
-  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
+  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WEAPON, FX_RULES, FX_COND, FX_SPELLCAT, WEAPON_FAMILIES, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
   ARMOR_DISADVANTAGE
 };

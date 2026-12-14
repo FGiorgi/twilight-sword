@@ -2,7 +2,7 @@
 import {
   RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
-  INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES, WAYS
+  INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES, WAYS, WEAPON_FAMILIES
 } from "../config.mjs";
 import { int, nonNeg, str, choice, bool, setOf, itemBase, fxLines, usesField } from "./fields.mjs";
 import { migrateToFx, firstAmount } from "./fx.mjs";
@@ -34,6 +34,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       /** "" = default from category/finesse (melee → STR, finesse → AGL, ranged → PER). */
       ability: str("", { choices: ["", ...WEAPON_ABILITIES] }),
       traits: setOf(WEAPON_TRAITS),
+      /** sword, axe, …: for feats that favour one family (phase 0.4); "" = none */
+      family: str("", { choices: ["", ...Object.keys(WEAPON_FAMILIES)] }),
       element: choice(ELEMENTS, "none"),
       damageBonus: int(0),
       /** value null = not rolled yet (rolled when the weapon lands on a Champion); 0 = broken. track: world setting, or on/off. */
@@ -73,7 +75,8 @@ export class SpellData extends foundry.abstract.TypeDataModel {
     return {
       ...itemBase(),
       category: choice(SPELL_CATEGORIES, "arcane"),
-      ability: abilityChoice(Object.keys(ABILITIES), "kno"),
+      /** "" = no roll: the spell just happens (phase 0.4, old content "none") */
+      ability: str("kno", { choices: ["", ...Object.keys(ABILITIES)] }),
       range: str(""),
       /** The book's durations: rounds (number or dice) and days take durN. */
       dur: choice(DURATIONS, "instant"),

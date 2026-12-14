@@ -22,10 +22,27 @@ export function newLine(type, system = {}) {
     amount: "", element: "none", on: "all", status: "poison", spell: "", dur: "rounds", durN: "", text: "" };
 }
 
+/** Category of the worn armor among plain items (highest value), or null. */
+export function wornCategory(items = []) {
+  const worn = items.filter(i => i.type === "armor" && i.system?.worn).sort((a, b) => num(b.system.value) - num(a.system.value));
+  return worn[0]?.system?.category ?? null;
+}
+
+/** Does a line's condition hold (phase 0.4)? ctx.armor = worn armor category or null. */
+export function condHolds(line, ctx = {}) {
+  const a = ctx.armor ?? null;
+  if (line.cond === "noMediumHeavy") return a !== "medium" && a !== "heavy";
+  if (line.cond === "mediumHeavy") return a === "medium" || a === "heavy";
+  if (line.cond === "clothingOnly") return !a || a === "clothing";
+  return true;
+}
+
 /** Is a line in force right now (passive lines only: while equipped / worn / always)? */
-export function lineActive(item, line) {
+export function lineActive(item, line, ctx = {}) {
   const s = item.system ?? {};
   if (item.broken) return false; // a broken weapon or shield counts for nothing (user, 2026-12-10)
+  if (line.alt && !line.picked) return false;   // an alternative not chosen (phase 0.4)
+  if (!condHolds(line, ctx)) return false;
   if (line.when === "always") return item.type === "feat";
   if (line.when === "equipped") return ["weapon", "gear"].includes(item.type) && !!s.equipped;
   if (line.when === "worn") return item.type === "armor" && !!s.worn;
@@ -36,11 +53,92 @@ export function lineActive(item, line) {
 export function passiveBonuses(items) {
   const out = { hearts: 0, stamina: 0, slots: 0, armor: 0, reactions: 0 };
   const key = { maxHearts: "hearts", maxStamina: "stamina", slots: "slots", armor: "armor", reactions: "reactions" };
+  const ctx = { armor: wornCategory(items) };
   for (const item of items) for (const line of item.system?.fx ?? []) {
-    if (key[line.kind] && lineActive(item, line)) out[key[line.kind]] += num(line.amount);
+    if (key[line.kind] && lineActive(item, line, ctx)) out[key[line.kind]] += num(line.amount);
   }
   return out;
 }
+
+/* ---------------------------------------- phase 0.4: feat automation */
+
+/** Rule switches in force (FX_RULES keys). */
+export function activeRules(items) {
+  const out = new Set(), ctx = { armor: wornCategory(items) };
+  for (const item of items) for (const line of item.system?.fx ?? []) {
+    if (line.kind === "rule" && line.rule && lineActive(item, line, ctx)) out.add(line.rule);
+  }
+  return out;
+}
+
+/** Plain facts about a weapon for weapon lines. */
+export function weaponFacts(w) {
+  const s = w?.system ?? {};
+  const traits = new Set(s.traits ?? []);
+  return { category: s.category ?? "", traits, family: s.family ?? "", ranged: s.category === "ranged" || traits.has("thrown") };
+}
+
+/** Does a weapon line's filter match the weapon? Several keys = any; "" or "any" = every weapon. */
+export function weaponMatches(line, w) {
+  const f = weaponFacts(w);
+  const keys = String(line.weapon ?? "").split(/[\s,]+/).filter(Boolean);
+  if (!keys.length) return true;
+  return keys.some(k => {
+    switch (k) {
+      case "any": return true;
+      case "melee": return f.category === "melee";
+      case "ranged": return f.ranged;
+      case "finesse": case "small": case "heavy": return f.traits.has(k);
+      case "meleeOneHanded": return f.category === "melee" && !f.traits.has("twoHanded");
+      case "family": return !!line.chosen && f.family === line.chosen;
+      default: return false;
+    }
+  });
+}
+
+/**
+ * What weapon lines do to an attack with a weapon: damage bonuses (card mods), critical on this roll or lower,
+ * critical damage multiplier. mode "vsThis" = a Monster's feats about attacks against it.
+ * @returns {{dmg:{value:number,label:string}[], critOn:number, critMult:number}}
+ */
+export function weaponLines(items, weapon, mode = "self") {
+  const out = { dmg: [], critOn: 1, critMult: 2 };
+  if (!weapon) return out;
+  const ctx = { armor: wornCategory(items) };
+  for (const item of items) for (const line of item.system?.fx ?? []) {
+    if (!["weaponDamage", "critRange", "critMult"].includes(line.kind) || !lineActive(item, line, ctx) || whose(line) !== mode) continue;
+    if (!weaponMatches(line, weapon)) continue;
+    const v = Math.trunc(num(line.amount));
+    if (line.kind === "weaponDamage" && v) out.dmg.push({ value: v, label: item.name });
+    if (line.kind === "critRange" && v > out.critOn) out.critOn = Math.min(11, v);
+    if (line.kind === "critMult" && v > out.critMult) out.critMult = v;
+  }
+  return out;
+}
+
+/** Hearts a creature recovers at the start of its Turn. */
+export function regenAmount(items) {
+  let n = 0;
+  for (const item of items) for (const line of item.system?.fx ?? []) if (line.kind === "regen" && lineActive(item, line)) n += num(line.amount);
+  return n;
+}
+
+/** Does a line still wait for a choice? (Alternatives are checked per group: altPending.) */
+export function lineNeedsChoice(line) {
+  if (line.kind === "ability" || line.kind === "learn") return !line.chosen;
+  if (["weaponDamage", "critRange", "critMult"].includes(line.kind) && String(line.weapon ?? "").split(/\s+/).includes("family")) return !line.chosen;
+  return false;
+}
+
+/** Alternative groups with nothing picked. */
+export function altPending(fx = []) {
+  const groups = new Map();
+  for (const l of fx) if (l.alt) groups.set(l.alt, (groups.get(l.alt) ?? false) || !!l.picked);
+  return [...groups].filter(([, picked]) => !picked).map(([g]) => g);
+}
+
+/** Does a feat wait for a choice? */
+export const needsChoice = (fx = []) => fx.some(lineNeedsChoice) || altPending(fx).length > 0;
 
 /** Whose rolls a passive line changes ("self" unless a feat line says Champions against it). */
 export const whose = line => (line?.whose === "vsThis" ? "vsThis" : "self");

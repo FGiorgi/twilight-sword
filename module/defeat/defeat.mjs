@@ -68,7 +68,8 @@ export async function startDefeat(actor, plan) {
     await setStatus(actor, "ko", true);
     return defeatCard(actor, { mode: "npc", actorUuid: actor.uuid, name: actor.name });
   }
-  await setStatus(actor, "wound", true);
+  // a feat may spare the Wound at 0 Hearts (phase 0.4)
+  if (!actor.system.rules?.has?.("noWound")) await setStatus(actor, "wound", true);
   if (plan.mode === "auto") {
     await setStatus(actor, "ko", true);
     const msg = await defeatCard(actor, { mode: "auto", actorUuid: actor.uuid, name: actor.name, hearts: heartsOf(actor), below: plan.below, will: willOf(actor), ko: true });

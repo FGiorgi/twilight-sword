@@ -10,7 +10,7 @@ import { cardHTML } from "./card.mjs";
 import { collectEdges, consumeOnce } from "../data/effects.mjs";
 import { ammoOf } from "../sheets/item-view.mjs";
 import { isBroken } from "../data/durability.mjs";
-import { lineEdges, lineMods } from "../data/fx.mjs";
+import { lineEdges, lineMods, weaponLines } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
 
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
@@ -65,8 +65,16 @@ export async function rollFor(actor, spec, o = {}) {
       if (!(t.actor?.type === "monster" || (t.actor?.type === "npc" && t.actor.system.disposition === "hostile"))) continue;
       const vs = vsLines(t.actor, { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
       spec = { ...spec, adv: [...(spec.adv ?? []), ...vs.adv], dis: [...(spec.dis ?? []), ...vs.dis], mods: [...(spec.mods ?? []), ...vs.mods] };
+      // its feats about weapons used against it ("heavy weapons deal +2 damage", phase 0.4)
+      if (spec.item && spec.damage?.formula) {
+        const wl = weaponLines(plainItems(t.actor), spec.item, "vsThis");
+        if (wl.dmg.length) spec = { ...spec, damage: { ...spec.damage, bonus: [...(spec.damage.bonus ?? []), ...wl.dmg] } };
+      }
     }
   }
+  // the roller's own passive bonus lines (+1 to dodge, +1 to parry in this armor…; phase 0.4)
+  const own = lineMods(plainItems(actor), { ability: spec.ability, action: spec.action, ranged: !!spec.ranged });
+  if (own.length) spec = { ...spec, mods: [...(spec.mods ?? []), ...own] };
   const sources = gatherSources(actor, spec);
   const base = Number(actor.system.abilities?.[spec.ability]?.value) || 0;
   const sheetMod = (spec.mods ?? []).reduce((t, m) => t + m.value, 0);
@@ -101,7 +109,7 @@ export async function rollFor(actor, spec, o = {}) {
   const roll = await new Roll(R.formulaFor(edge)).evaluate();
   const kept = roll.total;
   const ko = actor.statuses?.has("ko") ?? false;
-  const outcome = R.outcomeOf(kept, target, { ko });
+  const outcome = R.outcomeOf(kept, target, { ko, critOn: spec.critOn ?? 1 });
   const dice = roll.dice[0]?.results.map(r => ({ v: r.result, kept: r.active !== false && !r.discarded })) ?? [];
 
   // damage after a hit (attacks and spells); critical hits double attacks only
@@ -118,7 +126,13 @@ export async function rollFor(actor, spec, o = {}) {
       damageParts.push({ formula: spec.damage.elemental, total: el.total, element: spec.damage.element ?? "" });
       total += el.total;
     }
-    const mult = R.damageMultiplier(outcome, spec.kind);
+    // flat bonuses from feats (phase 0.4): "+1 damage with ranged weapons", Monster "heavy weapons deal +2"
+    for (const b of spec.damage.bonus ?? []) {
+      damageParts.push({ formula: (b.value > 0 ? "+" : "") + b.value, total: b.value, label: b.label });
+      total += b.value;
+    }
+    total = Math.max(0, total);
+    const mult = R.damageMultiplier(outcome, spec.kind, spec.critMult);
     damage = { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: spec.damage.element ?? "", doubled: mult > 1 };
   }
 
@@ -133,14 +147,14 @@ export async function rollFor(actor, spec, o = {}) {
     extra: {
       action: spec.action, title: spec.title, sub: spec.sub ?? [], icon: spec.icon ?? "", img: spec.img ?? "",
       dice, mods, damageParts, ko, cancelled: adv.length > 0 && dis.length > 0,
-      targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, ...(spec.extra ?? {})
+      targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, critMult: spec.critMult ?? 2, ...(spec.extra ?? {})
     }
   };
   return postCard(actor, system, rolls);
 }
 
 /** Roll the damage of a spec for an outcome: { damage, damageParts, rolls }. */
-async function rollDamage(dmg, outcome, kind) {
+async function rollDamage(dmg, outcome, kind, critMult = 2) {
   const rolls = [], damageParts = [];
   const main = await new Roll(dmg.formula).evaluate();
   rolls.push(main);
@@ -152,7 +166,9 @@ async function rollDamage(dmg, outcome, kind) {
     damageParts.push({ formula: dmg.elemental, total: el.total, element: dmg.element ?? "" });
     total += el.total;
   }
-  const mult = R.damageMultiplier(outcome, kind);
+  for (const b of dmg.bonus ?? []) { damageParts.push({ formula: (b.value > 0 ? "+" : "") + b.value, total: b.value, label: b.label }); total += b.value; }
+  total = Math.max(0, total);
+  const mult = R.damageMultiplier(outcome, kind, critMult);
   return { rolls, damageParts, damage: { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: dmg.element ?? "", doubled: mult > 1 } };
 }
 
@@ -170,10 +186,10 @@ export async function useBoon(message) {
   const dmg = x.dmgSpec ?? (s.damage?.formula ? { formula: s.damage.formula } : null);
   const rolled = !!s.damage?.formula && Number(s.damage.total) > 0;
   if (rolled && !s.damage.doubled) {
-    update["system.damage.total"] = Number(s.damage.total) * R.damageMultiplier("critical", s.kind);
-    update["system.damage.doubled"] = R.damageMultiplier("critical", s.kind) > 1;
+    update["system.damage.total"] = Number(s.damage.total) * R.damageMultiplier("critical", s.kind, x.critMult);
+    update["system.damage.doubled"] = R.damageMultiplier("critical", s.kind, x.critMult) > 1;
   } else if (!rolled && dmg?.formula) {
-    const r = await rollDamage(dmg, "critical", s.kind);
+    const r = await rollDamage(dmg, "critical", s.kind, x.critMult);
     update["system.damage"] = r.damage;
     update["system.extra.damageParts"] = r.damageParts;
     // keep the new damage dice on the message, for the card's roll details
@@ -241,10 +257,12 @@ export async function rollAttack(actor, item, o = {}) {
     if ((Number(ammo.system.quantity) || 0) < 1) return ui.notifications.warn(game.i18n.format("TWS.Ammo.empty", { weapon: item.name, ammo: ammo.name }));
   }
   const sub = ["TWS.Card.attack", `TWS.WeaponCategory.${s.category}`, abbr(w.ability)];
+  // the attacker's feats about this weapon (phase 0.4): +damage, critical on a 2, triple critical damage
+  const wl = weaponLines(plainItems(actor), item);
   const msg = await rollFor(actor, {
     kind: "attack", action: "attack", ability: w.ability, item, title: item.name, sub,
-    img: item.img, icon: "fa-khanda", mods: w.mods, ranged: w.ranged,
-    damage: { formula: w.damage, elemental: w.elemental, element: w.element }
+    img: item.img, icon: "fa-khanda", mods: w.mods, ranged: w.ranged, critOn: wl.critOn, critMult: wl.critMult,
+    damage: { formula: w.damage, elemental: w.elemental, element: w.element, bonus: wl.dmg }
   }, o);
   if (msg && ammo) await ammo.update({ "system.quantity": Math.max(0, (Number(ammo.system.quantity) || 0) - 1) });
   return msg;
@@ -267,7 +285,10 @@ export function rollUnarmed(actor, o = {}) {
 export async function castSpell(actor, item, o = {}) {
   const s = item.system;
   if (actor.statuses?.has("silence")) return ui.notifications.warn("TWS.Roll.silenced", { localize: true });
-  const armor = actor.items.find(i => i.type === "armor" && i.system.worn && i.system.category !== "clothing");
+  // only clothing allows casting; feats may allow light or medium armor too (phase 0.4)
+  const rules = actor.system.rules ?? new Set();
+  const castOk = new Set(["clothing", ...(rules.has("castLight") || rules.has("castMedium") ? ["light"] : []), ...(rules.has("castMedium") ? ["medium"] : [])]);
+  const armor = actor.items.find(i => i.type === "armor" && i.system.worn && !castOk.has(i.system.category));
   if (armor) return ui.notifications.warn(game.i18n.format("TWS.Roll.armorNoCast", { armor: armor.name }));
   const wasExpended = !!s.expended;
   let pay = false;
@@ -281,6 +302,15 @@ export async function castSpell(actor, item, o = {}) {
 
   // pay for an expended spell before rolling (separate from spending Stamina for Advantage)
   if (pay) await actor.update({ "system.stamina.value": actor.system.stamina.value - 1 });
+  // a spell with no roll just happens (phase 0.4): its card, then it is expended
+  if (!s.ability) {
+    const sub = ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`];
+    const system = { kind: "use", itemUuid: item.uuid, extra: { action: "use", title: item.name, sub, img: item.img, icon: "fa-wand-sparkles",
+      description: s.effect ? `<p>${foundry.utils.escapeHTML(s.effect)}</p>` : (s.description ?? ""), paidExpended: pay } };
+    const msg = await postCard(actor, system);
+    if (msg && !wasExpended) await item.update({ "system.expended": true });
+    return msg;
+  }
   const msg = await rollFor(actor, {
     kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
     sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",

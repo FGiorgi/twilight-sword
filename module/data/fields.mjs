@@ -54,7 +54,15 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   spell: str(""),
   dur: choice(DURATIONS, "rounds"),
   durN: str(""),
-  text: str("")
+  text: str(""),
+  /* phase 0.4 */
+  weapon: str(""),     // FX_WEAPON keys, space-separated
+  rule: str(""),       // FX_RULES key
+  cond: str(""),       // FX_COND key
+  opts: str(""),       // what a choice offers: ability keys, weapon families, or a spell category
+  chosen: str(""),     // what was chosen ("" = still to choose)
+  alt: str(""),        // lines with the same alt are alternatives: only the picked one counts
+  picked: bool(false)
 }));
 
 /** Uses counter for items that do something when used (weapons, gear). */

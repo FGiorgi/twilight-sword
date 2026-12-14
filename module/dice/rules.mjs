@@ -26,9 +26,10 @@ export const formulaFor = edge => edge === "advantage" ? "2d12kl" : edge === "di
  * Outcome of a roll-under D12 check. 1 is always a critical success, 12 always a critical failure;
  * K.O. fails every roll (p. 54).
  */
-export function outcomeOf(kept, target, { ko = false } = {}) {
+export function outcomeOf(kept, target, { ko = false, critOn = 1 } = {}) {
   if (ko) return "failure";
-  if (kept === 1) return "critical";
+  // critOn: a feat may make a 2 a critical hit too (phase 0.4); 12 always fumbles
+  if (kept === 1 || (kept <= (Number(critOn) || 1) && kept < 12)) return "critical";
   if (kept === 12) return "fumble";
   return kept <= target ? "success" : "failure";
 }
@@ -60,7 +61,7 @@ export function actionSources(action, statuses = new Set()) {
  * "all" (every ability roll), an ability key, "attack", "ranged", "dodge", "parry" (several: space or comma).
  * Value "once": the effect is removed after the next roll it applied to.
  */
-export const EDGE_ACTION_TARGETS = ["attack", "ranged", "dodge", "parry", "initiative"];
+export const EDGE_ACTION_TARGETS = ["attack", "ranged", "melee", "dodge", "parry", "initiative"];
 export const parseTargets = key => String(key ?? "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
 
 /**
@@ -71,7 +72,7 @@ export const parseTargets = key => String(key ?? "").toLowerCase().split(/[\s,;]
 export function edgeMatches(targets, { ability = "", action = "check", ranged = false } = {}) {
   const attack = action === "attack" || action === "unarmed";
   return targets.some(t => (t === "all" && !!ability) || (ability && t === ability)
-    || (t === "attack" && attack) || (t === "ranged" && attack && ranged)
+    || (t === "attack" && attack) || (t === "ranged" && attack && ranged) || (t === "melee" && attack && !ranged)
     || (t === "dodge" && action === "dodge") || (t === "parry" && action === "parry")
     || (t === "initiative" && action === "initiative"));
 }
@@ -150,8 +151,8 @@ export function damageTaken(damage, { element = "", weak = new Set(), resist = n
   return { taken: Math.max(0, n - a), afterElement: n, armor: a, mult };
 }
 
-/** Critical hits double the damage of attacks, never of spells (p. 48). */
-export const damageMultiplier = (outcome, kind) => (outcome === "critical" && kind === "attack" ? 2 : 1);
+/** Critical hits double the damage of attacks, never of spells (p. 48); a feat may make it triple (mult, phase 0.4). */
+export const damageMultiplier = (outcome, kind, mult = 2) => (outcome === "critical" && kind === "attack" ? Math.max(2, Number(mult) || 2) : 1);
 
 /**
  * Initiative order (p. 42): lowest first; on a tie a Champion goes before a Monster; then by id.

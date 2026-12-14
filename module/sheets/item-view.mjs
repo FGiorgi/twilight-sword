@@ -54,7 +54,7 @@ function metaOf(item) {
       parts.push(L(`TWS.ArmorCategory.${s.category}`), `${L("TWS.Sheet.armor")} ${s.value}`);
       break;
     case "spell":
-      parts.push(L(`TWS.SpellCategory.${s.category}`), abbr(s.ability));
+      parts.push(L(`TWS.SpellCategory.${s.category}`), ...(s.ability ? [abbr(s.ability)] : []));
       if (s.range) parts.push(s.range);
       if (s.damageFormula) parts.push(s.damageFormula.toUpperCase());
       break;

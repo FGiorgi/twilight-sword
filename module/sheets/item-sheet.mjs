@@ -35,7 +35,8 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       toggleSet: TwsItemSheet.#onToggleSet,
       toggleExpended: TwsItemSheet.#onToggleExpended,
       addFx: TwsItemSheet.#onAddFx,
-      delFx: TwsItemSheet.#onDelFx
+      delFx: TwsItemSheet.#onDelFx,
+      chooseFx: TwsItemSheet.#onChooseFx
     }
   };
 
@@ -131,6 +132,12 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (!this.isEditable) return;
     const fx = [...(this.item._source.system.fx ?? []), newLine(this.item.type, this.item.system)];
     await this.item.update({ "system.fx": fx });
+  }
+
+  /** A feat on an actor that still waits for a choice (phase 0.4). */
+  static async #onChooseFx(event) {
+    const { chooseForFeat } = await import("../feats/choice.mjs");
+    return chooseForFeat(this.item, { event });
   }
 
   static async #onDelFx(event, target) {

@@ -6,7 +6,7 @@
 import { TWS, FX_KINDS, FX_MOMENT, FX_WHOSE, FX_WHOSE_KINDS, DURATION_COUNTED, fxTriggers } from "../config.mjs";
 import { ringSVG } from "./art.mjs";
 import { TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
-import { ACTION_FX_KINDS } from "../data/fx.mjs";
+import { ACTION_FX_KINDS, needsChoice } from "../data/fx.mjs";
 
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
 const L = k => esc(game.i18n.localize(k));
@@ -80,11 +80,25 @@ export function fxEditor(k, item, ctx) {
         if (x.spell && !opts[x.spell]) opts[x.spell] = "?";
         return mini(T("spell"), k.sel(`${p}spell`, opts, x.spell), " tws-is-grow");
       },
-      text: () => mini(T("whatItDoes"), k.area(`${p}text`, x.text), " tws-is-grow")
+      text: () => mini(T("whatItDoes"), k.area(`${p}text`, x.text), " tws-is-grow"),
+      /* phase 0.4 */
+      weapon: () => {
+        const w = String(x.weapon || "any").split(/\s+/)[0];
+        let out = mini(T("weapon"), k.sel(`${p}weapon`, map(TWS.FX_WEAPON), w));
+        if (w === "family") out += mini(L("TWS.Choice.family"), k.sel(`${p}chosen`, { "": "—", ...map(TWS.WEAPON_FAMILIES) }, x.chosen));
+        return out;
+      },
+      rule: () => mini(T("rule"), k.sel(`${p}rule`, { "": "—", ...map(TWS.FX_RULES) }, x.rule), " tws-is-grow"),
+      pick: () => mini(T("chosen"), `<span class="tws-is-when1">${x.chosen && TWS.ABILITIES[x.chosen] ? L(TWS.ABILITIES[x.chosen].label) : "—"}</span>`),
+      spellCat: () => mini(T("spellCat"), k.sel(`${p}opts`, map(TWS.FX_SPELLCAT), x.opts || "any"))
+        + (x.chosen ? mini(T("chosen"), `<span class="tws-is-when1">${esc(x.chosen)}</span>`, " tws-is-grow") : "")
     };
     // feats: a passive Advantage/Disadvantage/bonus can change Champions' rolls against its owner (Monster feats)
     if (item.type === "feat" && !moment && FX_WHOSE_KINDS.includes(x.kind)) det += mini(T("whose"), k.sel(`${p}whose`, map(FX_WHOSE), x.whose ?? "self"), " tws-is-sm");
     det += K.f.map(f => field[f]()).join("");
+    // feats (phase 0.4): a condition on armor, and alternatives (only the chosen one counts)
+    if (item.type === "feat" && !moment && !["ability", "learn", "other"].includes(x.kind)) det += mini(T("cond"), k.sel(`${p}cond`, map(TWS.FX_COND), x.cond ?? ""), " tws-is-sm");
+    if (x.alt) det += `<div class="tws-is-inline">${k.tick(`${p}picked`, x.picked, T("picked"))}</div>`;
     if (K.last && moment) {
       const units = ["rounds", "fight", "untilTime", "days", ...(K.once ? ["nextRoll"] : []), ...(item.type === "spell" ? ["spell"] : [])];
       det += mini(T("for"), durPick(k, p, x, units), " tws-is-grow");
@@ -102,8 +116,10 @@ export function fxEditor(k, item, ctx) {
     uses = k.rows(`<label>${T("uses")}</label><div class="tws-is-inline tws-is-usesrow"><span class="tws-is-pair2">${k.num("system.uses.value", s.uses.value, 'min="0"')}/${k.num("system.uses.max", s.uses.max, 'min="0"')}</span>
       <span class="tws-is-note">${L("TWS.Field.uses.per")}</span>${k.sel("system.uses.per", map(TWS.USES_PER), s.uses.per)}</div>`);
   }
+  const choose = item.type === "feat" && item.parent && ctx.editable && needsChoice(fx)
+    ? `<button type="button" class="tws-is-add" data-action="chooseFx"><i class="fa-solid fa-hand-sparkles"></i>${L("TWS.Choice.choose")}</button>` : "";
   const hint = fx.some(x => x.kind === "cast") ? k.note(Object.keys(ctx.spells ?? {}).length ? T("spellsHint") : T("noSpells")) : "";
-  return k.sec(T("effects"), (fx.length ? lines : k.note(T("noFx"))) + add + uses + hint + (fx.length ? k.note(T("fxNote")) : ""));
+  return k.sec(T("effects"), (fx.length ? lines : k.note(T("noFx"))) + choose + add + uses + hint + (fx.length ? k.note(T("fxNote")) : ""));
 }
 
 /** Header: picture in a ring, name, type tag, category (feats: source) as pills, spell Ready/Expended. */
@@ -147,6 +163,7 @@ function body(k, item, ctx) {
       <label>${L("TWS.Field.durability.track")}</label>${k.sel("system.durability.track", map(TWS.DURA_TRACK), s.durability.track)}`) + k.note(T("notRolled"))));
     out.push(fx, desc);
     out.push(`<details class="tws-is-more"${ctx.moreOpen ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${T("more")}</summary>${k.rows(`
+      <label>${L("TWS.Field.family")}</label>${k.sel("system.family", { "": "—", ...map(TWS.WEAPON_FAMILIES) }, s.family)}
       <label>${L("TWS.Field.damageBonus")}</label>${k.num("system.damageBonus", s.damageBonus)}
       <label>${L("TWS.Field.durability.max")}</label>${k.num("system.durability.max", s.durability.max, 'min="0" max="12" placeholder="–"')}`)}</details>`);
   } else if (t === "armor") {
@@ -171,7 +188,7 @@ function body(k, item, ctx) {
     out.push(k.sec(L("TWS.Field.properties"), k.chips("system.properties", map(TWS.INGREDIENT_PROPERTIES), s.properties)));
     out.push(desc);
   } else if (t === "spell") {
-    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.ability"), k.sel("system.ability", Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, abbr(a)])), s.ability))}${k.tile(L("TWS.Field.range"), k.txt("system.range", s.range))}</div>`);
+    out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.ability"), k.sel("system.ability", { ...Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, abbr(a)])), "": T("noRoll") }, s.ability))}${k.tile(L("TWS.Field.range"), k.txt("system.range", s.range))}</div>`);
     out.push(k.rows(`<label>${L("TWS.Field.duration")}</label>${durPick(k, "system.", s, ["instant", "rounds", "fight", "untilTime", "days"])}`));
     out.push(fx);
     out.push(k.sec(T("cardText"), k.rows(`<label>${L("TWS.Field.effect")}</label>${k.area("system.effect", s.effect)}

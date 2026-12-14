@@ -3,7 +3,7 @@ import { KINS, WAYS, MONSTER_ACTION_MODES, ACTION_KINDS, ACTION_ELEMENTS, ELEMEN
 import { int, nonNeg, str, choice, bool, html, pool, abilities, zin, fxLines } from "./fields.mjs";
 import * as derive from "./derive.mjs";
 import { collectEdges } from "./effects.mjs";
-import { passiveBonuses, lineEdges } from "./fx.mjs";
+import { passiveBonuses, lineEdges, activeRules } from "./fx.mjs";
 import { isBroken } from "./durability.mjs";
 
 const { fields } = foundry.data;
@@ -20,6 +20,8 @@ function prepareCreature(model, { withAdvancement }) {
   // feats (always), equipped weapons/gear and worn armor: Max Hearts / Max Stamina / slots / Armor lines
   const bonus = passiveBonuses(items);
   const ab = model.abilities;
+  // rule switches from feats (phase 0.4): castLight, noWound, heavyOne, noArmorDis, noProne …
+  model.rules = activeRules(items);
 
   model.hearts.max = derive.heartsMax(ab.vit.value, bonus.hearts + (model.hearts.bonus ?? 0));
   model.stamina.max = derive.staminaMax(bonus.stamina + (model.stamina.bonus ?? 0));
@@ -37,12 +39,12 @@ function prepareCreature(model, { withAdvancement }) {
   const sl = derive.slots(ab.str.value, items, bonus.slots + (model.slotsBonus ?? 0));
   model.slots = { max: sl.max, used: sl.used };
   model.encumbered = sl.encumbered;
-  model.equipped = derive.equippedCount(items, model.equipSlots);
+  model.equipped = derive.equippedCount(items, model.equipSlots, { heavyOne: model.rules.has("heavyOne") });
 
   // Active Effects plus passive Advantage/Disadvantage lines on feats and equipped/worn items
   model.edges = actor ? [...collectEdges(actor), ...lineEdges(items)] : [];
   const sources = derive.edgeSources({ armorCategory: model.armor.category, encumbered: model.encumbered,
-    statuses: actor?.statuses ?? new Set(), edges: model.edges });
+    statuses: actor?.statuses ?? new Set(), edges: model.edges, noArmorDis: model.rules.has("noArmorDis") });
   for (const k of ABILITY_KEYS) {
     ab[k].advSources = sources[k].adv;
     ab[k].disSources = sources[k].dis;
@@ -157,7 +159,9 @@ export class MonsterData extends foundry.abstract.TypeDataModel {
     };
   }
   prepareDerivedData() {
-    const bonus = passiveBonuses(plainItems(this.parent));
+    const items = plainItems(this.parent);
+    const bonus = passiveBonuses(items);
+    this.rules = activeRules(items);
     this.reactions.max = Math.max(0, 1 + bonus.reactions + (Number(this.reactions.bonus) || 0));
     this.reactions.value = Math.max(0, this.reactions.max - (Number(this.reactions.used) || 0));
   }

@@ -56,7 +56,7 @@ export function slots(str, items, bonus = 0) {
  * Equipped count (core p. 62): max 3 (a Champion's own Equip slots, user 2026-12-04); heavy counts 2; two identical small weapons count 1.
  * "Identical" = same key (English name), falling back to the name.
  */
-export function equippedCount(items, max = LIMITS.maxEquipped) {
+export function equippedCount(items, max = LIMITS.maxEquipped, { heavyOne = false } = {}) {
   const eq = items.filter(i => (i.type === "weapon" || i.type === "gear") && i.system?.equipped);
   let count = 0;
   const smallGroups = new Map();
@@ -65,7 +65,7 @@ export function equippedCount(items, max = LIMITS.maxEquipped) {
     if (i.type === "weapon" && traits.has("small")) {
       const k = (i.key ?? i.name ?? "").toLowerCase();
       smallGroups.set(k, (smallGroups.get(k) ?? 0) + 1);
-    } else count += traits.has("heavy") ? 2 : 1;
+    } else count += traits.has("heavy") && !heavyOne ? 2 : 1;   // heavyOne: a feat (phase 0.4)
   }
   for (const n of smallGroups.values()) count += Math.ceil(n / 2);
   max = Number(max) || LIMITS.maxEquipped;
@@ -86,9 +86,9 @@ export function advancement(hope, made) {
  * @param {Set<string>} p.statuses       active status ids
  * @param {{type:"adv"|"dis", targets:string[], label:string}[]} [p.edges]  Advantage/Disadvantage from Active Effects
  */
-export function edgeSources({ armorCategory = null, encumbered = false, statuses = new Set(), edges = [] } = {}) {
+export function edgeSources({ armorCategory = null, encumbered = false, statuses = new Set(), edges = [], noArmorDis = false } = {}) {
   const out = Object.fromEntries(ABILITY_KEYS.map(k => [k, { adv: [], dis: [] }]));
-  for (const k of ARMOR_DISADVANTAGE[armorCategory] ?? []) out[k].dis.push(`TWS.ArmorCategory.${armorCategory}`);
+  if (!noArmorDis) for (const k of ARMOR_DISADVANTAGE[armorCategory] ?? []) out[k].dis.push(`TWS.ArmorCategory.${armorCategory}`);
   if (encumbered) for (const k of ABILITY_KEYS) out[k].dis.push("TWS.Derived.encumbered");
   // statuses that give Disadvantage to abilities (core p. 54)
   for (const [status, keys] of Object.entries(STATUS_DISADVANTAGE)) {

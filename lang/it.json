@@ -409,7 +409,8 @@
       "weak": "Debole a",
       "group": "Gruppo",
       "die": "Dado",
-      "properties": "Proprietà"
+      "properties": "Proprietà",
+      "family": "Famiglia"
     },
     "Card": {
       "check": "Tiro",
@@ -552,7 +553,14 @@
       "removeStatus": "Rimuovi stato",
       "cast": "Lancia un incantesimo",
       "other": "Altro (scrivilo)",
-      "reactions": "Reazioni"
+      "reactions": "Reazioni",
+      "weaponDamage": "Danno dell'arma",
+      "critRange": "Critico con",
+      "critMult": "Danno critico ×",
+      "rule": "Regola",
+      "regen": "Cuori a ogni turno",
+      "ability": "Caratteristica +",
+      "learn": "Impara incantesimi"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -571,7 +579,8 @@
     "FxOn": {
       "all": "Ogni tiro",
       "attack": "Attacchi",
-      "ranged": "Attacchi a distanza"
+      "ranged": "Attacchi a distanza",
+      "melee": "Attacchi in mischia"
     },
     "Duration": {
       "instant": "Istantanea",
@@ -621,7 +630,14 @@
       "uses": "Usi",
       "edit": "Modifica la descrizione",
       "empty": "Ancora nessuna descrizione.",
-      "whose": "Tiri di chi"
+      "whose": "Tiri di chi",
+      "weapon": "Arma",
+      "rule": "Regola",
+      "chosen": "Scelta",
+      "spellCat": "Incantesimi",
+      "cond": "Quando",
+      "picked": "Scelto",
+      "noRoll": "Nessun tiro"
     },
     "FxList": {
       "temporary": "Temporanei",
@@ -828,6 +844,99 @@
       "ofWay": "Via: {way}",
       "notFeat": "Qui si possono trascinare solo talenti.",
       "noneReady": "Nessun Avanzamento disponibile."
+    },
+    "FxWeapon": {
+      "any": "Qualsiasi arma",
+      "melee": "Mischia",
+      "ranged": "A distanza o da lancio",
+      "finesse": "Agile",
+      "small": "Piccola",
+      "heavy": "Pesante",
+      "meleeOneHanded": "Mischia a una mano",
+      "family": "Famiglia scelta"
+    },
+    "FxRule": {
+      "castLight": "Lanci con armatura leggera",
+      "castMedium": "Lanci con armatura leggera o media",
+      "noWound": "Nessuna Ferita a 0 Cuori",
+      "heavyOne": "Le armi pesanti contano 1 equipaggiamento",
+      "noArmorDis": "Nessuno Svantaggio dall'armatura",
+      "noProne": "Non può essere reso prono"
+    },
+    "FxCond": {
+      "none": "Sempre",
+      "noMediumHeavy": "Senza armatura media o pesante",
+      "mediumHeavy": "Con armatura media o pesante",
+      "clothingOnly": "Solo con abiti"
+    },
+    "FxSpellCat": {
+      "arcane": "incantesimi arcani",
+      "blessing": "benedizioni",
+      "common": "incantesimi comuni",
+      "any": "incantesimi"
+    },
+    "FxSpellCat1": {
+      "arcane": "incantesimo arcano",
+      "blessing": "benedizione",
+      "common": "incantesimo comune",
+      "any": "incantesimo"
+    },
+    "WeaponFamily": {
+      "sword": "Spade",
+      "axe": "Asce",
+      "spear": "Lance",
+      "hammer": "Martelli",
+      "club": "Mazze",
+      "staff": "Bastoni",
+      "dagger": "Pugnali",
+      "claw": "Artigli",
+      "bow": "Archi",
+      "sling": "Fionde",
+      "boomerang": "Boomerang",
+      "shield": "Scudi",
+      "other": "Altro"
+    },
+    "Choice": {
+      "title": "Scelta del tratto",
+      "abil": "+{n} a una caratteristica",
+      "opt": "scegli uno",
+      "fam": "famiglia di armi",
+      "learn": "impari {n} {what}",
+      "count": "{n} / {m} scelti",
+      "known": "Già noto",
+      "ok": "Conferma",
+      "choose": "Scegli…",
+      "family": "Famiglia",
+      "noSpells": "Nessun incantesimo nel mondo o nei compendi.",
+      "noProne": "{name} non può essere reso prono."
+    },
+    "Import": {
+      "content": "Importa contenuti",
+      "actors": "Importa attori",
+      "choose": "Scegli file",
+      "chooseMany": "Scegli file",
+      "noFile": "Nessun file scelto",
+      "langs": "Lingue",
+      "en": "English",
+      "it": "Italiano",
+      "import": "Importa",
+      "importN": "Importa {n}",
+      "replace": "I compendi già presenti vengono sostituiti.",
+      "isNew": "Nuovo",
+      "update": "Aggiorna",
+      "rContent": "Contenuti importati",
+      "rActors": "Attori importati",
+      "docs": "Documenti",
+      "compendiums": "Compendi",
+      "asText": "{n} regole lasciate come testo",
+      "notFound": "{n} oggetti non presenti nel compendio, copiati così come sono",
+      "items": "{n} oggetti",
+      "updated": "aggiornato",
+      "created": "nuovo",
+      "badFile": "{name} non è un file di contenuti.",
+      "noActors": "Nessun attore trovato in questi file.",
+      "working": "Importazione…",
+      "failed": "Importazione non riuscita: {error}"
     }
   }
 }

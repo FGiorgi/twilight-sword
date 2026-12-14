@@ -409,7 +409,8 @@
       "weak": "Weak to",
       "group": "Group",
       "die": "Die",
-      "properties": "Properties"
+      "properties": "Properties",
+      "family": "Family"
     },
     "Card": {
       "check": "Check",
@@ -552,7 +553,14 @@
       "removeStatus": "Remove status",
       "cast": "Cast a spell",
       "other": "Other (write it)",
-      "reactions": "Reactions"
+      "reactions": "Reactions",
+      "weaponDamage": "Weapon damage",
+      "critRange": "Critical on",
+      "critMult": "Critical damage ×",
+      "rule": "Rule",
+      "regen": "Hearts each Turn",
+      "ability": "Ability +",
+      "learn": "Learn spells"
     },
     "FxWho": {
       "self": "Yourself",
@@ -571,7 +579,8 @@
     "FxOn": {
       "all": "Every roll",
       "attack": "Attacks",
-      "ranged": "Ranged attacks"
+      "ranged": "Ranged attacks",
+      "melee": "Melee attacks"
     },
     "Duration": {
       "instant": "Instant",
@@ -621,7 +630,14 @@
       "uses": "Uses",
       "edit": "Edit the description",
       "empty": "No description yet.",
-      "whose": "Whose rolls"
+      "whose": "Whose rolls",
+      "weapon": "Weapon",
+      "rule": "Rule",
+      "chosen": "Chosen",
+      "spellCat": "Spells",
+      "cond": "When",
+      "picked": "Chosen",
+      "noRoll": "No roll"
     },
     "FxList": {
       "temporary": "Temporary",
@@ -828,6 +844,99 @@
       "ofWay": "Way of the {way}",
       "notFeat": "Only feats can be dropped here.",
       "noneReady": "No Advancement ready."
+    },
+    "FxWeapon": {
+      "any": "Any weapon",
+      "melee": "Melee",
+      "ranged": "Ranged or thrown",
+      "finesse": "Finesse",
+      "small": "Small",
+      "heavy": "Heavy",
+      "meleeOneHanded": "One-handed melee",
+      "family": "Chosen family"
+    },
+    "FxRule": {
+      "castLight": "Cast in light armor",
+      "castMedium": "Cast in light or medium armor",
+      "noWound": "No Wound at 0 Hearts",
+      "heavyOne": "Heavy weapons count as 1 equipped",
+      "noArmorDis": "No armor Disadvantage",
+      "noProne": "Can't be knocked prone"
+    },
+    "FxCond": {
+      "none": "Always",
+      "noMediumHeavy": "Not in medium or heavy armor",
+      "mediumHeavy": "In medium or heavy armor",
+      "clothingOnly": "Only in clothing"
+    },
+    "FxSpellCat": {
+      "arcane": "arcane spells",
+      "blessing": "blessings",
+      "common": "common spells",
+      "any": "spells"
+    },
+    "FxSpellCat1": {
+      "arcane": "arcane spell",
+      "blessing": "blessing",
+      "common": "common spell",
+      "any": "spell"
+    },
+    "WeaponFamily": {
+      "sword": "Swords",
+      "axe": "Axes",
+      "spear": "Spears",
+      "hammer": "Hammers",
+      "club": "Clubs",
+      "staff": "Staves",
+      "dagger": "Daggers",
+      "claw": "Claws",
+      "bow": "Bows",
+      "sling": "Slings",
+      "boomerang": "Boomerangs",
+      "shield": "Shields",
+      "other": "Other"
+    },
+    "Choice": {
+      "title": "Feat choice",
+      "abil": "+{n} to one ability",
+      "opt": "choose one",
+      "fam": "weapon family",
+      "learn": "learn {n} {what}",
+      "count": "{n} / {m} chosen",
+      "known": "Known",
+      "ok": "Confirm",
+      "choose": "Choose…",
+      "family": "Family",
+      "noSpells": "No spells in the world or the compendiums.",
+      "noProne": "{name} can't be knocked prone."
+    },
+    "Import": {
+      "content": "Import content",
+      "actors": "Import actors",
+      "choose": "Choose file",
+      "chooseMany": "Choose files",
+      "noFile": "No file chosen",
+      "langs": "Languages",
+      "en": "English",
+      "it": "Italiano",
+      "import": "Import",
+      "importN": "Import {n}",
+      "replace": "Compendiums already there are replaced.",
+      "isNew": "New",
+      "update": "Update",
+      "rContent": "Content imported",
+      "rActors": "Actors imported",
+      "docs": "Documents",
+      "compendiums": "Compendiums",
+      "asText": "{n} rules left as text",
+      "notFound": "{n} items not in the compendium, copied as they are",
+      "items": "{n} items",
+      "updated": "updated",
+      "created": "new",
+      "badFile": "{name} is not a content file.",
+      "noActors": "No actors found in these files.",
+      "working": "Importing…",
+      "failed": "Import failed: {error}"
     }
   }
 }
