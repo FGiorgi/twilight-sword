@@ -1607,3 +1607,13 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-card .tws-df-hint { font: italic 400 12.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: center; }
 .tws-card .tws-df-lost { display: grid; gap: 4px; justify-items: center; text-align: center; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
 .tws-card .tws-df-lost small { font-size: 12.5px; color: var(--t-inkSoft); }
+
+/* equipped cards (user, 2026-12-14): a broken weapon can't attack, so its box shows only the Broken chip (no traits, no
+   ammunition), which then fits on the line instead of spilling out of the box */
+.tws-eqc.tws-isbroken:not(.tws-eq-split) .tws-eq-btns > :is(.tws-hint, .tws-ammo) { display: none; }
+.tws-eqc.tws-isbroken:not(.tws-eq-split) .tws-eq-btns { justify-content: flex-end; }
+.tws-eqhalf.tws-isbroken .tws-ammo { display: none; }
+
+/* pop-ups: drag them by the ribbon (user, 2026-12-14) */
+.tws-boonpop .tws-bp-ribw, .tws-popup .tws-ribw { cursor: move; touch-action: none; user-select: none; }
+.tws-dragging, .tws-dragging * { user-select: none; }
