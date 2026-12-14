@@ -130,10 +130,34 @@ function convertActors(id, lang) {
   return res;
 }
 
+/**
+ * Roll tables. Each table keeps its English name as flags key (the Italian ones match the English ones by position).
+ * Foraging and Monster Parts results name the ingredient they give (English key, "Meat/Egg" = one per choice);
+ * cooking and brewing results and the brewing mishaps carry effect lines from the private automation list (tables).
+ */
+function tableFlags(enTable, i) {
+  const r = enTable?.results?.[i];
+  if (!r) return {};
+  const lines = auto.tables?.[enTable.name]?.[i];
+  if (lines) return { fx: lines.map(l => fxLine({ when: "used", who: "self", ...l })) };
+  if (/^Foraging|^Monster Parts/.test(enTable.name)) {
+    const name = String(r.text).split(":")[0].trim();
+    const [first, second] = name.split("/").map(x => x.trim());
+    // "Big Meat/Egg" → Big Meat, Big Egg
+    const items = second ? [first, first.includes(" ") ? `${first.split(" ").slice(0, -1).join(" ")} ${second}` : second] : [first];
+    return { items };
+  }
+  return {};
+}
 function convertTables(lang) {
   const docs = P[`${lang === "it" ? "it-" : ""}tables`]?.docs ?? [];
+  const en = P.tables?.docs ?? [];
   return docs.map((t, i) => ({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, folder: t.folder ?? null, formula: t.formula,
-    description: t.description ?? "", results: (t.results ?? []).map(r => ({ range: r.range, text: r.text })) }));
+    description: t.description ?? "", flags: { "twilight-sword": { key: en[i]?.name ?? t.name } },
+    results: (t.results ?? []).map((r, j) => {
+      const f = tableFlags(en[i], j);
+      return { range: r.range, text: r.text, ...(Object.keys(f).length ? { flags: { "twilight-sword": f } } : {}) };
+    }) }));
 }
 
 for (const lang of ["en", "it"]) {

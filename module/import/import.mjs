@@ -128,7 +128,7 @@ export async function runContentImport(data, langs = ["en", "it"]) {
         const out = foundry.utils.deepClone(d);
         out.folder = fid[d.folder] ?? null;
         if (p.type === "RollTable") {
-          out.results = (d.results ?? []).map(r => ({ type: "text", name: "", description: r.text, range: r.range, weight: Math.max(1, (r.range?.[1] ?? 1) - (r.range?.[0] ?? 1) + 1) }));
+          out.results = (d.results ?? []).map(r => ({ type: "text", name: "", description: r.text, range: r.range, weight: Math.max(1, (r.range?.[1] ?? 1) - (r.range?.[0] ?? 1) + 1), ...(r.flags ? { flags: r.flags } : {}) }));
           delete out.text;
         }
         return out;
