@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Advancement mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: the Advancement pop-up where a Champion picks a new feat from their Way or follows a second Way, and the chat card that announces it. Switches change language and case, in light and dark themes.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/advance.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:340px}
+.popw .tws-boonpop{position:relative}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Advancement · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="one">One Way</button><button data-v="new">Follow a new Way</button><button data-v="two">Two Ways</button><button data-v="none">No feats found</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li>At 4, 8, 12… HOPE the <b>Advance!</b> tag on HOPE becomes clickable (owner and GM). It opens this pop-up.</li>
+    <li>The list shows the feats of your Way(s) from the world and the compendiums; feats you already have are marked Taken. You can also drop a feat on the pop-up.</li>
+    <li><b>Follow a new Way</b> is offered only while you have one Way: pick the Way, then a feat from its list. It fills the sheet's Second Way.</li>
+    <li><b>Take feat</b> adds the feat, counts the Advancement and posts the card. Deleting that feat later gives the Advancement back.</li>
+    <li>Feat items get a <b>Way</b> field (edit mode of the feat sheet).</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { title: "Advancement", ready: n => `<b>Bella</b> · HOPE 8 · ${n} ready`, fromWay: w => `A feat from the Way of the ${w}`, newWay: "Follow a new Way",
+    way: "Way", all: "All", taken: "Taken", active: "Active", passive: "Passive", drop: "Or drop a feat here",
+    none: w => `No feats of the Way of the ${w} in the world or the compendiums.`, take: "Take feat", cancel: "Cancel",
+    got: "takes a new feat", follows: w => `<b>Bella</b> follows the Way of the ${w}`, ofWay: w => `Way of the ${w}`,
+    ways: { blade: "Blade", song: "Song", shadow: "Shadow", light: "Light" },
+    cap: { pop: "Advancement pop-up", card: "Chat card" } },
+  it: { title: "Avanzamento", ready: n => `<b>Bella</b> · SPERANZA 8 · ${n} disponibile`, fromWay: w => `Un talento della tua Via (${w})`, newWay: "Segui una nuova Via",
+    way: "Via", all: "Tutti", taken: "Preso", active: "Attivo", passive: "Passivo", drop: "Oppure trascina qui un talento",
+    none: w => `Nessun talento della Via (${w}) nel mondo o nei compendi.`, take: "Prendi talento", cancel: "Annulla",
+    got: "prende un nuovo talento", follows: w => `<b>Bella</b> segue una nuova Via: ${w}`, ofWay: w => `Via: ${w}`,
+    ways: { blade: "Lama", song: "Canto", shadow: "Ombre", light: "Luce" },
+    cap: { pop: "Pop-up Avanzamento", card: "Messaggio in chat" } }
+};
+/* made-up feats (no book content) */
+const FEATS = {
+  blade: [["fa-wind", "Whirling Cut", "active", "Hit every adjacent enemy once."], ["fa-shield-halved", "Iron Stance", "passive", "Armor +1 while you don't move."],
+          ["fa-bolt", "Swift Draw", "passive", "Draw a weapon without spending an action."], ["fa-hand", "Steady Hand", "passive", "Advantage on your first attack."]],
+  song: [["fa-music", "Rallying Hum", "active", "An ally recovers 2 Stamina."], ["fa-wave-square", "Echo Note", "active", "Repeat your last spell's effect at half strength."],
+         ["fa-moon", "Lullaby Ward", "passive", "Advantage against Fear."]]
+};
+const S = { lang: "en", cs: "one" }; let TH = "";
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const ribbon = (ic, text) => `<div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I(ic)}${text}</span></div></div>`;
+const pop = (th, label, inner) => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop tws-adv themed theme-${th}" role="dialog" aria-label="${label}"><div class="tws-bp">${inner}</div></div></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const opt = (on, html, off = false) => `<label class="tws-rs-opt${on ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="o${TH}"${on ? " checked" : ""}><span>${html}</span></label>`;
+
+function list(t, ways, pick) {
+  const rows = ways.flatMap(w => FEATS[w]).map(([ic, n, m, d], i) => {
+    const taken = n === "Iron Stance", on = n === pick;
+    return `<label class="tws-adv-feat${on ? " tws-on" : ""}${taken ? " tws-taken" : ""}">${taken ? `<span></span>` : `<input type="radio" name="f${TH}"${on ? " checked" : ""}>`}
+      <span class="tws-adv-ico">${I(ic)}</span><span class="tws-adv-txt"><span class="tws-adv-name">${n}<span class="tws-adv-tag">${taken ? t.taken : t[m]}</span></span><span class="tws-adv-desc">${d}</span></span></label>`;
+  });
+  return `<div class="tws-adv-list">${rows.join("")}</div>`;
+}
+function popAdv(t, th) {
+  let body = `<div class="tws-xp-what">${t.ready(1)}</div>`;
+  if (S.cs === "one" || S.cs === "new" || S.cs === "none") {
+    const nw = S.cs === "new";
+    body += `<div class="tws-rs-opts">${opt(!nw, t.fromWay(t.ways.blade))}${opt(nw, t.newWay)}
+      ${nw ? `<div class="tws-adv-way">${t.way}<select><option>${t.ways.song}</option></select></div>` : ""}</div>`;
+  } else {
+    body += `<div class="tws-adv-chips"><button type="button" class="tws-adv-chip" aria-pressed="true">${t.all}</button><button type="button" class="tws-adv-chip" aria-pressed="false">${t.ways.blade}</button><button type="button" class="tws-adv-chip" aria-pressed="false">${t.ways.song}</button></div>`;
+  }
+  if (S.cs === "none") body += `<div class="tws-adv-list"><div class="tws-adv-none">${t.none(t.ways.blade)}</div></div>`;
+  else body += list(t, S.cs === "one" ? ["blade"] : S.cs === "new" ? ["song"] : ["blade", "song"], S.cs === "new" ? "Rallying Hum" : S.cs === "two" ? "Echo Note" : "Whirling Cut");
+  body += `<div class="tws-adv-drop">${I("fa-arrow-down")} ${t.drop}</div>`;
+  body += `<div class="tws-xp-btns"><button type="button" class="tws-bp-use"${S.cs === "none" ? " disabled" : ""}>${I("fa-sun")}<span><b>${t.take}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`;
+  return pop(th, t.title, ribbon("fa-sun", t.title) + body);
+}
+function card(t, th) {
+  const f = S.cs === "new" ? FEATS.song[0] : S.cs === "two" ? FEATS.song[1] : FEATS.blade[0];
+  const w = S.cs === "one" || S.cs === "none" ? t.ways.blade : t.ways.song;
+  return `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Bella")}${head("fa-sun", t.title, "Bella")}
+    <div class="tws-cb">${S.cs === "new" ? `<div class="tws-adv-line">${t.follows(t.ways.song)}</div>` : ""}
+    <div class="tws-adv-got"><span class="tws-adv-ico">${I(f[0])}</span><span><b>${f[1]}</b><small>${t.ofWay(w)} · ${t[f[2]]}</small></span></div></div></div></li>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const band of document.querySelectorAll(".band")) {
+    const th = band.dataset.th; TH = th;
+    band.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + cap(t.cap.pop, popAdv(t, th))
+      + (S.cs === "none" ? "" : cap(t.cap.card, `<ul class="chat">${card(t, th)}</ul>`));
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const b of seg.children) b.setAttribute("aria-pressed", String(S[seg.dataset.k] === b.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
