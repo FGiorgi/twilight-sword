@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Fewer pop-ups mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: chat cards that replace pop-ups (no reaction left, expended spell, Short Rest choices, Rest status pick, Defeat Will roll), in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/fewer-popups.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:300px}
+.popw .tws-boonpop{position:relative}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Fewer pop-ups · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="combat">Reaction &amp; spells</button><button data-v="rest">Rests</button><button data-v="defeat">Defeat</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>What goes away</h3><ol>
+    <li><b>No reaction left</b>: no pop-up. Dodge and Parry stay clickable with "no reaction left" under them; the roll card says so too.</li>
+    <li><b>Expended spell</b>: no pop-up. It casts at once and pays 1 Stamina. The card has a <b>Cast for free</b> button that gives it back. With no Stamina it still casts, and the card says nothing was paid.</li>
+    <li><b>Short Rest again?</b>: no confirm. The card notes the second Short Rest.</li>
+    <li><b>Short Rest choice</b>: a card with the choices as buttons, clicked by the Champion's owner (or the GM). Then a spell to recharge, as chips.</li>
+    <li><b>Rest</b>: happens at once. If there are statuses, the card has chips to remove one.</li>
+    <li><b>Party rest</b>: no confirm. Short Rest posts one choice card per Champion; Rest rests them all.</li>
+    <li><b>Defeat</b>: a card with a <b>Roll Will</b> button instead of the pop-up. The BOON pop-up after a K.O. goes; the card's <b>Save with BOON</b> button stays.</li>
+    <li>Kept: Shift-click roll pop-up, BOON menu, Advancement, feat choice, Party take, Import.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { check: "Check", cast: "Cast", arcane: "Arcane", dodge: "Dodge", parry: "Parry", stamina: "Stamina", hearts: "Hearts",
+    rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral", success: "SUCCESS", failure: "FAILURE", damage: "Damage",
+    take: "Take damage", deal: "Deal damage", target: "Target", noRx: "no reaction", noRxLeft: "no reaction left",
+    rolledNoRx: "No reaction left: rolled anyway", bite: "Bite", rand: "Random D6 → 2", fire: "Fire", cold: "Ice",
+    abil: { agl: "AGL", str: "STR", kno: "KNO", wil: "WIL" },
+    expPaid: "<b>Expended</b> · 1 Stamina paid", expFree: "<b>Expended</b> · cast for free", expNone: "<b>Expended</b> · no Stamina to pay", castFree: "Cast for free",
+    short: "Short Rest", rest: "Rest", restSub: "Eat and sleep somewhere safe", choose: "Choose one", choosing: n => `<b>${n}</b> is choosing`,
+    o1: "<b>1D12</b> Hearts and <b>2</b> Stamina", o2: "<b>2D12</b> Hearts", o3: "<b>4</b> Stamina", o4: "Remove 1 status", o5: "Forage instead", o5s: "coming later",
+    again: "Second Short Rest since the last Rest", koMust: n => `<b>${n}</b> is K.O.: this rest must remove it.`, removeKo: "Remove K.O.",
+    rolledH: (f, n) => `${f} → <b>${n}</b> Hearts`, rechargeH: "Recharge a spell", removeH: "Remove 1 status", removed: s => `${s} removed`, recharged: s => `${s} recharged`,
+    spells1: "1 spell recharged", refills: "Uses refilled",
+    st: { poison: "Poison", fear: "Fear", wound: "Wound", ko: "K.O." },
+    defeat: "Defeat", drops: (n, h) => `<b>${n}</b> drops to <b>${h}</b> Hearts.`, woundN: h => `Wound · Hearts ${h}`, rollTo: w => `Roll <b>Will</b> (${w}) to hang on. Fail: K.O.`,
+    rollWill: "Roll Will", againHint: "Roll again every time you take more damage.", willDone: "Will rolled", hangs: n => `${n} hangs on`, isKo: n => `${n} is K.O.`,
+    save: "Save with BOON", saveHint: "Removes K.O.; Hearts become 1D12.", seen: n => `Only ${n}'s owners and the GM see this.`,
+    cap: { mon: "Monster card: Bella has no reaction left", parry: "Her Parry card", exp: "Expended spell: cast at once, paid", expDone: "After Cast for free", expNone: "Expended, no Stamina",
+      sr: "Short Rest: owner's view", srOther: "Short Rest: what others see", srKo: "Short Rest while K.O.", srDone: "After a choice (second Short Rest)", srSpell: "After recharging",
+      rest: "Rest: done at once, statuses to pick", restDone: "After the pick",
+      df: "Drops below 0: owner's view", dfDone: "After Roll Will", will: "The Will card", ko: "Failed: K.O. (no BOON pop-up)" } },
+  it: { check: "Tiro", cast: "Lancio", arcane: "Arcano", dodge: "Schiva", parry: "Para", stamina: "Stamina", hearts: "Cuori",
+    rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", success: "SUCCESSO", failure: "FALLIMENTO", damage: "Danni",
+    take: "Subisci danno", deal: "Infliggi danno", target: "Bersaglio", noRx: "senza reazione", noRxLeft: "nessuna reazione rimasta",
+    rolledNoRx: "Nessuna reazione rimasta: tirato lo stesso", bite: "Bite", rand: "Casuale D6 → 2", fire: "Fuoco", cold: "Ghiaccio",
+    abil: { agl: "AGL", str: "FOR", kno: "SAP", wil: "VOL" },
+    expPaid: "<b>Consumato</b> · pagata 1 Stamina", expFree: "<b>Consumato</b> · lanciato gratis", expNone: "<b>Consumato</b> · niente Stamina da pagare", castFree: "Lancia gratis",
+    short: "Riposo Breve", rest: "Riposo", restSub: "Mangiare e dormire in un posto sicuro", choose: "Scegli", choosing: n => `<b>${n}</b> sta scegliendo`,
+    o1: "<b>1D12</b> Cuori e <b>2</b> Stamina", o2: "<b>2D12</b> Cuori", o3: "<b>4</b> Stamina", o4: "Rimuovi 1 status", o5: "Cerca invece", o5s: "in arrivo",
+    again: "Secondo Riposo Breve dall'ultimo Riposo", koMust: n => `<b>${n}</b> è K.O.: questo riposo deve rimuoverlo.`, removeKo: "Rimuovi K.O.",
+    rolledH: (f, n) => `${f} → <b>${n}</b> Cuori`, rechargeH: "Ricarica un incantesimo", removeH: "Rimuovi 1 status", removed: s => `Status rimosso: ${s}`, recharged: s => `${s} ricaricato`,
+    spells1: "1 incantesimo ricaricato", refills: "Usi ricaricati",
+    st: { poison: "Veleno", fear: "Paura", wound: "Ferita", ko: "K.O." },
+    defeat: "Sconfitta", drops: (n, h) => `<b>${n}</b> scende a <b>${h}</b> Cuori.`, woundN: h => `Ferita · Cuori ${h}`, rollTo: w => `Tira <b>Volontà</b> (${w}) per resistere. Se fallisci: K.O.`,
+    rollWill: "Tira Volontà", againHint: "Ritira ogni volta che subisci altro danno.", willDone: "Volontà tirata", hangs: n => `${n} resiste`, isKo: n => `${n} è K.O.`,
+    save: "Salva con FAVORE", saveHint: "Rimuove K.O.; i Cuori diventano 1D12.", seen: n => `Lo vedono solo i proprietari di ${n} e il GM.`,
+    cap: { mon: "Carta del Mostro: Bella non ha più reazioni", parry: "La sua carta di Para", exp: "Incantesimo consumato: lanciato subito, pagato", expDone: "Dopo Lancia gratis", expNone: "Consumato, senza Stamina",
+      sr: "Riposo Breve: vista del proprietario", srOther: "Riposo Breve: cosa vedono gli altri", srKo: "Riposo Breve da K.O.", srDone: "Dopo la scelta (secondo Riposo Breve)", srSpell: "Dopo la ricarica",
+      rest: "Riposo: fatto subito, status da scegliere", restDone: "Dopo la scelta",
+      df: "Sotto 0: vista del proprietario", dfDone: "Dopo Tira Volontà", will: "La carta di Volontà", ko: "Fallito: K.O. (niente pop-up FAVORE)" } }
+};
+const S = { lang: "en", cs: "combat" };
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const card = (th, who, ic, title, sub, body) => `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta(who)}${head(ic, title, sub)}<div class="tws-cb">${body}</div></div></li>`;
+const roll = (t, r, tg) => `<div class="tws-rl"><div class="tws-dice">${die(r)}</div><div class="tws-vs">${t.rolled(r, tg)}<span class="tws-edge-t">${t.neutral}</span></div></div>`;
+const res = (t, ok) => `<div class="tws-res ${ok ? "tws-ok" : "tws-fail"}">${ok ? t.success : t.failure}</div>`;
+const dmg = (t, n, detail) => `<div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>${n}</b><span class="tws-grow">${detail}</span></div>`;
+const note = (ic, html, warn) => `<div class="tws-cnote${warn ? " tws-warn" : ""}">${I(ic)}<span>${html}</span></div>`;
+const line = (ic, html, small = "", off = false) => `<button type="button" class="tws-cbtn tws-line"${off ? " disabled" : ""}>${I(ic)}<span>${html}</span>${small ? `<small>${small}</small>` : ""}</button>`;
+const chips = (h, ic, list) => `<div class="tws-cchips"><span class="tws-cchips-h">${I(ic)}${h}</span>${list.map(n => `<button type="button" class="tws-cbtn tws-chip">${n}</button>`).join("")}</div>`;
+const sum = rows => `<div class="tws-rs-sum">${rows.map(([ic, html]) => `${I(ic)}<span>${html}</span>`).join("")}</div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const chat = html => `<ul class="chat">${html}</ul>`;
+
+function combat(t, th) {
+  const norx = (ic, how, ab) => `<button type="button" class="tws-cbtn tws-norx"><span class="tws-cbtn-row">${I(ic)}${how} <small>${ab}</small></span><small class="tws-cbtn-sub">${t.noRxLeft}</small></button>`;
+  const free = (ic, how, name) => `<button type="button" class="tws-cbtn tws-feat tws-free">${I(ic)}${how} · ${name}<span class="tws-cost">${I("fa-bolt")}1</span><small>${t.noRx}</small></button>`;
+  const mon = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Brindle Toad")}${head("fa-dragon", "2. " + t.bite, t.rand)}<div class="tws-cb">
+    ${dmg(t, 4, `1D6 (4) · ${t.cold}`)}<div class="tws-ctgt"><span>${t.target}:</span><b>Bella</b></div>
+    <div class="tws-cdef"><div class="tws-cacts">${norx("fa-person-running", t.dodge, t.abil.agl)}${norx("fa-shield-halved", t.parry, t.abil.str)}</div>
+    <div class="tws-cacts tws-cfree">${free("fa-shield-halved", t.parry, "Steel Wall")}</div>
+    <button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.take}</button></div></div></div></li>`;
+  const parry = card(th, "Bella", "fa-shield-halved", t.parry, `${t.check} · ${t.abil.str} · vs ${t.bite}`, note("fa-triangle-exclamation", t.rolledNoRx, true) + roll(t, 4, 9) + res(t, true));
+  const ssub = `${t.cast} · ${t.arcane} · ${t.abil.kno}`;
+  const deal = `<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.deal} · Brindle Toad</button>`;
+  const exp = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, note("fa-hourglass-end", t.expPaid) + roll(t, 3, 7) + res(t, true) + dmg(t, 4, `1D6 (4) · ${t.fire}`) + deal + line("fa-rotate-left", t.castFree, `+1 ${t.stamina}`));
+  const done = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, note("fa-hourglass-end", t.expFree) + roll(t, 3, 7) + res(t, true) + dmg(t, 4, `1D6 (4) · ${t.fire}`) + deal);
+  const none = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, note("fa-hourglass-end", t.expNone, true) + roll(t, 9, 7) + res(t, false));
+  return cap(t.cap.mon, chat(mon)) + cap(t.cap.parry, chat(parry)) + cap(t.cap.exp, chat(exp)) + cap(t.cap.expDone, chat(done)) + cap(t.cap.expNone, chat(none));
+}
+function rests(t, th) {
+  const opts = ko => `<div class="tws-cchoose">${ko ? line("fa-circle-minus", t.removeKo)
+    : line("fa-heart", t.o1) + line("fa-heart", t.o2) + line("fa-bolt", t.o3)
+      + `<div class="tws-cchips" style="margin:0;padding:0;border:0"><span class="tws-cchips-h">${I("fa-circle-minus")}${t.o4}</span>${[t.st.poison, t.st.fear].map(n => `<button type="button" class="tws-cbtn tws-chip">${n}</button>`).join("")}</div>`
+      + line("fa-seedling", t.o5, t.o5s, true)}</div>`;
+  const sr = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-hand-pointer", t.choose) + opts(false));
+  const other = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-hourglass-half", t.choosing("Bella")));
+  const ko = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-heart-crack", t.koMust("Bella"), true) + opts(true));
+  const rl = `<div class="tws-rs-roll"><div class="tws-dice">${die(7)}</div><div class="tws-vs">${t.rolledH("1D12", 7)}</div></div>`;
+  const doneRows = [["fa-heart", `${t.hearts} 6 → <b>13</b>`], ["fa-bolt", `${t.stamina} 1 → <b>3</b>`]];
+  const srDone = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-rotate", t.again) + rl + sum(doneRows) + chips(t.rechargeH, "fa-wand-sparkles", ["Spark Bolt", "Frost Ward"]));
+  const srSpell = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-rotate", t.again) + rl + sum([...doneRows, ["fa-wand-sparkles", t.recharged("Spark Bolt")]]));
+  const restRows = [["fa-heart", `${t.hearts} 6 → <b>16</b>`], ["fa-bolt", `${t.stamina} 1 → <b>5</b>`], ["fa-wand-sparkles", t.spells1], ["fa-rotate", `${t.refills}: Twin Strike`]];
+  const rest = card(th, "Bella", "fa-campground", t.rest, "Bella", sum(restRows) + chips(t.removeH, "fa-circle-minus", [t.st.poison, t.st.fear]));
+  const restDone = card(th, "Bella", "fa-campground", t.rest, "Bella", sum([["fa-circle-minus", t.removed(t.st.poison)], ...restRows]));
+  return cap(t.cap.sr, chat(sr)) + cap(t.cap.srOther, chat(other)) + cap(t.cap.srKo, chat(ko)) + cap(t.cap.srDone, chat(srDone)) + cap(t.cap.srSpell, chat(srSpell))
+    + cap(t.cap.rest, chat(rest)) + cap(t.cap.restDone, chat(restDone));
+}
+function defeat(t, th) {
+  const top = `<div class="tws-df-auto">${t.drops("Bella", "−3")}</div>` + sum([["fa-heart-crack", t.woundN("−3")]]) ;
+  const ask = card(th, "Bella", "fa-heart-crack", t.defeat, "Bella", top + `<div class="tws-df-auto">${t.rollTo(5)}</div>`
+    + `<div class="tws-df-save"><button type="button" class="tws-cbtn">${I("fa-dice-d20")}${t.rollWill}</button><div class="tws-df-hint">${t.againHint}</div></div>`);
+  const asked = card(th, "Bella", "fa-heart-crack", t.defeat, "Bella", top + `<div class="tws-df-auto">${t.rollTo(5)}</div>`
+    + `<div class="tws-df-save"><div class="tws-df-hint">${I("fa-check")} ${t.willDone}</div></div>`);
+  const will = card(th, "Bella", "fa-dice-d20", t.defeat, `${t.check} · ${t.abil.wil}`, roll(t, 3, 5) + res(t, true)
+    + `<div class="tws-rs-sum tws-df-sum">${I("fa-heart-crack")}<span>${t.woundN("−3")}</span>${I("fa-person-walking")}<span><b>${t.hangs("Bella")}</b></span></div>`);
+  const ko = card(th, "Bella", "fa-dice-d20", t.defeat, `${t.check} · ${t.abil.wil}`, roll(t, 9, 5) + res(t, false)
+    + `<div class="tws-rs-sum tws-df-sum">${I("fa-heart-crack")}<span>${t.woundN("−3")}</span>${I("fa-face-dizzy")}<span><b>${t.isKo("Bella")}</b></span></div>`
+    + `<div class="tws-df-save"><button type="button" class="tws-cbtn">${I("fa-clover")}${t.save}</button><div class="tws-df-hint">${t.saveHint}</div></div>`);
+  return cap(t.cap.df, chat(ask)) + cap(t.cap.dfDone, chat(asked)) + cap(t.cap.will, chat(will)) + cap(t.cap.ko, chat(ko));
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) {
+    const th = b.dataset.th;
+    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + (S.cs === "combat" ? combat(t, th) : S.cs === "rest" ? rests(t, th) : defeat(t, th));
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
