@@ -35,7 +35,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .champ .tws-tabbody{position:absolute;inset:0}
 </style></head><body>
 <div class="bar">
-  <h1>Foraging &amp; crafting · mock-up v2</h1>
+  <h1>Foraging &amp; crafting · mock-up v3</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="forage">Forage</button><button data-v="cook">Cook</button><button data-v="brew">Brew</button></div></div>
 </div>
@@ -44,14 +44,14 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <div class="notes">
   <section class="note"><h3>How it works</h3><ol>
     <li><b>Forage</b>: a new button on the Champion sheet (combat tab), and the Short Rest pop-up's <b>Forage instead</b> (it uses up the Short Rest). Both open the Forage pop-up.</li>
-    <li>Pick what to look for: each has its book ability and amount, and a line saying where it can be found (the book's text from the imported tables; made up here). Where you are is the GM's call. Fish needs a fishing rod in the inventory.</li>
-    <li><b>Monster parts</b> (core p. 165): one Perception roll for the whole last fight. On a success, every kind of Monster defeated gets its own find: its Threat sets the die on the parts table (Threat 1 D6, 2 D12, 3+ D20), the amount is 1D4 + the number of that kind defeated. Nothing to pick.</li>
-    <li>The roll is a normal check card. On a success the table and the amount are rolled at once and the items go to the forager's inventory. Critical success: two table rolls. Critical failure: trouble.</li>
+    <li>Pick what to look for: each has its book ability and amount, and a line saying where it can be found (read from the imported tables, never stored in the system; made up here). Where you are is the GM's call. Fish needs a fishing rod in the inventory.</li>
+        <li>The roll is a normal check card. On a success the table and the amount are rolled at once and the items go to the forager's inventory. Critical success: two table rolls. Critical failure: trouble.</li>
     <li><b>Craft</b> (the sheet button, no longer greyed) opens one pop-up with <b>Cook</b> (CHA) and <b>Brew</b> (KNO). Only items in the inventory are listed, with how many you have.</li>
     <li>Main ingredient + units (1–5), property if it has two, an optional second main, up to 5 sides. Brewing also takes 1 base component (one unit, no die). Each main ingredient or component shows its property; one with two properties asks which one counts. The pool updates as you pick.</li>
     <li>The result is an item in the inventory: 1D4 portions or potions with the effects from the book tables, applied when used. Potions get a coloured icon by property (purple = two properties).</li>
     <li>Using a food or potion with a lasting effect ends the one before (one at a time). Raw fruit and vegetables can be eaten from their icon: 1 Heart.</li>
-    <li>Ingredient names and effects here are made up.</li>
+    <li>Monster parts are not here: they get their own after-fight tool later.</li>
+    <li>Ingredient names, places and effects here are made up.</li>
   </ol></section>
 </div>
 <script>
@@ -127,26 +127,19 @@ function sheet(t, th) {
 function forageOpts(t, th, on) {
   const opt = (v, ic, label, ab, amt, off) => `<label class="tws-rs-opt tws-fg-opt${on === v ? " tws-on" : ""}${off ? " tws-off" : ""}"><input type="radio" name="fg-${th}-${on}" ${on === v ? "checked" : ""} ${off ? "disabled" : ""}><span>${I(ic)}${label}<small>${ab} · ${amt}</small></span><span class="tws-fg-where">${t.where[v]}</span>${off ? `<span class="tws-fg-need">${off}</span>` : ""}</label>`;
   return `<div class="tws-rs-opts">${opt("fruit", "fa-apple-whole", t.fruit, t.abil.per, "1D6")}${opt("meat", "fa-drumstick-bite", t.meat, t.abil.per, "1D8")}${opt("eggs", "fa-egg", t.eggs, t.abil.per, "1D8")}`
-    + `${opt("fish", "fa-fish", t.fish, t.abil.agl, "1D6", t.needRod)}${opt("mush", "fa-seedling", t.mush, t.abil.kno, "2D6")}${opt("critters", "fa-bug", t.critters, t.abil.per, "2D4")}${opt("parts", "fa-bone", t.parts, t.abil.per, "1D4+")}</div>`;
+    + `${opt("fish", "fa-fish", t.fish, t.abil.agl, "1D6", t.needRod)}${opt("mush", "fa-seedling", t.mush, t.abil.kno, "2D6")}${opt("critters", "fa-bug", t.critters, t.abil.per, "2D4")}</div>`;
 }
 function forage(t, th) {
   const p1 = pop(th, t.forage, ribbon("fa-seedling", t.forage) + `<div class="tws-xp-what"><b>Bella</b></div>` + forageOpts(t, th, "mush") + btns("fa-seedling", `${t.forage} · ${t.abil.kno}`, t));
-  const parts = `<div class="tws-fg-parts"><span class="tws-fg-parts-h">${t.lastFight}</span>`
-    + `<span class="tws-fg-pn">${I("fa-dragon")}<b>Mossback ×4</b></span><span class="tws-fg-pi">Threat 1 · D6 · <b>1D4+4</b></span>`
-    + `<span class="tws-fg-pn">${I("fa-dragon")}<b>Gloomhorn ×1</b></span><span class="tws-fg-pi">Threat 2 · D12 · <b>1D4+1</b></span></div>`;
-  const p2 = pop(th, t.forage, ribbon("fa-seedling", t.forage) + `<div class="tws-xp-what"><b>Bella</b> <small>· ${t.lastFight}</small></div>` + forageOpts(t, th, "parts") + parts + btns("fa-seedling", `${t.forage} · ${t.abil.per}`, t));
   const sub = `${t.check} · ${t.abil.kno} · ${t.mush}`;
   const ok = card(th, "fa-seedling", t.forage, sub, roll(t, 4, 7) + res(t, "success")
     + `<div class="tws-fg-found"><div class="tws-dice">${die(3)}</div><span>${t.found(7, "Sunny Cap")} <small>(2D6)</small></span></div>`
-    + `<div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`);
-  const partsOk = card(th, "fa-bone", t.forage, `${t.check} · ${t.abil.per} · ${t.parts}`, roll(t, 6, 8) + res(t, "success")
-    + `<div class="tws-fg-found"><div class="tws-dice">${die(5)}</div><span>${t.found(6, "Mossback Tooth")} <small>(Mossback · D6 · 1D4+4)</small></span><div class="tws-dice">${die(9)}</div><span>${t.found(3, "Gloomhorn Eye")} <small>(Gloomhorn · D12 · 1D4+1)</small></span></div>`
     + `<div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`);
   const crit = card(th, "fa-seedling", t.forage, sub, roll(t, 1, 7) + res(t, "critical")
     + `<div class="tws-fg-found"><div class="tws-dice">${die(11)}</div><span>${t.found(5, "Dusk Cap")} <small>(2D6)</small></span><div class="tws-dice">${die(18)}</div><span>${t.found(8, "Golden Puff")} <small>(2D6)</small></span></div>`
     + `<div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`);
   const fail = card(th, "fa-seedling", t.forage, sub, roll(t, 12, 7) + res(t, "fumble") + `<div class="tws-cr-warn">${I("fa-triangle-exclamation")}<span class="tws-cr-trouble">${t.trouble}</span></div>`);
-  return `<div class="row">${cap(t.cap.sheet, sheet(t, th))}</div><div class="row">${cap(t.cap.fpop, p1)}${cap(t.cap.fparts, p2)}${cap(t.cap.fok, chat(ok))}${cap(t.cap.fcrit, chat(crit))}${cap(t.cap.ffail, chat(fail))}${cap(t.cap.fparts2, chat(partsOk))}</div>`;
+  return `<div class="row">${cap(t.cap.sheet, sheet(t, th))}</div><div class="row">${cap(t.cap.fpop, p1)}${cap(t.cap.fok, chat(ok))}${cap(t.cap.fcrit, chat(crit))}${cap(t.cap.ffail, chat(fail))}</div>`;
 }
 function craftPop(t, th, brew) {
   const tabs = `<div class="tws-seg tws-cr-tabs"><button aria-pressed="${!brew}">${I("fa-utensils")}${t.cook} · ${t.abil.cha}</button><button aria-pressed="${brew}">${I("fa-flask")}${t.brew} · ${t.abil.kno}</button></div>`;
