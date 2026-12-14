@@ -16,6 +16,7 @@ import { effectGroup, cappedAt, lineRows } from "../data/effect-list.mjs";
 import { EDGE_CHANGE_TYPES } from "../data/effects.mjs";
 import { parseTargets } from "../dice/rules.mjs";
 import { shortRest, longRest } from "../rest/rest.mjs";
+import { advance } from "../advance/advance.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -73,7 +74,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       fxEdit: ChampionSheet.#onFxEdit,
       fxDelete: ChampionSheet.#onFxDelete,
       fxNew: ChampionSheet.#onFxNew,
-      reaction: ChampionSheet.#onReaction
+      reaction: ChampionSheet.#onReaction,
+      advance: ChampionSheet.#onAdvance
     }
   };
 
@@ -504,6 +506,11 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!key || key === this.section) return;
     this.section = key;
     this.render();
+  }
+
+  /** Advance! tag on HOPE: the Advancement pop-up. */
+  static #onAdvance(event) {
+    return advance(this.document, { event });
   }
 
   /** Reaction pip: uses one while any is left; with none left, gives them all back. */

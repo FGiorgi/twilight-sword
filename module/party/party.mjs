@@ -230,12 +230,13 @@ const setVal = (pop, k, v) => { const i = inputOf(pop, k); if (i) { i.value = St
 
 let openPop = null;
 /** A pop-up in the reaction pop-up's style. Resolves read(pop) on the main button, null on Cancel / Esc / outside. */
-export function popup({ title, icon, body, event, go, read, ok = () => true, all = null, cancel = null, modal = false }) {
+export function popup({ title, icon, body, event, go, read, ok = () => true, all = null, cancel = null, modal = false, cls = "", wire = null, outside: closeOutside = true }) {
+  // cls: extra class; wire(pop, refresh): extra listeners; outside: false keeps it open on a click elsewhere (Advancement: drag a feat in)
   // modal (Defeat, 2026-12-10): no Cancel, no closing by Escape or a click outside, and other pop-ups leave it open
   if (!modal) openPop?.(null);
   return new Promise(resolvePop => {
     const pop = document.createElement("div");
-    pop.className = `tws-skin tws-look-hud tws-boonpop tws-xpop tws-pt-pop${themeCls()}`;
+    pop.className = `tws-skin tws-look-hud tws-boonpop tws-xpop tws-pt-pop${cls ? ` ${cls}` : ""}${themeCls()}`;
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", title);
     pop.style.position = "fixed";
@@ -251,7 +252,7 @@ export function popup({ title, icon, body, event, go, read, ok = () => true, all
       if (openPop === finish) openPop = null;
       resolvePop(value);
     };
-    const outside = ev => { if (!modal && !pop.contains(ev.target)) finish(null); };
+    const outside = ev => { if (!modal && closeOutside && !pop.contains(ev.target)) finish(null); };
     const keys = ev => {
       if (ev.key === "Escape" && !modal) { ev.preventDefault(); ev.stopPropagation(); finish(null); }
       else if (ev.key === "Enter" && pop.contains(ev.target) && ev.target.tagName === "INPUT") { ev.preventDefault(); if (!goBtn.disabled) finish(read(pop)); }
@@ -273,6 +274,7 @@ export function popup({ title, icon, body, event, go, read, ok = () => true, all
     pop.addEventListener("change", ev => { if (ev.target.matches("input[data-k]")) { clampInput(ev.target); refresh(); } });
     pop.addEventListener("input", () => refresh());
     document.body.append(pop);
+    wire?.(pop, refresh);
     refresh();
     const anchor = event?.target?.closest?.("button") ?? null;
     const r = anchor?.getBoundingClientRect?.();

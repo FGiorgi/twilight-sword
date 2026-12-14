@@ -2,7 +2,7 @@
 import {
   RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
-  INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES
+  INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES, WAYS
 } from "../config.mjs";
 import { int, nonNeg, str, choice, bool, setOf, itemBase, fxLines, usesField } from "./fields.mjs";
 import { migrateToFx, firstAmount } from "./fx.mjs";
@@ -103,6 +103,7 @@ export class FeatData extends foundry.abstract.TypeDataModel {
     return {
       ...itemBase(),
       source: choice(FEAT_SOURCES, "way"),
+      way: str("", { choices: ["", ...Object.keys(WAYS)] }),   // which Way offers it (Advancement list, 2026-12-14)
       mode: choice(FEAT_MODES, "passive"),
       activation: str(""),
       uses: usesField(),

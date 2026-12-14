@@ -6,7 +6,7 @@
  */
 
 import { themeCls } from "../theme.mjs";
-import { SYSTEM_ID } from "../config.mjs";
+import { SYSTEM_ID, TWS } from "../config.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { fxChip, fxLabel } from "../sheets/monster-sheet-html.mjs";
 
@@ -208,6 +208,17 @@ function defeatHTML(s, x, o, open) {
     + `${defeatLines(d, null)}${saveButtons(o)}</div></div>`;
 }
 
+/** Advancement card: the new Way (if any) and the feat taken. */
+function advanceHTML(x, open, head) {
+  const f = x.feat ?? {};
+  const way = f.way && TWS.WAYS?.[f.way] ? loc(TWS.WAYS[f.way]) : "";
+  const pic = f.img && !/item-bag|mystery-man/.test(f.img) ? `<img src="${esc(f.img)}" alt="">` : `<i class="fa-solid fa-medal" inert></i>`;
+  const mode = loc(f.mode === "active" ? "TWS.Sheet.active" : "TWS.Sheet.passive");
+  const newWay = x.newWay && TWS.WAYS?.[x.newWay] ? `<div class="tws-adv-line">${fmt("TWS.Adv.follows", { name: `<b>${esc(x.sub?.[0] ?? "")}</b>`, way: esc(loc(TWS.WAYS[x.newWay])) })}</div>` : "";
+  return `${open}${head}<div class="tws-cb">${newWay}<div class="tws-adv-got"><span class="tws-adv-ico">${pic}</span><span><b>${esc(f.name)}</b>`
+    + `<small>${way ? `${esc(fmt("TWS.Adv.ofWay", { way }))} · ` : ""}${esc(mode)}</small></span></div></div></div>`;
+}
+
 /** The whole card as HTML. Never throws on odd data. */
 export function cardHTML(s, o = {}) {
   const x = s?.extra ?? {};
@@ -227,6 +238,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "party") return partyHTML(x, open, head);
   if (s.kind === "rest") return restHTML(x, open, head);
   if (s.kind === "defeat") return defeatHTML(s, x, o, open);
+  if (s.kind === "advance") return advanceHTML(x, open, head);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }

@@ -352,7 +352,8 @@
       "reaction": "Reaction",
       "reactionOn": "Reactions left: {n}/{max}. Click to mark one used",
       "reactionOff": "Reaction used. Click to give it back",
-      "reactionsLeft": "Reactions left: {n}/{max}"
+      "reactionsLeft": "Reactions left: {n}/{max}",
+      "way": "Way"
     },
     "Field": {
       "description": "Description",
@@ -812,6 +813,21 @@
       "lost": "All Champions are K.O.",
       "ended": "Combat ended",
       "cantSave": "This K.O. can no longer be saved."
+    },
+    "Adv": {
+      "title": "Advancement",
+      "ready": "{name} · HOPE {hope} · {n} ready",
+      "fromWay": "A feat from the Way of the {way}",
+      "newWay": "Follow a new Way",
+      "all": "All",
+      "taken": "Taken",
+      "drop": "Or drop a feat here",
+      "none": "No feats of the Way of the {way} in the world or the compendiums.",
+      "take": "Take feat",
+      "follows": "{name} follows the Way of the {way}",
+      "ofWay": "Way of the {way}",
+      "notFeat": "Only feats can be dropped here.",
+      "noneReady": "No Advancement ready."
     }
   }
 }

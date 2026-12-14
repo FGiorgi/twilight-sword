@@ -179,6 +179,7 @@ function body(k, item, ctx) {
     out.push(desc);
   } else if (t === "feat") {
     out.push(`<div class="tws-is-inline">${k.seg("system.mode", map(TWS.FEAT_MODES), s.mode)}</div>`);
+    if (s.source === "way") out.push(k.rows(`<label>${L("TWS.Sheet.way")}</label>${k.sel("system.way", { "": "—", ...map(TWS.WAYS) }, s.way)}`));
     if (s.mode === "active") {
       out.push(`<div class="tws-is-tiles">${usesTile(k, s)}${k.tile(L("TWS.Field.uses.per"), k.sel("system.uses.per", map(TWS.USES_PER), s.uses.per))}</div>`);
       out.push(k.rows(`<label>${L("TWS.Field.activation")}</label>${k.txt("system.activation", s.activation)}`));

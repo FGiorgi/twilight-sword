@@ -25,6 +25,7 @@ import { registerEdgeChangeTypes } from "./data/effects.mjs";
 import { registerRest } from "./rest/rest.mjs";
 import { registerDefeat } from "./defeat/defeat.mjs";
 import { registerPopupDrag } from "./apps/drag.mjs";
+import { registerAdvance } from "./advance/advance.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -123,6 +124,7 @@ Hooks.once("ready", () => {
   registerRest();
   registerDefeat();
   registerPopupDrag();
+  registerAdvance();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);

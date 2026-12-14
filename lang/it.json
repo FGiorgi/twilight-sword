@@ -352,7 +352,8 @@
       "reaction": "Reazione",
       "reactionOn": "Reazioni rimaste: {n}/{max}. Clicca per segnarne una usata",
       "reactionOff": "Reazione usata. Clicca per restituirla",
-      "reactionsLeft": "Reazioni rimaste: {n}/{max}"
+      "reactionsLeft": "Reazioni rimaste: {n}/{max}",
+      "way": "Via"
     },
     "Field": {
       "description": "Descrizione",
@@ -812,6 +813,21 @@
       "lost": "Tutti i Campioni sono K.O.",
       "ended": "Combattimento terminato",
       "cantSave": "Questo K.O. non può più essere salvato."
+    },
+    "Adv": {
+      "title": "Avanzamento",
+      "ready": "{name} · SPERANZA {hope} · {n} disponibile",
+      "fromWay": "Un talento della tua Via ({way})",
+      "newWay": "Segui una nuova Via",
+      "all": "Tutti",
+      "taken": "Preso",
+      "drop": "Oppure trascina qui un talento",
+      "none": "Nessun talento della Via ({way}) nel mondo o nei compendi.",
+      "take": "Prendi talento",
+      "follows": "{name} segue una nuova Via: {way}",
+      "ofWay": "Via: {way}",
+      "notFeat": "Qui si possono trascinare solo talenti.",
+      "noneReady": "Nessun Avanzamento disponibile."
     }
   }
 }
