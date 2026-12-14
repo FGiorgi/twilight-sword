@@ -30,22 +30,17 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
 </style></head><body>
 <div class="bar">
-  <h1>Fewer pop-ups · mock-up v1</h1>
+  <h1>Fewer pop-ups · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
-  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="combat">Reaction &amp; spells</button><button data-v="rest">Rests</button><button data-v="defeat">Defeat</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="combat">Reaction</button><button data-v="defeat">Defeat</button></div></div>
 </div>
 <section class="band light" data-th="light"></section>
 <section class="band dark" data-th="dark"></section>
 <div class="notes">
   <section class="note"><h3>What goes away</h3><ol>
-    <li><b>No reaction left</b>: no pop-up. Dodge and Parry stay clickable with "no reaction left" under them; the roll card says so too.</li>
-    <li><b>Expended spell</b>: no pop-up. It casts at once and pays 1 Stamina. The card has a <b>Cast for free</b> button that gives it back. With no Stamina it still casts, and the card says nothing was paid.</li>
-    <li><b>Short Rest again?</b>: no confirm. The card notes the second Short Rest.</li>
-    <li><b>Short Rest choice</b>: a card with the choices as buttons, clicked by the Champion's owner (or the GM). Then a spell to recharge, as chips.</li>
-    <li><b>Rest</b>: happens at once. If there are statuses, the card has chips to remove one.</li>
-    <li><b>Party rest</b>: no confirm. Short Rest posts one choice card per Champion; Rest rests them all.</li>
+    <li><b>No reaction left</b>: no pop-up. One red line above Dodge and Parry says so; the buttons still roll. The roll card says it too.</li>
     <li><b>Defeat</b>: a card with a <b>Roll Will</b> button instead of the pop-up. The BOON pop-up after a K.O. goes; the card's <b>Save with BOON</b> button stays.</li>
-    <li>Kept: Shift-click roll pop-up, BOON menu, Advancement, feat choice, Party take, Import.</li>
+    <li>Stay as pop-ups: Short Rest, Rest, party rest, expended spell, Shift-click roll, BOON menu, Advancement, feat choice, Party take, Import.</li>
   </ol></section>
 </div>
 <script>
@@ -53,7 +48,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 const T = {
   en: { check: "Check", cast: "Cast", arcane: "Arcane", dodge: "Dodge", parry: "Parry", stamina: "Stamina", hearts: "Hearts",
     rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral", success: "SUCCESS", failure: "FAILURE", damage: "Damage",
-    take: "Take damage", deal: "Deal damage", target: "Target", noRx: "no reaction", noRxLeft: "no reaction left",
+    take: "Take damage", deal: "Deal damage", target: "Target", noRx: "no reaction", noRxLeft: "Bella has no reaction left",
     rolledNoRx: "No reaction left: rolled anyway", bite: "Bite", rand: "Random D6 → 2", fire: "Fire", cold: "Ice",
     abil: { agl: "AGL", str: "STR", kno: "KNO", wil: "WIL" },
     expPaid: "<b>Expended</b> · 1 Stamina paid", expFree: "<b>Expended</b> · cast for free", expNone: "<b>Expended</b> · no Stamina to pay", castFree: "Cast for free",
@@ -72,7 +67,7 @@ const T = {
       df: "Drops below 0: owner's view", dfDone: "After Roll Will", will: "The Will card", ko: "Failed: K.O. (no BOON pop-up)" } },
   it: { check: "Tiro", cast: "Lancio", arcane: "Arcano", dodge: "Schiva", parry: "Para", stamina: "Stamina", hearts: "Cuori",
     rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", success: "SUCCESSO", failure: "FALLIMENTO", damage: "Danni",
-    take: "Subisci danno", deal: "Infliggi danno", target: "Bersaglio", noRx: "senza reazione", noRxLeft: "nessuna reazione rimasta",
+    take: "Subisci danno", deal: "Infliggi danno", target: "Bersaglio", noRx: "senza reazione", noRxLeft: "Bella non ha più reazioni",
     rolledNoRx: "Nessuna reazione rimasta: tirato lo stesso", bite: "Bite", rand: "Casuale D6 → 2", fire: "Fuoco", cold: "Ghiaccio",
     abil: { agl: "AGL", str: "FOR", kno: "SAP", wil: "VOL" },
     expPaid: "<b>Consumato</b> · pagata 1 Stamina", expFree: "<b>Consumato</b> · lanciato gratis", expNone: "<b>Consumato</b> · niente Stamina da pagare", castFree: "Lancia gratis",
@@ -107,38 +102,15 @@ const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
 const chat = html => `<ul class="chat">${html}</ul>`;
 
 function combat(t, th) {
-  const norx = (ic, how, ab) => `<button type="button" class="tws-cbtn tws-norx"><span class="tws-cbtn-row">${I(ic)}${how} <small>${ab}</small></span><small class="tws-cbtn-sub">${t.noRxLeft}</small></button>`;
+  const norx = (ic, how, ab) => `<button type="button" class="tws-cbtn">${I(ic)}${how} <small>${ab}</small></button>`;
   const free = (ic, how, name) => `<button type="button" class="tws-cbtn tws-feat tws-free">${I(ic)}${how} · ${name}<span class="tws-cost">${I("fa-bolt")}1</span><small>${t.noRx}</small></button>`;
   const mon = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta("Brindle Toad")}${head("fa-dragon", "2. " + t.bite, t.rand)}<div class="tws-cb">
     ${dmg(t, 4, `1D6 (4) · ${t.cold}`)}<div class="tws-ctgt"><span>${t.target}:</span><b>Bella</b></div>
-    <div class="tws-cdef"><div class="tws-cacts">${norx("fa-person-running", t.dodge, t.abil.agl)}${norx("fa-shield-halved", t.parry, t.abil.str)}</div>
+    <div class="tws-cdef"><div class="tws-cdef-norx">${I("fa-triangle-exclamation")}<span>${t.noRxLeft}</span></div><div class="tws-cacts">${norx("fa-person-running", t.dodge, t.abil.agl)}${norx("fa-shield-halved", t.parry, t.abil.str)}</div>
     <div class="tws-cacts tws-cfree">${free("fa-shield-halved", t.parry, "Steel Wall")}</div>
     <button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.take}</button></div></div></div></li>`;
   const parry = card(th, "Bella", "fa-shield-halved", t.parry, `${t.check} · ${t.abil.str} · vs ${t.bite}`, note("fa-triangle-exclamation", t.rolledNoRx, true) + roll(t, 4, 9) + res(t, true));
-  const ssub = `${t.cast} · ${t.arcane} · ${t.abil.kno}`;
-  const deal = `<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.deal} · Brindle Toad</button>`;
-  const exp = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, note("fa-hourglass-end", t.expPaid) + roll(t, 3, 7) + res(t, true) + dmg(t, 4, `1D6 (4) · ${t.fire}`) + deal + line("fa-rotate-left", t.castFree, `+1 ${t.stamina}`));
-  const done = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, note("fa-hourglass-end", t.expFree) + roll(t, 3, 7) + res(t, true) + dmg(t, 4, `1D6 (4) · ${t.fire}`) + deal);
-  const none = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, note("fa-hourglass-end", t.expNone, true) + roll(t, 9, 7) + res(t, false));
-  return cap(t.cap.mon, chat(mon)) + cap(t.cap.parry, chat(parry)) + cap(t.cap.exp, chat(exp)) + cap(t.cap.expDone, chat(done)) + cap(t.cap.expNone, chat(none));
-}
-function rests(t, th) {
-  const opts = ko => `<div class="tws-cchoose">${ko ? line("fa-circle-minus", t.removeKo)
-    : line("fa-heart", t.o1) + line("fa-heart", t.o2) + line("fa-bolt", t.o3)
-      + `<div class="tws-cchips" style="margin:0;padding:0;border:0"><span class="tws-cchips-h">${I("fa-circle-minus")}${t.o4}</span>${[t.st.poison, t.st.fear].map(n => `<button type="button" class="tws-cbtn tws-chip">${n}</button>`).join("")}</div>`
-      + line("fa-seedling", t.o5, t.o5s, true)}</div>`;
-  const sr = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-hand-pointer", t.choose) + opts(false));
-  const other = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-hourglass-half", t.choosing("Bella")));
-  const ko = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-heart-crack", t.koMust("Bella"), true) + opts(true));
-  const rl = `<div class="tws-rs-roll"><div class="tws-dice">${die(7)}</div><div class="tws-vs">${t.rolledH("1D12", 7)}</div></div>`;
-  const doneRows = [["fa-heart", `${t.hearts} 6 → <b>13</b>`], ["fa-bolt", `${t.stamina} 1 → <b>3</b>`]];
-  const srDone = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-rotate", t.again) + rl + sum(doneRows) + chips(t.rechargeH, "fa-wand-sparkles", ["Spark Bolt", "Frost Ward"]));
-  const srSpell = card(th, "Bella", "fa-mug-hot", t.short, "Bella", note("fa-rotate", t.again) + rl + sum([...doneRows, ["fa-wand-sparkles", t.recharged("Spark Bolt")]]));
-  const restRows = [["fa-heart", `${t.hearts} 6 → <b>16</b>`], ["fa-bolt", `${t.stamina} 1 → <b>5</b>`], ["fa-wand-sparkles", t.spells1], ["fa-rotate", `${t.refills}: Twin Strike`]];
-  const rest = card(th, "Bella", "fa-campground", t.rest, "Bella", sum(restRows) + chips(t.removeH, "fa-circle-minus", [t.st.poison, t.st.fear]));
-  const restDone = card(th, "Bella", "fa-campground", t.rest, "Bella", sum([["fa-circle-minus", t.removed(t.st.poison)], ...restRows]));
-  return cap(t.cap.sr, chat(sr)) + cap(t.cap.srOther, chat(other)) + cap(t.cap.srKo, chat(ko)) + cap(t.cap.srDone, chat(srDone)) + cap(t.cap.srSpell, chat(srSpell))
-    + cap(t.cap.rest, chat(rest)) + cap(t.cap.restDone, chat(restDone));
+  return cap(t.cap.mon, chat(mon)) + cap(t.cap.parry, chat(parry));
 }
 function defeat(t, th) {
   const top = `<div class="tws-df-auto">${t.drops("Bella", "−3")}</div>` + sum([["fa-heart-crack", t.woundN("−3")]]) ;
@@ -157,7 +129,7 @@ function render() {
   const t = T[S.lang];
   for (const b of document.querySelectorAll(".band")) {
     const th = b.dataset.th;
-    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + (S.cs === "combat" ? combat(t, th) : S.cs === "rest" ? rests(t, th) : defeat(t, th));
+    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + (S.cs === "combat" ? combat(t, th) : defeat(t, th));
   }
   document.documentElement.lang = S.lang;
   for (const seg of document.querySelectorAll(".seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
