@@ -57,7 +57,7 @@ export function restPlan({ hearts = {}, stamina = {} }) {
 }
 
 /** Item uses a rest refills: Short Rest → "per Short Rest"; Rest → per Rest, Short Rest or day. */
-export const REFILL = { short: ["shortRest"], rest: ["rest", "shortRest", "day"] };
+export const REFILL = { short: ["shortRest", "round"], rest: ["rest", "shortRest", "day", "round"] };
 export function usesToRefill(items = [], kind = "short") {
   const per = REFILL[kind] ?? [];
   return items.filter(i => {

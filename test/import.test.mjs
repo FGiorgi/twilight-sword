@@ -112,3 +112,38 @@ test("rules, conditions, regen, choices", () => {
   assert.deepEqual(fx.passiveBonuses([{ type: "feat", name: "A", system: { fx: alt } }]).hearts, 0);
   assert.ok(fx.needsChoice([line({ kind: "ability", amount: "1", opts: "str vit" })]));
 });
+
+test("card buttons: second attacks by weapon, after a hit, used and blocked", () => {
+  const W = (id, o) => ({ id, type: "weapon", name: id, system: { equipped: true, durability: { value: null }, traits: [], fx: [], ...o } });
+  const F = (id, lines, uses) => ({ id, type: "feat", name: id, system: { fx: lines.map(l => line({ kind: "cardBtn", ...l })), uses: uses ?? { value: 0, max: 0, per: "none" } } });
+  const sword = W("sword", { category: "melee" }), dag = W("dag", { category: "melee", traits: ["small"] }), knife = W("knife", { category: "melee", traits: ["small"] });
+  const shield = W("shield", { category: "shield" }), bow = W("bow", { category: "ranged" });
+  const items = [sword, dag, knife, shield, bow,
+    F("twin", [{ act: "secondAttack", weapon: "melee", opts: "same", amount: "1" }], { value: 1, max: 1, per: "round" }),
+    F("jab", [{ act: "secondAttack", opts: "small" }]),
+    F("bash", [{ act: "secondAttack", opts: "shield", need: "hit" }])];
+  const ids = (card, o) => fx.cardButtons(items, card, o).map(b => `${b.id}${b.block ? "!" + b.block : ""}`);
+  assert.deepEqual(ids({ kind: "attack", action: "attack", outcome: "success", weapon: sword }, { stamina: 1 }), ["twin.sword", "jab.dag", "jab.knife", "bash.shield"]);
+  assert.deepEqual(ids({ kind: "attack", action: "attack", outcome: "failure", weapon: sword }, { stamina: 0 }), ["twin.sword!noStamina", "jab.dag", "jab.knife"]);
+  assert.deepEqual(ids({ kind: "attack", action: "attack", outcome: "success", weapon: bow }, { used: ["jab", "bash"], stamina: 3 }), []);
+  assert.deepEqual(ids({ kind: "attack", action: "attack", outcome: "success", weapon: sword, from: "second" }, { stamina: 1 }), []);
+  items[5].system.uses.value = 0;
+  assert.deepEqual(ids({ kind: "attack", action: "attack", outcome: "success", weapon: sword }, { used: ["jab", "bash"], stamina: 3 }), ["twin.sword!usedRound"]);
+});
+
+test("card buttons: reroll, double, no damage, attack back, free defenses", () => {
+  const F = (id, l) => ({ id, type: "feat", name: id, system: { fx: [line({ kind: "cardBtn", ...l })], uses: { value: 0, max: 0, per: "none" } } });
+  const sword = { id: "sword", type: "weapon", name: "s", system: { equipped: true, category: "melee", traits: [], durability: { value: 0 } } };
+  const axe = { id: "axe", type: "weapon", name: "a", system: { equipped: true, category: "melee", traits: [], durability: { value: 3 } } };
+  const items = [sword, axe, F("vers", { act: "reroll", opts: "check" }), F("foc", { act: "reroll", opts: "spell" }), F("emp", { act: "double" }),
+    F("grit", { act: "avoid" }), F("rip", { act: "counter" }), F("wall", { act: "freeParry", weapon: "shield" }), F("roll", { act: "freeDodge", amount: "1" })];
+  const ids = card => fx.cardButtons(items, card, { stamina: 5 }).map(b => b.id);
+  assert.deepEqual(ids({ kind: "check", action: "check", outcome: "failure" }), ["vers"]);
+  assert.deepEqual(ids({ kind: "spell", action: "cast", outcome: "fumble" }), ["foc"]);
+  assert.deepEqual(ids({ kind: "spell", action: "cast", outcome: "success", damage: 4 }), ["emp"]);
+  assert.deepEqual(ids({ kind: "spell", action: "cast", outcome: "success", damage: 4, took: true }), []);
+  assert.deepEqual(ids({ kind: "check", action: "parry", outcome: "failure", vsMonster: true }), ["vers", "grit"]);
+  assert.deepEqual(ids({ kind: "check", action: "dodge", outcome: "success", vsMonster: true }), ["rip.axe"]); // the broken sword can't
+  const free = fx.freeDefenses(items, { stamina: 0 }).map(f => `${f.how}:${f.block}`);
+  assert.deepEqual(free, ["dodge:noStamina"]); // Parry needs a shield
+});

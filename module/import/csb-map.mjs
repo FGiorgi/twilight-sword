@@ -142,7 +142,7 @@ function gearLike(p, doc) {
 /** A full effect line with the schema's defaults. */
 export function fxLine(o = {}) {
   return { when: "used", kind: "other", who: "self", whose: "self", of: "enemies", within: "near", count: 2, amount: "", element: "none", on: "all",
-    status: "poison", spell: "", dur: "rounds", durN: "", text: "", weapon: "", rule: "", cond: "", opts: "", chosen: "", alt: "", picked: false, ...o };
+    status: "poison", spell: "", dur: "rounds", durN: "", text: "", weapon: "", rule: "", cond: "", opts: "", chosen: "", alt: "", picked: false, act: "", need: "", ...o };
 }
 
 function spell(p) {

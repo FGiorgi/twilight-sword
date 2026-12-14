@@ -37,7 +37,7 @@ export const SPELL_CATEGORIES = labels("SpellCategory", ["arcane", "blessing", "
 export const FEAT_SOURCES = labels("FeatSource", ["way", "kin", "patron", "other"]);
 export const FEAT_MODES = { active: "TWS.Sheet.active", passive: "TWS.Sheet.passive" };
 export const DURA_TRACK = labels("DuraTrack", ["default", "on", "off"]);
-export const USES_PER = labels("UsesPer", ["none", "rest", "shortRest", "fight", "day"]);
+export const USES_PER = labels("UsesPer", ["none", "round", "rest", "shortRest", "fight", "day"]);
 export const GEAR_CATEGORIES = labels("GearCategory", ["item", "accessory", "magic", "ammunition", "other"]);
 export const ARMOR_CATEGORIES = labels("ArmorCategory", ["clothing", "light", "medium", "heavy"]);
 export const CONSUMABLE_CATEGORIES = labels("ConsumableCategory", ["food", "potion", "scroll", "other"]);
@@ -79,12 +79,18 @@ export const FX_KINDS = {
   regen:        { f: ["plus"] },
   ability:      { f: ["plus", "pick"] },
   learn:        { f: ["plus", "spellCat"] },
+  /* phase 0.4 batch 2: a button on chat cards (second attack, reroll, double damage, no damage, attack back, Dodge/Parry without a reaction) */
+  cardBtn:      { f: ["act", "cost", "weapon"] },
   other:        { f: ["text"] }
 };
 /** Which weapons a weapon line is for (several = any of them; "meleeOneHanded" = both). "family" = the chosen family. */
-export const FX_WEAPON = labels("FxWeapon", ["any", "melee", "ranged", "finesse", "small", "heavy", "meleeOneHanded", "family"]);
+export const FX_WEAPON = labels("FxWeapon", ["any", "melee", "ranged", "finesse", "small", "heavy", "meleeOneHanded", "shield", "family"]);
 /** Rule switches a feat can turn on. */
-export const FX_RULES = labels("FxRule", ["castLight", "castMedium", "noWound", "heavyOne", "noArmorDis", "noProne"]);
+export const FX_RULES = labels("FxRule", ["castLight", "castMedium", "noWound", "heavyOne", "noArmorDis", "noProne", "spellOnes"]);
+/** What a card button does. secondAttack: opts = which weapon (FX_SECOND); reroll: opts = which roll (FX_REROLL). need "hit" = after a hit only. */
+export const FX_ACTS = labels("FxAct", ["secondAttack", "counter", "reroll", "double", "avoid", "freeParry", "freeDodge"]);
+export const FX_SECOND = labels("FxSecond", ["same", "small", "shield"]);
+export const FX_REROLL = labels("FxReroll", ["check", "spell"]);
 /** Conditions for passive lines: only while not in medium/heavy armor, or only in clothing (or no armor). */
 export const FX_COND = { "": "TWS.FxCond.none", noMediumHeavy: "TWS.FxCond.noMediumHeavy", mediumHeavy: "TWS.FxCond.mediumHeavy", clothingOnly: "TWS.FxCond.clothingOnly" };
 /** Spells a "learn" line offers. */
@@ -143,6 +149,6 @@ export const TWS = {
   WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, MONSTER_ACTION_MODES, ACTION_KINDS, DISPOSITIONS, LIMITS,
-  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WEAPON, FX_RULES, FX_COND, FX_SPELLCAT, WEAPON_FAMILIES, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
+  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WEAPON, FX_RULES, FX_ACTS, FX_SECOND, FX_REROLL, FX_COND, FX_SPELLCAT, WEAPON_FAMILIES, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
   ARMOR_DISADVANTAGE
 };

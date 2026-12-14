@@ -90,6 +90,7 @@ export function weaponMatches(line, w) {
       case "ranged": return f.ranged;
       case "finesse": case "small": case "heavy": return f.traits.has(k);
       case "meleeOneHanded": return f.category === "melee" && !f.traits.has("twoHanded");
+      case "shield": return f.category === "shield";
       case "family": return !!line.chosen && f.family === line.chosen;
       default: return false;
     }
@@ -112,6 +113,85 @@ export function weaponLines(items, weapon, mode = "self") {
     if (line.kind === "weaponDamage" && v) out.dmg.push({ value: v, label: item.name });
     if (line.kind === "critRange" && v > out.critOn) out.critOn = Math.min(11, v);
     if (line.kind === "critMult" && v > out.critMult) out.critMult = v;
+  }
+  return out;
+}
+
+/* ---------------------------------------- phase 0.4 batch 2: card buttons */
+
+const isWeaponOk = i => i?.type === "weapon" && !!i.system?.equipped && i.system?.durability?.value !== 0; // 0 = broken
+const cardLines = (items, acts) => {
+  const out = [];
+  for (const item of items) {
+    if (item.type !== "feat") continue;
+    for (const line of item.system?.fx ?? []) if (line.kind === "cardBtn" && acts.includes(line.act)) out.push({ item, line });
+  }
+  return out;
+};
+/** Why a feat can't be used now ("" = it can): uses left, Stamina for its cost. */
+export function featBlock(item, line, stamina = 0) {
+  const u = item.system?.uses ?? {};
+  if (num(u.max) > 0 && num(u.value) < 1) return u.per === "round" ? "usedRound" : "usedRest";
+  if (num(line.amount) > stamina) return "noStamina";
+  return "";
+}
+
+/**
+ * The feat buttons a roll card offers its owner. card: { kind: "attack"|"check"|"spell", action, outcome, weapon (item),
+ * damage (number), vsMonster (bool), took (bool), from (the feat that made this card, if any) }; used: ids of feats already used from this card.
+ * @returns {{id:string, item:object, line:object, act:string, weapon?:object, block:string}[]}
+ */
+export function cardButtons(items, card, { used = [], stamina = 0 } = {}) {
+  const out = [];
+  const hit = card.outcome === "success" || card.outcome === "critical";
+  const failed = card.outcome === "failure" || card.outcome === "fumble";
+  const weapons = items.filter(isWeaponOk);
+  for (const { item, line } of cardLines(items, ["secondAttack", "counter", "reroll", "double", "avoid"])) {
+    if (used.includes(item.id)) continue;
+    const block = featBlock(item, line, stamina);
+    const add = (weapon = null) => out.push({ id: weapon ? `${item.id}.${weapon.id}` : item.id, item, line, act: line.act, weapon, block });
+    switch (line.act) {
+      case "secondAttack": {
+        // never from a second attack or an attack back (no chains)
+        if (card.kind !== "attack" || card.action !== "attack" || !card.weapon || card.from) break;
+        if (line.need === "hit" && !hit) break;
+        if (!weaponMatches(line, card.weapon)) break;
+        const how = line.opts || "same";
+        if (how === "same") add(card.weapon);
+        else for (const w of weapons) {
+          if (w.id === card.weapon.id) continue;
+          if (how === "small" ? w.system.category === "melee" && weaponFacts(w).traits.has("small") : w.system.category === "shield") add(w);
+        }
+        break;
+      }
+      case "counter":
+        if (card.kind === "check" && ["dodge", "parry"].includes(card.action) && card.vsMonster && hit)
+          for (const w of weapons) if (w.system.category !== "shield" || weapons.length === 1) add(w);
+        break;
+      case "reroll":
+        if (!failed) break;
+        if ((line.opts || "check") === "spell" ? card.kind === "spell" : card.kind === "check") add();
+        break;
+      case "double":
+        if (card.kind === "spell" && hit && card.damage > 0 && !card.took) add();
+        break;
+      case "avoid":
+        if (card.kind === "check" && card.action === "parry" && card.vsMonster && failed && !card.took) add();
+        break;
+    }
+  }
+  return out;
+}
+
+/** Dodge / Parry without a reaction on a Monster card: [{item, line, how, block}]. */
+export function freeDefenses(items, { stamina = 0, canDodge = true, canParry = true } = {}) {
+  const shield = items.some(i => isWeaponOk(i) && i.system.category === "shield");
+  const out = [];
+  for (const { item, line } of cardLines(items, ["freeParry", "freeDodge"])) {
+    const how = line.act === "freeParry" ? "parry" : "dodge";
+    if ((how === "parry" && !canParry) || (how === "dodge" && !canDodge)) continue;
+    if (String(line.weapon).split(/\s+/).includes("shield") && !shield) continue;
+    out.push({ item, line, how, block: featBlock(item, line, stamina) });
   }
   return out;
 }

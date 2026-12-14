@@ -62,7 +62,10 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   opts: str(""),       // what a choice offers: ability keys, weapon families, or a spell category
   chosen: str(""),     // what was chosen ("" = still to choose)
   alt: str(""),        // lines with the same alt are alternatives: only the picked one counts
-  picked: bool(false)
+  picked: bool(false),
+  /* phase 0.4 batch 2: card buttons */
+  act: str(""),        // FX_ACTS key
+  need: str("")        // "hit" = only after a hit
 }));
 
 /** Uses counter for items that do something when used (weapons, gear). */

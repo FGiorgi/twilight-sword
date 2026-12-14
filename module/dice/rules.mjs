@@ -165,3 +165,6 @@ export function compareInitiative(a, b) {
   if (a.champion !== b.champion) return a.champion ? -1 : 1;
   return a.id > b.id ? 1 : -1;
 }
+
+/** "Reroll all 1s on damage rolls" (phase 0.4 batch 2): every die term of a formula rerolls a 1 once ("1d6" → "1d6r1"). */
+export const rerollOnes = formula => String(formula ?? "").replace(/(\d*d\d+)(?!\d|r)/gi, "$1r1");
