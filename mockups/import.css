@@ -2,6 +2,9 @@
 
 .tws-xpop.tws-imp { width: 340px; }
 .tws-xpop.tws-fc { width: 320px; }
+/* a long file name is cut, it never widens the pop-up */
+.tws-xpop.tws-imp .tws-bp, .tws-xpop.tws-fc .tws-bp { grid-template-columns: minmax(0, 1fr); }
+.tws-xpop .tws-imp-file { min-width: 0; }
 
 /* the file row: picked file name + Choose button */
 .tws-xpop .tws-imp-file { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; border: 1.5px dashed var(--t-paperLine);
