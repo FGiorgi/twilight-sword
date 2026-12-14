@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Card buttons mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: feat buttons on chat cards (reroll, second attack, free parry, avoid damage, double damage) and the no-reaction pop-up with free defenses, in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/card-buttons.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:300px}
+.popw .tws-boonpop{position:relative}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Card buttons · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="attack">Attacks</button><button data-v="reroll">Rerolls &amp; spells</button><button data-v="defense">Defense</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li>Under a card's result, a <b>Feats</b> row shows the feats that can act on this roll. Only the card's owner and the GM see it.</li>
+    <li>A cost tag (<i class="fa-solid fa-bolt"></i> 1) means 1 Stamina, paid on click. A feat you can't use now is greyed, with the reason (no Stamina, used this Round).</li>
+    <li>After a click the button becomes a line ("Twin Strike used"), so it can't be used twice from the same card.</li>
+    <li><b>Reroll</b> and <b>second attack</b> post a new card that says where it came from. <b>Avoid damage</b> and <b>double damage</b> change the card itself.</li>
+    <li>A second attack with another weapon uses it on its own; with two that fit, a small pick list opens.</li>
+    <li><b>Free Parry / Dodge</b>: only when you have no reaction left, inside the pop-up that already opens.</li>
+    <li>Feat names here are made up.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { feats: "Feats", attack: "Attack", melee: "Melee", check: "Check", cast: "Cast", arcane: "Arcane", dodge: "Dodge", parry: "Parry",
+    rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral", success: "SUCCESS", failure: "FAILURE", damage: "Damage",
+    take: "Take damage", deal: "Deal damage", target: "Target", usedRound: "used this Round", noStamina: "no Stamina", usedRest: "used until a Rest",
+    second: "second attack", reroll: "reroll", double: "double damage", avoid: "no damage", counter: "attack back",
+    usedLine: n => `<b>${n}</b> used`, fromSecond: n => `Second attack · <b>${n}</b>`, fromReroll: n => `Reroll · <b>${n}</b>`, fromCounter: n => `Attack back · <b>${n}</b>`,
+    doubled: "doubled", avoided: "no damage", rxTitle: "Reaction", rxNone: n => `<b>${n}</b> has no reaction left.`, anyway: a => `${a} anyway`, cancel: "Cancel",
+    pickTitle: "Second attack", pickWhat: "<b>Off-hand Jab</b> · which weapon?", go: "Attack",
+    abil: { agl: "AGL", str: "STR", kno: "KNO", per: "PER" }, cold: "Ice", fire: "Fire", redNote: "Bite", stamina: "Stamina",
+    cap: { atk: "Attack hit: three feats, one greyed", atkUsed: "After Twin Strike", second: "The new card", pick: "Two weapons fit",
+      fail: "Failed check", rerolled: "The reroll", spellFail: "Failed spell", spellOk: "Spell hit: Overcharge", spellDone: "After Overcharge",
+      pop: "No reaction left: free ways", parryOk: "Parry succeeded", parryFail: "Parry failed", parryAvoid: "After Grit" } },
+  it: { feats: "Tratti", attack: "Attacco", melee: "Mischia", check: "Tiro", cast: "Lancio", arcane: "Arcano", dodge: "Schiva", parry: "Para",
+    rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", success: "SUCCESSO", failure: "FALLIMENTO", damage: "Danni",
+    take: "Subisci danno", deal: "Infliggi danno", target: "Bersaglio", usedRound: "già usato in questo Round", noStamina: "niente Stamina", usedRest: "usato fino a un Riposo",
+    second: "secondo attacco", reroll: "ritira", double: "danni doppi", avoid: "nessun danno", counter: "contrattacca",
+    usedLine: n => `<b>${n}</b> usato`, fromSecond: n => `Secondo attacco · <b>${n}</b>`, fromReroll: n => `Ritirato · <b>${n}</b>`, fromCounter: n => `Contrattacco · <b>${n}</b>`,
+    doubled: "raddoppiati", avoided: "nessun danno", rxTitle: "Reazione", rxNone: n => `<b>${n}</b> non ha più reazioni.`, anyway: a => `${a} lo stesso`, cancel: "Annulla",
+    pickTitle: "Secondo attacco", pickWhat: "<b>Off-hand Jab</b> · con quale arma?", go: "Attacca",
+    abil: { agl: "AGL", str: "FOR", kno: "SAP", per: "PER" }, cold: "Ghiaccio", fire: "Fuoco", redNote: "Bite", stamina: "Stamina",
+    cap: { atk: "Attacco a segno: tre tratti, uno grigio", atkUsed: "Dopo Twin Strike", second: "La nuova carta", pick: "Due armi adatte",
+      fail: "Tiro fallito", rerolled: "Il nuovo tiro", spellFail: "Incantesimo fallito", spellOk: "Incantesimo a segno: Overcharge", spellDone: "Dopo Overcharge",
+      pop: "Niente reazioni: modi gratuiti", parryOk: "Parata riuscita", parryFail: "Parata fallita", parryAvoid: "Dopo Grit" } }
+};
+const S = { lang: "en", cs: "attack" }; let TH = "";
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const card = (th, who, ic, title, sub, body) => `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta(who)}${head(ic, title, sub)}<div class="tws-cb">${body}</div></div></li>`;
+const roll = (t, r, tg) => `<div class="tws-rl"><div class="tws-dice">${die(r)}</div><div class="tws-vs">${t.rolled(r, tg)}<span class="tws-edge-t">${t.neutral}</span></div></div>`;
+const res = (t, ok) => `<div class="tws-res ${ok ? "tws-ok" : "tws-fail"}">${ok ? t.success : t.failure}</div>`;
+const dmg = (t, n, detail) => `<div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>${n}</b><span class="tws-grow">${detail}</span></div>`;
+const cost = n => `<span class="tws-cost">${I("fa-bolt")}${n}</span>`;
+const fbtn = (ic, name, what, c = 0, off = "") => `<button type="button" class="tws-cbtn tws-feat"${off ? " disabled" : ""}>${I(ic)}${name} <small>· ${off || what}</small>${c ? cost(c) : ""}</button>`;
+const feats = (t, inner) => `<div class="tws-cfeats"><span class="tws-cfeats-h">${I("fa-medal")}${t.feats}</span>${inner}</div>`;
+const done = (t, n) => `<div class="tws-cfeat-done">${I("fa-check")}<span>${t.usedLine(n)}</span></div>`;
+const from = (ic, html) => `<div class="tws-cfrom">${I(ic)}<span>${html}</span></div>`;
+const deal = t => `<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.deal} · Brindle Toad</button>`;
+const ribbon = (ic, text) => `<div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I(ic)}${text}</span></div></div>`;
+const pop = (th, label, inner) => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop themed theme-${th}" role="dialog" aria-label="${label}"><div class="tws-bp">${inner}</div></div></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const chat = html => `<ul class="chat">${html}</ul>`;
+
+function attack(t, th) {
+  const sub = `${t.attack} · ${t.melee} · ${t.abil.str}`;
+  const base = roll(t, 4, 9) + res(t, true) + dmg(t, 5, "1D6 (5)");
+  const a = card(th, "Bella", "fa-khanda", "Iron Sword", sub, base + feats(t,
+    fbtn("fa-khanda", "Twin Strike", t.second, 1) + fbtn("fa-hand-back-fist", "Off-hand Jab", t.second) + fbtn("fa-shield", "Shield Slam", t.second, 0, t.usedRound)) + deal(t));
+  const b = card(th, "Bella", "fa-khanda", "Iron Sword", sub, base + feats(t, done(t, "Twin Strike") + fbtn("fa-hand-back-fist", "Off-hand Jab", t.second)) + deal(t));
+  const c = card(th, "Bella", "fa-khanda", "Iron Sword", sub, from("fa-khanda", t.fromSecond("Twin Strike")) + roll(t, 7, 9) + res(t, true) + dmg(t, 3, "1D6 (3)") + deal(t));
+  const pk = pop(th, t.pickTitle, ribbon("fa-hand-back-fist", t.pickTitle) + `<div class="tws-xp-what">${t.pickWhat}</div><div class="tws-rs-opts">
+    <label class="tws-rs-opt tws-on"><input type="radio" name="w${TH}" checked><span>${I("fa-khanda")} <b>Twin Daggers</b> · 1D4</span></label>
+    <label class="tws-rs-opt"><input type="radio" name="w${TH}"><span>${I("fa-khanda")} <b>Hook Knife</b> · 1D4</span></label></div>
+    <div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-khanda")}<span><b>${t.go}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`);
+  return cap(t.cap.atk, chat(a)) + cap(t.cap.atkUsed, chat(b)) + cap(t.cap.second, chat(c)) + cap(t.cap.pick, pk);
+}
+function reroll(t, th) {
+  const csub = `${t.check} · ${t.abil.per}`;
+  const a = card(th, "Arlo", "fa-eye", "Perception", csub, roll(t, 11, 8) + res(t, false) + feats(t, fbtn("fa-rotate", "Second Chance", t.reroll)));
+  const b = card(th, "Arlo", "fa-eye", "Perception", csub, from("fa-rotate", t.fromReroll("Second Chance")) + roll(t, 5, 8) + res(t, true));
+  const ssub = `${t.cast} · ${t.arcane} · ${t.abil.kno}`;
+  const c = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, roll(t, 10, 7) + res(t, false) + feats(t, fbtn("fa-rotate", "Focused Casting", t.reroll, 1) + fbtn("fa-rotate", "Second Chance", t.reroll, 0, t.usedRest)));
+  const d = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, roll(t, 3, 7) + res(t, true) + dmg(t, 4, `1D6 (4) · ${t.fire}`) + feats(t, fbtn("fa-bolt-lightning", "Overcharge", t.double, 1)) + deal(t));
+  const e = card(th, "Arlo", "fa-fire", "Spark Bolt", ssub, roll(t, 3, 7) + res(t, true) + dmg(t, 8, `1D6 (4) · ${t.fire} · ×2 Overcharge`) + feats(t, done(t, "Overcharge")) + deal(t));
+  return cap(t.cap.fail, chat(a)) + cap(t.cap.rerolled, chat(b)) + cap(t.cap.spellFail, chat(c)) + cap(t.cap.spellOk, chat(d)) + cap(t.cap.spellDone, chat(e));
+}
+function defense(t, th) {
+  const rx = pop(th, t.rxTitle, ribbon("fa-rotate-left", t.rxTitle) + `<div class="tws-xp-what">${t.rxNone("Bella")}</div>
+    <div class="tws-rx-free"><button type="button">${I("fa-shield-halved")}<span>${t.parry} · Steel Wall</span>${cost(1)}</button>
+    <button type="button">${I("fa-shield")}<span>${t.parry} · Shield Ward</span></button></div>
+    <div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-shield-halved")}<span><b>${t.anyway(t.parry)}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`);
+  const psub = `${t.check} · ${t.abil.str}`;
+  const ok = card(th, "Bella", "fa-shield-halved", t.parry, `${psub} · vs ${t.redNote}`, roll(t, 3, 9) + res(t, true) + feats(t, fbtn("fa-khanda", "Riposte", t.counter)));
+  const bad = card(th, "Bella", "fa-shield-halved", t.parry, `${psub} · vs ${t.redNote}`, roll(t, 12, 9) + res(t, false) + dmg(t, 4, `1D6 (4) · ${t.cold}`)
+    + feats(t, fbtn("fa-person-falling-burst", "Grit", t.avoid, 1)) + `<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.take}</button>`);
+  const av = card(th, "Bella", "fa-shield-halved", t.parry, `${psub} · vs ${t.redNote}`, roll(t, 12, 9) + res(t, false) + dmg(t, 0, `1D6 (4) · ${t.cold} · Grit`) + feats(t, done(t, "Grit")));
+  return cap(t.cap.pop, rx) + cap(t.cap.parryOk, chat(ok)) + cap(t.cap.parryFail, chat(bad)) + cap(t.cap.parryAvoid, chat(av));
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) {
+    const th = b.dataset.th; TH = th;
+    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + (S.cs === "attack" ? attack(t, th) : S.cs === "reroll" ? reroll(t, th) : defense(t, th));
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
