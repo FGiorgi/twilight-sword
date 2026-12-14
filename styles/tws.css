@@ -1747,3 +1747,10 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-card .tws-cacts.tws-cfree { flex-wrap: wrap; }
 .tws-card .tws-cbtn.tws-free { flex-wrap: wrap; height: auto; min-height: 30px; padding: 3px 8px; row-gap: 0; }
 .tws-card .tws-cbtn.tws-free small { flex-basis: 100%; text-align: center; font-size: 11px; line-height: 1.1; }
+
+/* ---------------------------------------- fewer pop-ups (2026-12-14, mock-up fewer-popups v2) */
+/* no reaction left: one red italic line above Dodge and Parry (they still roll) */
+.tws-card .tws-cdef-norx { display: flex; align-items: center; gap: 6px; font: italic 400 13px/1.3 var(--tws-f-head); color: var(--t-dis); }
+/* the roll card: rolled with no reaction left */
+.tws-card .tws-cwarn { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-cwarn > i { width: 14px; text-align: center; color: var(--t-dis); }

@@ -168,15 +168,12 @@ export function vsLines(monster, roll) {
 }
 
 /** Uses a reaction; with none left asks first (the system pop-up, batch E). false = cancelled. */
-export async function spendReaction(actor, actionLabel, { icon, event } = {}) {
-  if (!actor?.system?.reactions) return true; // Champions, NPCs and Monsters have reactions (batch G)
-  const left = Number(actor.system.reactions?.value) || 0;
-  if (left < 1) {
-    const { askNoReaction } = await import("../apps/reaction-popup.mjs");
-    if (!(await askNoReaction({ actor, action: actionLabel, icon, event }))) return false;
-  }
+export async function spendReaction(actor) {
+  if (!actor?.system?.reactions) return { over: false }; // Champions, NPCs and Monsters have reactions (batch G)
+  // none left: no pop-up (2026-12-14); the Monster card says so and the roll card notes it
+  const over = (Number(actor.system.reactions?.value) || 0) < 1;
   await actor.update({ "system.reactions.used": (Number(actor.system.reactions?.used) || 0) + 1 });
-  return true;
+  return { over };
 }
 
 /** Dodge (AGL) or Parry (STR) against a Monster action card. */
@@ -184,13 +181,12 @@ export async function defend(message, actor, how, event = null, { free = false, 
   const s = message.system, x = s.extra ?? {};
   if (!actor?.isOwner) return;
   if (!M.canDefend(x.kind, how)) return;
-  const label = L(`TWS.Sheet.${how}`);
   // free: a feat's Dodge / Parry without a reaction, or a reroll (phase 0.4 batch 2)
-  if (!free && !(await spendReaction(actor, label, { icon: how === "dodge" ? "fa-person-running" : "fa-shield-halved", event }))) return;
+  const noRx = free ? false : (await spendReaction(actor)).over;
   const monster = x.monsterUuid ? await fromUuid(x.monsterUuid) : null;
   const ability = how === "dodge" ? "agl" : "str";
   const vs = vsLines(monster, { ability, action: how });
-  const extra = { vsMsg: message.id, ...(from ? { from } : {}) };
+  const extra = { vsMsg: message.id, ...(from ? { from } : {}), ...(noRx ? { noRx: true } : {}) };
   return actor.rollCheck(ability, { reason: how, extra, vs: { ...vs, name: String(x.title ?? "").replace(/^(★|\d+\.)\s*/, "") } });
 }
 

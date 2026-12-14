@@ -1,23 +1,17 @@
 /**
  * Defeat (core p. 49, p. 117; approved mock-up defeat v3, 2026-12-10; batch I).
- * Damage that leaves a Champion at 0 Hearts or below: Wound, then their player rolls Will from a pop-up (GM if no player
- * online). Failed → K.O. More below 0 than Will → K.O. at once. NPCs: K.O. at 0. A K.O. Champion with BOON gets a pop-up
- * to save themselves; anyone else saves from the card. At the start of their turn a Champion at 0 or below (not K.O.)
+ * Damage that leaves a Champion at 0 Hearts or below: Wound, then their player rolls Will (GM if no player
+ * online) from a card. Failed → K.O. More below 0 than Will → K.O. at once. NPCs: K.O. at 0. A K.O. Champion is saved
+ * with BOON from the card. At the start of their turn a Champion at 0 or below (not K.O.)
  * rolls Will again. Every Champion in the combat K.O. → the fight is lost and the combat ends.
  *
  * Who runs it: one client per actor, the same one the Rest uses (the active player who owns it, preferring the user whose
  * character it is; else the active GM). Card changes a player can't make go through the GM (`asGM`).
  */
 import { onGM, asGM } from "../socket.mjs";
-import { popup } from "../party/party.mjs";
 import { rollCheck, postCard } from "../dice/roll.mjs";
 import * as D from "./defeat-math.mjs";
 
-const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
-const L = k => game.i18n.localize(k);
-const F = (k, d) => game.i18n.format(k, d);
-const I = c => `<i class="fa-solid ${c}" inert></i>`;
-const minus = n => String(n).replace("-", "−");
 
 const willOf = actor => Number(actor.system.abilities?.wil?.value) || 0;
 const heartsOf = actor => Number(actor.system.hearts?.value) || 0;
@@ -30,7 +24,6 @@ export function deciderOf(actor) {
 }
 const mine = actor => deciderOf(actor)?.id === game.user.id;
 
-const asking = new Set();   // actors with a Defeat pop-up open on this client
 const lostDone = new Set(); // combats already lost (GM)
 
 async function setStatus(actor, id, active) {
@@ -78,17 +71,10 @@ export async function startDefeat(actor, plan) {
   return askWill(actor);
 }
 
-/** The Defeat pop-up: the roll must be made (no Cancel). */
-async function askWill(actor) {
-  if (asking.has(actor.uuid)) return null;
-  asking.add(actor.uuid);
-  try {
-    const body = `<div class="tws-df-hp"><span>${F("TWS.Defeat.drops", { name: `<b>${esc(actor.name)}</b>` })}</span><b>${esc(minus(heartsOf(actor)))}</b><span>${esc(L("TWS.Sheet.hearts"))}</span></div>`
-      + `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${esc(L("TWS.Defeat.woundNote"))}</span></div>`
-      + `<div class="tws-df-will">${I("fa-dice-d20")}<span>${F("TWS.Defeat.rollTo", { n: willOf(actor) })}</span>${I("fa-rotate")}<span>${esc(L("TWS.Defeat.again"))}</span></div>`;
-    await popup({ title: L("TWS.Defeat.title"), icon: "fa-dice-d20", body, modal: true, go: () => L("TWS.Defeat.roll"), read: () => true });
-  } finally { asking.delete(actor.uuid); }
-  return rollWill(actor);
+/** A card with a Roll Will button (fewer pop-ups, 2026-12-14): owners and GMs see it. */
+function askWill(actor) {
+  const whisper = game.users.filter(u => u.isGM || actor.testUserPermission(u, "OWNER")).map(u => u.id);
+  return defeatCard(actor, { mode: "dropAsk", actorUuid: actor.uuid, name: actor.name, hearts: heartsOf(actor), will: willOf(actor) }, { whisper });
 }
 
 /** Roll Will for defeat; failed → K.O. (and the BOON pop-up). */
@@ -103,19 +89,9 @@ export async function rollWill(actor, { turn = false } = {}) {
   return afterKo(actor, msg);
 }
 
-/** After K.O.: the Champion's own BOON pop-up (if they have BOON), then the fight-lost check. */
+/** After K.O.: the fight-lost check (the card's Save with BOON button stays; no pop-up since 2026-12-14). */
 async function afterKo(actor, msg) {
-  if (actor.type !== "champion") return msg;
-  if ((Number(actor.system.boon?.value) || 0) > 0) {
-    await asGM("defeatCard", { messageId: msg.id, set: { "system.extra.defeat.asking": true } });
-    const body = `<div class="tws-rs-ko">${I("fa-face-dizzy")}<span>${F("TWS.Defeat.boonQ", { name: `<b>${esc(actor.name)}</b>` })}</span></div>`
-      + `<div class="tws-rs-hint">${esc(L("TWS.Defeat.saveHint"))}</div>`;
-    const yes = await popup({ title: L("TWS.Defeat.boonTitle"), icon: "fa-clover", body, modal: true, cancel: L("TWS.Defeat.notNow"),
-      go: () => L("TWS.Defeat.save"), read: () => true });
-    await asGM("defeatCard", { messageId: msg.id, set: { "system.extra.defeat.asking": false } });
-    if (yes) return saveWithBoon(msg, actor.uuid);
-  }
-  await asGM("defeatLost", {});
+  if (actor.type === "champion") await asGM("defeatLost", {});
   return msg;
 }
 
@@ -183,13 +159,13 @@ function onCombat(combat, changes) {
   } catch (err) { console.error("twilight-sword | defeat turn", err); }
 }
 
-/** Card button: roll Will from the turn-start card. */
+/** Card button: roll Will from the turn-start card or the drop-below-0 card. */
 export async function rollFromTurnCard(message) {
   const d = message.system?.extra?.defeat;
   const actor = d?.actorUuid ? await fromUuid(d.actorUuid) : null;
   if (!actor?.isOwner || d.done) return;
   await asGM("defeatCard", { messageId: message.id, set: { "system.extra.defeat.done": true } });
-  return rollWill(actor, { turn: true });
+  return rollWill(actor, { turn: d.mode === "turnAsk" });
 }
 
 export function registerDefeat() {

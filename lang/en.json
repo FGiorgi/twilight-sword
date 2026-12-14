@@ -722,10 +722,9 @@
       "noGM": "No GM is connected: ask the GM to join, then try again."
     },
     "Reaction": {
-      "title": "Reaction",
-      "none": "{name} has no reaction left.",
-      "anyway": "{action} anyway",
-      "cancel": "Cancel"
+      "none": "{name} has no reaction left",
+      "cancel": "Cancel",
+      "rolledAnyway": "No reaction left: rolled anyway"
     },
     "Npc": {
       "role": "Role",
@@ -810,8 +809,6 @@
     },
     "Defeat": {
       "title": "Defeat",
-      "drops": "{name} drops to",
-      "woundNote": "Wound: Disadvantage on STR and AGL.",
       "rollTo": "Roll <b>Will</b> ({n}) to hang on. Fail: K.O.",
       "again": "Roll again every time you take more damage.",
       "roll": "Roll Will",
@@ -825,9 +822,6 @@
       "saveHint": "Removes K.O.; Hearts become 1D12.",
       "saved": "Saved with {name}'s BOON: K.O. removed",
       "healed": "Hearts {from} → {to} (1D12: {roll})",
-      "boonQ": "{name} is K.O. Use <b>your BOON</b> to save yourself?",
-      "notNow": "Not now",
-      "boonTitle": "BOON",
       "turnT": "{name}'s turn",
       "turnQ": "{name} is at {h} Hearts. Roll <b>Will</b> ({w}) to act this turn. Fail: K.O.",
       "turnSeen": "Only {name}'s owners and the GM see this.",
@@ -835,7 +829,8 @@
       "lostT": "The fight is lost",
       "lost": "All Champions are K.O.",
       "ended": "Combat ended",
-      "cantSave": "This K.O. can no longer be saved."
+      "cantSave": "This K.O. can no longer be saved.",
+      "dropsTo": "{name} drops to {h} Hearts."
     },
     "Adv": {
       "title": "Advancement",

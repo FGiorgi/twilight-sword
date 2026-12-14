@@ -195,6 +195,14 @@ function defeatHTML(s, x, o, open) {
     const head = (o.meta ?? "") + headerHTML({ ...x, title: "TWS.Defeat.lostT", sub: [], icon: "fa-skull" }, o);
     return `${open}${head}<div class="tws-cb"><div class="tws-df-lost"><span>${esc(loc("TWS.Defeat.lost"))}</span><small>${DI("fa-flag")} ${esc(loc("TWS.Defeat.ended"))}</small></div></div></div>`;
   }
+  if (d.mode === "dropAsk") {
+    const head = (o.meta ?? "") + headerHTML({ ...x, title: "TWS.Defeat.title", sub: [d.name ?? ""] }, o);
+    const btn = d.done ? `<div class="tws-df-hint">${DI("fa-check")} ${esc(loc("TWS.Defeat.turnDone"))}</div>`
+      : o.turnRoll ? `<button type="button" class="tws-cbtn" data-tws-turnwill>${DI("fa-dice-d20")}${esc(loc("TWS.Defeat.roll"))}</button><div class="tws-df-hint">${esc(loc("TWS.Defeat.again"))}</div>` : "";
+    return `${open}${head}<div class="tws-cb"><div class="tws-df-auto">${fmt("TWS.Defeat.dropsTo", { name: `<b>${esc(d.name)}</b>`, h: `<b>${esc(minus(d.hearts))}</b>` })}</div>`
+      + `<div class="tws-rs-sum tws-df-sum">${DI("fa-heart-crack")}<span>${esc(fmt("TWS.Defeat.wound", { n: minus(d.hearts) }))}</span></div>`
+      + `<div class="tws-df-auto">${fmt("TWS.Defeat.rollTo", { n: esc(d.will) })}</div><div class="tws-df-save">${btn}</div></div></div>`;
+  }
   if (d.mode === "turnAsk") {
     const head = (o.meta ?? "") + headerHTML({ ...x, title: fmt("TWS.Defeat.turnT", { name: d.name ?? "" }), sub: ["TWS.Defeat.title"] }, o);
     const btn = d.done ? `<div class="tws-df-hint">${DI("fa-check")} ${esc(loc("TWS.Defeat.turnDone"))}</div>`
@@ -275,7 +283,8 @@ export function cardHTML(s, o = {}) {
   const rp = rollParts(s, x, o.rolls);
   const FROM_ICON = { second: "fa-khanda", counter: "fa-khanda", reroll: "fa-rotate" };
   const from = x.from?.k ? `<div class="tws-cfrom"><i class="fa-solid ${FROM_ICON[x.from.k] ?? "fa-medal"}" inert></i><span>${fmt(`TWS.CardFeat.from.${x.from.k}`, { name: `<b>${esc(x.from.name)}</b>` })}</span></div>` : "";
-  return `${open}${head}<div class="tws-cb">${from}${tgt}`
+  const noRx = x.noRx ? `<div class="tws-cwarn"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc("TWS.Reaction.rolledAnyway"))}</span></div>` : "";
+  return `${open}${head}<div class="tws-cb">${from}${noRx}${tgt}`
     + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
     + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
 }
@@ -376,7 +385,9 @@ function monsterHTML(s, x, o, open) {
       const btn = (how, icon, abbr) => `<button type="button" class="tws-cbtn" data-tws-m="${how}" data-actor="${u}"><i class="fa-solid ${icon}" inert></i>${esc(loc(`TWS.Sheet.${how}`))} <small>${esc(loc(`TWS.Ability.${abbr}.abbr`))}</small></button>`;
       const defs = (x.kind !== "blue" ? btn("dodge", "fa-person-running", "agl") : "") + (x.kind !== "red" ? btn("parry", "fa-shield-halved", "str") : "");
       const free = d.actor ? freeDefenseHTML(d.actor, d.uuid, { canDodge: x.kind !== "blue", canParry: x.kind !== "red" }) : "";
-      parts.push(`<div class="tws-cdef">${mv.named ? `<span class="tws-cdefn">${esc(d.name)}</span>` : ""}<div class="tws-cacts">${defs}</div>${free}`
+      const none = d.actor?.system?.reactions && (Number(d.actor.system.reactions.value) || 0) < 1
+        ? `<div class="tws-cdef-norx"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(fmt("TWS.Reaction.none", { name: d.name }))}</span></div>` : "";
+      parts.push(`<div class="tws-cdef">${mv.named ? `<span class="tws-cdefn">${esc(d.name)}</span>` : ""}${none}<div class="tws-cacts">${defs}</div>${free}`
         + `<button type="button" class="tws-cbtn tws-take" data-tws-m="take" data-actor="${u}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.take"))}</button></div>`);
     }
   }
@@ -457,7 +468,7 @@ function defeatViewer(message) {
   const d = message.system?.extra?.defeat ?? {};
   let target = null;
   try { target = d.actorUuid ? fromUuidSync(d.actorUuid) : null; } catch { target = null; }
-  const out = { savers: [], turnRoll: d.mode === "turnAsk" && !d.done && !!target?.isOwner };
+  const out = { savers: [], turnRoll: ["turnAsk", "dropAsk"].includes(d.mode) && !d.done && !!target?.isOwner };
   if (d.ko && !d.saved && message.system.outcome !== "critical" && target?.type === "champion" && target.statuses?.has("ko"))
     out.savers = game.actors.filter(a => a.type === "champion" && (Number(a.system.boon?.value) || 0) > 0 && (game.user.isGM || a.isOwner))
       .map(a => ({ uuid: a.uuid, name: a.name }));

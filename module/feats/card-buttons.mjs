@@ -180,7 +180,7 @@ export function registerCardFeatHooks() {
     } catch (err) { console.error("twilight-sword | card feat redraw", err); }
   }, 150);
   Hooks.on("updateActor", (actor, changes) => {
-    try { if (actor.isOwner && foundry.utils.hasProperty(changes, "system.stamina")) redraw(); } catch { /* never throw */ }
+    try { if (actor.isOwner && (foundry.utils.hasProperty(changes, "system.stamina") || foundry.utils.hasProperty(changes, "system.reactions"))) redraw(); } catch { /* never throw */ }
   });
   Hooks.on("updateItem", (item, changes) => {
     try {
