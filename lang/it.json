@@ -225,8 +225,8 @@
         "dark": "Scuro"
       },
       "koShortRest": {
-        "name": "Il Riposo Breve rialza dal K.O. (regola della casa)",
-        "hint": "Non è nel manuale. Quando un Campione o un PNG K.O. rimuove il K.O. con un Riposo Breve, i suoi Cuori salgono a 1."
+        "name": "Il Riposo Breve rialza dal K.O. (Regola della casa)",
+        "hint": "Quando un Campione o un PNG K.O. rimuove il K.O. con un Riposo Breve, i suoi Cuori salgono a 1."
       }
     },
     "Roll": {
@@ -782,9 +782,7 @@
       "npcs": "I PNG riposano dalla loro scheda.",
       "noChampions": "Non ci sono Campioni in questo gruppo.",
       "spells1": "1 incantesimo ricaricato",
-      "nothing": "Niente da recuperare",
-      "koOneNote": "Regola della casa: i Cuori salgono a 1.",
-      "koOne": "fino a 1, regola della casa"
+      "nothing": "Niente da recuperare"
     },
     "Defeat": {
       "title": "Sconfitta",

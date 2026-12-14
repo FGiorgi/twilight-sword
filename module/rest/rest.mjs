@@ -45,8 +45,8 @@ const statusSelect = (actor, label, forced) => {
 /** Homebrew setting: removing K.O. with a Short Rest brings Hearts up to 1. */
 const koOneOn = () => { try { return !!game.settings.get(SYSTEM_ID, "koShortRest"); } catch { return false; } };
 
-const koNote = (actor, short = false) => (actor.statuses?.has("ko")
-  ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${F("TWS.Rest.koNote", { name: `<b>${esc(actor.name)}</b>` })}${short && koOneOn() ? ` ${esc(L("TWS.Rest.koOneNote"))}` : ""}</span></div>` : "");
+const koNote = actor => (actor.statuses?.has("ko")
+  ? `<div class="tws-rs-ko">${I("fa-heart-crack")}<span>${F("TWS.Rest.koNote", { name: `<b>${esc(actor.name)}</b>` })}</span></div>` : "");
 
 const pools = actor => {
   const h = actor.system.hearts ?? {}, s = actor.system.stamina ?? {};
@@ -81,7 +81,7 @@ async function askShort(actor, event, feat) {
     ...feat.names.map(n => `${I("fa-fire")}<span><b>${esc(n)}</b>: ${esc(featText(feat))}</span>`).slice(0, 1),
     refills.length ? `${I("fa-rotate")}<span>${esc(L("TWS.Rest.refills"))}: ${esc(refills.map(i => i.name).join(", "))}</span>` : ""
   ].join("");
-  const body = pools(actor) + koNote(actor, true)
+  const body = pools(actor) + koNote(actor)
     + `<div class="tws-rs-opts">`
     + opt("hs", `${I("fa-heart")} ${F("TWS.Rest.o1", { d: "<b>1D12</b>", n: "<b>2</b>" })}`)
     + opt("h2", `${I("fa-heart")} ${F("TWS.Rest.o2", { d: "<b>2D12</b>" })}`)
