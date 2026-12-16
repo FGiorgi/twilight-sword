@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Monster parts mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: gathering monster parts after a fight, book rules and a homebrew version with roles, chat cards and pop-ups in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/monster-parts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:300px}
+.popw .tws-boonpop{position:relative;z-index:auto}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+.row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+</style></head><body>
+<div class="bar">
+  <h1>Monster parts · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Version</span><div class="seg" data-k="cs"><button data-v="book">Book</button><button data-v="home">Homebrew</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li>When the GM ends a combat with defeated Monsters (0 Hearts or less, or marked defeated), a <b>Monster parts</b> card is posted. One line per kind: how many, Threat, the die on the parts table (Threat 1 D6, 2 D12, 3+ and X D20) and the amount (1D4 + how many of that kind). Body parts of a bigger Monster don't count.</li>
+    <li><b>Loot</b> (GM only, in both versions): for each kind, the items it can leave (weapons it wields, a wand…) as chips to drag onto a Champion sheet, chests as buttons that roll the chest table, arrows when it had a bow. The list comes from your private content file.</li>
+    <li>A world setting picks the version: <b>Book</b> (default) or <b>Homebrew: everyone helps</b>.</li>
+    <li><b>Book</b>: the card is for everyone. <b>Gather parts</b> rolls Perception for the clicking player's Champion (the GM picks one). Only the first click counts: the button turns into "Gathered by …" for everyone.</li>
+    <li><b>Homebrew</b>: the whole card is GM only. The GM's button opens the pop-up for the GM and every player with a Champion in the fight. Each player picks their own role: <b>Sit out</b>, <b>Gather</b> (one only), <b>Help +1</b> (+1 to the roll each, up to +3), <b>Help find better</b> (each: +1 to every table roll, and +1 part on the strongest kind). The gatherer (or the GM) clicks <b>Accept and roll</b>.</li>
+    <li>Then both versions work the same: success = one table roll and amount per kind, critical = two table rolls per kind, critical failure = trouble (homebrew: those who sat out are safe). Parts go to the gatherer's inventory.</li>
+    <li>Monster, part and item names here are made up.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { title: "Monster parts", after: "After the fight", gather: "Gather parts", per: "PER", check: "Check", gmOnly: "GM only", loot: "Loot", drag: "drag onto a sheet",
+    threat: "Threat", rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral", by: n => `Gathered by ${n}`,
+    success: "SUCCESS", failure: "FAILURE", critical: "CRITICAL SUCCESS", fumble: "CRITICAL FAILURE",
+    found: (n, x) => `<b>${n}</b> × ${x}`, added: "added to the inventory", nothing: "Nothing found", trouble: "Trouble! Monsters or worse are on the way.",
+    who: "Who gathers?", cancel: "Cancel", arrows: "Arrows", chest: "Copper Chest",
+    sit: "Sit out", gat: "Gather", h1: "Help +1", hb: "Help find better", accept: "Accept and roll", mine: "your Champion",
+    sGat: "Gatherer", sRoll: "Roll", sBetter: "Better finds", sOut: "Sitting out", nobody: "nobody", needGat: "one Champion must gather",
+    rollSum: (p, b, who) => `${p} 8${b ? ` + ${b} <small>(${who})</small>` : ""} = <b>${8 + b}</b> or lower on a D12`, betterSum: (who, n) => `<b>${who}</b>: +${n} part, +${n} to every table roll`,
+    helps: "Help", safe: n => `${n} sat out: safe from trouble`, inTrouble: "In trouble",
+    cap: { pcard: "Card · a player's view", gcard: "Card · the GM's view", pick: "GM clicks: who gathers?", done: "After the roll (everyone)", ok: "Success", crit: "Critical success: two rolls per kind", fum: "Critical failure",
+      hcard: "Card · GM only", hpop: "Pop-up · roles set, ready", hwait: "Pop-up · a player's view, no gatherer yet", hok: "Success with helpers", hfum: "Critical failure" } },
+  it: { title: "Parti di mostro", after: "Dopo lo scontro", gather: "Raccogli parti", per: "PER", check: "Tiro", gmOnly: "Solo GM", loot: "Bottino", drag: "trascina su una scheda",
+    threat: "Minaccia", rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", by: n => `Raccolte da ${n}`,
+    success: "SUCCESSO", failure: "FALLIMENTO", critical: "SUCCESSO CRITICO", fumble: "FALLIMENTO CRITICO",
+    found: (n, x) => `<b>${n}</b> × ${x}`, added: "aggiunti all'inventario", nothing: "Non hai trovato niente", trouble: "Guai! Stanno arrivando Mostri o di peggio.",
+    who: "Chi raccoglie?", cancel: "Annulla", arrows: "Frecce", chest: "Forziere di rame",
+    sit: "Non partecipa", gat: "Raccoglie", h1: "Aiuta +1", hb: "Aiuta a trovare di meglio", accept: "Accetta e tira", mine: "il tuo Campione",
+    sGat: "Raccoglie", sRoll: "Tiro", sBetter: "Di meglio", sOut: "Non partecipa", nobody: "nessuno", needGat: "un Campione deve raccogliere",
+    rollSum: (p, b, who) => `${p} 8${b ? ` + ${b} <small>(${who})</small>` : ""} = <b>${8 + b}</b> o meno su un D12`, betterSum: (who, n) => `<b>${who}</b>: +${n} parte, +${n} a ogni tiro sulla tabella`,
+    helps: "Aiuto", safe: n => `${n} non ha partecipato: niente guai`, inTrouble: "Nei guai",
+    cap: { pcard: "Messaggio · come lo vede un giocatore", gcard: "Messaggio · come lo vede il GM", pick: "Il GM clicca: chi raccoglie?", done: "Dopo il tiro (tutti)", ok: "Successo", crit: "Successo critico: due tiri per tipo", fum: "Fallimento critico",
+      hcard: "Messaggio · solo GM", hpop: "Pop-up · ruoli scelti, pronto", hwait: "Pop-up · come lo vede un giocatore, nessuno raccoglie", hok: "Successo con aiuti", hfum: "Fallimento critico" } }
+};
+const S = { lang: "en", cs: "book" };
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+const ribbon = (ic, text) => `<div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I(ic)}${text}</span></div></div>`;
+const pop = (th, label, inner, cls = "") => `<div class="popw"><div class="tws-skin tws-look-hud tws-boonpop tws-xpop${cls} themed theme-${th}" role="dialog" aria-label="${label}"><div class="tws-bp">${inner}</div></div></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const chat = html => `<ul class="chat">${html}</ul>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const card = (th, ic, title, sub, body, who = "Bella") => `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta(who)}${head(ic, title, sub)}<div class="tws-cb">${body}</div></div></li>`;
+const roll = (t, r, tg) => `<div class="tws-rl"><div class="tws-dice">${die(r)}</div><div class="tws-vs">${t.rolled(r, tg)}<span class="tws-edge-t">${t.neutral}</span></div></div>`;
+const res = (t, k) => `<div class="tws-res ${k === "success" || k === "critical" ? "tws-ok" : "tws-fail"}">${t[k]}</div>`;
+
+const kinds = t => `<div class="tws-mp-list">${I("fa-dragon")}<span><b>Mossback</b> ×4</span><small>${t.threat} 1 · D6 · 1D4+4</small>`
+  + `${I("fa-dragon")}<span><b>Gloomhorn</b> ×1</span><small>${t.threat} 2 · D12 · 1D4+1</small></div>`;
+const chip = (ic, name, extra = "") => `<span class="tws-mp-chip" draggable="true"><span class="tws-mp-ic">${I(ic)}</span>${name}${extra ? ` <small>${extra}</small>` : ""}</span>`;
+const lootBox = t => `<div class="tws-cgm tws-mp-loot"><div class="tws-mp-lh">${I("fa-eye-slash")}${t.loot} · ${t.gmOnly}<span class="tws-cnote" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400">${t.drag}</span></div>`
+  + `<div class="tws-mp-lrow"><span class="tws-mp-ln">Mossback</span><span class="tws-mp-chips">${chip("fa-khanda", "Rusty Pike")}${chip("fa-bullseye", t.arrows, "1D8")}</span></div>`
+  + `<div class="tws-mp-lrow"><span class="tws-mp-ln">Gloomhorn</span><span class="tws-mp-chips">${chip("fa-shield", "Bark Shield")}<button type="button" class="tws-mp-chip tws-mp-chest">${I("fa-box-archive")}${t.chest} <small>${I("fa-dice-d20")}</small></button></span></div></div>`;
+const goBtn = (t, label) => `<div class="tws-mp-go"><button type="button" class="tws-cbtn">${I("fa-bone")}${label}</button></div>`;
+const doneBtn = t => `<div class="tws-mp-done">${I("fa-check")}<span>${t.by("<b>Bella</b>")}</span></div>`;
+const finds = (t, rows) => `<div class="tws-fg-found">${rows.map(([d, n, x, note]) => `<div class="tws-dice">${die(d)}</div><span>${t.found(n, x)} <small>(${note})</small></span>`).join("")}</div><div class="tws-cr-used">${I("fa-check")} ${t.added}</div>`;
+const trouble = t => `<div class="tws-cr-warn">${I("fa-triangle-exclamation")}<span class="tws-cr-trouble">${t.trouble}</span></div>`;
+const sub = t => `${t.check} · ${t.per} · ${t.title}`;
+
+function book(t, th) {
+  const pcard = card(th, "fa-bone", t.title, t.after, kinds(t) + goBtn(t, `${t.gather} · ${t.per}`), "Gamemaster");
+  const gcard = card(th, "fa-bone", t.title, t.after, kinds(t) + goBtn(t, `${t.gather} · ${t.per}`) + lootBox(t), "Gamemaster");
+  const opt = (n, p, on) => `<label class="tws-rs-opt${on ? " tws-on" : ""}"><input type="radio" name="mp-${th}" ${on ? "checked" : ""}><span>${I("fa-user")}${n}</span><small style="margin-left:auto">${t.per} ${p}</small></label>`;
+  const pick = pop(th, t.who, ribbon("fa-bone", t.gather) + `<div class="tws-xp-what"><b>${t.who}</b></div><div class="tws-rs-opts">${opt("Bella", 8, true)}${opt("Rook", 6)}${opt("Mira", 7)}${opt("Juno", 5)}</div>`
+    + `<div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-bone")}<span><b>${t.gather} · ${t.per}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`);
+  const done = card(th, "fa-bone", t.title, t.after, kinds(t) + doneBtn(t), "Gamemaster");
+  const ok = card(th, "fa-bone", t.gather, sub(t), roll(t, 5, 8) + res(t, "success") + finds(t, [[4, 6, "Grim Tooth", "Mossback · D6 · 1D4+4"], [9, 3, "Gloom Eye", "Gloomhorn · D12 · 1D4+1"]]));
+  const crit = card(th, "fa-bone", t.gather, sub(t), roll(t, 1, 8) + res(t, "critical") + finds(t, [[2, 7, "Moss Goo", "Mossback · D6 · 1D4+4"], [6, 5, "Grim Tooth", "Mossback · D6 · 1D4+4"], [11, 2, "Gloom Heart", "Gloomhorn · D12 · 1D4+1"], [3, 4, "Grim Tooth", "Gloomhorn · D12 · 1D4+1"]]));
+  const fum = card(th, "fa-bone", t.gather, sub(t), roll(t, 12, 8) + res(t, "fumble") + trouble(t));
+  return `<div class="row">${cap(t.cap.pcard, chat(pcard))}${cap(t.cap.gcard, chat(gcard))}${cap(t.cap.pick, pick)}${cap(t.cap.done, chat(done))}</div>`
+    + `<div class="row">${cap(t.cap.ok, chat(ok))}${cap(t.cap.crit, chat(crit))}${cap(t.cap.fum, chat(fum))}</div>`;
+}
+
+const HUES = { Bella: ["#0e7a75", "#d9b26a"], Rook: ["#7a3b2e", "#c7a37a"], Mira: ["#4b3a7a", "#c9b0e6"], Juno: ["#5a6b2e", "#d8c890"] };
+const figure = n => { const [a, b] = HUES[n]; return `<svg viewBox="0 0 132 200" aria-hidden="true"><defs><linearGradient id="g${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs>`
+  + `<circle cx="66" cy="42" r="24" fill="url(#g${n})"/><path d="M22 196 C24 120 40 78 66 76 C92 78 108 120 110 196 Z" fill="url(#g${n})"/><path d="M44 84 L30 150 L40 152 L52 100 Z M88 84 L102 150 L92 152 L80 100 Z" fill="${a}" opacity=".7"/></svg>`; };
+function homePop(t, th, roles, me) {
+  const champ = (n, r) => {
+    const cls = r === "gat" ? " is-gather" : r === "sit" ? " is-out" : "";
+    const can = !me || me === n;
+    const b = k => `<button type="button" aria-pressed="${r === k}"${can ? "" : " disabled"}>${t[k]}</button>`;
+    return `<div class="tws-mp-ch${cls}"><span class="tws-mp-por">${figure(n)}</span><span class="tws-mp-name">${n}</span><div class="tws-mp-roles">${b("sit")}${b("gat")}${b("h1")}${b("hb")}</div>${me === n ? `<span class="tws-mp-mine">${t.mine}</span>` : ""}</div>`;
+  };
+  const names = Object.keys(roles), by = k => names.filter(n => roles[n] === k);
+  const g = by("gat")[0], h = by("h1"), b = by("hb"), o = by("sit");
+  const sum = `<div class="tws-mp-sum"><span>${t.sGat}</span><span>${g ? `<b>${g}</b>` : `<i>${t.needGat}</i>`}</span>`
+    + `<span>${t.sRoll}</span><span>${g ? t.rollSum(t.per, Math.min(3, h.length), h.join(", ")) : "—"}</span>`
+    + `<span>${t.sBetter}</span><span>${b.length ? t.betterSum(b.join(", "), b.length) : t.nobody}</span>`
+    + `<span>${t.sOut}</span><span>${o.length ? o.join(", ") : t.nobody}</span></div>`;
+  const ready = !!g && (!me || me === g);
+  return pop(th, t.gather, ribbon("fa-bone", t.gather) + `<div class="tws-mp-sub">4× Mossback · 1× Gloomhorn</div>`
+    + `<div class="tws-mp-row">${names.map(n => champ(n, roles[n])).join("")}</div>` + sum
+    + `<div class="tws-xp-btns"><button type="button" class="tws-bp-use"${ready ? "" : " disabled"}>${I("fa-dice-d20")}<span><b>${t.accept}</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div>`, " tws-mp-pop");
+}
+function home(t, th) {
+  const gcard = card(th, "fa-bone", t.title, `${t.after} · ${t.gmOnly}`, kinds(t) + goBtn(t, t.gather) + lootBox(t), "Gamemaster");
+  const ready = homePop(t, th, { Bella: "gat", Rook: "h1", Mira: "hb", Juno: "sit" });
+  const wait = homePop(t, th, { Bella: "h1", Rook: "sit", Mira: "hb", Juno: "sit" }, "Mira");
+  const helpers = `<div class="tws-mp-who">${t.helps}: <b>Rook</b> +1 · <b>Mira</b> ${t.hb.toLowerCase()} · ${t.safe("Juno")}</div>`;
+  const ok = card(th, "fa-bone", t.gather, sub(t), roll(t, 6, 9) + `<div class="tws-cr-used" style="font-style:normal">${t.per} 8 + 1 <small>(Rook)</small></div>` + res(t, "success")
+    + finds(t, [[3, 6, "Moss Goo", `Mossback · D6<span class="tws-mp-plus">+1</span> = 4 · 1D4+4`], [8, 4, "Gloom Eye", `Gloomhorn · D12<span class="tws-mp-plus">+1</span> = 9 · 1D4+1<span class="tws-mp-plus">+1</span>`]]) + helpers);
+  const fum = card(th, "fa-bone", t.gather, sub(t), roll(t, 12, 9) + res(t, "fumble") + trouble(t) + `<div class="tws-mp-who">${t.inTrouble}: <b>Bella, Rook, Mira</b> · ${t.safe("Juno")}</div>`);
+  return `<div class="row">${cap(t.cap.hcard, chat(gcard))}${cap(t.cap.hpop, ready)}</div><div class="row">${cap(t.cap.hwait, wait)}</div>`
+    + `<div class="row">${cap(t.cap.hok, chat(ok))}${cap(t.cap.hfum, chat(fum))}</div>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) {
+    const th = b.dataset.th;
+    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + (S.cs === "book" ? book(t, th) : home(t, th));
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".bar .seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>

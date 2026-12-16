@@ -1,0 +1,55 @@
+/* Monster parts mock-up (2026-12-16): only the new pieces; the rest is styles/tws.css and mockups/forage-craft.css. */
+
+/* the card's list of defeated kinds */
+.tws-card .tws-mp-list { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; align-items: center; font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-mp-list > i { color: var(--t-inkSoft); font-size: 13px; }
+.tws-card .tws-mp-list b { font-weight: 700; }
+.tws-card .tws-mp-list small { text-align: right; color: var(--t-inkSoft); font-size: 12.5px; white-space: nowrap; }
+.tws-card .tws-mp-go { display: grid; gap: 4px; margin-top: 7px; }
+.tws-card .tws-mp-go .tws-cbtn { width: 100%; }
+.tws-card .tws-mp-done { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 7px; padding: 5px 8px; border-radius: 7px; background: rgb(14 122 117 / .08);
+  font: 400 14px/1.3 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-mp-done > i { color: var(--t-tealInk); }
+.tws-card .tws-mp-done b { font-weight: 700; }
+
+/* GM-only loot: chips to drag onto a Champion sheet, chest buttons that roll the chest table */
+.tws-card .tws-mp-loot { display: grid; gap: 5px; }
+.tws-card .tws-mp-lh { display: flex; align-items: center; gap: 6px; font: 700 11px/1.2 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); }
+.tws-card .tws-mp-lrow { display: grid; grid-template-columns: 1fr; gap: 3px; }
+.tws-card .tws-mp-ln { font: 700 13.5px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-card .tws-mp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tws-card .tws-mp-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 4px; border-radius: 6px; border: 1px solid var(--t-paperLine); background: var(--t-paper1);
+  font: 400 13px/1 var(--tws-f-head); color: var(--t-ink); cursor: grab; }
+.tws-card .tws-mp-chip img, .tws-card .tws-mp-chip .tws-mp-ic { width: 18px; height: 18px; border-radius: 3px; display: grid; place-items: center; font-size: 11px; color: var(--t-tealInk); }
+.tws-card .tws-mp-chip small { color: var(--t-inkSoft); font-size: 12px; }
+.tws-card .tws-mp-chest { cursor: pointer; border-style: dashed; }
+
+/* homebrew pop-up: every Champion of the fight, their role */
+.tws-boonpop.tws-xpop.tws-mp-pop { width: auto; max-width: none; }
+.tws-xpop .tws-mp-sub { font: 400 13.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); text-align: center; }
+.tws-xpop .tws-mp-row { display: flex; gap: 12px; justify-content: center; }
+.tws-xpop .tws-mp-ch { width: 132px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tws-xpop .tws-mp-por { width: 132px; height: 200px; display: block; }
+.tws-xpop .tws-mp-por svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .25)); }
+.tws-xpop .tws-mp-ch.is-gather .tws-mp-por svg { filter: drop-shadow(0 0 12px rgb(14 122 117 / .85)) drop-shadow(0 6px 10px rgb(0 0 0 / .25)); }
+.tws-xpop.theme-dark .tws-mp-ch.is-gather .tws-mp-por svg { filter: drop-shadow(0 0 12px rgb(64 214 202 / .8)) drop-shadow(0 6px 10px rgb(0 0 0 / .35)); }
+.tws-xpop .tws-mp-ch.is-out .tws-mp-por { filter: grayscale(1); opacity: .4; }
+.tws-xpop .tws-mp-name { font: 700 17px/1 var(--tws-f-title); letter-spacing: .03em; color: var(--t-ink); }
+.tws-xpop .tws-mp-ch.is-out .tws-mp-name { color: var(--t-inkSoft); }
+.tws-xpop .tws-mp-roles { width: 100%; display: grid; gap: 3px; }
+.tws-xpop .tws-mp-roles button { height: 24px; min-height: 0; padding: 0 6px; border: 1px solid var(--t-paperLine); border-radius: 6px; background: var(--t-paper1); color: var(--t-ink);
+  font: 700 12px/1 var(--tws-f-title); letter-spacing: .03em; white-space: nowrap; cursor: pointer; }
+.tws-xpop .tws-mp-roles button[aria-pressed=true] { border-color: transparent; background: linear-gradient(180deg, #0e7a75, #08514c); color: #fff; }
+.tws-xpop .tws-mp-roles button:disabled { cursor: default; }
+.tws-xpop .tws-mp-roles button:disabled:not([aria-pressed=true]) { color: var(--t-inkSoft); }
+.tws-xpop .tws-mp-mine { font: italic 400 12px/1 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-xpop .tws-mp-sum { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; padding: 7px 10px; border-radius: 8px; border: 1px dashed var(--t-goldLo);
+  font: 400 13.5px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-xpop .tws-mp-sum b { color: var(--t-ink); font-weight: 700; }
+.tws-xpop .tws-mp-sum > span:nth-child(odd) { font: 700 11px/1.6 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; }
+.tws-xpop .tws-bp-use:disabled { opacity: .7; cursor: not-allowed; }
+
+/* the result card: who took part, who is safe from trouble */
+.tws-card .tws-mp-who { margin-top: 4px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-mp-who b { color: var(--t-ink); font-weight: 700; }
+.tws-card .tws-mp-plus { color: var(--t-tealInk); font-weight: 700; }
