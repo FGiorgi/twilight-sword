@@ -31,7 +31,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
 </style></head><body>
 <div class="bar">
-  <h1>Monster parts · mock-up v3</h1>
+  <h1>Monster parts · mock-up v4</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Version</span><div class="seg" data-k="cs"><button data-v="book">Book</button><button data-v="home">Homebrew</button></div></div>
 </div>
@@ -67,7 +67,7 @@ const T = {
     success: "SUCCESSO", failure: "FALLIMENTO", critical: "SUCCESSO CRITICO", fumble: "FALLIMENTO CRITICO",
     found: (n, x) => `<b>${n}</b> × ${x}`, added: "aggiunti all'inventario", nothing: "Non hai trovato niente", trouble: "Guai! Stanno arrivando Mostri o di peggio.",
     who: "Chi raccoglie?", cancel: "Annulla", arrows: "Frecce", chest: "Forziere di rame",
-    sit: "Non partecipa", gat: "Raccoglie", h1: "Aiuta +1", hb: "Aiuta a trovare di meglio", accept: "Accetta e tira", mine: "il tuo Campione",
+    sit: "Non partecipa", gat: "Raccoglie", h1: "Aiuta +1", hb: "Cerca il meglio", accept: "Accetta e tira", mine: "il tuo Campione",
     sGat: "Raccoglie", sRoll: "Tiro", sBetter: "Di meglio", sOut: "Non partecipa", nobody: "nessuno", needGat: "un Campione deve raccogliere",
     rollSum: (p, b, who) => `${p} 8${b ? ` + ${b} <small>(${who})</small>` : ""} = <b>${8 + b}</b> o meno su un D12`, betterSum: (who, n) => `<b>${who}</b>: +${n} parte, +${n} a ogni tiro sulla tabella`,
     helps: "Aiuto", safe: n => `${n} non ha partecipato: niente guai`, inTrouble: "Nei guai",

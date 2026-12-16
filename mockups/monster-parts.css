@@ -76,3 +76,11 @@
 .tws-xpop .tws-mp-por > img, .tws-xpop .tws-mp-por > svg { position: absolute; left: -22px; width: 152px; max-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); }
 .tws-xpop .tws-mp-roles button { height: auto; min-height: 24px; padding: 3px 4px; line-height: 1.1; white-space: normal; font-size: 11.5px; }
+
+/* v4: closer and bigger: columns touch, each portrait centred on its column and wider than it (left = (column - image) / 2) */
+.tws-xpop .tws-mp-row { gap: 0; }
+.tws-xpop .tws-mp-ch { width: 106px; }
+.tws-xpop .tws-mp-por { width: 106px; height: 222px; }
+.tws-xpop .tws-mp-por > img, .tws-xpop .tws-mp-por > svg { left: calc((106px - 190px) / 2); width: 190px; object-position: center bottom;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%, #000 74%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 26%, #000 74%, transparent 100%); }
+.tws-xpop .tws-mp-ch .tws-mp-roles { padding: 0 2px; }
