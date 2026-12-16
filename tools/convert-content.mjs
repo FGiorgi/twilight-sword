@@ -22,6 +22,9 @@ const [srcPath, autoPath, outPath] = [
 ];
 const src = JSON.parse(fs.readFileSync(srcPath, "utf8"));
 const auto = fs.existsSync(autoPath) ? JSON.parse(fs.readFileSync(autoPath, "utf8")) : {};
+// region travel tables (private, optional): private/travel-tables.json { en: [...], it: [...] }
+const travelPath = path.join(root, "private/travel-tables.json");
+const travel = fs.existsSync(travelPath) ? JSON.parse(fs.readFileSync(travelPath, "utf8")) : {};
 if (src.format !== "twilight-sword-content") throw new Error(`${srcPath}: not a twilight-sword-content file`);
 
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -158,12 +161,14 @@ function tableFlags(enTable, i) {
 function convertTables(lang) {
   const docs = P[`${lang === "it" ? "it-" : ""}tables`]?.docs ?? [];
   const en = P.tables?.docs ?? [];
-  return docs.map((t, i) => ({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, folder: t.folder ?? null, formula: t.formula,
+  const extra = (travel[lang] ?? []).map(t => ({ _id: stableId(`${lang}|travel|${t.key}`), name: t.name, folder: null, formula: t.formula || "1d12", description: "",
+    flags: { "twilight-sword": { key: t.key } }, results: (t.results ?? []).map(r => ({ range: r.range, text: r.text })) }));
+  return [...docs.map((t, i) => ({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, folder: t.folder ?? null, formula: t.formula,
     description: t.description ?? "", flags: { "twilight-sword": { key: en[i]?.name ?? t.name } },
     results: (t.results ?? []).map((r, j) => {
       const f = tableFlags(en[i], j);
       return { range: r.range, text: r.text, ...(Object.keys(f).length ? { flags: { "twilight-sword": f } } : {}) };
-    }) }));
+    }) })), ...extra];
 }
 
 for (const lang of ["en", "it"]) {
