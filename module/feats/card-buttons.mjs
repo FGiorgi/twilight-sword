@@ -7,6 +7,7 @@
  */
 import { cardButtons, freeDefenses } from "../data/fx.mjs";
 import { onGM, asGM } from "../socket.mjs";
+import { spendableStamina } from "../journey/weather.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -23,7 +24,8 @@ function speaker(message) {
     return sp.actor ? game.actors.get(sp.actor) : null;
   } catch { return null; }
 }
-const stamina = actor => num(actor?.system?.stamina?.value);
+// under HOT a Champion can't use Stamina (journey, core p. 129)
+const stamina = actor => spendableStamina(actor);
 const costTag = line => (num(line.amount) > 0 ? `<span class="tws-cost">${I("fa-bolt")}${num(line.amount)}</span>` : "");
 
 /** The card as cardButtons sees it. */

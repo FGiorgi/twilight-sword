@@ -12,6 +12,7 @@ import { ammoOf } from "../sheets/item-view.mjs";
 import { isBroken } from "../data/durability.mjs";
 import { lineEdges, lineMods, weaponLines } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
+import { spendableStamina } from "../journey/weather.mjs";
 
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
 
@@ -83,7 +84,8 @@ export async function rollFor(actor, spec, o = {}) {
   const sources = gatherSources(actor, spec);
   const base = Number(actor.system.abilities?.[spec.ability]?.value) || 0;
   const sheetMod = (spec.mods ?? []).reduce((t, m) => t + m.value, 0);
-  const stamina = Number(actor.system.stamina?.value) || 0;
+  // under HOT a Champion can't use Stamina (journey, core p. 129)
+  const stamina = spendableStamina(actor);
 
   let opts = { mod: Number(o.mod) || 0, edge: Number(o.edge) || 0, spendStamina: !!o.spendStamina };
   if (o.dialog) {

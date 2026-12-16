@@ -131,6 +131,10 @@ export async function applyUseLines(actor, lines, src) {
   }
   for (const g of groups.values()) {
     const fl = { ...(src.food ? { food: true } : {}), ...(g.dur === "untilTime" ? { untilTime: true } : {}), ...(g.dur === "fight" ? { untilFightEnd: true } : {}) };
+    // endure HOT / COLD for the weather (journey, 2026-12-16)
+    const endure = { hot: 0, cold: 0 };
+    for (const l of g.labels) if (l.kind === "hot" || l.kind === "cold") endure[l.kind] += Math.trunc(num(l.amount)) || 1;
+    if (endure.hot || endure.cold) fl.endure = endure;
     const duration = lineDuration({ dur: g.dur, durN: g.durN });
     await actor.createEmbeddedDocuments("ActiveEffect", [{
       name: src.name, img: src.img || "icons/svg/aura.svg", origin: src.uuid ?? null,

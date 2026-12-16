@@ -174,7 +174,25 @@ export class PartyData extends foundry.abstract.TypeDataModel {
       members: new fields.SetField(new fields.DocumentUUIDField({ type: "Actor" })),
       zin: zin(),
       journal: html(),
-      background: new fields.FilePathField({ categories: ["IMAGE"], required: false, nullable: true, initial: null })
+      background: new fields.FilePathField({ categories: ["IMAGE"], required: false, nullable: true, initial: null }),
+      // Journey (approved mock-up journey v2, 2026-12-16): kept per party, so each campaign resumes where it was left
+      journey: new fields.SchemaField({
+        leader: str(), guide: str(),
+        table: str(),   // travel table key ("" = the core travel table)
+        die: new fields.NumberField({ integer: true, initial: 12, choices: [12, 10, 8, 6, 4] }),
+        day: new fields.NumberField({ integer: true, min: 1, initial: 1 }),
+        roll: nonNeg(0), left: nonNeg(0),
+        weather: new fields.SchemaField({
+          type: new fields.StringField({ initial: "", blank: true, choices: ["", "hot", "cold", "storm"] }),
+          level: new fields.NumberField({ integer: true, min: 1, max: 4, initial: 1 }),
+          noHit: new fields.ArrayField(new fields.StringField()),   // Champions lightning can't hit (GM)
+          thunder: new fields.NumberField({ integer: true, initial: 20, choices: [20, 12, 10, 8, 6, 4] })
+        }),
+        countdowns: new fields.ArrayField(new fields.SchemaField({
+          id: str(), name: str(), worked: new fields.BooleanField({ initial: false }),
+          die: new fields.NumberField({ integer: true, initial: 20, choices: [20, 12, 10, 8, 6, 4] })
+        }))
+      })
     };
   }
 }
