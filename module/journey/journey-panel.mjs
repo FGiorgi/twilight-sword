@@ -1,0 +1,252 @@
+/**
+ * GM Journey panel (approved mock-up mockups/journey.html v2, 2026-12-16): docked left of the sidebar, everything
+ * visible, one party at a time. Weather, lightning targets, travel table and die, day and Days left, countdowns.
+ * Shown / hidden from the scene controls (Journey) or a key (J); "−" collapses it to the weather icon.
+ * Everything it changes is stored on the Party, so switching party shows where that party was left.
+ */
+import { SYSTEM_ID } from "../config.mjs";
+import { themeClasses } from "../theme.mjs";
+import { membersOf } from "../party/party.mjs";
+import * as J from "./journey-math.mjs";
+import { feltWeather } from "./weather.mjs";
+import { travelTables, rollCountdowns, CORE_TABLE } from "./journey.mjs";
+
+const { ApplicationV2 } = foundry.applications.api;
+const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
+const L = k => esc(game.i18n.localize(k));
+const F = (k, d) => esc(game.i18n.format(k, d));
+const CI = c => `<i class="fa-solid ${c}" inert></i>`;
+const num = v => Math.trunc(Number(v) || 0);
+const WX_ICON = { "": "fa-ban", hot: "fa-sun", cold: "fa-snowflake", storm: "fa-cloud-bolt" };
+
+const state = () => game.settings.get(SYSTEM_ID, "journeyPanel");
+const parties = () => (game.actors ?? []).filter(a => a.type === "party").sort((a, b) => a.name.localeCompare(b.name));
+
+export class JourneyPanel extends ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "tws-journey-panel",
+    tag: "aside",
+    classes: ["tws-jp", "tws-skin", "tws-look-hud"],
+    window: { frame: false, positioned: true },
+    position: { width: 236, height: "auto" },
+    actions: {
+      collapse: JourneyPanel.#onCollapse, expand: JourneyPanel.#onExpand,
+      wx: JourneyPanel.#onWx, level: JourneyPanel.#onLevel, hit: JourneyPanel.#onHit,
+      die: JourneyPanel.#onDie, left: JourneyPanel.#onLeft,
+      newDie: JourneyPanel.#onNewDie, cdAdd: JourneyPanel.#onCdAdd, cdDel: JourneyPanel.#onCdDel, rollAll: JourneyPanel.#onRollAll
+    }
+  };
+
+  static #instance = null;
+  static get instance() { return (JourneyPanel.#instance ??= new JourneyPanel()); }
+
+  newDie = 20;
+  #tables = null;
+
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    o.classes = themeClasses(o.classes);
+    return o;
+  }
+
+  /** The party shown: the GM's last choice, else the first one. */
+  get party() {
+    const all = parties();
+    const uuid = game.settings.get(SYSTEM_ID, "journeyParty");
+    return all.find(p => p.uuid === uuid) ?? all[0] ?? null;
+  }
+
+  async _renderHTML() {
+    if (!this.#tables) this.#tables = await travelTables().catch(() => []);
+    return state() === "mini" ? this.#miniHTML() : this.#panelHTML();
+  }
+  _replaceHTML(result, content) {
+    content.innerHTML = result;
+    content.classList.toggle("tws-jp-is-mini", state() === "mini");
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    const el = this.element;
+    el.querySelector("[data-jp=party]")?.addEventListener("change", ev => this.#pickParty(ev.currentTarget.value));
+    el.querySelector("[data-jp=table]")?.addEventListener("change", ev => this.#update({ "system.journey.table": ev.currentTarget.value === CORE_TABLE ? "" : ev.currentTarget.value }));
+    for (const box of el.querySelectorAll("[data-jp=worked]")) box.addEventListener("change", () => this.#setCd(box.dataset.id, { worked: box.checked }));
+    el.querySelector("[data-jp=cdName]")?.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); JourneyPanel.#onCdAdd.call(this); } });
+    this.dock();
+    requestAnimationFrame(() => this.dock());
+  }
+
+  /** Docked left of the sidebar, near the top. */
+  dock() { if (this.rendered) this.setPosition({}); }
+
+  /** Every position update lands docked: left of the sidebar, near the top. */
+  _updatePosition(position) {
+    const p = super._updatePosition(position);
+    if (!this.element) return p;
+    const sb = document.getElementById("sidebar")?.getBoundingClientRect();
+    const w = Math.round(this.element.getBoundingClientRect().width) || 236;
+    const right = sb && sb.width ? sb.left : window.innerWidth;
+    p.left = Math.max(4, Math.round(right - w - 12));
+    p.top = 12;
+    return p;
+  }
+
+  /* ------------------------------------------------------------------ HTML */
+
+  #miniHTML() {
+    const w = this.party?.system.journey?.weather ?? {};
+    const label = w.type ? `${game.i18n.localize(`TWS.Journey.w.${w.type}`)} ${J.clampLevel(w.type, w.level)}` : game.i18n.localize("TWS.Journey.w.none");
+    return `<button type="button" class="tws-jp-mini" data-action="expand" aria-label="${L("TWS.Journey.panel")} · ${esc(label)}" data-tooltip="${L("TWS.Journey.panel")} · ${esc(label)}">`
+      + `${CI(WX_ICON[w.type ?? ""] ?? "fa-ban")}${w.type ? `<b>${esc(J.clampLevel(w.type, w.level))}</b>` : ""}</button>`;
+  }
+
+  #panelHTML() {
+    const party = this.party;
+    const head = `<div class="tws-jp-head">${CI("fa-route")}`
+      + `<select data-jp="party" aria-label="${L("TWS.Journey.party")}">${parties().map(p => `<option value="${esc(p.uuid)}"${p === party ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`
+      + `<button type="button" class="tws-tbtn" data-action="collapse" aria-label="${L("TWS.Journey.collapse")}" data-tooltip="${L("TWS.Journey.collapse")}">${CI("fa-minus")}</button></div>`;
+    if (!party) return `${head}<p class="tws-jp-none">${L("TWS.Journey.noParty")}</p>`;
+    const j = party.system.journey ?? {}, w = j.weather ?? {};
+    const champs = membersOf(party).filter(a => a.type === "champion");
+    const seg = (opts, on, act, labels = null) => `<span class="tws-seg">${opts.map((o, k) => `<button type="button" data-action="${act}" data-v="${esc(o)}" aria-pressed="${String(o) === String(on)}"${labels ? ` aria-label="${esc(labels[k])}" data-tooltip="${esc(labels[k])}"` : ""}>${labels ? CI(WX_ICON[o]) : esc(o)}</button>`).join("")}</span>`;
+
+    // weather
+    const types = J.WEATHER;
+    const wxLabels = types.map(t => game.i18n.localize(`TWS.Journey.w.${t || "none"}`));
+    let wx = `<div class="tws-jp-row"><span class="tws-seg tws-jp-iseg">${types.map((t, k) => `<button type="button" data-action="wx" data-v="${t}" aria-pressed="${(w.type ?? "") === t}" aria-label="${esc(wxLabels[k])}" data-tooltip="${esc(wxLabels[k])}">${CI(WX_ICON[t])}</button>`).join("")}</span>`;
+    if (w.type) wx += seg(Array.from({ length: J.MAX_LEVEL[w.type] }, (_, k) => k + 1), J.clampLevel(w.type, w.level), "level");
+    wx += `</div>`;
+    if (w.type === "storm") {
+      const no = new Set(w.noHit ?? []);
+      wx += `<div class="tws-jp-row tws-jp-hit"><span class="tws-jp-ic" aria-label="${L("TWS.Journey.canHit")}" data-tooltip="${L("TWS.Journey.canHit")}">${CI("fa-bolt")}</span>`
+        + champs.map(a => `<button type="button" class="tws-jp-chip" data-action="hit" data-uuid="${esc(a.uuid)}" aria-pressed="${!no.has(a.uuid)}">${esc(a.name)}</button>`).join("")
+        + `<span class="tws-jy-die" data-tooltip="${L("TWS.Journey.thunderDie")}" aria-label="${L("TWS.Journey.thunderDie")}">D${esc(w.thunder ?? 20)}</span></div>`;
+    } else if (w.type) {
+      wx += `<div class="tws-jp-row tws-jp-end">${champs.map(a => { const f = feltWeather(a); return `<span data-tooltip="${L("TWS.Journey.felt")}">${esc(a.name)} · ${f.level ? esc(f.level) : "—"}</span>`; }).join("")}</div>`;
+    }
+
+    // travel
+    const tables = this.#tables ?? [];
+    const cur = j.table || CORE_TABLE;
+    const tOpts = (tables.some(t => t.key === cur) ? tables : [{ key: cur, name: cur }, ...tables])
+      .map(t => `<option value="${esc(t.key)}"${t.key === cur ? " selected" : ""}>${esc(t.name)}</option>`).join("");
+    const of = J.rollsPerDay(!!j.guide);
+    const travel = `<div class="tws-jp-row"><select data-jp="table" aria-label="${L("TWS.Journey.table")}">${tOpts}</select></div>`
+      + `<div class="tws-jp-row">${seg(J.TRAVEL_DICE.map(d => `D${d}`), `D${j.die ?? 12}`, "die")}</div>`
+      + `<div class="tws-jp-row tws-jp-day"><span>${F("TWS.Journey.dayShort", { d: num(j.day) || 1, r: num(j.roll), n: of }).replace(/^([^·]+)/, "<b>$1</b>")}</span>`
+      + `<span class="tws-jy-count" data-tooltip="${L("TWS.Journey.left")}"><button type="button" class="tws-pm" data-action="left" data-d="-1" aria-label="${L("TWS.Journey.left")} −1">−</button>`
+      + `<b aria-label="${L("TWS.Journey.left")}">${esc(num(j.left))}</b><button type="button" class="tws-pm" data-action="left" data-d="1" aria-label="${L("TWS.Journey.left")} +1">+</button></span></div>`;
+
+    // countdowns
+    const cds = (j.countdowns ?? []).map(c => `<div class="tws-jp-cd"><span class="tws-jp-name" data-tooltip="${esc(c.name)}">${esc(c.name)}</span><span class="tws-jy-die">D${esc(c.die)}</span>`
+      + `<input type="checkbox" data-jp="worked" data-id="${esc(c.id)}"${c.worked ? " checked" : ""} aria-label="${L("TWS.Journey.worked")} · ${esc(c.name)}" data-tooltip="${L("TWS.Journey.worked")}">`
+      + `<button type="button" class="tws-tbtn tws-del" data-action="cdDel" data-id="${esc(c.id)}" aria-label="${L("TWS.Sheet.delete")} · ${esc(c.name)}">${CI("fa-xmark")}</button></div>`).join("");
+    const add = `<div class="tws-jp-add"><input type="text" data-jp="cdName" placeholder="${L("TWS.Journey.cdName")}" aria-label="${L("TWS.Journey.cdName")}">`
+      + seg(["D20", "D12"], `D${this.newDie}`, "newDie")
+      + `<button type="button" class="tws-tbtn" data-action="cdAdd" aria-label="${L("TWS.Journey.add")}" data-tooltip="${L("TWS.Journey.add")}">${CI("fa-plus")}</button></div>`;
+
+    return head
+      + `<div class="tws-jp-sec"><span class="tws-jp-lbl">${L("TWS.Journey.weather")}</span>${wx}</div>`
+      + `<div class="tws-jp-sec"><span class="tws-jp-lbl">${L("TWS.Journey.travel")}</span>${travel}</div>`
+      + `<div class="tws-jp-sec"><span class="tws-jp-lbl">${L("TWS.Journey.countdowns")}</span>${cds}${add}`
+      + `<button type="button" class="tws-ms-btn tws-jp-end-btn" data-action="rollAll">${CI("fa-hourglass-half")}${L("TWS.Journey.rollAll")}</button></div>`;
+  }
+
+  /* ------------------------------------------------------------------ actions (GM: the Party is theirs) */
+
+  async #update(data) { const p = this.party; if (p && game.user.isGM) await p.update(data); }
+  async #pickParty(uuid) { await game.settings.set(SYSTEM_ID, "journeyParty", uuid); this.render(); }
+  async #setCd(id, patch) {
+    const p = this.party; if (!p) return;
+    const list = (p.system.journey.countdowns ?? []).map(c => (c.id === id ? { ...c, ...patch } : c));
+    await this.#update({ "system.journey.countdowns": list });
+  }
+
+  static async #onCollapse() { await setPanelState("mini"); }
+  static async #onExpand() { await setPanelState("open"); }
+  static #onWx(ev, el) {
+    const type = el.dataset.v, w = this.party?.system.journey?.weather ?? {};
+    return this.#update({ "system.journey.weather.type": type, "system.journey.weather.level": J.clampLevel(type, w.level) || 1 });
+  }
+  static #onLevel(ev, el) { return this.#update({ "system.journey.weather.level": num(el.dataset.v) }); }
+  static #onHit(ev, el) {
+    const no = new Set(this.party?.system.journey?.weather?.noHit ?? []);
+    if (no.has(el.dataset.uuid)) no.delete(el.dataset.uuid); else no.add(el.dataset.uuid);
+    return this.#update({ "system.journey.weather.noHit": [...no] });
+  }
+  static #onDie(ev, el) { return this.#update({ "system.journey.die": num(el.dataset.v.slice(1)) }); }
+  static #onLeft(ev, el) { return this.#update({ "system.journey.left": Math.max(0, num(this.party?.system.journey?.left) + num(el.dataset.d)) }); }
+  static #onNewDie(ev, el) { this.newDie = num(el.dataset.v.slice(1)) || 20; this.render(); }
+  static async #onCdAdd() {
+    const input = this.element.querySelector("[data-jp=cdName]");
+    const name = input?.value.trim();
+    if (!name || !this.party) return input?.focus();
+    const list = [...(this.party.system.journey.countdowns ?? []), { id: foundry.utils.randomID(), name, die: this.newDie, worked: false }];
+    await this.#update({ "system.journey.countdowns": list });
+  }
+  static async #onCdDel(ev, el) {
+    const p = this.party; if (!p) return;
+    await this.#update({ "system.journey.countdowns": (p.system.journey.countdowns ?? []).filter(c => c.id !== el.dataset.id) });
+  }
+  static #onRollAll() { return rollCountdowns(this.party); }
+
+  /** Tables may change after an import. */
+  refreshTables() { this.#tables = null; if (this.rendered) this.render(); }
+}
+
+/* ------------------------------------------------------------------ show / hide */
+
+export async function setPanelState(s) {
+  if (!game.user.isGM) return;
+  await game.settings.set(SYSTEM_ID, "journeyPanel", s);
+  const p = JourneyPanel.instance;
+  if (s === "hidden") { if (p.rendered) await p.close({ animate: false }); }
+  else await p.render({ force: true });
+  ui.controls?.render?.();
+}
+export const togglePanel = () => setPanelState(state() === "hidden" ? "open" : "hidden");
+
+let pending = null;
+const refresh = () => {
+  const p = JourneyPanel.instance;
+  if (!p.rendered) return;
+  clearTimeout(pending);
+  pending = setTimeout(() => p.render(), 60);
+};
+
+export function registerJourneyPanelSettings() {
+  game.settings.register(SYSTEM_ID, "journeyPanel", { scope: "client", config: false, type: String, default: "open" });
+  game.settings.register(SYSTEM_ID, "journeyParty", { scope: "client", config: false, type: String, default: "" });
+  game.keybindings.register(SYSTEM_ID, "journeyPanel", {
+    name: "TWS.Journey.panel", editable: [{ key: "KeyJ" }], restricted: true,
+    onDown: () => { togglePanel(); return true; }
+  });
+  Hooks.on("getSceneControlButtons", controls => {
+    try {
+      if (!game.user.isGM || !controls?.tokens?.tools) return;
+      controls.tokens.tools.twsJourney = {
+        name: "twsJourney", title: "TWS.Journey.panel", icon: "fa-solid fa-route", order: 99, toggle: true,
+        active: state() !== "hidden", onChange: (event, active) => setPanelState(active ? (state() === "mini" ? "mini" : "open") : "hidden")
+      };
+    } catch (err) { console.error(`${SYSTEM_ID} | journey control`, err); }
+  });
+}
+
+export function registerJourneyPanel() {
+  if (!game.user.isGM) return;
+  // members' armor, feats and effects change what they endure
+  const touches = doc => {
+    const a = doc?.documentName === "Actor" ? doc : doc?.parent?.documentName === "Actor" ? doc.parent : null;
+    if (!a) return false;
+    if (a.type === "party") return true;
+    return parties().some(p => p.system.members?.has?.(a.uuid));
+  };
+  for (const h of ["updateActor", "createActor", "deleteActor", "updateItem", "createItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+    Hooks.on(h, doc => { try { if (touches(doc)) refresh(); } catch { /* never throw */ } });
+  }
+  // the sidebar opens and closes with an animation: follow its size, not a hook
+  const sb = document.getElementById("sidebar");
+  if (sb && window.ResizeObserver) new ResizeObserver(() => JourneyPanel.instance.dock()).observe(sb);
+  window.addEventListener("resize", () => JourneyPanel.instance.dock());
+  if (state() !== "hidden") JourneyPanel.instance.render({ force: true });
+}

@@ -9,6 +9,8 @@ import { SMALLFL } from "../sheets/art.mjs";
 import { itemView, durabilityOn, bySort } from "../sheets/item-view.mjs";
 import * as P from "./party.mjs";
 import { partyRest } from "../rest/rest.mjs";
+import * as JY from "../journey/journey.mjs";
+import { rollsPerDay, clampLevel } from "../journey/journey-math.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -25,7 +27,7 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     window: { resizable: true, icon: "fa-solid fa-campground" },
     form: { submitOnChange: true },
     actions: {
-      tab: PartySheet.#onTab,
+      ptTab: PartySheet.#onTab,
       partyRest: PartySheet.#onPartyRest,
       openMember: PartySheet.#onOpenMember,
       removeMember: PartySheet.#onRemoveMember,
@@ -39,7 +41,10 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       takeMulti: PartySheet.#onTakeMulti,
       editItem: PartySheet.#onEditItem,
       deleteItem: PartySheet.#onDeleteItem,
-      expand: PartySheet.#onExpand
+      expand: PartySheet.#onExpand,
+      jyTravel: PartySheet.#onJyTravel,
+      jyCamp: PartySheet.#onJyCamp,
+      jyInn: PartySheet.#onJyInn
     }
   };
 
@@ -113,6 +118,10 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         await a.update({ "system.hearts.value": v });
       });
     }
+    // Journey roles (players: their own characters, through the GM)
+    for (const sel of this.element.querySelectorAll("select[data-jy-role]")) {
+      sel.addEventListener("change", () => JY.setRole(this.actor, sel.dataset.jyRole, sel.value));
+    }
     // party quantities typed
     for (const input of this.element.querySelectorAll("input[data-qty]")) {
       input.addEventListener("change", () => this.#setQty(this.#item(input), Math.trunc(Number(input.value) || 0), input));
@@ -133,9 +142,10 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       + `<div class="tws-pt-members">${members.map(a => this.#memberHTML(a)).join("")}`
       + (gm ? `<div class="tws-pt-drop"><i class="fa-solid fa-user-plus" inert></i>${L("TWS.Party.drop")}</div>` : "") + `</div></div>`;
     const tabs = `<div class="tws-pt-tabs" role="tablist">`
-      + `<button type="button" class="tws-pt-tab" role="tab" data-action="tab" data-tab="inventory" aria-selected="${this.tab === "inventory"}"><i class="fa-solid fa-sack-xmark" inert></i>${L("TWS.Party.inventory")}</button>`
-      + `<button type="button" class="tws-pt-tab" role="tab" data-action="tab" data-tab="journal" aria-selected="${this.tab === "journal"}"><i class="fa-solid fa-book-open" inert></i>${L("TWS.Party.journal")}</button></div>`;
-    const body = this.tab === "journal" ? await this.#journalHTML() : await this.#inventoryHTML();
+      + `<button type="button" class="tws-pt-tab" role="tab" data-action="ptTab" data-tab="inventory" aria-selected="${this.tab === "inventory"}"><i class="fa-solid fa-sack-xmark" inert></i>${L("TWS.Party.inventory")}</button>`
+      + `<button type="button" class="tws-pt-tab" role="tab" data-action="ptTab" data-tab="journal" aria-selected="${this.tab === "journal"}"><i class="fa-solid fa-book-open" inert></i>${L("TWS.Party.journal")}</button>`
+      + `<button type="button" class="tws-pt-tab" role="tab" data-action="ptTab" data-tab="journey" aria-selected="${this.tab === "journey"}"><i class="fa-solid fa-route" inert></i>${L("TWS.Journey.tab")}</button></div>`;
+    const body = this.tab === "journal" ? await this.#journalHTML() : this.tab === "journey" ? this.#journeyHTML() : await this.#inventoryHTML();
     return `<div class="tws-is tws-pt-body">${banner}${tabs}${body}</div>`;
   }
 
@@ -214,6 +224,36 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       + `</div>`;
   }
 
+  /** Journey tab (approved mock-up journey v2): roles, the day, the weather as text, Travel roll / Camp / Inn. */
+  #journeyHTML() {
+    const party = this.actor, j = party.system.journey ?? {}, w = j.weather ?? {}, gm = game.user.isGM;
+    const members = P.membersOf(party);
+    const can = this.partyUser;
+    const holder = uuid => members.find(a => a.uuid === uuid) ?? null;
+    const role = (key, pool) => {
+      const cur = holder(j[key]);
+      // a player: a free role or their own character's; options: their own characters (the GM: anyone)
+      const mine = pool.filter(a => gm || a.isOwner);
+      const locked = !can || (!gm && cur && !cur.isOwner);
+      const opts = [...new Set([...(cur ? [cur] : []), ...mine])];
+      return `<select data-jy-role="${key}" aria-label="${L(`TWS.Journey.${key}`)}"${locked ? " disabled" : ""}><option value="">—</option>`
+        + opts.map(a => `<option value="${esc(a.uuid)}"${cur === a ? " selected" : ""}>${esc(a.name)}</option>`).join("") + `</select>`;
+    };
+    const champs = members.filter(a => a.type === "champion");
+    const of = rollsPerDay(!!j.guide);
+    const wx = w.type
+      ? `<span class="tws-jy-pill"><i class="fa-solid ${({ hot: "fa-sun", cold: "fa-snowflake", storm: "fa-cloud-bolt" })[w.type]}" inert></i><b>${L(`TWS.Journey.w.${w.type}`)} ${esc(clampLevel(w.type, w.level))}</b></span>`
+        + `<span class="tws-jy-hint">${F(`TWS.Journey.hint.${w.type}${w.type === "storm" ? (clampLevel(w.type, w.level) === 1 ? "1" : "") : clampLevel(w.type, w.level)}`, { n: Math.max(0, clampLevel(w.type, w.level) - 1) })}</span>`
+      : `<span class="tws-jy-hint">${L("TWS.Journey.w.none")}</span>`;
+    const btn = (act, ic, label) => `<button type="button" class="tws-ms-btn" data-action="${act}"${can ? "" : " disabled"}><i class="fa-solid ${ic}" inert></i>${L(label)}</button>`;
+    return `<div class="tws-jy"><section class="tws-jy-sec"><div class="tws-pt-ghead"><div class="tws-lhead tws-night"><span>${L("TWS.Journey.travel")}</span></div></div><div class="tws-jy-grid">`
+      + `<span class="tws-jy-lbl">${L("TWS.Journey.leader")}</span><span class="tws-jy-line"><span class="tws-jy-role">${role("leader", champs)}</span>`
+      + `<span class="tws-jy-role"><span class="tws-jy-lbl">${L("TWS.Journey.guide")}</span>${role("guide", members)}</span></span>`
+      + `<span class="tws-jy-lbl">${L("TWS.Journey.day")}</span><span class="tws-jy-line"><span>${F("TWS.Journey.dayLine", { d: Math.max(1, Number(j.day) || 1), r: Number(j.roll) || 0, n: of }).replace(/^([^·]+)/, "<b>$1</b>")}</span><span>· ${F("TWS.Journey.leftN", { n: Number(j.left) || 0 })}</span></span>`
+      + `<span class="tws-jy-lbl">${L("TWS.Journey.weather")}</span><span class="tws-jy-line">${wx}</span></div>`
+      + `<div class="tws-jy-btns">${btn("jyTravel", "fa-dice-d20", "TWS.Journey.travelRoll")}${btn("jyCamp", "fa-campground", "TWS.Journey.camp")}${btn("jyInn", "fa-bed", "TWS.Journey.inn")}</div></section></div>`;
+  }
+
   async #journalHTML() {
     const party = this.actor;
     const html = await foundry.applications.ux.TextEditor.implementation.enrichHTML(party.system.journal ?? "", { secrets: party.isOwner, relativeTo: party });
@@ -269,6 +309,10 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #onTakeZin(event) { return P.takeZin(this.actor, event); }
   static #onPartyRest(event, target) { return partyRest(this.actor, target.dataset.kind, event); }
+
+  static #onJyTravel() { return JY.travelRoll(this.actor); }
+  static #onJyCamp() { return JY.makeCamp(this.actor); }
+  static #onJyInn() { return JY.stayAtInn(this.actor); }
 
   static #onSplit() { return P.splitZin(this.actor); }
   static #onTakeMulti(event) { return P.takeMultiple(this.actor, event); }
