@@ -231,6 +231,14 @@ export async function partyRest(party, kind, event) {
     go: () => L("TWS.Rest.start"), read: () => true
   });
   if (!ok) return;
+  return restMembers(party, kind);
+}
+
+/** GM: every Champion of the party rests (their player chooses; no player online → on the GM's screen). Camp and Inn use it. */
+export async function restMembers(party, kind) {
+  if (!game.user.isGM) return;
+  const short = kind === "short";
+  const champs = membersOf(party).filter(a => a.type === "champion");
   const mine = [];
   for (const a of champs) {
     const u = restUser(a);

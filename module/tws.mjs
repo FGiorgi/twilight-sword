@@ -33,6 +33,8 @@ import { registerParts } from "./parts/parts.mjs";
 import { registerFightHooks } from "./monster/fight.mjs";
 import { registerEventHooks } from "./monster/events.mjs";
 import { registerBossHooks } from "./monster/bosses.mjs";
+import { registerJourney } from "./journey/journey.mjs";
+import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -124,6 +126,8 @@ Hooks.once("init", () => {
   registerFightHooks();
   registerEventHooks();
   registerBossHooks();
+  registerJourney();
+  registerJourneyPanelSettings();
   registerImport();   // sidebar buttons: hooked before the sidebar renders
 
   game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster };
@@ -146,6 +150,7 @@ Hooks.once("ready", () => {
   registerFeatHooks();
   registerCardFeatHooks();
   registerParts();
+  registerJourneyPanel();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);

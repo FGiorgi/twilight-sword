@@ -13,6 +13,7 @@ import { fxChip, fxLabel } from "../sheets/monster-sheet-html.mjs";
 import { lastingText } from "../craft/consume.mjs";
 import { partsViewer, wirePartsCard } from "../parts/parts.mjs";
 import { choicesFor } from "../monster/mdefend.mjs";
+import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
@@ -35,7 +36,7 @@ function headerHTML(x, o = {}) {
   const pic = x.img && !/item-bag|mystery-man/.test(x.img) ? `<img src="${esc(x.img)}" alt="">` : `<i class="fa-solid ${esc(x.icon || "fa-dice-d20")}" inert></i>`;
   const sub = (x.sub ?? []).map(p => (p && typeof p === "object" && p.k) ? fmt(p.k, p.d ?? {}) : loc(p)).filter(Boolean).join(" · ");
   const clover = o.boon ? `<button type="button" class="tws-cboon" data-tws-boon aria-label="${esc(loc("TWS.Boon.use"))}" data-tooltip="${esc(loc("TWS.Boon.use"))}"><i class="fa-solid fa-clover" inert></i></button>` : "";
-  return `<div class="tws-ch">${clover}<span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(loc(x.title))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
+  return `<div class="tws-ch">${clover}<span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(x.title && typeof x.title === "object" ? fmt(x.title.k, x.title.d ?? {}) : loc(x.title))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
 }
 
 /** Edge line under "Rolled X vs Y". */
@@ -400,6 +401,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "consume") return consumeHTML(x, open, head);
   if (s.kind === "parts") return partsHTML(x, o, open, head);
   if (s.kind === "notice") return noticeHTML(x, open, head);
+  if (s.kind === "journey") return journeyHTML(x, open, head, o);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }
@@ -670,6 +672,7 @@ export function onRenderChatMessage(message, html) {
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
     if (parts) wirePartsCard(message, html);
+    if (message.system?.kind === "journey") wireJourneyCard(message, html);
     // notice buttons (GM): Apply a boss threshold, roll for the Champions… (2026-12-16)
     for (const b of html.querySelectorAll("[data-tws-notice]")) b.addEventListener("click", async ev => {
       ev.preventDefault();
