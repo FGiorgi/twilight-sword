@@ -232,6 +232,12 @@
       "koShortRest": {
         "name": "Short Rest gets you up from K.O. (Homebrew)",
         "hint": "When a K.O. Champion or NPC removes K.O. with a Short Rest, their Hearts go up to 1."
+      },
+      "partsMode": {
+        "name": "Monster parts after a fight",
+        "hint": "Book: the first player to click gathers. Homebrew: every Champion picks a role (gather, help, look for better finds) in a shared pop-up; the card is for the GM only.",
+        "book": "Book",
+        "homebrew": "Everyone takes a role (Homebrew)"
       }
     },
     "Roll": {
@@ -1081,6 +1087,39 @@
         "untilTime": "until time passes",
         "fight": "until the end of the fight"
       }
+    },
+    "Parts": {
+      "title": "Monster parts",
+      "after": "After the fight",
+      "gmOnly": "GM only",
+      "gather": "Gather parts",
+      "threat": "Threat",
+      "by": "Gathered by {name}",
+      "who": "Who gathers?",
+      "loot": "Loot",
+      "drag": "drag onto a sheet",
+      "noChamps": "No Champions in this fight.",
+      "r": {
+        "sit": "Sit out",
+        "gat": "Gather",
+        "h1": "Help +1",
+        "hb": "Help find better"
+      },
+      "accept": "Accept and roll",
+      "mine": "your Champion",
+      "s": {
+        "gat": "Gatherer",
+        "roll": "Roll",
+        "better": "Better finds",
+        "sit": "Sitting out"
+      },
+      "nobody": "nobody",
+      "needGat": "one Champion must gather",
+      "rollSum": "{abbr} {per}{bonus} = {t} or lower on a D12",
+      "betterSum": "{names}: +{n} part, +{n} to every table roll",
+      "helps": "Help",
+      "safe": "{names} sat out: safe from trouble",
+      "inTrouble": "In trouble"
     }
   }
 }

@@ -29,6 +29,7 @@ import { registerAdvance } from "./advance/advance.mjs";
 import { registerFeatHooks } from "./feats/choice.mjs";
 import { registerCardFeatHooks } from "./feats/card-buttons.mjs";
 import { registerImport } from "./import/import.mjs";
+import { registerParts } from "./parts/parts.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -91,6 +92,13 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: false
   });
 
+  // Monster parts after a fight (2026-12-16): the book's way, or everyone takes a role (homebrew)
+  game.settings.register(SYSTEM_ID, "partsMode", {
+    name: "TWS.Settings.partsMode.name", hint: "TWS.Settings.partsMode.hint",
+    scope: "world", config: true, type: String, default: "book",
+    choices: { book: "TWS.Settings.partsMode.book", homebrew: "TWS.Settings.partsMode.homebrew" }
+  });
+
   foundry.applications.handlebars.loadTemplates(SHEET_PARTIALS);
 
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, ChampionSheet, {
@@ -131,6 +139,7 @@ Hooks.once("ready", () => {
   registerAdvance();
   registerFeatHooks();
   registerCardFeatHooks();
+  registerParts();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);

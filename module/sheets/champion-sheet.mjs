@@ -19,6 +19,7 @@ import { shortRest, longRest } from "../rest/rest.mjs";
 import { forage } from "../craft/forage.mjs";
 import { craft } from "../craft/craft.mjs";
 import { advance } from "../advance/advance.mjs";
+import { takeLootQty } from "../parts/parts.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -786,6 +787,10 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#dragFromFav = false;
     if (!own) {
       const created = await super._onDropItem(event, item);
+      // a loot chip from the Monster parts card carries its rolled quantity (1D8 arrows)
+      const qty = await takeLootQty(item.uuid);
+      const made = Array.isArray(created) ? created[0] : created;
+      if (qty && made?.update) await made.update({ "system.quantity": qty });
       if (created && zone) await this.#applyZone(zone, created, event);
       return created;
     }

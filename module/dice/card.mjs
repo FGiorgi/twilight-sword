@@ -11,6 +11,7 @@ import { linePlan } from "../data/fx.mjs";
 import { featRowHTML, freeDefenseHTML } from "../feats/card-buttons.mjs";
 import { fxChip, fxLabel } from "../sheets/monster-sheet-html.mjs";
 import { lastingText } from "../craft/consume.mjs";
+import { partsViewer, wirePartsCard } from "../parts/parts.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
@@ -157,6 +158,49 @@ function useRows(rows = []) {
 function consumeHTML(x, open, head) {
   const rows = useRows(x.rows);
   return `${open}${head}<div class="tws-cb"><div class="tws-rs-sum">${rows || `${CI("fa-check")}<span>${esc(loc("TWS.Use.nothing"))}</span>`}</div></div></div>`;
+}
+
+/** Monster parts card (approved mock-up mockups/monster-parts.html v6): what was defeated; the GM also sees the dice and the loot. */
+function partsHTML(x, o, open, head) {
+  const p = x.parts ?? {}, v = o.parts ?? {};
+  const list = (p.groups ?? []).map(g => `${CI("fa-dragon")}<span><b>${esc(g.name)}</b> ×${esc(g.n)}</span><small>${v.gm
+    ? esc(`${loc("TWS.Parts.threat")} ${g.threat > 0 ? g.threat : "X"} · D${g.die} · ${String(g.amount).toUpperCase()}`) : ""}</small>`).join("");
+  const label = p.mode === "homebrew" ? esc(loc("TWS.Parts.gather")) : `${esc(loc("TWS.Parts.gather"))} · ${esc(loc("TWS.Ability.per.abbr"))}`;
+  const go = p.done ? `<div class="tws-mp-done">${CI("fa-check")}<span>${fmt("TWS.Parts.by", { name: `<b>${esc(p.done.name)}</b>` })}</span></div>`
+    : v.can ? `<div class="tws-mp-go"><button type="button" class="tws-cbtn" data-tws-parts>${CI("fa-bone")}${label}</button></div>` : "";
+  let loot = "";
+  if (v.gm && (p.groups ?? []).some(g => (g.loot ?? []).length)) {
+    const chip = l => l.kind === "table"
+      ? `<button type="button" class="tws-mp-chip tws-mp-chest" data-tws-chest="${esc(l.key)}">${CI("fa-box-archive")}${esc(l.name)} <small>${CI("fa-dice-d20")}</small></button>`
+      : `<span class="tws-mp-chip" draggable="true" data-tws-loot data-uuid="${esc(l.uuid)}"${l.n ? ` data-n="${esc(l.n)}"` : ""}><span class="tws-mp-ic">${CI(l.ic || "fa-sack")}</span>${esc(l.name)}${l.n ? ` <small>${esc(String(l.n).toUpperCase())}</small>` : ""}</span>`;
+    const rows = p.groups.filter(g => (g.loot ?? []).length).map(g => `<div class="tws-mp-lrow"><span class="tws-mp-ln">${esc(g.name)}</span><span class="tws-mp-chips">${g.loot.map(chip).join("")}</span></div>`).join("");
+    loot = `<div class="tws-cgm tws-mp-loot"><div class="tws-mp-lh">${CI("fa-eye-slash")}${esc(loc("TWS.Parts.loot"))} · ${esc(loc("TWS.Parts.gmOnly"))}<span class="tws-cnote tws-mp-drag">${esc(loc("TWS.Parts.drag"))}</span></div>${rows}</div>`;
+  }
+  return `${open}${head}<div class="tws-cb"><div class="tws-mp-list">${list}</div>${go}${loot}</div></div>`;
+}
+
+/** What gathering Monster parts found (check card). */
+function gatherHTML(g, s) {
+  if (g.pending) return "";
+  const out = [];
+  if (g.trouble) out.push(`<div class="tws-cr-warn">${CI("fa-triangle-exclamation")}<span class="tws-cr-trouble">${esc(loc("TWS.Forage.trouble"))}</span></div>`);
+  if (g.noTable) out.push(`<div class="tws-cr-used">${esc(loc("TWS.Forage.noTable"))}</div>`);
+  if ((g.found ?? []).length) {
+    const plus = n => (n ? `<span class="tws-mp-plus">+${esc(n)}</span>` : "");
+    const items = g.found.map(f => `<details class="tws-mp-item"><summary><span class="tws-mp-ic">${CI("fa-bone")}</span><span><b>${esc(f.n)}</b> × ${esc(f.name)}${f.missing ? ` <small>· ${esc(loc("TWS.Forage.missing"))}</small>` : ""}</span>${CI("fa-chevron-down")}</summary>`
+      + `<div class="tws-mp-rolls">${f.rolls.map(r => `<div class="tws-dice">${plainDie(r.d)}</div><span>${esc(r.kind)} · D${esc(r.die)}${r.bonus ? `${plus(r.bonus)} = ${esc(r.v)}` : ""}</span><small>${esc(r.amount)} = ${esc(r.n)}</small>`).join("")}</div></details>`).join("");
+    out.push(`<div class="tws-mp-found">${items}</div>`);
+    if (g.found.some(f => !f.missing)) out.push(`<div class="tws-cr-used">${CI("fa-check")} ${esc(loc("TWS.Forage.added"))}</div>`);
+  } else if (s.outcome === "failure") out.push(`<div class="tws-cr-used">${esc(loc("TWS.Forage.nothing"))}</div>`);
+  const t = g.team;
+  if (t) {
+    const bits = [];
+    if (t.h1?.length) bits.push(`${t.h1.slice(0, 3).map(n => `<b>${esc(n)}</b>`).join(", ")} +1`);
+    if (t.hb?.length) bits.push(`${t.hb.map(n => `<b>${esc(n)}</b>`).join(", ")} ${esc(loc("TWS.Parts.r.hb").toLowerCase())}`);
+    if (g.trouble && g.inTrouble?.length) out.push(`<div class="tws-mp-who">${esc(loc("TWS.Parts.inTrouble"))}: <b>${esc(g.inTrouble.join(", "))}</b>${t.sit?.length ? ` · ${esc(fmt("TWS.Parts.safe", { names: t.sit.join(", ") }))}` : ""}</div>`);
+    else if (bits.length || t.sit?.length) out.push(`<div class="tws-mp-who">${bits.length ? `${esc(loc("TWS.Parts.helps"))}: ${bits.join(" · ")}` : ""}${bits.length && t.sit?.length ? " · " : ""}${t.sit?.length ? esc(fmt("TWS.Parts.safe", { names: t.sit.join(", ") })) : ""}</div>`);
+  }
+  return out.join("");
 }
 
 /** What foraging found (check card). */
@@ -333,6 +377,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "advance") return advanceHTML(x, open, head);
   if (s.kind === "import") return importHTML(x, open, head);
   if (s.kind === "consume") return consumeHTML(x, open, head);
+  if (s.kind === "parts") return partsHTML(x, o, open, head);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;
   }
@@ -356,7 +401,7 @@ export function cardHTML(s, o = {}) {
   const noRx = x.noRx ? `<div class="tws-cwarn"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc("TWS.Reaction.rolledAnyway"))}</span></div>` : "";
   return `${open}${head}<div class="tws-cb">${from}${noRx}${tgt}`
     + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
-    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${x.forage ? forageHTML(x.forage, s) : ""}${x.craft ? craftHTML(x.craft) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
+    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${x.forage ? forageHTML(x.forage, s) : ""}${x.craft ? craftHTML(x.craft) : ""}${x.gather ? gatherHTML(x.gather, s) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
 }
 
 /** "X took N (D − Armor A)". */
@@ -526,7 +571,7 @@ export function canUseBoon(message) {
   const s = message?.system, x = s?.extra ?? {};
   if (message?.type !== "roll" || !s) return false;
   if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return false;
-  if (x.forage || x.craft) return false;   // what the roll found or made is already done (2026-12-14)
+  if (x.forage || x.craft || x.gather) return false;   // what the roll found or made is already done (2026-12-14)
   if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return false;
   const actor = speakerActor(message);
   if (actor?.type !== "champion" || !actor.isOwner) return false;
@@ -574,10 +619,12 @@ export function onRenderChatMessage(message, html) {
     const after = monster ? null : afterViewer(message);
     const defeat = message.system?.extra?.defeat ? defeatViewer(message) : {};
     const feats = monster ? "" : featRowHTML(message);
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after, feats, rolls: message.rolls, id: message.id, ...defeat });
+    const parts = message.system?.kind === "parts" ? partsViewer(message) : null;
+    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after, feats, rolls: message.rolls, id: message.id, parts, ...defeat });
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
+    if (parts) wirePartsCard(message, html);
     html.querySelector("[data-tws-boon]")?.addEventListener("click", async ev => {
       ev.preventDefault();
       ev.currentTarget.disabled = true;

@@ -232,6 +232,12 @@
       "koShortRest": {
         "name": "Il Riposo Breve rialza dal K.O. (Regola della casa)",
         "hint": "Quando un Campione o un PNG K.O. rimuove il K.O. con un Riposo Breve, i suoi Cuori salgono a 1."
+      },
+      "partsMode": {
+        "name": "Parti di mostro dopo lo scontro",
+        "hint": "Manuale: raccoglie il primo giocatore che clicca. Regola della casa: ogni Campione sceglie un ruolo (raccoglie, aiuta, cerca il meglio) in un pop-up condiviso; il messaggio lo vede solo il GM.",
+        "book": "Manuale",
+        "homebrew": "Tutti scelgono un ruolo (Regola della casa)"
       }
     },
     "Roll": {
@@ -1081,6 +1087,39 @@
         "untilTime": "finché passa il tempo",
         "fight": "fino alla fine dello scontro"
       }
+    },
+    "Parts": {
+      "title": "Parti di mostro",
+      "after": "Dopo lo scontro",
+      "gmOnly": "Solo GM",
+      "gather": "Raccogli parti",
+      "threat": "Minaccia",
+      "by": "Raccolte da {name}",
+      "who": "Chi raccoglie?",
+      "loot": "Bottino",
+      "drag": "trascina su una scheda",
+      "noChamps": "Nessun Campione in questo scontro.",
+      "r": {
+        "sit": "Non partecipa",
+        "gat": "Raccoglie",
+        "h1": "Aiuta +1",
+        "hb": "Cerca il meglio"
+      },
+      "accept": "Accetta e tira",
+      "mine": "il tuo Campione",
+      "s": {
+        "gat": "Raccoglie",
+        "roll": "Tiro",
+        "better": "Di meglio",
+        "sit": "Non partecipa"
+      },
+      "nobody": "nessuno",
+      "needGat": "un Campione deve raccogliere",
+      "rollSum": "{abbr} {per}{bonus} = {t} o meno su un D12",
+      "betterSum": "{names}: +{n} parte, +{n} a ogni tiro sulla tabella",
+      "helps": "Aiuto",
+      "safe": "Fuori dai guai (non partecipa): {names}",
+      "inTrouble": "Nei guai"
     }
   }
 }

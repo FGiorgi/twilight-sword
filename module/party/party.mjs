@@ -230,7 +230,8 @@ const setVal = (pop, k, v) => { const i = inputOf(pop, k); if (i) { i.value = St
 
 let openPop = null;
 /** A pop-up in the reaction pop-up's style. Resolves read(pop) on the main button, null on Cancel / Esc / outside. */
-export function popup({ title, icon, body, event, go, read, ok = () => true, all = null, cancel = null, modal = false, cls = "", wire = null, outside: closeOutside = true }) {
+export function popup({ title, icon, body, event, go, read, ok = () => true, all = null, cancel = null, modal = false, cls = "", wire = null, outside: closeOutside = true, ribIcon = true }) {
+  // ribIcon: false = the ribbon shows the title only (Monster parts, 2026-12-16)
   // cls: extra class; wire(pop, refresh): extra listeners; outside: false keeps it open on a click elsewhere (Advancement: drag a feat in)
   // modal (Defeat, 2026-12-10): no Cancel, no closing by Escape or a click outside, and other pop-ups leave it open
   if (!modal) openPop?.(null);
@@ -240,7 +241,7 @@ export function popup({ title, icon, body, event, go, read, ok = () => true, all
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", title);
     pop.style.position = "fixed";
-    pop.innerHTML = `<div class="tws-bp"><div class="tws-bp-ribw"><div class="tws-bp-rib"><span><i class="fa-solid ${esc(icon)}" inert></i>${esc(title)}</span></div></div>`
+    pop.innerHTML = `<div class="tws-bp"><div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${ribIcon ? `<i class="fa-solid ${esc(icon)}" inert></i>` : ""}${esc(title)}</span></div></div>`
       + `${body}<div class="tws-xp-btns"><button type="button" class="tws-bp-use" data-xp="go"><i class="fa-solid ${esc(icon)}" inert></i><span><b></b></span></button>`
       + (modal && !cancel ? "" : `<button type="button" class="tws-xp-cancel" data-xp="cancel">${esc(cancel ?? L("TWS.Reaction.cancel"))}</button>`) + `</div></div>`;
     const goBtn = pop.querySelector('[data-xp="go"]');
