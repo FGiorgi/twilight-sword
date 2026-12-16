@@ -43,7 +43,10 @@ export function lineActive(item, line, ctx = {}) {
   if (item.broken) return false; // a broken weapon or shield counts for nothing (user, 2026-12-10)
   if (line.alt && !line.picked) return false;   // an alternative not chosen (phase 0.4)
   if (!condHolds(line, ctx)) return false;
+  if (item.type === "feat" && s.lost) return false;           // a Monster feat lost to a body part or a threshold
   if (line.when === "always") return item.type === "feat";
+  if (line.when === "applied") return item.type === "feat" && !!s.applied;   // after a threshold / body part
+  if (line.when === "until") return item.type === "feat" && !s.applied;      // until then
   if (line.when === "equipped") return ["weapon", "gear"].includes(item.type) && !!s.equipped;
   if (line.when === "worn") return item.type === "armor" && !!s.worn;
   return false;
@@ -75,6 +78,7 @@ export function activeRules(items) {
 export function weaponFacts(w) {
   const s = w?.system ?? {};
   const traits = new Set(s.traits ?? []);
+  if (traits.has("versatile") && s.twoHands) traits.add("twoHanded"); // counts as two-handed (core p. 62)
   return { category: s.category ?? "", traits, family: s.family ?? "", ranged: s.category === "ranged" || traits.has("thrown") };
 }
 
@@ -90,6 +94,7 @@ export function weaponMatches(line, w) {
       case "ranged": return f.ranged;
       case "finesse": case "small": case "heavy": return f.traits.has(k);
       case "meleeOneHanded": return f.category === "melee" && !f.traits.has("twoHanded");
+      case "twoHanded": return f.traits.has("twoHanded");
       case "shield": return f.category === "shield";
       case "family": return !!line.chosen && f.family === line.chosen;
       default: return false;

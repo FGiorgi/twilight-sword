@@ -30,6 +30,9 @@ import { registerFeatHooks } from "./feats/choice.mjs";
 import { registerCardFeatHooks } from "./feats/card-buttons.mjs";
 import { registerImport } from "./import/import.mjs";
 import { registerParts } from "./parts/parts.mjs";
+import { registerFightHooks } from "./monster/fight.mjs";
+import { registerEventHooks } from "./monster/events.mjs";
+import { registerBossHooks } from "./monster/bosses.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -118,6 +121,9 @@ Hooks.once("init", () => {
   });
 
   monster.registerMonsterHooks();
+  registerFightHooks();
+  registerEventHooks();
+  registerBossHooks();
   registerImport();   // sidebar buttons: hooked before the sidebar renders
 
   game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster };

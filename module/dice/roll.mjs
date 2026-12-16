@@ -267,7 +267,7 @@ export async function rollAttack(actor, item, o = {}) {
   const msg = await rollFor(actor, {
     kind: "attack", action: "attack", ability: w.ability, item, title: item.name, sub,
     img: item.img, icon: "fa-khanda", mods: w.mods, ranged: w.ranged, critOn: wl.critOn, critMult: wl.critMult,
-    damage: { formula: w.damage, elemental: w.elemental, element: w.element, bonus: wl.dmg },
+    damage: { formula: w.damage, elemental: w.elemental, element: w.element, bonus: [...w.extraDamage, ...wl.dmg] },
     ...(o.from ? { extra: { from: o.from } } : {})
   }, o);
   if (msg && ammo) await ammo.update({ "system.quantity": Math.max(0, (Number(ammo.system.quantity) || 0) - 1) });

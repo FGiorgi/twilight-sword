@@ -6,7 +6,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
-import { lineEdges, lineMods, elementLines, linePlan } from "../data/fx.mjs";
+import { lineEdges, lineMods, elementLines, linePlan, lineActive } from "../data/fx.mjs";
 import { asGM, onGM } from "../socket.mjs";
 import { isBroken } from "../data/durability.mjs";
 import { effectElements } from "../data/effects.mjs";
@@ -114,6 +114,10 @@ export async function useAction(actor, { how = "act", index = 0 } = {}) {
     const d = await new Roll(dmgFormula).evaluate();
     rolls.push(d);
     damage = { total: d.total, formula: dmgFormula, element, doubled: false };
+    // its feats' "+N damage on all its attacks" (boss thresholds, 2026-12-16)
+    let plus = 0;
+    for (const it of plainItems(actor)) for (const l of it.system?.fx ?? []) if (l.kind === "weaponDamage" && (l.whose ?? "self") === "self" && lineActive(it, l)) plus += Math.trunc(Number(l.amount) || 0);
+    if (plus) damage = { ...damage, total: Math.max(0, d.total + plus), formula: `${dmgFormula} ${plus > 0 ? "+" : "−"} ${Math.abs(plus)}` };
   }
 
   const targets = [...game.user.targets];
@@ -210,6 +214,7 @@ export async function takeDamage(message, actor) {
 
 async function applyTaken(message, actor, token = null) {
   const s = message.system;
+  const had = new Set(actor.statuses ?? []); // riders like "already had Fear → Freeze" look at this
   const { weak, resist } = elementLines(plainItems(actor));
   const fx = effectElements(actor);   // food and potions
   for (const e of fx.resist) resist.add(e);
@@ -223,7 +228,13 @@ async function applyTaken(message, actor, token = null) {
   const update = { "system.hearts.value": actor.type === "champion" ? left : Math.max(0, left) };
   if ("temp" in h) update["system.hearts.temp"] = temp - fromTemp;
   await actor.update(update);
-  await asGM("cardTook", { messageId: message.id, entry: { uuid: actor.uuid, token, name: token ? (fromUuidSync(token)?.name ?? actor.name) : actor.name, n: res.taken, dmg: res.afterElement, raw: Number(s.damage?.total) || 0, armor: res.armor, mult: res.mult } });
+  // the Monster's riders ("4 or more damage → Stun for 1 Round"; automation v2, 2026-12-16)
+  let riders = [];
+  if (s.kind === "monster" && s.extra?.monsterUuid && actor.type === "champion") {
+    try { const { applyRiders } = await import("./events.mjs"); riders = await applyRiders(await fromUuid(s.extra.monsterUuid), actor, res.taken, had); }
+    catch (err) { console.error("twilight-sword | riders", err); }
+  }
+  await asGM("cardTook", { messageId: message.id, entry: { uuid: actor.uuid, token, name: token ? (fromUuidSync(token)?.name ?? actor.name) : actor.name, n: res.taken, dmg: res.afterElement, raw: Number(s.damage?.total) || 0, armor: res.armor, mult: res.mult, ...(riders.length ? { riders } : {}) } });
 }
 
 /** GM: deal a Champion's (or NPC's) attack or spell damage to one of the card's targets (batch E). Hits only. */
@@ -378,6 +389,9 @@ async function resetReactions(actor) {
   // feats "once per Round" come back with the reaction (phase 0.4 batch 2)
   const { resetRoundUses } = await import("../feats/card-buttons.mjs");
   await resetRoundUses(actor);
+  // Monster Parry/Dodge: tries this Round and the extra one for Stamina (2026-12-16)
+  const { resetDefend } = await import("./mdefend.mjs");
+  await resetDefend(actor);
 }
 
 /** Hooks (all must never throw). */
@@ -517,5 +531,6 @@ export async function rollMonsterInitiative(actor) {
   const combat = game.combat;
   const mine = combat ? combat.combatants.filter(c => actor.isToken ? c.tokenId === actor.token?.id : c.actorId === actor.id) : [];
   if (!mine.length) return rollInitiative(actor, { combatant: null, noCombat: true });
-  for (const c of mine) if (c.isOwner) await rollInitiative(c.actor ?? actor, { combatant: c });
+  const { isFixed } = await import("./fight.mjs");
+  for (const c of mine) if (c.isOwner && !isFixed(c)) await rollInitiative(c.actor ?? actor, { combatant: c });
 }

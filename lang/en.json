@@ -480,7 +480,14 @@
       "testDura": "Test durability",
       "duraWorn": "Durability tested: worn to {n}",
       "duraBroken": "Durability tested: broken",
-      "immune": "immune"
+      "immune": "immune",
+      "noReactionLeft": "{name} has no reaction left",
+      "mdef": {
+        "parryOk": "{name} parried · rolled {roll} vs {n}",
+        "parryFail": "{name} failed to parry · rolled {roll} vs {n}",
+        "dodgeOk": "{name} dodged · rolled {roll} vs {n}",
+        "dodgeFail": "{name} failed to dodge · rolled {roll} vs {n}"
+      }
     },
     "Boon": {
       "title": "BOON",
@@ -545,7 +552,9 @@
       "success": "On success",
       "failure": "On failure",
       "critFail": "On critical failure",
-      "shortRest": "On Short Rest"
+      "shortRest": "On Short Rest",
+      "applied": "After it happens (threshold, body part)",
+      "until": "Until it happens"
     },
     "FxKind": {
       "heal": "Heal Hearts",
@@ -577,7 +586,17 @@
       "learn": "Learn spells",
       "cardBtn": "Card button",
       "tempHearts": "Temporary Hearts",
-      "immune": "Immunity"
+      "immune": "Immunity",
+      "mDefend": "Monster: Parry/Dodge [N]",
+      "mThreatX": "Monster: Threat X (= Champions)",
+      "mHearts": "Monster: Hearts per Champion",
+      "mTurn": "Monster: turn order",
+      "mRider": "Monster: status on its damage",
+      "mSave": "Monster: Champions roll",
+      "mRemind": "Monster: reminder when defeated",
+      "mPart": "Monster: happens when a body part is defeated",
+      "mThreat": "Monster: Threat +",
+      "mLose": "Monster: loses a feat"
     },
     "FxWho": {
       "self": "Yourself",
@@ -659,7 +678,26 @@
       "cost": "Stamina",
       "second": "With",
       "reroll": "Roll",
-      "afterHit": "After a hit only"
+      "afterHit": "After a hit only",
+      "target": "N",
+      "often": "How often",
+      "allies": "+1 per other in the fight",
+      "alliesPh": "names, comma separated",
+      "dmgBack": "Damage back",
+      "perPc": "Per Champion",
+      "base": "Base",
+      "basePh": "card",
+      "firstTurns": "First Turns",
+      "then": "Then",
+      "minDmg": "Least damage",
+      "ifHas": "Only if they have",
+      "onWhen": "When",
+      "status2": "And",
+      "orDamage": "Or damage",
+      "roll": "Roll",
+      "partName": "Body part",
+      "partPh": "Tail, Legs…",
+      "featName": "Feat"
     },
     "FxList": {
       "temporary": "Temporary",
@@ -731,7 +769,16 @@
       "roundsN": "{n} rounds",
       "daysN": "{n} days",
       "staminaMax": "Max Stamina",
-      "copied": "Action added: {name}"
+      "copied": "Action added: {name}",
+      "perAlly": "+1 per {names}",
+      "dmgBack": "{n} damage back",
+      "heartsPer": "Hearts {base} + {n} per Champion",
+      "firstN": "First {n} Turn(s)",
+      "after": "After the fight",
+      "loot": "Loot",
+      "lootDrop": "Drop an item or a chest table here",
+      "noParts": "Gives no Monster parts",
+      "partOf": "Body part of"
     },
     "Socket": {
       "noGM": "No GM is connected: ask the GM to join, then try again."
@@ -869,7 +916,8 @@
       "heavy": "Heavy",
       "meleeOneHanded": "One-handed melee",
       "family": "Chosen family",
-      "shield": "Shields"
+      "shield": "Shields",
+      "twoHanded": "Two-handed"
     },
     "FxRule": {
       "castLight": "Cast in light armor",
@@ -1120,6 +1168,77 @@
       "helps": "Help",
       "safe": "{names} sat out: safe from trouble",
       "inTrouble": "In trouble"
+    },
+    "Weapon": {
+      "twoHands": "Two hands",
+      "twoHandsMod": "Two hands"
+    },
+    "FxDefend": {
+      "once": "Once per Round (reaction)",
+      "many": "Any number per Round",
+      "manyMinus": "Any number, −1 per try",
+      "stamina": "Once, one more for 1 Stamina"
+    },
+    "FxTurn": {
+      "none": "Rolls initiative",
+      "afterEach": "A Turn after every Champion",
+      "last": "Always last",
+      "onDamage": "A Turn when it takes damage"
+    },
+    "Fight": {
+      "title": "Fight set-up",
+      "champs": "{n} Champions",
+      "threatX": "{name}: Threat X = {n}",
+      "hearts": "{name}: Hearts {n} ({how})",
+      "first": "{name} takes the first {n} Turn(s)",
+      "after": "{name} takes a Turn after every Champion",
+      "firstAfter": "{name} goes first and after every Champion",
+      "last": "{name} is always last",
+      "onDamage": "{name} doesn't roll initiative: it plays a Turn when it takes damage",
+      "playsTitle": "Plays a Turn",
+      "plays": "{name} took damage: it plays a Turn now",
+      "role": {
+        "first": "Goes first (not rolled)",
+        "after": "After a Champion (not rolled)",
+        "last": "Always last (not rolled)",
+        "skip": "Plays a Turn when it takes damage"
+      }
+    },
+    "FxSaveOn": {
+      "defeated": "When defeated",
+      "attacked": "When attacked in melee",
+      "applied": "When applied"
+    },
+    "Events": {
+      "roll": "Roll {ab}",
+      "passed": "{name} passed",
+      "failed": "{name} failed: {st}",
+      "failedFor": "{name} failed: {st} for {n} Rounds",
+      "rider": "{feat}: {name} suffers {status}",
+      "riderFor": "{feat}: {name} suffers {status} for {n} Rounds",
+      "defeated": "Defeated",
+      "selectChampion": "Select a Champion's token first.",
+      "noChampion": "You have no Champion to roll for.",
+      "riderFor1": "{feat}: {name} suffers {status} for 1 Round",
+      "failedFor1": "{name} failed: {st} for 1 Round",
+      "failed2": "{name} failed: {st} + {st2}",
+      "failedFor2": "{name} failed: {st} + {st2} for {n} Rounds",
+      "failedFor12": "{name} failed: {st} + {st2} for 1 Round"
+    },
+    "Boss": {
+      "apply": "Apply",
+      "now": "{name} has {n} Hearts",
+      "armor": "{name}: Armor {n}",
+      "threat": "{name}: Threat {n}",
+      "lost": "{name} loses {feat}",
+      "status": "{status}: {names}",
+      "roll": "Roll card posted: {ab}",
+      "active": "{feat} is in effect",
+      "activeCrit": "{feat} is in effect until a critical hit",
+      "done": "{feat} applied",
+      "partTitle": "Body part defeated",
+      "partDown": "{part} was defeated",
+      "critEnded": "Critical hit: {feat} ends for {name}"
     }
   }
 }

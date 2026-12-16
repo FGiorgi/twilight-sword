@@ -1934,3 +1934,37 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-card .tws-mp-lh .tws-mp-drag { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
 .tws-xpop .tws-mp-pick .tws-mp-per, .tws-xpop.tws-mp-pick .tws-mp-per { margin-left: auto; }
 .tws-xpop .tws-mp-name { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------------------------------------- Versatile: Two hands switch (approved mock-up automation v2, 2026-12-16) */
+.tws-app .tws-twoh { flex: none; width: auto; height: 22px; min-height: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 11px; cursor: pointer; box-shadow: none;
+  border: 1.2px solid var(--t-goldLo); background: transparent; color: var(--t-ink); font: 600 12.5px/1 var(--tws-f-head); white-space: nowrap; }
+.tws-app .tws-twoh i { font-size: 10px; color: var(--t-tealInk); }
+.tws-app .tws-twoh[aria-pressed=true] { border-color: transparent; background: linear-gradient(180deg, #0e7a75, #08514c); color: #fff; }
+.tws-app .tws-twoh[aria-pressed=true] i { color: #fff; }
+.tws-app .tws-twoh:hover { border-color: var(--t-teal); box-shadow: 0 0 6px rgb(65 249 241 / .45); }
+
+/* ---------------------------------------- Monster Parry/Dodge result line (approved mock-up automation v2, 2026-12-16) */
+.tws-card .tws-mdef { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 7px; font: 400 13.5px/1.25 var(--tws-f-head); color: var(--t-ink); background: rgb(128 110 80 / .1); }
+.tws-card .tws-mdef.tws-ok { background: rgb(14 122 117 / .1); }
+.tws-card .tws-mdef > i { color: var(--t-inkSoft); font-size: 12px; }
+.tws-card .tws-mdef.tws-ok > i { color: var(--t-tealInk); }
+.tws-card .tws-mdef b { font-weight: 700; }
+.tws-card .tws-mdef .tws-dice { flex: none; }
+.tws-card .tws-mdef .tws-die { width: 24px; height: 24px; }
+.tws-ms-fr .tws-ms-fchips { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+.tws-ms-fr .tws-ms-fchips .tws-fxc { border: 1px solid var(--t-paperLine); background: var(--t-paper1); height: auto; min-height: 22px; white-space: normal; }
+
+/* Monster events and After the fight (approved mock-up automation v2, 2026-12-16) */
+.tws-card .tws-ctook.tws-mrider > i { color: var(--t-tealInk); }
+.tws-ms-after { display: grid; gap: 6px; }
+.tws-ms-after .tws-ms-lbl { font: 700 9.5px/1 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); white-space: nowrap; }
+.tws-ml-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tws-ml-row .tws-mp-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 220px; min-width: 0; }
+.tws-app .tws-ml-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 2px 0 4px; border-radius: 6px; border: 1px solid var(--t-paperLine); background: var(--t-paper1);
+  font: 400 13px/1 var(--tws-f-head); color: var(--t-ink); }
+.tws-app .tws-ml-chip .tws-mp-ic { width: 18px; display: grid; place-items: center; font-size: 11px; color: var(--t-tealInk); }
+.tws-app .tws-ml-chip small { color: var(--t-inkSoft); font-size: 12px; }
+.tws-ml-drop { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px; border: 1.5px dashed var(--t-paperLine); border-radius: 8px; }
+.tws-ml-opts { justify-content: space-between; }
+.tws-ml-part { display: inline-flex; align-items: center; gap: 6px; }
+.tws-ml-part select { width: 150px; }

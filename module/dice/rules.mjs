@@ -103,10 +103,12 @@ export function weaponAttack(w) {
   const traits = new Set(s.traits ?? []);
   const ability = s.rollAbility ?? (s.ability || (s.category === "ranged" ? "per" : traits.has("finesse") ? "agl" : "str"));
   const mods = traits.has("accurate") ? [{ value: 1, label: "TWS.WeaponTrait.accurate" }] : [];
+  const twoHands = traits.has("versatile") && !!s.twoHands; // Versatile in both hands: +1 damage (core p. 62)
   const bonus = Number(s.damageBonus) || 0;
   const damage = (s.damage || "").trim() ? `${s.damage}${bonus ? (bonus > 0 ? ` + ${bonus}` : ` - ${-bonus}`) : ""}` : "";
   return {
-    ability, mods, damage,
+    ability, mods, damage, twoHands,
+    extraDamage: twoHands ? [{ value: 1, label: "TWS.Weapon.twoHandsMod" }] : [],
     elemental: traits.has("elemental") ? "1d4" : "",
     element: s.element && s.element !== "none" ? s.element : "",
     ranged: s.category === "ranged" || traits.has("thrown")

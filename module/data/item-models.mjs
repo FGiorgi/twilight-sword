@@ -51,6 +51,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       slots: nonNeg(1),
       zin: nonNeg(0),
       equipped: bool(false),
+      /** A Versatile weapon held in both hands (core p. 62): counts as two-handed, +1 damage. */
+      twoHands: bool(false),
       /** Effect lines (while equipped / on hit / when used) and the uses counter for "when used" lines. */
       fx: fxLines(),
       uses: usesField()
@@ -110,7 +112,10 @@ export class FeatData extends foundry.abstract.TypeDataModel {
       mode: choice(FEAT_MODES, "passive"),
       activation: str(""),
       uses: usesField(),
-      fx: fxLines()
+      fx: fxLines(),
+      /** Monster feats (2026-12-16): a threshold or a body part happened ("After" lines on, "Until" lines off); lost = counts for nothing */
+      applied: bool(false),
+      lost: bool(false)
     };
   }
 }

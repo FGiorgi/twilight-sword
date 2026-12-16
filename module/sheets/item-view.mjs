@@ -50,7 +50,7 @@ function metaOf(item) {
       parts.push(L(`TWS.WeaponCategory.${s.category}`));
       if (s.category === "ranged" || s.traits?.has?.("thrown")) parts.push(L(`TWS.Range.${s.range}`));
       parts.push(abbr(s.rollAbility));
-      if (s.damage) parts.push(s.damage.toUpperCase());
+      if (s.damage) parts.push(s.damage.toUpperCase() + (s.traits?.has?.("versatile") && s.twoHands ? "+1" : ""));
       break;
     case "armor":
       parts.push(L(`TWS.ArmorCategory.${s.category}`), `${L("TWS.Sheet.armor")} ${s.value}`);
@@ -82,7 +82,7 @@ function metaOf(item) {
 
 /** Weapon traits as a short hint for equipped cards (Heavy has its own mark there). */
 function traitsOf(item) {
-  return [...(item.system.traits ?? [])].filter(t => t !== "heavy").map(t => L(`TWS.WeaponTrait.${t}`)).join(", ");
+  return [...(item.system.traits ?? [])].filter(t => t !== "heavy" && t !== "versatile").map(t => L(`TWS.WeaponTrait.${t}`)).join(", ");
 }
 
 /**
@@ -132,6 +132,8 @@ export async function itemView(item, { open, dura, enrich }) {
   if (item.type === "weapon") {
     v.traits = traitsOf(item);
     v.heavy = !!item.system.traits?.has?.("heavy");
+    // Versatile: the Two hands switch on the equipped card (approved mock-up automation v2, 2026-12-16)
+    if (item.system.traits?.has?.("versatile")) v.twoHands = { on: !!item.system.twoHands };
     // every quality, shown as tags when the row is expanded (user, 2026-12-04)
     v.traitTags = [...(item.system.traits ?? [])].map(t => L(`TWS.WeaponTrait.${t}`)).sort((a, b) => a.localeCompare(b));
     if (item.system.durability?.old) v.traitTags.push(L("TWS.Field.durability.old")); // so the table knows it's old (user, 2026-12-04)

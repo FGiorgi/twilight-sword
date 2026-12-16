@@ -48,7 +48,7 @@ export const INGREDIENT_PROPERTIES = labels("IngredientProperty", ["healthy", "i
 
 /* ---- Effect lines (items, spells, feats): when + what + target + details (item sheets, 2026-12-05) ---- */
 /** When a line happens. "Moment" triggers need a target and, for lasting effects, a duration. */
-export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail", "shortRest"]);
+export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail", "shortRest", "applied", "until"]);
 export const FX_MOMENT = ["hit", "used", "success", "failure", "critFail"];
 /** What a line does, and which detail fields it uses. last = lasting (needs a duration after a moment); once = may last for the next roll only. */
 export const FX_KINDS = {
@@ -84,14 +84,34 @@ export const FX_KINDS = {
   learn:        { f: ["plus", "spellCat"] },
   /* phase 0.4 batch 2: a button on chat cards (second attack, reroll, double damage, no damage, attack back, Dodge/Parry without a reaction) */
   cardBtn:      { f: ["act", "cost", "weapon"] },
+  /* Monster feats (automation round, 2026-12-16): Parry [N] / Dodge [N] against Champions' attacks (core p. 52) */
+  mDefend:      { f: ["defend"] },
+  /* when a fight starts: Threat X = Champions, Hearts per Champion, turn order */
+  mThreatX:     { f: [] },
+  mHearts:      { f: ["perPc"] },
+  mTurn:        { f: ["turn"] },
+  /* Monster events: riders on its damage, Champions' rolls, reminders when defeated */
+  mRider:       { f: ["rider"] },
+  mSave:        { f: ["save"] },
+  mRemind:      { f: [] },
+  /* thresholds and body parts: which part's defeat applies this feat, +Threat, a feat it loses */
+  mPart:        { f: ["partName"] },
+  mThreat:      { f: ["plus"] },
+  mLose:        { f: ["featName"] },
   other:        { f: ["text"] }
 };
 /** Which weapons a weapon line is for (several = any of them; "meleeOneHanded" = both). "family" = the chosen family. */
-export const FX_WEAPON = labels("FxWeapon", ["any", "melee", "ranged", "finesse", "small", "heavy", "meleeOneHanded", "shield", "family"]);
+export const FX_WEAPON = labels("FxWeapon", ["any", "melee", "ranged", "finesse", "small", "heavy", "meleeOneHanded", "twoHanded", "shield", "family"]);
 /** Rule switches a feat can turn on. */
 export const FX_RULES = labels("FxRule", ["castLight", "castMedium", "noWound", "heavyOne", "noArmorDis", "noProne", "spellOnes"]);
 /** What a card button does. secondAttack: opts = which weapon (FX_SECOND); reroll: opts = which roll (FX_REROLL). need "hit" = after a hit only. */
 export const FX_ACTS = labels("FxAct", ["secondAttack", "counter", "reroll", "double", "avoid", "freeParry", "freeDodge"]);
+/** Monster Parry/Dodge: once per Round (its reaction), any number, any number at −1 per try, one more for 1 Stamina. */
+export const FX_DEFEND = labels("FxDefend", ["once", "many", "manyMinus", "stamina"]);
+/** Monster turn order besides its first Turns (fight set-up, 2026-12-16). */
+export const FX_TURN = labels("FxTurn", ["none", "afterEach", "last", "onDamage"]);
+/** When a Monster asks the Champions for a roll (2026-12-16). */
+export const FX_SAVE_ON = labels("FxSaveOn", ["defeated", "attacked", "applied"]);
 export const FX_SECOND = labels("FxSecond", ["same", "small", "shield"]);
 export const FX_REROLL = labels("FxReroll", ["check", "spell"]);
 /** Conditions for passive lines: only while not in medium/heavy armor, or only in clothing (or no armor). */
@@ -152,6 +172,6 @@ export const TWS = {
   WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, INGREDIENT_PROPERTIES, MONSTER_ACTION_MODES, ACTION_KINDS, DISPOSITIONS, LIMITS,
-  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WEAPON, FX_RULES, FX_ACTS, FX_SECOND, FX_REROLL, FX_COND, FX_SPELLCAT, WEAPON_FAMILIES, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
+  FX_WHEN, FX_MOMENT, FX_KINDS, FX_KIND_LABELS, FX_WEAPON, FX_RULES, FX_ACTS, FX_DEFEND, FX_TURN, FX_SAVE_ON, FX_SECOND, FX_REROLL, FX_COND, FX_SPELLCAT, WEAPON_FAMILIES, FX_WHO, FX_WHOSE, FX_WHOSE_KINDS, ACTION_ELEMENTS, FX_OF, FX_WITHIN, FX_ON, DURATIONS, DURATION_COUNTED,
   ARMOR_DISADVANTAGE
 };

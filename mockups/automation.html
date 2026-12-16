@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Automation round mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: versatile weapons held in two hands, monsters parrying and dodging champion attacks, fight set-up, monster feat reminders, and a loot section on the monster sheet, in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/automation.css">
+<style>
+/* VOICE: a working review board for one person approving the next automation round.
+   PICTURE: per theme, the new pieces only, each next to the card or sheet part it lives in.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band>h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band>h3{flex-basis:100%;margin:6px 0 -8px;font:700 14px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light>h2,.band.light>h3,.band.light .cap{color:#3d362c}.band.dark>h2,.band.dark>h3,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:320px}
+.row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.win{position:relative;width:520px;display:flex;flex-direction:column}
+.win>.window-header{display:flex;align-items:center;position:relative;height:37px;flex:none}
+.win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.win>.window-header .header-control:first-of-type{margin-left:auto}
+.win>.window-content{display:block}
+.eqwin{width:340px;padding:12px}
+.trk{width:300px;border-radius:8px;overflow:hidden;font:14px/1.3 "Segoe UI",system-ui,sans-serif;box-shadow:0 0 0 1px #6b5b3e}
+.band.light .trk{background:#f3eee2;color:#2b2118}.band.dark .trk{background:#11151c;color:#ece4d2}
+.trk div{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid rgba(128,110,80,.35)}
+.trk div:first-child{border-top:0;font-weight:700}
+.trk .cur{box-shadow:inset 3px 0 0 #14a59c}
+.trk i{width:22px;text-align:center}
+.trk b{margin-left:auto;font-variant-numeric:tabular-nums}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Automation round · mock-up v2</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>What changes</h3><ol>
+    <li><b>Versatile weapons</b>: the equipped card gets a <b>Two hands</b> switch. On: +1 damage (shown on the card) and the weapon counts as two-handed for feats. It stays on until you switch it off.</li>
+    <li><b>Monsters parry and dodge</b>: when a Champion hits a Monster with a Parry [N] or Dodge [N] feat, the GM's box on the attack card gets a <b>Parry 8</b> / <b>Dodge 8</b> button next to Deal damage. The GM rolls a D12: N or lower avoids the attack and Deal damage goes away. It uses the Monster's one reaction, so once per Round: no reaction left, no button. Only Monsters whose card says so do more ("any number of attacks", "spend 1 Stamina for another", "+1 for each ally Close", "melee only").</li>
+    <li><b>When a fight starts</b> (GM only card): Threat X Monsters get Threat = number of Champions in the fight; "Hearts per Champion" Monsters get their Hearts. Turn order changes only for a Monster whose card says so (no initiative, first Turn, a Turn after every Champion, always last). All other Monsters roll initiative as now.</li>
+    <li><b>On hit and when defeated</b>: riders like "4 or more damage → Stun" are applied when the Champion takes the damage, with a line on the card. "When defeated, Close Champions roll Vitality or are Poisoned" posts a card with a Vitality button for each player.</li>
+    <li><b>Boss thresholds</b> (GM only): when a boss crosses a Hearts threshold, its text is posted for the GM. If the effect is simple (a modifier, a Condition, a lost resistance, a roll for the Champions), the card has an <b>Apply</b> button that does it; effects that end on their own (a critical hit, the next Round) are removed by themselves. Swapping to the next card stays a reminder. <b>Body parts</b>: when one is defeated, its effect on the main Monster is applied by itself (+1 Threat, a lost feat, Armor bonus gone); when the main Monster falls, its parts are defeated too.</li>
+    <li><b>Monster sheet, edit mode</b>: a new <b>After the fight</b> section: loot (drop items or chest tables), "Gives no Monster parts", and "Body part of" a bigger Monster. The new feat rules (Parry/Dodge, Hearts per Champion, turn order, riders, thresholds) are set in the feat's existing effect editor; the sheet shows them as chips.</li>
+    <li>Feats that are only information (nightvision, talking…) stay text. Monster, item and Champion names here are made up.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { light: "Light", dark: "Dark", twoH: "Two hands", versatile: "Versatile", melee: "Melee", str: "STR", attack: "Attack", check: "Check",
+    s1: "1 · Versatile weapon", c1off: "Equipped card · one hand", c1on: "Equipped card · two hands (on)", c1card: "Attack card · two hands",
+    s2: "2 · Monsters parry and dodge", c2a: "GM's view after a hit", c2b: "Parried (everyone sees the line)", c2c: "Failed to parry", c2d: "Reaction already used this Round",
+    s3: "3 · When a fight starts", c3a: "GM only card", c3b: "Tracker: only a Monster whose card says so",
+    s4: "4 · On hit and when defeated", c4a: "Monster action: on-hit rider", c4b: "When defeated: Vitality roll",
+    s5: "5 · Boss thresholds and body parts", c5a: "Threshold reached (GM only)", c5x: "After Apply: on the Monster until a critical hit", c5y: "Effect on Champions", c5b: "Body part defeated: applied by itself",
+    apply: "Apply", applyAtk: w => `−1 to attacks against ${w}`, active: w => `<b>Active</b>: −1 to attacks against ${w} · ends on a critical hit`,
+    at22: "At 22 Hearts", at22Text: "Darkness falls: Champions within Far are Blinded until the next Round.", blindBtn: "Blind · 3 Champions",
+    applied: "Applied", partEff: w => `${w} gains +1 Threat and can no longer parry.`,
+    s6: "6 · Monster sheet, edit mode", c6: "Feats show their new rules; new section at the bottom",
+    target: "Target", rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral", success: "SUCCESS", damage: "Damage",
+    gmOnly: "Only you see this", deal: n => `Deal damage · ${n}`, parryBtn: (n, w) => `Parry ${n} · ${w}`, dodgeBtn: (n, w) => `Dodge ${n} · ${w}`,
+    parried: (w, r, n) => `<b>${w}</b> parried · rolled <b>${r}</b> vs <b>${n}</b>`, notParried: (w, r, n) => `<b>${w}</b> failed to parry · rolled <b>${r}</b> vs <b>${n}</b>`,
+    tries: "Gloomhound has no reaction left", twoHMod: "Two hands",
+    setup: "Fight set-up", setupSub: "3 Champions", threatX: (w, n) => `<b>${w}</b>: Threat X = <b>${n}</b>`, heartsPer: (w, n, e) => `<b>${w}</b>: Hearts <b>${n}</b> <small>(${e})</small>`,
+    order: w => `<b>${w}</b> goes first and after every Champion`, round: "Round 1", hearts: "Hearts",
+    took: (w, n) => `<b>${w}</b> took <b>${n}</b> (6 − Armor 2)`, rider: (f, w) => `<b>${f}</b>: ${w} is <b>Stunned</b> for 1 Round`, bite: "Crushing Roll", concussion: "Concussion",
+    defeated: "Defeated", cloud: "Noxious Cloud", cloudText: "Close Champions must pass a Vitality roll or suffer Poison for 1D4 Rounds.", rollVit: "Roll VIT", vitDone: (w, r, t, n) => `<b>${w}</b>: rolled <b>${r}</b> vs <b>${t}</b> · Poisoned for <b>${n}</b> Rounds`,
+    at: "At 44 Hearts", atText: "It spreads its wings and takes flight: all attacks against it have −1 until a Champion lands a critical hit.", now: n => `${n} has 43 Hearts`,
+    parts: "Body part defeated", partsText: (w, p) => `<b>${p}</b> was defeated.`,
+    feats: "Feats", after: "After the fight", loot: "Loot", lootDrop: "drop an item or a chest table here", noParts: "Gives no Monster parts", partOf: "Body part of", none: "—",
+    parryFeat: "Parry [8]", parryChip: "Parry 8 · melee · once a Round", heartsFeat: "Pack Leader", heartsChip: "Hearts 10 per Champion · Threat X", orderChip: "First, then after every Champion",
+    addFeat: "Add feat", dropFeat: "or drop a Feat here", parryText: "Can parry a melee attack per Round.", leadText: "Leads the pack from the front.", chest: "Copper Chest", arrows: "Arrows" },
+  it: { light: "Chiaro", dark: "Scuro", twoH: "Due mani", versatile: "Versatile", melee: "Mischia", str: "FOR", attack: "Attacco", check: "Tiro",
+    s1: "1 · Arma versatile", c1off: "Carta equipaggiata · una mano", c1on: "Carta equipaggiata · due mani (attivo)", c1card: "Messaggio d'attacco · due mani",
+    s2: "2 · I Mostri parano e schivano", c2a: "Vista del GM dopo un colpo", c2b: "Parato (la riga la vedono tutti)", c2c: "Parata fallita", c2d: "Reazione già usata nel Round",
+    s3: "3 · Quando inizia lo scontro", c3a: "Messaggio solo GM", c3b: "Tracker: solo un Mostro la cui carta lo dice",
+    s4: "4 · Al colpo e alla sconfitta", c4a: "Azione del Mostro: effetto al colpo", c4b: "Alla sconfitta: tiro di Vitalità",
+    s5: "5 · Soglie dei boss e parti del corpo", c5a: "Soglia raggiunta (solo GM)", c5x: "Dopo Applica: sul Mostro fino a un critico", c5y: "Effetto sui Campioni", c5b: "Parte del corpo sconfitta: applicato da solo",
+    apply: "Applica", applyAtk: w => `−1 agli attacchi contro ${w}`, active: w => `<b>Attivo</b>: −1 agli attacchi contro ${w} · finisce con un critico`,
+    at22: "A 22 Cuori", at22Text: "Cala l'oscurità: i Campioni entro Lontano sono Accecati fino al prossimo Round.", blindBtn: "Accecato · 3 Campioni",
+    applied: "Applicato", partEff: w => `${w} ottiene +1 Minaccia e non può più parare.`,
+    s6: "6 · Scheda del Mostro, modifica", c6: "I talenti mostrano le nuove regole; nuova sezione in fondo",
+    target: "Bersaglio", rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", success: "SUCCESSO", damage: "Danni",
+    gmOnly: "Lo vedi solo tu", deal: n => `Infliggi danni · ${n}`, parryBtn: (n, w) => `Para ${n} · ${w}`, dodgeBtn: (n, w) => `Schiva ${n} · ${w}`,
+    parried: (w, r, n) => `<b>${w}</b> ha parato · tirato <b>${r}</b> contro <b>${n}</b>`, notParried: (w, r, n) => `<b>${w}</b> non ha parato · tirato <b>${r}</b> contro <b>${n}</b>`,
+    tries: "Gloomhound non ha più reazioni", twoHMod: "Due mani",
+    setup: "Preparazione dello scontro", setupSub: "3 Campioni", threatX: (w, n) => `<b>${w}</b>: Minaccia X = <b>${n}</b>`, heartsPer: (w, n, e) => `<b>${w}</b>: Cuori <b>${n}</b> <small>(${e})</small>`,
+    order: w => `<b>${w}</b> agisce per primo e dopo ogni Campione`, round: "Round 1", hearts: "Cuori",
+    took: (w, n) => `<b>${w}</b> subisce <b>${n}</b> (6 − Armatura 2)`, rider: (f, w) => `<b>${f}</b>: ${w} è <b>Stordito</b> per 1 Round`, bite: "Rotolata", concussion: "Commozione",
+    defeated: "Sconfitto", cloud: "Nube nociva", cloudText: "I Campioni Vicini devono superare un tiro di Vitalità o subire Veleno per 1D4 Round.", rollVit: "Tira VIT", vitDone: (w, r, t, n) => `<b>${w}</b>: tirato <b>${r}</b> contro <b>${t}</b> · Avvelenato per <b>${n}</b> Round`,
+    at: "A 44 Cuori", atText: "Spiega le ali e prende il volo: tutti gli attacchi contro di lui hanno −1 finché un Campione non mette a segno un colpo critico.", now: n => `${n} ha 43 Cuori`,
+    parts: "Parte del corpo sconfitta", partsText: (w, p) => `<b>${p}</b> è stato sconfitto.`,
+    feats: "Talenti", after: "Dopo lo scontro", loot: "Bottino", lootDrop: "trascina qui un oggetto o la tabella di un forziere", noParts: "Non dà parti di mostro", partOf: "Parte del corpo di", none: "—",
+    parryFeat: "Parata [8]", parryChip: "Para 8 · mischia · una volta per Round", heartsFeat: "Capobranco", heartsChip: "Cuori 10 per Campione · Minaccia X", orderChip: "Primo, poi dopo ogni Campione",
+    addFeat: "Aggiungi talento", dropFeat: "o trascina qui un Talento", parryText: "Può parare un attacco in mischia per Round.", leadText: "Guida il branco in prima fila.", chest: "Forziere di rame", arrows: "Frecce" }
+};
+const S = { lang: "en" };
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const chat = html => `<ul class="chat">${html}</ul>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel" aria-label="×">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const card = (th, who, ic, title, sub, body, cls = "") => `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}${cls}">${meta(who)}${head(ic, title, sub)}<div class="tws-cb">${body}</div></div></li>`;
+const gm = (t, inner) => `<div class="tws-cgm"><span class="tws-cnote">${t.gmOnly}</span>${inner}</div>`;
+const btn = (ic, label, cls = "") => `<button type="button" class="tws-cbtn${cls}">${I(ic)}${label}</button>`;
+const line = (ic, html, cls = "") => `<div class="tws-ctook${cls}">${I(ic)}<span>${html}</span></div>`;
+
+/* 1 · Versatile */
+const eqCard = (t, on) => `<div class="tws-eqc tws-gold-frame"><button type="button" class="tws-ring tws-use" aria-label="${t.attack}"><span class="tws-av-ring"></span>${I("fa-khanda")}</button>
+  <span class="tws-rtext"><span class="tws-rname">Longsword</span><span class="tws-rmeta">${t.melee} · ${t.str} · 1D8${on ? `<span class="tws-vs-plus">+1</span>` : ""}</span>
+  <span class="tws-eq-btns"><button type="button" class="tws-twoh" aria-pressed="${on}" data-tooltip="${t.versatile}">${I("fa-hands")}${t.twoH}</button><button type="button" class="tws-dura" aria-label="D12">${I("fa-hammer")}1</button></span></span></div>`;
+const eqWin = (th, inner) => `<div class="win application tws-app tws-skin tws-champion tws-look-hud themed theme-${th} eqwin"><div class="tws-eqgrid">${inner}</div></div>`;
+const atkBase = (t, extra, gmPart) => `<div class="tws-tgt">${I("fa-crosshairs")} ${t.target}: <b>Gloomhound</b></div>
+  <div class="tws-rl"><div class="tws-dice">${die(4)}</div><div class="tws-vs">${t.rolled(4, 10)}<span class="tws-edge-t">${t.neutral}</span></div></div>${extra}
+  <div class="tws-res tws-ok">${t.success}</div><div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>6</b><span class="tws-grow">1D8 + 1 (5 + 1)</span></div>${gmPart}`;
+
+function band(t, th) {
+  const twoHMod = `<div class="tws-reasons"><span class="tws-mod"><b>+1</b> · ${t.twoHMod} (${t.damage.toLowerCase()})</span></div>`;
+  const s1 = `<h3>${t.s1}</h3><div class="row">${cap(t.c1off, eqWin(th, eqCard(t, false)))}${cap(t.c1on, eqWin(th, eqCard(t, true)))}${cap(t.c1card, chat(card(th, "Bella", "fa-khanda", "Longsword", `${t.attack} · ${t.melee} · ${t.str}`, atkBase(t, twoHMod, ""))))}</div>`;
+
+  const atk = (gmPart, res = "") => card(th, "Bella", "fa-khanda", "Longsword", `${t.attack} · ${t.melee} · ${t.str}`,
+    `<div class="tws-tgt">${I("fa-crosshairs")} ${t.target}: <b>Gloomhound</b></div><div class="tws-rl"><div class="tws-dice">${die(4)}</div><div class="tws-vs">${t.rolled(4, 10)}<span class="tws-edge-t">${t.neutral}</span></div></div>
+    <div class="tws-res tws-ok">${t.success}</div><div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>5</b><span class="tws-grow">1D8 (5)</span></div>${res}${gmPart}`);
+  const parryLine = (ok, r) => `<div class="tws-mdef${ok ? " tws-ok" : ""}"><div class="tws-dice">${die(r)}</div>${I(ok ? "fa-shield-halved" : "fa-heart-crack")}<span>${ok ? t.parried("Gloomhound", r, 8) : t.notParried("Gloomhound", r, 8)}</span></div>`;
+  const s2 = `<h3>${t.s2}</h3><div class="row">
+    ${cap(t.c2a, chat(atk(gm(t, `<div class="tws-cacts">${btn("fa-shield-halved", t.parryBtn(8, "Gloomhound"))}</div>${btn("fa-heart-crack", t.deal("Gloomhound"), " tws-take")}`))))}
+    ${cap(t.c2b, chat(atk("", parryLine(true, 6))))}
+    ${cap(t.c2c, chat(atk(gm(t, btn("fa-heart-crack", t.deal("Gloomhound"), " tws-take")), parryLine(false, 11))))}
+    ${cap(t.c2d, chat(atk(gm(t, `<div class="tws-ctook">${I("fa-ban")}<span>${t.tries}</span></div>${btn("fa-heart-crack", t.deal("Gloomhound"), " tws-take")}`))))}</div>`;
+
+  const setup = card(th, "Gamemaster", "fa-flag", t.setup, t.setupSub,
+    `<div class="tws-mset">${I("fa-skull")}<span>${t.threatX("Mossback Pack", 3)}</span>${I("fa-heart")}<span>${t.heartsPer("Thornmaw", 30, "10 × 3")}</span>${I("fa-forward")}<span>${t.order("Thornmaw")}</span></div>`, " tws-whisp");
+  const trk = `<div class="trk"><div>${t.round}</div><div class="cur">${I("fa-dragon")}Thornmaw<b>—</b></div><div>${I("fa-user")}Bella<b>3</b></div><div>${I("fa-dragon")}Thornmaw<b>—</b></div><div>${I("fa-user")}Rook<b>5</b></div><div>${I("fa-dragon")}Thornmaw<b>—</b></div><div>${I("fa-paw")}Mossback Pack<b>7</b></div></div>`;
+  const s3 = `<h3>${t.s3}</h3><div class="row">${cap(t.c3a, chat(setup))}${cap(t.c3b, trk)}</div>`;
+
+  const hit = card(th, "Gamemaster", "fa-dragon", t.bite, "Gloomhound · 1D8", `${line("fa-heart-crack", t.took("Bella", 4))}${line("fa-burst", t.rider(t.concussion, "Bella"), " tws-mrider")}`);
+  const dfd = card(th, "Gamemaster", "fa-skull", t.cloud, `Mossback · ${t.defeated}`, `<div class="tws-desc">${t.cloudText}</div><div class="tws-cacts">${btn("fa-dice-d20", t.rollVit)}</div>${line("fa-flask", t.vitDone("Rook", 9, 6, 3), " tws-mrider")}`);
+  const s4 = `<h3>${t.s4}</h3><div class="row">${cap(t.c4a, chat(hit))}${cap(t.c4b, chat(dfd))}</div>`;
+
+  const at = (on) => card(th, "Gamemaster", "fa-bell", t.at, t.now("Thornmaw"), `<div class="tws-desc">${t.atText}</div>${on ? line("fa-circle-check", t.active("Thornmaw"), " tws-mrider") : `<div class="tws-cacts">${btn("fa-wand-magic-sparkles", `${t.apply} · ${t.applyAtk("Thornmaw")}`)}</div>`}`, " tws-whisp");
+  const a22 = card(th, "Gamemaster", "fa-bell", t.at22, "Thornmaw", `<div class="tws-desc">${t.at22Text}</div><div class="tws-cacts">${btn("fa-eye-slash", `${t.apply} · ${t.blindBtn}`)}</div>`, " tws-whisp");
+  const bp = card(th, "Gamemaster", "fa-link", t.parts, "Thornmaw", `<div class="tws-desc">${t.partsText("Thornmaw", "Thornmaw's Shield")}</div>${line("fa-circle-check", `<b>${t.applied}</b>: ${t.partEff("Thornmaw")}`, " tws-mrider")}`, " tws-whisp");
+  const s5 = `<h3>${t.s5}</h3><div class="row">${cap(t.c5a, chat(at(false)))}${cap(t.c5x, chat(at(true)))}${cap(t.c5y, chat(a22))}${cap(t.c5b, chat(bp))}</div>`;
+
+  const chip = (ic, txt) => `<span class="tws-fxc">${I(ic)}${txt}<button type="button" class="tws-tbtn" aria-label="✎">${I("fa-pen")}</button></span>`;
+  const feat = (name, chips, text) => `<div class="tws-ms-fr"><span class="tws-ms-fi">${I("fa-medal")}</span><button type="button" class="tws-ms-fn">${name}</button>
+    <span class="tws-ms-ftools"><button type="button" class="tws-tbtn" aria-label="✎">${I("fa-pen")}</button><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-trash")}</button></span>
+    <div class="tws-ms-fchips">${chips}</div><div class="tws-ms-ftext"><p>${text}</p></div></div>`;
+  const lchip = (ic, txt, x = "") => `<span class="tws-mp-chip tws-ml-chip"><span class="tws-mp-ic">${I(ic)}</span>${txt}${x ? ` <small>${x}</small>` : ""}<button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></span>`;
+  const sheet = `<div class="win application tws-app tws-skin tws-look-hud tws-item-sheet tws-ms tws-editing themed theme-${th}">
+    <header class="window-header"><span class="tws-wt"><span class="tws-wt-text">Gloomhound</span></span><a class="header-control" aria-label="Edit">${I("fa-lock-open")}</a><a class="header-control" aria-label="Close">${I("fa-xmark")}</a></header>
+    <section class="window-content"><div class="tws-is tws-ms-body">
+      <section class="tws-is-sec"><h3 class="tws-is-h">${t.feats}</h3><div class="tws-ms-feats">
+        ${feat(t.parryFeat, chip("fa-shield-halved", t.parryChip), t.parryText)}
+        ${feat(t.heartsFeat, chip("fa-heart", t.heartsChip) + chip("fa-forward", t.orderChip), t.leadText)}
+      </div><div class="tws-ms-addrow"><button type="button" class="tws-is-add">${I("fa-plus")}${t.addFeat}</button><span class="tws-ms-drop">${t.dropFeat}</span></div></section>
+      <section class="tws-is-sec tws-ms-after"><h3 class="tws-is-h">${t.after}</h3>
+        <div class="tws-ml-row"><span class="tws-ms-lbl">${t.loot}</span><span class="tws-mp-chips">${lchip("fa-khanda", "Rusty Pike")}${lchip("fa-bullseye", t.arrows, "1D8")}${lchip("fa-box-archive", t.chest)}</span></div>
+        <div class="tws-ms-drop tws-ml-drop">${I("fa-arrow-down")}${t.lootDrop}</div>
+        <div class="tws-ml-row tws-ml-opts"><label class="tws-is-tick"><input type="checkbox">${t.noParts}</label>
+          <label class="tws-ml-part"><span class="tws-ms-lbl">${t.partOf}</span><select><option>${t.none}</option><option>Thornmaw</option></select></label></div>
+      </section>
+    </div></section></div>`;
+  const s6 = `<h3>${t.s6}</h3><div class="row">${cap(t.c6, sheet)}</div>`;
+  return `<h2>${th === "light" ? t.light : t.dark}</h2>${s1}${s2}${s3}${s4}${s5}${s6}`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) b.innerHTML = band(t, b.dataset.th);
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".bar .seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>

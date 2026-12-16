@@ -57,11 +57,14 @@ function championsOf(combat) {
 }
 
 /** Loot refs → chips: { kind: "item", uuid, name, img, n } or { kind: "table", key, name }. */
-async function lootChips(loot) {
+export async function lootChips(loot) {
   const out = [];
   for (const l of loot ?? []) {
     try {
-      if (l.table) {
+      if (l.uuid) {
+        const d = await fromUuid(l.uuid);
+        if (d) out.push(d.documentName === "RollTable" ? { kind: "table", key: l.uuid, name: d.name } : { kind: "item", uuid: d.uuid, name: d.name, img: d.img ?? "", n: l.n ?? "", ic: d.type === "weapon" ? "fa-khanda" : "fa-sack" });
+      } else if (l.table) {
         const t = await T.findTable(l.table);
         out.push({ kind: "table", key: l.table, name: t?.name ?? l.table });
       } else if (l.key) {

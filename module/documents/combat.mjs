@@ -1,6 +1,7 @@
 /** Twilight Sword Combat: Initiative is a D12, lowest acts first, Champions win ties (core p. 42). */
 import { compareInitiative } from "../dice/rules.mjs";
 import { rollInitiative } from "../dice/roll.mjs";
+import { isFixed } from "../monster/fight.mjs";
 
 export class TwsCombat extends Combat {
   /** Called unbound by Foundry (`sort(this._sortCombatants)`): must not use `this`. */
@@ -17,7 +18,7 @@ export class TwsCombat extends Combat {
     const current = this.combatant;
     for (const id of ids) {
       const c = this.combatants.get(id);
-      if (!c?.isOwner) continue;
+      if (!c?.isOwner || isFixed(c)) continue; // a Monster's fixed turn order: not rolled (2026-12-16)
       if (c.actor) await rollInitiative(c.actor, { combatant: c });
       else await c.update({ initiative: (await new Roll("1d12").evaluate()).total });
     }

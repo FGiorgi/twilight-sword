@@ -9,6 +9,7 @@ import { monsterSheetHTML } from "./monster-sheet-html.mjs";
 import * as Turn from "../monster/turn.mjs";
 import { ActionFxEditor } from "./action-fx.mjs";
 import { newLine } from "../data/fx.mjs";
+import { lootChips } from "../parts/parts.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -24,6 +25,7 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true },
     actions: {
       toggleEdit: MonsterSheet.#onToggleEdit,
+      delLoot: MonsterSheet.#onDelLoot,
       adjust: MonsterSheet.#onAdjust,
       act: MonsterSheet.#onAct,
       randomAction: MonsterSheet.#onRandom,
@@ -82,13 +84,24 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const enrich = t => foundry.applications.ux.TextEditor.implementation.enrichHTML(t ?? "", { secrets: actor.isOwner, relativeTo: actor });
     const feats = [];
     for (const i of actor.items.filter(x => x.type === "feat").sort((a, b) => (a.sort - b.sort) || a.name.localeCompare(b.name))) {
-      feats.push({ id: i.id, name: i.name, img: i.img, html: await enrich(i.system.description) });
+      feats.push({ id: i.id, name: i.name, img: i.img, html: await enrich(i.system.description), fx: i.system.fx ?? [] });
     }
     context.html = monsterSheetHTML(actor, {
       editing: this.editing && this.isEditable, owner: this.isEditable, gm: game.user.isGM,
-      rotation: Turn.getRotation(actor), group: Turn.groupSize(actor), feats
+      rotation: Turn.getRotation(actor), group: Turn.groupSize(actor), feats,
+      after: this.editing && this.isEditable ? await this.#afterContext() : null
     });
     return context;
+  }
+
+  /** The After the fight section: loot chips, the Monsters this one can be a body part of. */
+  async #afterContext() {
+    const actor = this.actor, f = k => actor.getFlag(SYSTEM_ID, k);
+    const keyOf = a => a.getFlag(SYSTEM_ID, "key") ?? a.name;
+    const mains = new Map();
+    for (const a of game.actors) if (a.type === "monster" && a !== actor && !a.getFlag(SYSTEM_ID, "partOf")) mains.set(keyOf(a), a.name);
+    return { loot: await lootChips(f("loot") ?? []), noParts: !!f("noParts"), partOf: f("partOf") ?? "",
+      mains: [...mains].map(([key, name]) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name)) };
   }
 
   async _onFirstRender(context, options) {
@@ -110,6 +123,12 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const editing = this.editing && this.isEditable;
     this.element.classList.toggle("tws-editing", editing);
+    // loot: drop an item or a roll table on the After the fight box
+    const drop = this.element.querySelector("[data-loot-drop]");
+    if (drop) {
+      drop.addEventListener("dragover", ev => ev.preventDefault());
+      drop.addEventListener("drop", ev => { ev.preventDefault(); ev.stopPropagation(); this.#dropLoot(ev).catch(err => console.error("twilight-sword | loot", err)); });
+    }
     const lock = this.element.querySelector(".tws-edit-toggle");
     if (lock) {
       lock.classList.toggle("fa-lock", !editing);
@@ -160,6 +179,27 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.actor.update({ [`system.${list}`]: rows });
     ui.notifications.info(game.i18n.format("TWS.Monster.copied", { name: a.name || "?" }));
     return a;
+  }
+
+  /** An item or a roll table dropped on the loot box: the system's own (by key and pack) or any other (by uuid). */
+  async #dropLoot(event) {
+    let data = null;
+    try { data = JSON.parse(event.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
+    if (!data?.uuid || !["Item", "RollTable"].includes(data.type)) return;
+    const doc = await fromUuid(data.uuid);
+    if (!doc) return;
+    const key = doc.getFlag?.(SYSTEM_ID, "key");
+    const pack = /^tws-(?:en|it)-(.+)$/.exec(doc.pack ? game.packs.get(doc.pack)?.metadata.name ?? "" : "")?.[1];
+    const entry = doc.documentName === "RollTable" ? (key && pack ? { table: key } : { uuid: doc.uuid })
+      : (key && pack ? { pack, key } : { uuid: doc.uuid });
+    const loot = [...(this.actor.getFlag(SYSTEM_ID, "loot") ?? []), entry];
+    await this.actor.setFlag(SYSTEM_ID, "loot", loot);
+  }
+
+  static async #onDelLoot(event, target) {
+    const loot = [...(this.actor.getFlag(SYSTEM_ID, "loot") ?? [])];
+    loot.splice(Number(target.dataset.index), 1);
+    await this.actor.setFlag(SYSTEM_ID, "loot", loot);
   }
 
   /** Only Feats can be dropped on a Monster (its feats). */

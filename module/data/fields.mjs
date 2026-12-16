@@ -51,7 +51,7 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   element: choice(ELEMENTS, "none"),
   on: choice(FX_ON, "all"),
   /** a status; "remove" lines may also say anyNotKo / any / allNotKo / all (food and potions, 2026-12-14) */
-  status: str("poison", { blank: false, choices: [...Object.keys(STATUSES), "anyNotKo", "any", "allNotKo", "all"] }),
+  status: str("poison", { blank: true, choices: ["", ...Object.keys(STATUSES), "anyNotKo", "any", "allNotKo", "all"] }),
   spell: str(""),
   dur: choice(DURATIONS, "rounds"),
   durN: str(""),
@@ -66,7 +66,11 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   picked: bool(false),
   /* phase 0.4 batch 2: card buttons */
   act: str(""),        // FX_ACTS key
-  need: str("")        // "hit" = only after a hit
+  need: str(""),       // "hit" = only after a hit
+  /* Monster feats (2026-12-16) */
+  dmg: str(""),        // Monster Parry/Dodge: damage dealt to the attacker when it works ("1d6")
+  base: str(""),       // Monster Hearts per Champion: the base ("" = the card's Hearts)
+  status2: str("")     // Monster roll: a second status on a failure
 }));
 
 /** Uses counter for items that do something when used (weapons, gear). */

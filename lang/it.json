@@ -480,7 +480,14 @@
       "testDura": "Prova di durabilità",
       "duraWorn": "Durabilità provata: scende a {n}",
       "duraBroken": "Durabilità provata: si rompe",
-      "immune": "immunità"
+      "immune": "immunità",
+      "noReactionLeft": "{name} non ha più reazioni",
+      "mdef": {
+        "parryOk": "{name} ha parato · tirato {roll} contro {n}",
+        "parryFail": "{name} non ha parato · tirato {roll} contro {n}",
+        "dodgeOk": "{name} ha schivato · tirato {roll} contro {n}",
+        "dodgeFail": "{name} non ha schivato · tirato {roll} contro {n}"
+      }
     },
     "Boon": {
       "title": "FAVORE",
@@ -545,7 +552,9 @@
       "success": "Se riesce",
       "failure": "Se fallisce",
       "critFail": "Se fallisce in modo critico",
-      "shortRest": "Durante un Riposo Breve"
+      "shortRest": "Durante un Riposo Breve",
+      "applied": "Dopo che succede (soglia, parte del corpo)",
+      "until": "Finché non succede"
     },
     "FxKind": {
       "heal": "Cura Cuori",
@@ -577,7 +586,17 @@
       "learn": "Impara incantesimi",
       "cardBtn": "Pulsante sulla carta",
       "tempHearts": "Cuori temporanei",
-      "immune": "Immunità"
+      "immune": "Immunità",
+      "mDefend": "Mostro: Parata/Schivata [N]",
+      "mThreatX": "Mostro: Minaccia X (= Campioni)",
+      "mHearts": "Mostro: Cuori per Campione",
+      "mTurn": "Mostro: ordine dei turni",
+      "mRider": "Mostro: status con i suoi danni",
+      "mSave": "Mostro: tiro dei Campioni",
+      "mRemind": "Mostro: promemoria alla sconfitta",
+      "mPart": "Mostro: succede quando una parte del corpo è sconfitta",
+      "mThreat": "Mostro: Minaccia +",
+      "mLose": "Mostro: perde un talento"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -659,7 +678,26 @@
       "cost": "Stamina",
       "second": "Con",
       "reroll": "Tiro",
-      "afterHit": "Solo dopo un colpo"
+      "afterHit": "Solo dopo un colpo",
+      "target": "Valore",
+      "often": "Quante volte",
+      "allies": "+1 per ogni altro nello scontro",
+      "alliesPh": "nomi, separati da virgola",
+      "dmgBack": "Danni di ritorno",
+      "perPc": "Per Campione",
+      "base": "Valore base",
+      "basePh": "carta",
+      "firstTurns": "Primi Turni",
+      "then": "Poi",
+      "minDmg": "Danni minimi",
+      "ifHas": "Solo se ha già",
+      "onWhen": "Quando",
+      "status2": "E anche",
+      "orDamage": "O danni",
+      "roll": "Tiro",
+      "partName": "Parte del corpo",
+      "partPh": "Coda, Gambe…",
+      "featName": "Talento"
     },
     "FxList": {
       "temporary": "Temporanei",
@@ -731,7 +769,16 @@
       "roundsN": "{n} round",
       "daysN": "{n} giorni",
       "staminaMax": "Stamina massima",
-      "copied": "Azione aggiunta: {name}"
+      "copied": "Azione aggiunta: {name}",
+      "perAlly": "+1 ogni {names}",
+      "dmgBack": "{n} danni di ritorno",
+      "heartsPer": "Cuori {base} + {n} per Campione",
+      "firstN": "Primi {n} Turni",
+      "after": "Dopo lo scontro",
+      "loot": "Bottino",
+      "lootDrop": "Trascina qui un oggetto o una tabella dei forzieri",
+      "noParts": "Non dà parti di Mostro",
+      "partOf": "Parte del corpo di"
     },
     "Socket": {
       "noGM": "Nessun GM connesso: chiedi al GM di entrare, poi riprova."
@@ -869,7 +916,8 @@
       "heavy": "Pesante",
       "meleeOneHanded": "Mischia a una mano",
       "family": "Famiglia scelta",
-      "shield": "Scudi"
+      "shield": "Scudi",
+      "twoHanded": "A due mani"
     },
     "FxRule": {
       "castLight": "Lanci con armatura leggera",
@@ -1120,6 +1168,77 @@
       "helps": "Aiuto",
       "safe": "Fuori dai guai (non partecipa): {names}",
       "inTrouble": "Nei guai"
+    },
+    "Weapon": {
+      "twoHands": "Due mani",
+      "twoHandsMod": "Due mani"
+    },
+    "FxDefend": {
+      "once": "Una volta per Round (reazione)",
+      "many": "Quante vuole per Round",
+      "manyMinus": "Quante vuole, −1 a tentativo",
+      "stamina": "Una volta, un'altra per 1 Stamina"
+    },
+    "FxTurn": {
+      "none": "Tira l'iniziativa",
+      "afterEach": "Un Turno dopo ogni Campione",
+      "last": "Sempre ultimo",
+      "onDamage": "Un Turno quando subisce danni"
+    },
+    "Fight": {
+      "title": "Preparazione dello scontro",
+      "champs": "{n} Campioni",
+      "threatX": "{name}: Minaccia X = {n}",
+      "hearts": "{name}: Cuori {n} ({how})",
+      "first": "{name} gioca i primi {n} Turni",
+      "after": "{name} gioca un Turno dopo ogni Campione",
+      "firstAfter": "{name} agisce per primo e dopo ogni Campione",
+      "last": "{name} è sempre ultimo",
+      "onDamage": "{name} non tira l'iniziativa: gioca un Turno quando subisce danni",
+      "playsTitle": "Gioca un Turno",
+      "plays": "{name} ha subito danni: gioca un Turno ora",
+      "role": {
+        "first": "Agisce per primo (non si tira)",
+        "after": "Dopo un Campione (non si tira)",
+        "last": "Sempre ultimo (non si tira)",
+        "skip": "Gioca un Turno quando subisce danni"
+      }
+    },
+    "FxSaveOn": {
+      "defeated": "Quando è sconfitto",
+      "attacked": "Quando è attaccato in mischia",
+      "applied": "Quando applicato"
+    },
+    "Events": {
+      "roll": "Tira {ab}",
+      "passed": "{name} ha superato il tiro",
+      "failed": "{name} ha fallito: {st}",
+      "failedFor": "{name} ha fallito: {st} per {n} Round",
+      "rider": "{feat}: {name} subisce {status}",
+      "riderFor": "{feat}: {name} subisce {status} per {n} Round",
+      "defeated": "Sconfitto",
+      "selectChampion": "Prima seleziona il segnalino di un Campione.",
+      "noChampion": "Non hai un Campione per cui tirare.",
+      "riderFor1": "{feat}: {name} subisce {status} per 1 Round",
+      "failedFor1": "{name} ha fallito: {st} per 1 Round",
+      "failed2": "{name} ha fallito: {st} + {st2}",
+      "failedFor2": "{name} ha fallito: {st} + {st2} per {n} Round",
+      "failedFor12": "{name} ha fallito: {st} + {st2} per 1 Round"
+    },
+    "Boss": {
+      "apply": "Applica",
+      "now": "{name} ha {n} Cuori",
+      "armor": "{name}: Armatura {n}",
+      "threat": "{name}: Minaccia {n}",
+      "lost": "{name} perde {feat}",
+      "status": "{status} a: {names}",
+      "roll": "Messaggio di tiro inviato: {ab}",
+      "active": "{feat} è in vigore",
+      "activeCrit": "{feat} è in vigore fino a un colpo critico",
+      "done": "{feat} applicato",
+      "partTitle": "Parte del corpo sconfitta",
+      "partDown": "{part} è stato sconfitto",
+      "critEnded": "Colpo critico: {feat} finisce per {name}"
     }
   }
 }

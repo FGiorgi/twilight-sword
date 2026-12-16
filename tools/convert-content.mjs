@@ -106,7 +106,10 @@ function convertActors(id, lang) {
       const enFeats = Object.values(en.props?.mfeats ?? {}).filter(r => r && !r.$deleted && String(r.f_name ?? "").trim());
       a.featItems.forEach((f, i) => {
         // "At 44 Hearts …" (boss ruin effects) happen at a moment: not a lasting line
-        const lines = /^at \d+/i.test(enFeats[i]?.f_name ?? "") ? [] : monsterFeatLines(enFeats[i]?.f_text ?? "");
+        // a private override (auto.monsters[key].feats[feat name], 2026-12-16) wins: lines the text can't give
+        const ov = auto.monsters?.[key]?.feats?.[enFeats[i]?.f_name ?? ""];
+        const lines = Array.isArray(ov) ? ov.map(l => fxLine(l))
+          : /^at \d+/i.test(enFeats[i]?.f_name ?? "") ? [] : monsterFeatLines(enFeats[i]?.f_text ?? "", enFeats[i]?.f_name ?? "");
         f.system.fx = lines;
         f._id = stableId(`${aId}|feat|${i}`);
         f.flags = { "twilight-sword": { key: enFeats[i]?.f_name ?? f.name } };
@@ -126,7 +129,7 @@ function convertActors(id, lang) {
     }
     // after-fight loot (GM only) and body parts that give no Monster parts (auto.monsters, private, 2026-12-16)
     const mAuto = a.type === "monster" ? auto.monsters?.[key] : null;
-    const flags = { key, ...(mAuto?.loot?.length ? { loot: mAuto.loot } : {}), ...(mAuto?.noParts ? { noParts: true } : {}) };
+    const flags = { key, ...(mAuto?.loot?.length ? { loot: mAuto.loot } : {}), ...(mAuto?.noParts ? { noParts: true } : {}), ...(mAuto?.partOf ? { partOf: mAuto.partOf } : {}) };
     res.push({ _id: aId, name: a.name, type: a.type, img: a.img, folder: doc.folder ?? null, system: a.system, items,
       prototypeToken: { actorLink: false }, flags: { "twilight-sword": flags } });
   }

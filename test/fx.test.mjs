@@ -74,3 +74,10 @@ test("a broken weapon's lines stop counting (user, 2026-12-10)", () => {
   assert.equal(fx.lineActive({ ...shield, broken: true }, line), false);
   assert.equal(fx.passiveBonuses([{ ...shield, broken: true }]).armor, 0);
 });
+
+test("a Versatile weapon in both hands counts as two-handed", () => {
+  const w = on => ({ system: { category: "melee", traits: ["versatile"], twoHands: on } });
+  assert.equal(fx.weaponMatches({ weapon: "meleeOneHanded" }, w(false)), true);
+  assert.equal(fx.weaponMatches({ weapon: "meleeOneHanded" }, w(true)), false);
+  assert.equal(fx.weaponMatches({ weapon: "twoHanded" }, w(true)), true);
+});

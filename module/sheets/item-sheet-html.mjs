@@ -49,6 +49,8 @@ function durPick(k, prefix, line, units) {
 /** The shared effect editor (when · what · ×; target row for moment lines; only the boxes "what" needs). */
 export function fxEditor(k, item, ctx) {
   const s = item.system, trig = fxTriggers(item.type, s);
+  // Monster feats (and feats already using them): "After it happens" / "Until it happens" (thresholds, body parts)
+  if (item.type === "feat" && (item.parent?.type === "monster" || (s.fx ?? []).some(l => ["applied", "until"].includes(l.when)))) trig.push("applied", "until");
   if (!trig.length) return "";
   // Monster actions (batch E): only what the GM can apply from the card, plus "other"
   const kindKeys = item.type === "action" ? ACTION_FX_KINDS : Object.keys(FX_KINDS).filter(x => !(x === "cast" && item.type === "spell"));
@@ -99,6 +101,31 @@ export function fxEditor(k, item, ctx) {
         if (x.act === "reroll") out += mini(T("reroll"), k.sel(`${p}opts`, map(TWS.FX_REROLL), x.opts || "check"));
         return out;
       },
+      // Monster Parry/Dodge [N] (2026-12-16): what, N, melee only, how often, +1 per ally (names), damage back
+      defend: () => mini(T("act"), k.sel(`${p}act`, { parry: L("TWS.Sheet.parry"), dodge: L("TWS.Sheet.dodge") }, x.act === "dodge" ? "dodge" : "parry"), " tws-is-sm")
+        + mini(T("target"), k.txt(`${p}amount`, x.amount, 'placeholder="8" inputmode="numeric"'), " tws-is-xs")
+        + mini(T("weapon"), k.sel(`${p}weapon`, { "": L("TWS.FxWeapon.any"), melee: L("TWS.FxWeapon.melee") }, x.weapon === "melee" ? "melee" : ""), " tws-is-sm")
+        + mini(T("often"), k.sel(`${p}opts`, map(TWS.FX_DEFEND), x.opts || "once"), " tws-is-grow")
+        + mini(T("allies"), k.txt(`${p}text`, x.text, `placeholder="${T("alliesPh")}"`), " tws-is-grow")
+        + mini(T("dmgBack"), k.txt(`${p}dmg`, x.dmg, 'placeholder="1D6"'), " tws-is-xs"),
+      // fight set-up (2026-12-16): Hearts per Champion, turn order
+      perPc: () => mini(T("perPc"), k.txt(`${p}amount`, x.amount, 'placeholder="5" inputmode="numeric"'), " tws-is-xs")
+        + mini(T("base"), k.txt(`${p}base`, x.base, `placeholder="${T("basePh")}" inputmode="numeric"`), " tws-is-sm"),
+      turn: () => mini(T("firstTurns"), k.num(`${p}amount`, x.amount, 'min="0" max="3" placeholder="0"'), " tws-is-xs")
+        + mini(T("then"), k.sel(`${p}opts`, map(TWS.FX_TURN), x.opts || "none"), " tws-is-grow"),
+      // Monster events (2026-12-16): riders on its damage, Champions' rolls
+      rider: () => mini(T("minDmg"), k.num(`${p}amount`, x.amount, 'min="1" placeholder="1"'), " tws-is-xs")
+        + mini(T("status"), k.sel(`${p}status`, statuses, x.status))
+        + mini(T("ifHas"), k.sel(`${p}need`, { "": "—", ...statuses }, x.need ?? ""), " tws-is-sm")
+        + mini(T("for"), durPick(k, p, x, ["rounds", "fight"]), " tws-is-grow"),
+      save: () => mini(T("onWhen"), k.sel(`${p}opts`, map(TWS.FX_SAVE_ON), x.opts || "defeated"), " tws-is-sm")
+        + mini(T("roll"), k.sel(`${p}chosen`, Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, L(TWS.ABILITIES[a].label)])), x.chosen || "vit"), " tws-is-sm")
+        + mini(T("status"), k.sel(`${p}status`, { "": "—", ...statuses }, x.status))
+        + mini(T("status2"), k.sel(`${p}status2`, { "": "—", ...statuses }, x.status2 ?? ""))
+        + mini(T("orDamage"), k.txt(`${p}dmg`, x.dmg, 'placeholder="1D8"'), " tws-is-xs")
+        + mini(T("for"), durPick(k, p, x, ["rounds", "fight"]), " tws-is-grow"),
+      partName: () => mini(T("partName"), k.txt(`${p}text`, x.text, `placeholder="${T("partPh")}"`), " tws-is-grow"),
+      featName: () => mini(T("featName"), k.txt(`${p}text`, x.text), " tws-is-grow"),
       cost: () => mini(T("cost"), k.num(`${p}amount`, x.amount, 'min="0" max="3" placeholder="0"'), " tws-is-xs"),
       // feats: chosen at Advancement; on items used (food), picked here
       pick: () => (item.type === "feat" ? mini(T("chosen"), `<span class="tws-is-when1">${x.chosen && TWS.ABILITIES[x.chosen] ? L(TWS.ABILITIES[x.chosen].label) : "—"}</span>`)
@@ -110,7 +137,7 @@ export function fxEditor(k, item, ctx) {
     if (item.type === "feat" && !moment && FX_WHOSE_KINDS.includes(x.kind)) det += mini(T("whose"), k.sel(`${p}whose`, map(FX_WHOSE), x.whose ?? "self"), " tws-is-sm");
     det += K.f.map(f => field[f]()).join("");
     // feats (phase 0.4): a condition on armor, and alternatives (only the chosen one counts)
-    if (item.type === "feat" && !moment && !["ability", "learn", "other"].includes(x.kind)) det += mini(T("cond"), k.sel(`${p}cond`, map(TWS.FX_COND), x.cond ?? ""), " tws-is-sm");
+    if (item.type === "feat" && !moment && !["ability", "learn", "other"].includes(x.kind) && !x.kind.startsWith("m")) det += mini(T("cond"), k.sel(`${p}cond`, map(TWS.FX_COND), x.cond ?? ""), " tws-is-sm");
     if (x.alt) det += `<div class="tws-is-inline">${k.tick(`${p}picked`, x.picked, T("picked"))}</div>`;
     if (K.last && moment) {
       const units = ["rounds", "fight", "untilTime", "days", ...(K.once ? ["nextRoll"] : []), ...(item.type === "spell" ? ["spell"] : [])];

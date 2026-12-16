@@ -142,7 +142,7 @@ function gearLike(p, doc) {
 /** A full effect line with the schema's defaults. */
 export function fxLine(o = {}) {
   return { when: "used", kind: "other", who: "self", whose: "self", of: "enemies", within: "near", count: 2, amount: "", element: "none", on: "all",
-    status: "poison", spell: "", dur: "rounds", durN: "", text: "", weapon: "", rule: "", cond: "", opts: "", chosen: "", alt: "", picked: false, act: "", need: "", ...o };
+    status: "poison", spell: "", dur: "rounds", durN: "", text: "", weapon: "", rule: "", cond: "", opts: "", chosen: "", alt: "", picked: false, act: "", need: "", dmg: "", base: "", status2: "", ...o };
 }
 
 function spell(p) {
@@ -205,8 +205,52 @@ export function itemFromCsb(doc, { lang = "en" } = {}) {
 }
 
 /** Monster feat text (English) → effect lines. Unknown → [] (stays text). */
-export function monsterFeatLines(text) {
+export function monsterFeatLines(text, name = "") {
   const t = stripHTML(text), out = [];
+  // Parry [N] / Dodge [N] (2026-12-16): N from the feat's name, the rest from its text (core p. 52)
+  const n = String(name).match(/\[(\d+)\+?\]/);
+  const def = t.match(/can (?:use magic to )?(parry|dodge) (?:an?|one|any number of) (melee )?attacks?/i);
+  if (n && def) {
+    const many = /any number of attacks/i.test(t);
+    const opts = many ? (/subtract 1 from this roll for every attack/i.test(t) ? "manyMinus" : "many")
+      : /spend 1 stamina to (?:dodge|parry) an additional/i.test(t) ? "stamina" : "once";
+    const ally = t.match(/\+1 to the roll for (?:each|every) other ([a-z\s-]+?)(?: close to it| in the fight|\.|$)/i);
+    const back = t.match(/when it (?:dodges|parries), it also deals (\d*d\d+) damage to the attacker/i);
+    out.push(fxLine({ when: "always", kind: "mDefend", act: def[1].toLowerCase(), amount: n[1], weapon: def[2] ? "melee" : "", opts,
+      text: ally ? ally[1].split(/\s+or\s+/i).map(x => x.trim()).join(", ") : "", dmg: back ? back[1].toLowerCase() : "" }));
+  }
+  // when a fight starts (2026-12-16): Threat X, Hearts per Champion, turn order
+  if (/threat (?:is )?equal to the number of (?:pcs|champions)|threat x\s*=\s*number of pcs/i.test(t)) out.push(fxLine({ when: "always", kind: "mThreatX" }));
+  const hBase = t.match(/hearts (\d+) \+ (\d+) per pc|set hearts to (\d+) \+ (\d+) per pc/i);
+  const hSet = t.match(/set hearts to (\d+) per pc/i);
+  const hTimes = t.match(/hearts equal to (\d+) times the number of pcs|(\d+) × the number of pcs/i);
+  const hGain = t.match(/gains \+(\d+) hearts for every pc/i);
+  if (hBase) out.push(fxLine({ when: "always", kind: "mHearts", amount: hBase[2] ?? hBase[4], base: hBase[1] ?? hBase[3] }));
+  else if (hSet) out.push(fxLine({ when: "always", kind: "mHearts", amount: hSet[1], base: "0" }));
+  else if (hTimes) out.push(fxLine({ when: "always", kind: "mHearts", amount: hTimes[1] ?? hTimes[2], base: "0" }));
+  else if (hGain) out.push(fxLine({ when: "always", kind: "mHearts", amount: hGain[1], base: "" }));
+  // Monster events (2026-12-16): riders on its damage, Champions' rolls, reminders when defeated
+  const T = t.replace(/infl\s+icts/gi, "inflicts");
+  const ST = { stun: "stun", fear: "fear", freeze: "freeze", poison: "poison", confusion: "confusion", blind: "blind", silence: "silence", burn: "burn", wound: "wound" };
+  const st = w => ST[String(w ?? "").toLowerCase()] ?? "";
+  const AB = { vitality: "vit", agility: "agl", strength: "str", perception: "per", will: "wil", knowledge: "kno", charisma: "cha", stealth: "ste" };
+  const rid = T.match(/takes (\d+) or more damage from [^.]*?, they also suffer (\w+)(?: for (\d+) rounds?)?/i);
+  if (rid && st(rid[2])) out.push(fxLine({ when: "always", kind: "mRider", amount: rid[1], status: st(rid[2]), dur: rid[3] ? "rounds" : "instant", durN: rid[3] ?? "" }));
+  const rid1 = !rid && T.match(/when a pc takes damage from [^,]+, they also suffer (\w+)/i);
+  if (rid1 && st(rid1[1])) out.push(fxLine({ when: "always", kind: "mRider", amount: "1", status: st(rid1[1]), dur: "instant", durN: "" }));
+  const rid2 = T.match(/inflicts (\w+) on a pc who already has \1, it also inflicts (\w+)(?: for (\d+) rounds?)?/i);
+  if (rid2 && st(rid2[2])) out.push(fxLine({ when: "always", kind: "mRider", amount: "1", status: st(rid2[2]), need: st(rid2[1]), dur: rid2[3] ? "rounds" : "instant", durN: rid2[3] ?? "" }));
+  const sv = T.match(/when (?:the [\w\s-]+? is defeated|a close pc attacks [^,]+), (?:a|all) close pcs? must pass an? (\w+) roll or suffer (\w+)(?: and (\w+))? for (\d*d\d+|\d+) rounds?/i)
+    ?? T.match(/when a close pc attacks [^,]+, they must pass an? (\w+) roll or suffer (\w+)(?: and (\w+))? for (\d*d\d+|\d+) rounds?/i);
+  if (sv && AB[sv[1].toLowerCase()]) out.push(fxLine({ when: "always", kind: "mSave", opts: /attacks/i.test(sv[0]) ? "attacked" : "defeated", chosen: AB[sv[1].toLowerCase()],
+    status: st(sv[2]), status2: st(sv[3]), dur: "rounds", durN: sv[4].toLowerCase() }));
+  if (!sv && /^when (?:the [\w\s’'-]+? (?:is|are) defeated|defeated)|when it['’]s left with 0|when [\w\s’'-]+ is left with 0 hearts/i.test(T)) out.push(fxLine({ when: "always", kind: "mRemind" }));
+  const firstT = t.match(/takes the first (\d+ )?turns? of combat/i);
+  const afterEach = /a turn after every pc|performs \w+ after every pc['’]s turn/i.test(t);
+  const onDamage = /every time it takes damage[^.]*plays a turn/i.test(t);
+  const last = /always last in the initiative order/i.test(t);
+  if (firstT || afterEach || onDamage || last) out.push(fxLine({ when: "always", kind: "mTurn", amount: firstT ? String(Number(firstT[1]) || 1) : "0",
+    opts: afterEach ? "afterEach" : onDamage ? "onDamage" : last ? "last" : "none" }));
   const vs = o => fxLine({ when: "always", whose: "vsThis", ...o });
   if (/melee attacks against[^.]*have disadvantage/i.test(t)) out.push(vs({ kind: "dis", on: "melee" }));
   if (/ranged attacks against[^.]*have disadvantage/i.test(t)) out.push(vs({ kind: "dis", on: "ranged" }));

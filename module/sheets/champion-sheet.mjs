@@ -68,6 +68,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       unequip: ChampionSheet.#onUnequip,
       equip: ChampionSheet.#onEquip,
       durability: ChampionSheet.#onDurability,
+      twoHands: ChampionSheet.#onTwoHands,
       ammo: ChampionSheet.#onAmmo,
       editItem: ChampionSheet.#onEditItem,
       deleteItem: ChampionSheet.#onDeleteItem,
@@ -695,6 +696,13 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       { type: item.type, name: item.name, key: item.flags?.["twilight-sword"]?.key, system: { ...item.system, traits: item.system.traits, equipped: true } }], this.actor.system.equipSlots);
     if (after.over) return ui.notifications.warn(game.i18n.format("TWS.Sheet.slotsFull", { n: after.max }));
     return item.update({ "system.equipped": true });
+  }
+
+  /** Versatile weapon: hold it in one or both hands (core p. 62). */
+  static async #onTwoHands(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    return item.update({ "system.twoHands": !item.system.twoHands });
   }
 
   /** Durability test (optional rule, p. 73): D12 above the durability breaks the weapon, otherwise −1. */

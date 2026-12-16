@@ -57,6 +57,11 @@ test("weapon attack profile", () => {
   assert.equal(sword.ability, "str");
   assert.equal(sword.damage, "1d8");
   assert.deepEqual(sword.mods, []);
+  assert.deepEqual(sword.extraDamage, []);
+  const sword2 = r.weaponAttack({ system: { category: "melee", damage: "1d8", traits: ["versatile"], twoHands: true } });
+  assert.ok(sword2.twoHands);
+  assert.equal(sword2.extraDamage[0].value, 1); // Versatile in both hands: +1 damage (core p. 62)
+  assert.equal(r.weaponAttack({ system: { category: "melee", damage: "1d8", traits: [], twoHands: true } }).extraDamage.length, 0);
   const dagger = r.weaponAttack({ system: { category: "melee", damage: "1d4", traits: ["finesse", "thrown", "small"] } });
   assert.equal(dagger.ability, "agl");
   assert.ok(dagger.ranged);
