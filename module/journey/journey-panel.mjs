@@ -9,7 +9,7 @@ import { themeClasses } from "../theme.mjs";
 import { membersOf } from "../party/party.mjs";
 import * as J from "./journey-math.mjs";
 import { feltWeather } from "./weather.mjs";
-import { travelTables, rollCountdowns, CORE_TABLE } from "./journey.mjs";
+import { travelTables, rollCountdowns, weatherRound, CORE_TABLE } from "./journey.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
@@ -33,7 +33,7 @@ export class JourneyPanel extends ApplicationV2 {
       collapse: JourneyPanel.#onCollapse, expand: JourneyPanel.#onExpand,
       wx: JourneyPanel.#onWx, level: JourneyPanel.#onLevel, hit: JourneyPanel.#onHit,
       die: JourneyPanel.#onDie, left: JourneyPanel.#onLeft,
-      newDie: JourneyPanel.#onNewDie, cdAdd: JourneyPanel.#onCdAdd, cdDel: JourneyPanel.#onCdDel, rollAll: JourneyPanel.#onRollAll
+      newDie: JourneyPanel.#onNewDie, oneRound: JourneyPanel.#onOneRound, cdAdd: JourneyPanel.#onCdAdd, cdDel: JourneyPanel.#onCdDel, rollAll: JourneyPanel.#onRollAll
     }
   };
 
@@ -125,6 +125,9 @@ export class JourneyPanel extends ApplicationV2 {
       wx += `<div class="tws-jp-row tws-jp-end">${champs.map(a => { const f = feltWeather(a); return `<span data-tooltip="${L("TWS.Journey.felt")}">${esc(a.name)} · ${f.level ? esc(f.level) : "—"}</span>`; }).join("")}</div>`;
     }
 
+    // Apply one Round: for groups that count Rounds outside combat
+    if (w.type) wx += `<div class="tws-jp-row"><button type="button" class="tws-ms-btn tws-jp-end-btn" data-action="oneRound">${CI("fa-forward-step")}${L("TWS.Journey.oneRound")}</button></div>`;
+
     // travel
     const tables = this.#tables ?? [];
     const cur = j.table || CORE_TABLE;
@@ -189,6 +192,10 @@ export class JourneyPanel extends ApplicationV2 {
     await this.#update({ "system.journey.countdowns": (p.system.journey.countdowns ?? []).filter(c => c.id !== el.dataset.id) });
   }
   static #onRollAll() { return rollCountdowns(this.party); }
+  static async #onOneRound(ev, el) {
+    el.disabled = true;
+    try { await weatherRound(this.party); } finally { if (el.isConnected) el.disabled = false; }
+  }
 
   /** Tables may change after an import. */
   refreshTables() { this.#tables = null; if (this.rendered) this.render(); }

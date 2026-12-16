@@ -1310,10 +1310,6 @@
       "arrowsDone": "Frecce · +{n} (1D8)",
       "scoutOk": "Avanscoperta · tirato {r} contro {t} · successo",
       "scoutNo": "Avanscoperta · tirato {r} contro {t} · fallito",
-      "attack": "Attacco dei Mostri",
-      "endRest": "Fine · Riposo",
-      "endShort": "Fine · Riposo Breve",
-      "endNone": "Fine · niente riposo",
       "noWatch": "Nessuno è di guardia",
       "spotted": "{name} li avvista · tirato {r} contro {t} con Vantaggio",
       "notSpotted": "{name} non li avvista · tirato {r} contro {t}",
@@ -1340,7 +1336,30 @@
       "cdDone": "Fatto",
       "cdNext": "Prossimo: {d}",
       "cdWorked": "{a} → {b} (ci hanno lavorato)",
-      "rolledN": "tirato {n}"
+      "rolledN": "tirato {n}",
+      "oneRound": "Applica un Round",
+      "nothingRound": "Niente da applicare con queste intemperie.",
+      "roundSub": "Un Round",
+      "thRound": "TEMPESTA {level} · Un Round",
+      "r": {
+        "burn": "{name} · Ustione",
+        "freeze": "{name} · Gelo",
+        "loss": "{name} · già congelato: −1 Cuore ({from} → {to})",
+        "still": "{name} · già congelato",
+        "noStam": "{name} · niente Stamina",
+        "endure": "{name} · lo sopporta"
+      },
+      "endCampAll": "Fine accampamento",
+      "running": "in corso",
+      "popTitle": "Notte all'accampamento",
+      "popQ": "I Mostri attaccano l'accampamento stanotte?",
+      "onWatch": "Di guardia: {names}",
+      "popGo": "Attacco dei Mostri",
+      "popNo": "Notte tranquilla",
+      "attacked": "I Mostri attaccano l'accampamento",
+      "afterFight": "Dopo lo scontro: imposta i requisiti",
+      "restAfter": "Riposo dopo lo scontro",
+      "quiet": "Notte tranquilla"
     }
   }
 }

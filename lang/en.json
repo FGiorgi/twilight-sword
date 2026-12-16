@@ -1310,10 +1310,6 @@
       "arrowsDone": "Arrows · +{n} (1D8)",
       "scoutOk": "Scout · rolled {r} vs {t} · success",
       "scoutNo": "Scout · rolled {r} vs {t} · failed",
-      "attack": "Monsters attack",
-      "endRest": "End camp · Rest",
-      "endShort": "End camp · Short Rest",
-      "endNone": "End camp · no rest",
       "noWatch": "No one is on watch",
       "spotted": "{name} spots them · rolled {r} vs {t} with Advantage",
       "notSpotted": "{name} doesn't spot them · rolled {r} vs {t}",
@@ -1340,7 +1336,30 @@
       "cdDone": "Done",
       "cdNext": "Next: {d}",
       "cdWorked": "{a} → {b} (worked on)",
-      "rolledN": "rolled {n}"
+      "rolledN": "rolled {n}",
+      "oneRound": "Apply one Round",
+      "nothingRound": "Nothing to apply in this weather.",
+      "roundSub": "One Round",
+      "thRound": "STORM {level} · One Round",
+      "r": {
+        "burn": "{name} · Burn",
+        "freeze": "{name} · Freeze",
+        "loss": "{name} · already frozen: −1 Heart ({from} → {to})",
+        "still": "{name} · already frozen",
+        "noStam": "{name} · no Stamina",
+        "endure": "{name} · endures it"
+      },
+      "endCampAll": "End camp",
+      "running": "in progress",
+      "popTitle": "Night at the camp",
+      "popQ": "Do Monsters attack the camp tonight?",
+      "onWatch": "On watch: {names}",
+      "popGo": "Monsters attack",
+      "popNo": "Quiet night",
+      "attacked": "Monsters attack the camp",
+      "afterFight": "After the fight: set the requirements",
+      "restAfter": "Rest after the fight",
+      "quiet": "Quiet night"
     }
   }
 }
