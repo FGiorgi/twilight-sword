@@ -34,30 +34,38 @@ function travelHTML(x, j) {
 }
 
 function campHTML(x, j) {
-  const gm = game.user.isGM, open = !j.ended;
-  const req = `<div class="tws-jc-req">${["safety", "shelter", "food"].map(k => `<button type="button" data-tws-jy="req" data-k="${k}" aria-pressed="${!!j.req?.[k]}"${gm && open ? "" : " disabled"}>${CI(REQ_ICONS[k])}${esc(loc(`TWS.Journey.req.${k}`))}</button>`).join("")}</div>`;
-  const n = ["safety", "shelter", "food"].filter(k => j.req?.[k]).length;
-  const outKey = n === 3 ? "TWS.Journey.outRest" : n === 2 ? "TWS.Journey.outShort" : "TWS.Journey.outNone";
-  const out = `<div class="tws-jc-out">${esc(fmt(outKey, { n }))}</div>`;
+  const gm = game.user.isGM;
+  const phase = j.phase ?? (j.ended ? "ended" : "choose");
+  const choose = phase === "choose";
+  const reqHTML = edit => {
+    const n = ["safety", "shelter", "food"].filter(k => j.req?.[k]).length;
+    const outKey = n === 3 ? "TWS.Journey.outRest" : n === 2 ? "TWS.Journey.outShort" : "TWS.Journey.outNone";
+    return `<div class="tws-jc-req">${["safety", "shelter", "food"].map(k => `<button type="button" data-tws-jy="req" data-k="${k}" aria-pressed="${!!j.req?.[k]}"${edit ? "" : " disabled"}>${CI(REQ_ICONS[k])}${esc(loc(`TWS.Journey.req.${k}`))}</button>`).join("")}</div>`
+      + `<div class="tws-jc-out">${esc(fmt(outKey, { n }))}</div>`;
+  };
   const rows = (j.rows ?? []).map(r => {
     let right;
-    if (r.act) {
-      const res = r.res?.k ? fmt(r.res.k, bold(r.res.d)) : esc(loc(`TWS.Journey.a.${r.act}`));
-      right = `<span class="tws-jc-done">${CI(CAMP_ICONS[r.act] ?? "fa-check")}<span>${res}</span></span>`;
-    } else {
-      const can = open && owns(r.uuid);
+    if (choose) {
+      // each player picks for their own Champion; the lit one again clears it, another switches
+      const can = owns(r.uuid);
       right = `<span class="tws-jc-acts">${Object.entries(CAMP_ICONS).map(([k, ic]) => {
         const l = esc(loc(`TWS.Journey.a.${k}`));
-        return `<button type="button" data-tws-jy="act" data-uuid="${esc(r.uuid)}" data-k="${k}" aria-label="${l}" data-tooltip="${l}"${can ? "" : " disabled"}>${CI(ic)}</button>`;
+        return `<button type="button" data-tws-jy="act" data-uuid="${esc(r.uuid)}" data-k="${k}" aria-pressed="${r.act === k}" aria-label="${l}" data-tooltip="${l}"${can ? "" : " disabled"}>${CI(ic)}</button>`;
       }).join("")}</span>`;
+    } else if (!r.act) right = `<span class="tws-jc-done"><span>—</span></span>`;
+    else {
+      const name = esc(loc(`TWS.Journey.a.${r.act}`));
+      const res = r.res?.k ? fmt(r.res.k, bold(r.res.d)) : r.done === false ? `${name} · ${esc(loc("TWS.Journey.running"))}` : name;
+      right = `<span class="tws-jc-done">${CI(CAMP_ICONS[r.act] ?? "fa-check")}<span>${res}</span></span>`;
     }
     return `<div class="tws-jc-row"><b>${esc(r.name)}</b>${right}</div>`;
   }).join("");
   const lines = (j.lines ?? []).map(l => line(l.icon || "fa-circle-info", fmt(l.k, bold(l.d)), "tws-jc-wx")).join("");
-  const kindKey = n === 3 ? "TWS.Journey.endRest" : n === 2 ? "TWS.Journey.endShort" : "TWS.Journey.endNone";
-  const box = gm && open ? gmBox(`<div class="tws-cacts tws-jc-stack"><button type="button" class="tws-cbtn" data-tws-jy="attack">${CI("fa-paw")}${esc(loc("TWS.Journey.attack"))}</button>`
-    + `<button type="button" class="tws-cbtn tws-take" data-tws-jy="end">${CI("fa-sun")}${esc(loc(kindKey))}</button></div>`) : "";
-  return `${req}${out}<div class="tws-jc-who">${rows}</div>${lines}${box}`;
+  let foot = "";
+  if (choose && partyUser(x)) foot = `<div class="tws-cacts"><button type="button" class="tws-cbtn tws-take" data-tws-jy="endCamp">${CI("fa-moon")}${esc(loc("TWS.Journey.endCampAll"))}</button></div>`;
+  else if (gm && (phase === "acts" || phase === "night")) foot = gmBox(`<div class="tws-cacts"><button type="button" class="tws-cbtn" data-tws-jy="night">${CI("fa-moon")}${esc(loc("TWS.Journey.popTitle"))}</button></div>`);
+  else if (gm && phase === "fight") foot = gmBox(`<span class="tws-cnote">${esc(loc("TWS.Journey.afterFight"))}</span>${reqHTML(true)}<div class="tws-cacts"><button type="button" class="tws-cbtn tws-take" data-tws-jy="restAfter">${CI("fa-campground")}${esc(loc("TWS.Journey.restAfter"))}</button></div>`);
+  return `${phase === "fight" ? "" : reqHTML(gm && choose)}<div class="tws-jc-who">${rows}</div>${lines}${foot}`;
 }
 
 function thunderHTML(x, j) {
@@ -107,8 +115,9 @@ export function wireJourneyCard(message, html) {
     if (k === "short") return run(b, J => J.travelShortRest(message));
     if (k === "act") return run(b, J => J.campAct(message, b.dataset.uuid, b.dataset.k));
     if (k === "req") return run(b, J => J.campReq(message, b.dataset.k));
-    if (k === "attack") return run(b, J => J.campAttack(message));
-    if (k === "end") return run(b, J => J.campEnd(message));
+    if (k === "endCamp") return run(b, J => J.campEndCamp(message));
+    if (k === "night") return run(b, J => J.campNight(message));
+    if (k === "restAfter") return run(b, J => J.campRestAfter(message));
     if (k === "apply") return run(b, J => J.thunderApply(message, Number(b.dataset.i)));
   });
   for (const s of html.querySelectorAll("select[data-tws-jy=target]")) s.addEventListener("change", async () => {

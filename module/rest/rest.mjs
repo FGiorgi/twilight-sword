@@ -213,7 +213,7 @@ export async function longRest(actor, { event = null } = {}) {
 /* ------------------------------------------------------------------ party (GM) */
 
 /** Who rests each Champion: an active player who owns it (its character's user first), else the GM. */
-function restUser(actor) {
+export function restUser(actor) {
   const players = game.users.filter(u => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"));
   return players.find(u => u.character?.id === actor.id) ?? players[0] ?? null;
 }

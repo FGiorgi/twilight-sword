@@ -6,7 +6,7 @@
  * In combat: thunder rolls each Round (STORM 2+), Burn / Freeze at the start of a Champion's Turn (HOT 2, COLD).
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { asGM, onGM } from "../socket.mjs";
+import { asGM, onGM, toUser, onUser } from "../socket.mjs";
 import { membersOf } from "../party/party.mjs";
 import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
@@ -158,7 +158,7 @@ onGM("jyInn", async ({ partyUuid }, userId) => {
 /** A short note to the user who asked (their own client). */
 function userNote(userId, key) {
   if (userId === game.user.id) return ui.notifications.info(key, { localize: true });
-  import("../socket.mjs").then(S => S.toUser(userId, "jyNote", { key }));
+  toUser(userId, "jyNote", { key });
 }
 
 /* ------------------------------------------------------------------ cards: travel Short Rest, camp */
@@ -173,29 +173,88 @@ export async function travelShortRest(message) {
   if (mine[0]) return R.shortRest(mine[0]);
 }
 
-/** A player picks their Champion's camp action: the action happens on their screen, the card is updated by the GM. */
+/* Camp (mock-up v3): each player picks an action for their Champion and can change it; End camp (anyone in the
+   party) locks the choices and runs every action at once, each on its player's screen; then the GM's "Night at the
+   camp" pop-up: Quiet night → the rest at once; Monsters attack → Watch rolls, the fight, Rest after the fight.
+   Phases (j.phase): choose → acts → night → fight → ended. */
+const RUN_ACTS = ["cook", "forage", "arrows", "scout"];
+const phaseOf = j => j?.phase ?? (j?.ended ? "ended" : "choose");
+async function campMsg(messageId) {
+  const message = game.messages.get(messageId);
+  const j = foundry.utils.deepClone(message?.system?.extra?.j);
+  return j?.t === "camp" ? { message, j } : {};
+}
+
+/** A player picks, switches or clears (same action again) their Champion's camp action. Nothing runs yet. */
 export async function campAct(message, uuid, act) {
   const j = message.system?.extra?.j;
   const row = j?.rows?.find(r => r.uuid === uuid);
-  if (!row || row.act || j.ended || !J.CAMP_ACTS.includes(act)) return;
+  if (!row || phaseOf(j) !== "choose" || !J.CAMP_ACTS.includes(act)) return;
   const actor = await fromUuid(uuid);
   if (!actor?.isOwner) return;
+  return asGM("jyCampPick", { messageId: message.id, uuid, act: row.act === act ? "" : act });
+}
+
+onGM("jyCampPick", async ({ messageId, uuid, act }, userId) => {
+  const { message, j } = await campMsg(messageId), user = game.users.get(userId);
+  const row = j?.rows?.find(r => r.uuid === uuid);
+  if (!row || phaseOf(j) !== "choose" || (act && !J.CAMP_ACTS.includes(act))) return;
+  const actor = actorSync(uuid);
+  if (!user?.isGM && !actor?.testUserPermission(user, "OWNER")) return;
+  row.act = act || "";
+  row.res = null;
+  await message.update({ "system.extra.j": j });
+});
+
+/** End camp: anyone in the party. */
+export const campEndCamp = message => asGM("jyCampEnd", { messageId: message.id });
+
+onGM("jyCampEnd", async ({ messageId }, userId) => {
+  const { message, j } = await campMsg(messageId);
+  const party = await partyFrom(message?.system?.extra?.partyUuid);
+  if (!j || !party || phaseOf(j) !== "choose" || !canUse(party, game.users.get(userId))) return;
+  j.phase = "acts";
+  for (const r of j.rows) r.done = !RUN_ACTS.includes(r.act);
+  await message.update({ "system.extra.j": j });
+  const { restUser } = await import("../rest/rest.mjs");
+  const mine = [];
+  for (const r of j.rows.filter(x => !x.done)) {
+    const actor = await fromUuid(r.uuid);
+    const u = actor ? restUser(actor) : null;
+    if (u) toUser(u.id, "jyDoAct", { messageId, uuid: r.uuid, act: r.act });
+    else mine.push(r);
+  }
+  if (!j.rows.some(x => !x.done)) return toNight(messageId);
+  // the GM's own Champions (no player online), one after another
+  for (const r of mine) await runAct(messageId, r.uuid, r.act);
+});
+
+/** Runs one camp action on this screen and reports it to the GM. */
+async function runAct(messageId, uuid, act) {
   let res = null;
-  if (act === "cook") { const { craft } = await import("../craft/craft.mjs"); if (!(await craft(actor))) return; }
-  if (act === "forage") { const { forage } = await import("../craft/forage.mjs"); if (!(await forage(actor))) return; }
+  try {
+    const actor = await fromUuid(uuid);
+    if (actor?.isOwner) res = await doAct(actor, act);
+  } catch (err) { console.error(`${SYSTEM_ID} | camp action`, err); }
+  return asGM("jyCampDone", { messageId, uuid, res });
+}
+
+async function doAct(actor, act) {
+  if (act === "cook") { const { craft } = await import("../craft/craft.mjs"); await craft(actor); return null; }
+  if (act === "forage") { const { forage } = await import("../craft/forage.mjs"); await forage(actor); return null; }
   if (act === "arrows") {
     const r = await new Roll("1d8").evaluate();
     await addArrows(actor, r.total);
-    res = { k: "TWS.Journey.arrowsDone", d: { n: r.total } };
+    return { k: "TWS.Journey.arrowsDone", d: { n: r.total } };
   }
   if (act === "scout") {
     const msg = await actor.rollCheck("per", { sub: ["TWS.Journey.a.scout"] });
-    if (!msg) return;
+    if (!msg) return null;
     const s = msg.system ?? {};
     const ok = ["success", "critical"].includes(s.outcome);
-    res = { k: ok ? "TWS.Journey.scoutOk" : "TWS.Journey.scoutNo", d: { r: s.result, t: s.target } };
+    return { k: ok ? "TWS.Journey.scoutOk" : "TWS.Journey.scoutNo", d: { r: s.result, t: s.target } };
   }
-  return asGM("jyCampSet", { messageId: message.id, uuid, act, res });
+  return null;
 }
 
 /** Arrows: added to the Champion's arrows (Ammunition named like arrows), else a new stack. */
@@ -207,35 +266,57 @@ async function addArrows(actor, n) {
     system: { category: "ammunition", quantity: n }, flags: { [SYSTEM_ID]: { key: "Arrows" } } }]);
 }
 
-onGM("jyCampSet", async ({ messageId, uuid, act, res }, userId) => {
-  const message = game.messages.get(messageId), user = game.users.get(userId);
-  const j = foundry.utils.deepClone(message?.system?.extra?.j);
+onGM("jyCampDone", async ({ messageId, uuid, res }, userId) => {
+  const { message, j } = await campMsg(messageId), user = game.users.get(userId);
   const row = j?.rows?.find(r => r.uuid === uuid);
-  if (!row || row.act || j.ended || !J.CAMP_ACTS.includes(act)) return;
-  const actor = actorSync(uuid);
-  if (!user?.isGM && !actor?.testUserPermission(user, "OWNER")) return;
-  row.act = act;
-  row.res = res && typeof res.k === "string" && res.k.startsWith("TWS.") ? res : null;
+  if (!row || row.done || phaseOf(j) !== "acts") return;
+  if (!user?.isGM && !actorSync(uuid)?.testUserPermission(user, "OWNER")) return;
+  row.done = true;
+  row.res = res && typeof res.k === "string" && res.k.startsWith("TWS.") ? { k: res.k, d: res.d ?? {} } : null;
   await message.update({ "system.extra.j": j });
+  if (!j.rows.some(r => !r.done)) await toNight(messageId);
 });
 
-/** GM: Safety / Shelter / Food on and off. */
-export async function campReq(message, key) {
-  if (!game.user.isGM || !["safety", "shelter", "food"].includes(key)) return;
-  const j = foundry.utils.deepClone(message.system?.extra?.j);
-  if (!j || j.ended) return;
-  j.req[key] = !j.req[key];
-  return message.update({ "system.extra.j": j });
+/** All actions done: night falls, the GM is asked. */
+async function toNight(messageId) {
+  const { message, j } = await campMsg(messageId);
+  if (!j || phaseOf(j) !== "acts") return;
+  j.phase = "night";
+  await message.update({ "system.extra.j": j });
+  return campNight(game.messages.get(messageId));
 }
 
-/** GM: Monsters attack the camp. Whoever is on watch rolls Perception with Advantage (p. 131). */
-export async function campAttack(message) {
-  if (!game.user.isGM) return;
-  const j = foundry.utils.deepClone(message.system?.extra?.j);
-  if (!j || j.ended) return;
-  const watch = j.rows.filter(r => r.act === "watch");
-  if (!watch.length) { j.lines.push({ icon: "fa-paw", k: "TWS.Journey.noWatch", d: {} }); return message.update({ "system.extra.j": j }); }
-  for (const r of watch) {
+const nightOpen = new Set();
+/** GM pop-up: do Monsters attack the camp? (also from the card, if a player never finished their action) */
+export async function campNight(message) {
+  if (!game.user.isGM || nightOpen.has(message.id)) return;
+  const j0 = message.system?.extra?.j;
+  if (!["acts", "night"].includes(phaseOf(j0))) return;
+  const { popup } = await import("../party/party.mjs");
+  const watch = j0.rows.filter(r => r.act === "watch").map(r => r.name);
+  const esc = foundry.utils.escapeHTML;
+  const body = `<div class="tws-xp-what">${esc(game.i18n.localize("TWS.Journey.popQ"))}</div>`
+    + `<div class="tws-xp-cost"><i class="fa-solid fa-eye" inert></i> ${watch.length ? game.i18n.format("TWS.Journey.onWatch", { names: `<b>${esc(watch.join(", "))}</b>` }) : esc(game.i18n.localize("TWS.Journey.noWatch"))}</div>`;
+  nightOpen.add(message.id);
+  let attack;
+  try {
+    attack = await popup({ title: game.i18n.localize("TWS.Journey.popTitle"), icon: "fa-moon", body, modal: true, cls: "tws-jy-night",
+      go: () => game.i18n.localize("TWS.Journey.popGo"), read: () => true, cancel: game.i18n.localize("TWS.Journey.popNo") });
+  } finally { nightOpen.delete(message.id); }
+  const { j } = await campMsg(message.id);
+  if (!j || !["acts", "night"].includes(phaseOf(j))) return;
+  for (const r of j.rows) r.done = true;
+  if (!attack) {
+    j.lines.push({ icon: "fa-moon", k: "TWS.Journey.quiet", d: {} });
+    return finishCamp(message, j);
+  }
+  // Monsters attack (p. 131): whoever is on Watch rolls Perception with Advantage to spot them
+  j.phase = "fight";
+  j.req.safety = false;
+  j.lines.push({ icon: "fa-paw", k: "TWS.Journey.attacked", d: {} });
+  const watchers = j.rows.filter(r => r.act === "watch");
+  if (!watchers.length) j.lines.push({ icon: "fa-eye-slash", k: "TWS.Journey.noWatch", d: {} });
+  for (const r of watchers) {
     const actor = await fromUuid(r.uuid);
     if (!actor) continue;
     const msg = await actor.rollCheck("per", { vs: { adv: ["TWS.Journey.a.watch"] }, sub: ["TWS.Journey.a.watch"] });
@@ -247,16 +328,32 @@ export async function campAttack(message) {
   return message.update({ "system.extra.j": j });
 }
 
-/** GM: End camp. Everyone gets the rest the requirements allow; the next day begins. */
-export async function campEnd(message) {
-  if (!game.user.isGM) return;
-  const party = await partyFrom(message.system?.extra?.partyUuid);
+/** GM: Safety / Shelter / Food on and off (while choosing, and after the fight). */
+export async function campReq(message, key) {
+  if (!game.user.isGM || !["safety", "shelter", "food"].includes(key)) return;
   const j = foundry.utils.deepClone(message.system?.extra?.j);
-  if (!party || !j || j.ended) return;
+  if (!j || !["choose", "fight"].includes(phaseOf(j))) return;
+  j.req[key] = !j.req[key];
+  return message.update({ "system.extra.j": j });
+}
+
+/** GM: Rest after the fight. */
+export async function campRestAfter(message) {
+  if (!game.user.isGM) return;
+  const j = foundry.utils.deepClone(message.system?.extra?.j);
+  if (phaseOf(j) !== "fight") return;
+  return finishCamp(message, j);
+}
+
+/** Everyone gets the rest the requirements allow; the next day begins. */
+async function finishCamp(message, j) {
+  const party = await partyFrom(message.system?.extra?.partyUuid);
+  if (!party) return;
   const { kind } = J.campRest(j.req);
   const next = J.nextDay(jOf(party));
   await party.update({ "system.journey.day": next.day, "system.journey.roll": 0, "system.journey.left": next.left });
   j.ended = true;
+  j.phase = "ended";
   j.lines.push({ icon: "fa-sun", k: kind === "rest" ? "TWS.Journey.endedRest" : kind === "short" ? "TWS.Journey.endedShort" : "TWS.Journey.endedNone", d: { day: next.day } });
   await message.update({ "system.extra.j": j });
   if (kind) { const { restMembers } = await import("../rest/rest.mjs"); await restMembers(party, kind); }
@@ -287,21 +384,25 @@ function partiesIn(combat) {
   return (game.actors ?? []).filter(a => a.type === "party" && [...(a.system.members ?? [])].some(u => ids.has(u)));
 }
 
-/** GM, a new Round: STORM 2+ → thunder rolls; a strike picks a Champion the GM allows (p. 128). */
+/** Thunder rolls for one Round; a strike picks one of the allowed Champions (the GM can change it) (p. 128). */
+async function thunderFor(party, allowedActors, sub) {
+  const w = jOf(party).weather ?? {};
+  const res = J.thunder(w.level, w.thunder, rand);
+  await party.update({ "system.journey.weather.thunder": res.die });
+  const allowed = allowedActors.filter(a => !(w.noHit ?? []).includes(a.uuid)).map(a => ({ uuid: a.uuid, name: a.name }));
+  const hits = res.rolls.filter(r => r.hit).map(() => ({ target: J.pickTarget(allowed.map(a => a.uuid), rand), done: false, res: null }));
+  await post({ title: "TWS.Journey.thunder", icon: "fa-cloud-bolt", partyUuid: party.uuid, sub: [sub],
+    j: { t: "thunder", rolls: res.rolls, next: res.die, hits, allowed } }, { gm: true });
+}
+
+/** GM, a new Round: STORM 2+ → thunder rolls for the Champions in the fight. */
 async function thunderRound(combat) {
   for (const party of partiesIn(combat)) {
     const w = jOf(party).weather ?? {};
     if (w.type !== "storm" || J.thunderRolls(w.level) < 1) continue;
-    const res = J.thunder(w.level, w.thunder, rand);
-    await party.update({ "system.journey.weather.thunder": res.die });
     const inFight = new Set(combat.combatants.map(c => c.actor?.uuid));
-    const allowed = champions(party).filter(a => inFight.has(a.uuid) && !(w.noHit ?? []).includes(a.uuid)).map(a => ({ uuid: a.uuid, name: a.name }));
-    const hits = res.rolls.filter(r => r.hit).map(() => ({ target: J.pickTarget(allowed.map(a => a.uuid), rand), done: false, res: null }));
-    await post({
-      title: "TWS.Journey.thunder", icon: "fa-cloud-bolt", partyUuid: party.uuid,
-      sub: [{ k: "TWS.Journey.thSub", d: { level: J.clampLevel("storm", w.level), round: combat.round } }],
-      j: { t: "thunder", rolls: res.rolls, next: res.die, hits, allowed }
-    }, { gm: true });
+    await thunderFor(party, champions(party).filter(a => inFight.has(a.uuid)),
+      { k: "TWS.Journey.thSub", d: { level: J.clampLevel("storm", w.level), round: combat.round } });
   }
 }
 
@@ -333,31 +434,63 @@ export async function thunderApply(message, i) {
   return message.update({ "system.extra.j": j });
 }
 
-/** GM, a Champion's Turn starts: HOT 2 → Burn; COLD 1 → Freeze; COLD 2 and already frozen → −1 Heart (p. 129). */
+/**
+ * HOT / COLD on one Champion at the start of their Turn (p. 129): HOT 2 → Burn; COLD → Freeze; COLD 2 and already
+ * frozen → −1 Heart. Returns what happened: { kind: "burn"|"freeze"|"loss"|"still"|"noStam"|"endure"|"", from, to }.
+ */
+async function weatherOn(actor) {
+  const f = feltWeather(actor);
+  if (!f.type || f.type === "storm") return { kind: "" };
+  if (f.level < 1) return { kind: "endure", f };
+  const { applyPlan } = await import("../monster/turn.mjs");
+  const give = status => applyPlan(actor, { type: "status", status, duration: null }, { origin: null, source: game.i18n.localize(`TWS.Journey.w.${f.type}`) });
+  if (f.type === "hot") {
+    if (f.level >= 2 && !actor.statuses?.has("burn")) { await give("burn"); return { kind: "burn", f }; }
+    return { kind: "noStam", f };
+  }
+  if (!actor.statuses?.has("freeze")) { await give("freeze"); return { kind: "freeze", f }; }
+  if (f.level < 2) return { kind: "still", f };
+  const from = num(actor.system.hearts?.value);
+  await actor.update({ "system.hearts.value": from - 1 }, { twsWeatherOk: true });
+  return { kind: "loss", f, from, to: from - 1 };
+}
+
+/** GM, a Champion's Turn starts in combat. */
 async function weatherTurn(combat) {
   const actor = combat?.combatant?.actor;
   if (actor?.type !== "champion") return;
-  const f = feltWeather(actor);
-  if (!f.type || f.type === "storm" || f.level < 1) return;
+  const r = await weatherOn(actor);
   const lines = [];
-  const { applyPlan } = await import("../monster/turn.mjs");
-  const give = async status => applyPlan(actor, { type: "status", status, duration: null }, { origin: null, source: game.i18n.localize(`TWS.Journey.w.${f.type}`) });
-  if (f.type === "hot") {
-    if (f.level < 2) return;
-    if (!actor.statuses?.has("burn")) { await give("burn"); lines.push({ icon: "fa-fire", key: "TWS.Journey.burn", data: {} }); }
-    lines.push({ icon: "fa-bolt", key: "TWS.Journey.hotStam", data: {}, cls: "tws-jc-wx" });
-  } else if (!actor.statuses?.has("freeze")) {
-    await give("freeze");
-    lines.push({ icon: "fa-snowflake", key: "TWS.Journey.freeze", data: {} });
-  } else if (f.level >= 2) {
-    const from = num(actor.system.hearts?.value);
-    await actor.update({ "system.hearts.value": from - 1 }, { twsWeatherOk: true });
-    lines.push({ icon: "fa-heart-crack", key: "TWS.Journey.frozenLoss", data: { from: String(from), to: String(from - 1) } });
-    lines.push({ icon: "fa-snowflake", key: "TWS.Journey.noHeartsLine", data: {}, cls: "tws-jc-wx" });
-  }
+  if (r.kind === "burn") lines.push({ icon: "fa-fire", key: "TWS.Journey.burn", data: {} }, { icon: "fa-bolt", key: "TWS.Journey.hotStam", data: {}, cls: "tws-jc-wx" });
+  else if (r.kind === "freeze") lines.push({ icon: "fa-snowflake", key: "TWS.Journey.freeze", data: {} });
+  else if (r.kind === "loss") lines.push({ icon: "fa-heart-crack", key: "TWS.Journey.frozenLoss", data: { from: String(r.from), to: String(r.to) } },
+    { icon: "fa-snowflake", key: "TWS.Journey.noHeartsLine", data: {}, cls: "tws-jc-wx" });
   if (!lines.length) return;
-  await postNotice({ title: { k: `TWS.Journey.wx.${f.type}`, d: { n: f.level } }, icon: f.type === "hot" ? "fa-sun" : "fa-snowflake", gm: false,
+  await postNotice({ title: { k: `TWS.Journey.wx.${r.f.type}`, d: { n: r.f.level } }, icon: r.f.type === "hot" ? "fa-sun" : "fa-snowflake", gm: false,
     sub: [{ k: "TWS.Journey.turnStart", d: { name: actor.name } }], lines, speaker: ChatMessage.getSpeaker({ actor }) });
+}
+
+/** GM panel, Apply one Round: what the start of a combat Round does, for every Champion in the party, out of combat. */
+export async function weatherRound(party) {
+  if (!game.user.isGM || !party) return;
+  const w = jOf(party).weather ?? {};
+  const level = J.clampLevel(w.type ?? "", w.level);
+  const nothing = () => ui.notifications.info("TWS.Journey.nothingRound", { localize: true });
+  if (w.type === "storm") {
+    if (J.thunderRolls(level) < 1) return nothing();
+    return thunderFor(party, champions(party), { k: "TWS.Journey.thRound", d: { level } });
+  }
+  if (!w.type || (w.type === "hot" && level < 2)) return nothing();
+  const ICON = { burn: "fa-fire", freeze: "fa-snowflake", loss: "fa-heart-crack", still: "fa-snowflake", noStam: "fa-bolt", endure: "fa-shield-halved" };
+  const lines = [];
+  for (const a of champions(party)) {
+    const r = await weatherOn(a);
+    if (!r.kind) continue;
+    lines.push({ icon: ICON[r.kind], key: `TWS.Journey.r.${r.kind}`, data: { name: a.name, from: String(r.from ?? ""), to: String(r.to ?? "") }, cls: ["endure", "noStam", "still"].includes(r.kind) ? "tws-jc-wx" : "" });
+  }
+  if (!lines.length) return nothing();
+  await postNotice({ title: { k: `TWS.Journey.wx.${w.type}`, d: { n: level } }, icon: w.type === "hot" ? "fa-sun" : "fa-snowflake", gm: false,
+    sub: ["TWS.Journey.roundSub", party.name], lines });
 }
 
 /* ------------------------------------------------------------------ hooks */
@@ -376,7 +509,9 @@ export function registerJourney() {
       weatherTurn(combat).catch(err => console.error(`${SYSTEM_ID} | weather turn`, err));
     } catch (err) { console.error(`${SYSTEM_ID} | weather turn`, err); }
   });
-  import("../socket.mjs").then(S => S.onUser("jyNote", ({ key }) => ui.notifications.info(key, { localize: true })));
+  onUser("jyNote", ({ key }) => ui.notifications.info(key, { localize: true }));
+  // End camp: the GM asks this player to run their Champion's camp action
+  onUser("jyDoAct", ({ messageId, uuid, act }) => { if (RUN_ACTS.includes(act)) runAct(messageId, uuid, act); });
 }
 
 export { weatherOf };
