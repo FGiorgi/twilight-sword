@@ -80,3 +80,14 @@ export async function addStack(actor, data, n) {
   await actor.createEmbeddedDocuments("Item", [d]);
   return d.name;
 }
+
+/** An imported item by pack id and English key, for a chip to drag: { uuid, name, img } or null (user's language first). */
+export async function itemRef(id, key) {
+  const k = String(key).toLowerCase();
+  for (const pack of packsOf("Item", id)) {
+    const idx = await pack.getIndex({ fields: [`flags.${SYSTEM_ID}.key`, "img"] });
+    const e = idx.find(x => keyOf(x) === k);
+    if (e) return { uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`, name: e.name, img: e.img ?? "" };
+  }
+  return null;
+}

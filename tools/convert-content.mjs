@@ -124,8 +124,11 @@ function convertActors(id, lang) {
         items.push(m);
       }
     }
+    // after-fight loot (GM only) and body parts that give no Monster parts (auto.monsters, private, 2026-12-16)
+    const mAuto = a.type === "monster" ? auto.monsters?.[key] : null;
+    const flags = { key, ...(mAuto?.loot?.length ? { loot: mAuto.loot } : {}), ...(mAuto?.noParts ? { noParts: true } : {}) };
     res.push({ _id: aId, name: a.name, type: a.type, img: a.img, folder: doc.folder ?? null, system: a.system, items,
-      prototypeToken: { actorLink: false }, flags: { "twilight-sword": { key } } });
+      prototypeToken: { actorLink: false }, flags: { "twilight-sword": flags } });
   }
   return res;
 }
