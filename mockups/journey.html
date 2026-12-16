@@ -33,27 +33,30 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .win>.window-header .window-title{flex:1;margin:0;font-size:14px}
 .win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px;border:0;background:none;color:inherit}
 .win>.window-content{display:block;padding:8px}
+
 .notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
 .note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
 .note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
 </style></head><body>
 <div class="bar">
-  <h1>Journey · mock-up v1</h1>
+  <h1>Journey · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
 </div>
 <section class="band light" data-th="light"></section>
 <section class="band dark" data-th="dark"></section>
 <div class="notes">
   <section class="note"><h3>What changes</h3><ol>
-    <li><b>Party sheet, new Journey tab</b> beside Inventory and Journal. Everyone in the party sees it.</li>
+    <li><b>GM Journey panel</b> (GM only): docked to the left of the sidebar, everything visible at once, 236 px wide. The Journey button in the scene controls and a key (J, changeable in Configure Controls) show and hide it; the − button collapses it to a round icon with the weather. It remembers open, collapsed or hidden for you.</li>
+    <li><b>One party at a time</b>: the name at the top picks the party. Weather, thunder die, lightning targets, travel table and die, day, Days left and countdowns are stored on each Party, so switching shows exactly where that party was left.</li>
+    <li><b>Party sheet, new Journey tab</b> beside Inventory and Journal, for the players: roles, the day, the weather as text, and the three buttons. Nothing to set there.</li>
     <li><b>Roles</b>: Leader and Guide. A player can put their own character in a free role or take it out; the GM can set anyone. The travel roll is made in the Leader's name. With a Guide, a day has 1 travel roll instead of 2.</li>
     <li><b>Travel roll, Camp, Inn</b>: anyone in the party can press them. The roll uses the travel table and die the GM picked (D12, smaller with DESPAIR). The day counter moves by itself: roll 1 of 2, roll 2 of 2, then Camp or Inn ends the day and takes 1 from Days left. Results that add days or start a storm stay on the card as text: the GM changes Days left or the weather by hand.</li>
     <li><b>Travel tables</b> come from your private import (core table and each region's), like the foraging tables. Without the import the card shows only the number.</li>
-    <li><b>Weather</b> is set by the GM for the current scene; players see it. Each Champion's level is the weather minus their endure (armor, feats, kin, food): HOT blocks Stamina (the roll dialog and feat buttons hide it, and any spend is refused); HOT 2 and COLD put Burn / Freeze on at the start of each Turn; COLD 2 costs 1 Heart if already frozen and blocks Heart recovery until Freeze ends. The GM switches the weather off when the party finds shelter.</li>
+    <li><b>Weather</b> is set by the GM in the panel for that party; players see it on the Party sheet. Each Champion's level is the weather minus their endure (armor, feats, kin, food): HOT blocks Stamina (the roll dialog and feat buttons hide it, and any spend is refused); HOT 2 and COLD put Burn / Freeze on at the start of each Turn; COLD 2 costs 1 Heart if already frozen and blocks Heart recovery until Freeze ends. The GM switches the weather off when the party finds shelter.</li>
     <li><b>STORM</b>: from STORM 2 the system makes the thunder rolls each Round on a GM only card. <b>Lightning can hit</b> lists the Champions; the GM switches anyone off (no metal, story reasons). When lightning strikes, the card picks one of them at random and the GM can change the target before pressing Apply (1D20 Thunder damage + Stun 1D6). Nobody left: "Lightning strikes Near".</li>
     <li><b>Camp card</b>: the GM ticks Safety, Shelter and Food (Shelter starts off during extreme weather). 3 = Rest, 2 = Short Rest, 1 or 0 = no rest. Each player picks one camp action for their own Champion: Cast, Cook and brew (opens Cook), Forage (the existing foraging), Arrows (1D8 added to their arrows), Scout (Perception roll), Watch, Work. <b>Monsters attack</b> makes every Watcher roll Perception with Advantage. <b>End camp</b> gives everyone the rest and starts the next day.</li>
-    <li><b>Countdowns</b> (GM only): a name and a starting die (D20, or D12 for smaller tasks). Tick "Worked on" when the Champions spent the session on it. <b>Roll at end of session</b> rolls them all on one GM card: 3 or less = done; otherwise the die gets smaller for next time, and it stays at D4.</li>
+    <li><b>Countdowns</b> (GM panel): a name and a starting die (D20, or D12 for smaller tasks). Tick the box (Worked on) when the Champions spent the session on it. <b>Roll at end of session</b> rolls them all on one GM card: 3 or less = done; otherwise the die gets smaller for next time, and it stays at D4.</li>
     <li>Names and the travel result text here are made up.</li>
   </ol></section>
 </div>
@@ -61,46 +64,48 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 {
 const T = {
   en: { light: "Light", dark: "Dark", party: "Party", inventory: "Inventory", journal: "Journal", journey: "Journey", short: "Short Rest", rest: "Rest",
-    s1: "1 · Party sheet, Journey tab", c1gm: "GM view (members above are unchanged)", c1pl: "Rook's player: can take the free Guide role, not Bella's Leader",
-    c1cold: "Weather part during COLD 2 (everyone sees it)",
+    s0: "1 · GM Journey panel (docked)", c0a: "Moonlit Lantern in STORM 3", c0b: "Switch to Iron Kettle: its own COLD 2, table, day and countdowns", c0c: "Collapsed", c0d: "Where it sits: left of the sidebar; the Journey button in the scene controls (or J) shows and hides it", c0e: "Collapsed: only the weather icon",
+    s1: "2 · Party sheet, Journey tab (for the players)", c1gm: "GM view (members above are unchanged)", c1pl: "Rook's player: can take the free Guide role, not Bella's Leader",
+    collapse: "Collapse", leftN: n => `${n} days left`, dayShort: (d, r, n) => `<b>Day ${d}</b> · ${r}/${n}`, cd3: "Find the lost bell", tableRegion: "Travel table · Hills",
     travel: "Travel", leader: "Leader", guide: "Guide", none: "—", table: "Table", tableName: "Travel table", die: "Die", day: "Day", dayLine: (d, r, n) => `<b>Day ${d}</b> · roll ${r} of ${n}`,
     left: "Days left", roll: "Travel roll", camp: "Camp", inn: "Inn",
     weather: "Weather", thisScene: "This scene", wNone: "None", hot: "HOT", cold: "COLD", storm: "STORM", level: "Level",
     stormHint: "No fire · Disadvantage to climb and swim · 2 thunder rolls a Round", coldHint: "Freeze at the start of each Turn; if already frozen, −1 Heart and no Hearts back",
     canHit: "Lightning can hit", thunderDie: "Thunder die", endure: n => `endure ${n}`, gmOnly: "GM only",
     countdowns: "Countdowns", worked: "Worked on", cd1: "Rebuild the mill", cd2: "The smith's new blade", cdName: "New countdown", add: "Add", rollAll: "Roll at end of session",
-    s2: "2 · Travel and camp cards", c2a: "Travel roll (everyone)", c2b: "Camp, GM view while players choose", c2c: "Camp, after Monsters attack and End camp",
+    s2: "3 · Travel and camp cards", c2a: "Travel roll (everyone)", c2b: "Camp, GM view while players choose", c2c: "Camp, after Monsters attack and End camp",
     rollTitle: "Travel roll", rollSub: "Day 2 · 1 of 2", evTitle: "7 · Rainfall", evText: "The road turns to mud and the river rises. Find another way across.",
     campSub: "Day 2", safety: "Safety", shelter: "Shelter", food: "Food", out2: "2 of 3 · Short Rest",
     aCast: "Cast", aCook: "Cook and brew", aForage: "Forage", aArrows: "Arrows", aScout: "Scout", aWatch: "Watch", aWork: "Work",
     arrowsDone: "Arrows · <b>+5</b> (1D8)", watchDone: "Watch", scoutDone: "Scout · rolled <b>6</b> vs <b>8</b> · success",
     attack: "Monsters attack", endCamp: "End camp · Short Rest", onlyYou: "Only you see this",
     spotted: "Bella spots them · rolled <b>3</b> vs <b>7</b> with Advantage", ended: "Short Rest for everyone · <b>Day 3</b> begins",
-    s3: "3 · Weather cards", c3a: "Thunder: lightning strikes (GM only)", c3b: "Thunder: no strike (GM only)", c3c: "COLD 2 at the start of a Turn", c3d: "HOT 2 at the start of a Turn",
+    s3: "4 · Weather cards", c3a: "Thunder: lightning strikes (GM only)", c3b: "Thunder: no strike (GM only)", c3c: "COLD 2 at the start of a Turn", c3d: "HOT 2 at the start of a Turn",
     thunder: "Thunder", thSub: "STORM 3 · Round 2", hits: "Lightning hits", applyHit: "Apply · 1D20 Thunder + Stun 1D6", next: d => `next: ${d}`,
     turnStart: w => `${w} · start of Turn`, frozenLoss: "Already frozen: <b>−1 Heart</b> (8 → 7)", noHearts: "No Hearts back until Freeze ends", burn: "<b>Burn</b> · HOT 2", hotStam: "No Stamina while HOT",
-    s4: "4 · Countdowns card", c4: "End of session (GM only)", cdSub: "End of session", cdDone: "Done", cdNext: d => `Next: ${d}`,
+    s4: "5 · Countdowns card", c4: "End of session (GM only)", cdSub: "End of session", cdDone: "Done", cdNext: d => `Next: ${d}`,
     cdLine1: "D12 → D10 (worked on) · rolled <b>2</b>", cdLine2: "D20 · rolled <b>14</b>" },
   it: { light: "Chiaro", dark: "Scuro", party: "Gruppo", inventory: "Inventario", journal: "Diario", journey: "Viaggio", short: "Riposo Breve", rest: "Riposo",
-    s1: "1 · Scheda del Gruppo, scheda Viaggio", c1gm: "Vista del GM (i membri sopra non cambiano)", c1pl: "Il giocatore di Rook: può prendere il ruolo libero di Guida, non quello di Capofila di Bella",
-    c1cold: "Parte del meteo con FREDDO 2 (la vedono tutti)",
+    s0: "1 · Pannello Viaggio del GM (ancorato)", c0a: "Moonlit Lantern con TEMPESTA 3", c0b: "Passando a Iron Kettle: il suo FREDDO 2, tabella, giorno e conti alla rovescia", c0c: "Chiuso", c0d: "Dove sta: a sinistra della barra laterale; il pulsante Viaggio nei controlli di scena (o J) lo mostra e lo nasconde", c0e: "Chiuso: solo l'icona del meteo",
+    s1: "2 · Scheda del Gruppo, scheda Viaggio (per i giocatori)", c1gm: "Vista del GM (i membri sopra non cambiano)", c1pl: "Il giocatore di Rook: può prendere il ruolo libero di Guida, non quello di Capofila di Bella",
+    collapse: "Chiudi", leftN: n => `${n} giorni rimasti`, dayShort: (d, r, n) => `<b>Giorno ${d}</b> · ${r}/${n}`, cd3: "Ritrovare la campana perduta", tableRegion: "Tabella di viaggio · Colline",
     travel: "Viaggio", leader: "Capofila", guide: "Guida", none: "—", table: "Tabella", tableName: "Tabella di viaggio", die: "Dado", day: "Giorno", dayLine: (d, r, n) => `<b>Giorno ${d}</b> · tiro ${r} di ${n}`,
     left: "Giorni rimasti", roll: "Tiro di viaggio", camp: "Accampamento", inn: "Locanda",
     weather: "Meteo", thisScene: "Questa scena", wNone: "Nessuno", hot: "CALDO", cold: "FREDDO", storm: "TEMPESTA", level: "Livello",
     stormHint: "Niente fuoco · Svantaggio per arrampicarsi e nuotare · 2 tiri del tuono a Round", coldHint: "Congelamento a inizio Turno; se già congelati, −1 Cuore e niente Cuori recuperati",
     canHit: "Il fulmine può colpire", thunderDie: "Dado del tuono", endure: n => `sopporta ${n}`, gmOnly: "Solo GM",
     countdowns: "Conti alla rovescia", worked: "Ci hanno lavorato", cd1: "Ricostruire il mulino", cd2: "La nuova lama del fabbro", cdName: "Nuovo conto alla rovescia", add: "Aggiungi", rollAll: "Tira a fine Sessione",
-    s2: "2 · Messaggi di viaggio e accampamento", c2a: "Tiro di viaggio (tutti)", c2b: "Accampamento, vista del GM mentre i giocatori scelgono", c2c: "Accampamento, dopo Attacco dei Mostri e Fine",
+    s2: "3 · Messaggi di viaggio e accampamento", c2a: "Tiro di viaggio (tutti)", c2b: "Accampamento, vista del GM mentre i giocatori scelgono", c2c: "Accampamento, dopo Attacco dei Mostri e Fine",
     rollTitle: "Tiro di viaggio", rollSub: "Giorno 2 · 1 di 2", evTitle: "7 · Acquazzone", evText: "La strada diventa fango e il fiume si ingrossa. Trovate un altro modo per attraversarlo.",
     campSub: "Giorno 2", safety: "Sicurezza", shelter: "Riparo", food: "Cibo", out2: "2 su 3 · Riposo Breve",
     aCast: "Lanciare", aCook: "Cucinare e distillare", aForage: "Foraggiare", aArrows: "Frecce", aScout: "Esplorare", aWatch: "Fare la guardia", aWork: "Lavorare",
     arrowsDone: "Frecce · <b>+5</b> (1D8)", watchDone: "Fa la guardia", scoutDone: "Esplorare · tirato <b>6</b> contro <b>8</b> · successo",
     attack: "Attacco dei Mostri", endCamp: "Fine · Riposo Breve", onlyYou: "Lo vedi solo tu",
     spotted: "Bella li avvista · tirato <b>3</b> contro <b>7</b> con Vantaggio", ended: "Riposo Breve per tutti · inizia il <b>Giorno 3</b>",
-    s3: "3 · Messaggi del meteo", c3a: "Tuono: il fulmine colpisce (solo GM)", c3b: "Tuono: nessun fulmine (solo GM)", c3c: "FREDDO 2 a inizio Turno", c3d: "CALDO 2 a inizio Turno",
+    s3: "4 · Messaggi del meteo", c3a: "Tuono: il fulmine colpisce (solo GM)", c3b: "Tuono: nessun fulmine (solo GM)", c3c: "FREDDO 2 a inizio Turno", c3d: "CALDO 2 a inizio Turno",
     thunder: "Tuono", thSub: "TEMPESTA 3 · Round 2", hits: "Il fulmine colpisce", applyHit: "Applica · 1D20 Tuono + Stordito 1D6", next: d => `prossimo: ${d}`,
     turnStart: w => `${w} · inizio Turno`, frozenLoss: "Già congelato: <b>−1 Cuore</b> (8 → 7)", noHearts: "Niente Cuori recuperati finché resta Congelato", burn: "<b>Ustione</b> · CALDO 2", hotStam: "Niente Stamina col CALDO",
-    s4: "4 · Messaggio dei conti alla rovescia", c4: "Fine Sessione (solo GM)", cdSub: "Fine Sessione", cdDone: "Fatto", cdNext: d => `Prossimo: ${d}`,
+    s4: "5 · Messaggio dei conti alla rovescia", c4: "Fine Sessione (solo GM)", cdSub: "Fine Sessione", cdDone: "Fatto", cdNext: d => `Prossimo: ${d}`,
     cdLine1: "D12 → D10 (ci hanno lavorato) · tirato <b>2</b>", cdLine2: "D20 · tirato <b>14</b>" }
 };
 const S = { lang: "en" };
@@ -120,36 +125,48 @@ const mbtn = (ic, label) => `<button type="button" class="tws-ms-btn">${I(ic)}${
 const pill = (ic, html, cls = "", pressed) => `<${pressed == null ? "span" : "button type=\"button\""} class="tws-jy-pill${cls}"${pressed == null ? "" : ` aria-pressed="${pressed}"`}>${I(ic)}${html}</${pressed == null ? "span" : "button"}>`;
 const ghead = (title, extra = "") => `<div class="tws-pt-ghead"><div class="tws-lhead tws-night"><span>${title}</span></div>${extra}</div>`;
 
-function weatherPart(t, mode, isGM) {
-  const types = [t.wNone, t.hot, t.cold, t.storm];
-  if (mode === "storm") {
-    const set = isGM ? `<span class="tws-jy-lbl">${t.thisScene}</span><span class="tws-jy-line">${seg(types, t.storm)}${seg(["1", "2", "3", "4"], "3")}</span>` :
-      `<span class="tws-jy-lbl">${t.thisScene}</span><span class="tws-jy-line">${pill("fa-cloud-showers-heavy", `<b>${t.storm} 3</b>`)}</span>`;
-    const hit = isGM ? `<span class="tws-jy-lbl">${t.canHit}</span><span class="tws-jy-line">${pill("fa-bolt", "Bella", " tws-jy-tog", true)}${pill("fa-bolt", "Rook", " tws-jy-tog", true)}${pill("fa-bolt", "Arlo", " tws-jy-tog", false)}</span>
-      <span class="tws-jy-lbl">${t.thunderDie}</span><span class="tws-jy-line"><span class="tws-jy-die">D12</span></span>` : "";
-    return `<section class="tws-jy-sec">${ghead(t.weather)}<div class="tws-jy-grid">${set}<span></span><span class="tws-jy-hint">${t.stormHint}</span>${hit}</div></section>`;
-  }
-  const set = `<span class="tws-jy-lbl">${t.thisScene}</span><span class="tws-jy-line">${seg(types, t.cold, !isGM)}${seg(["1", "2"], "2", !isGM)}</span>`;
-  const who = `<span class="tws-jy-lbl">${t.level}</span><span class="tws-jy-line">${pill("fa-snowflake", `Bella · <b>${t.cold} 1</b> <small>(${t.endure(1)})</small>`)}${pill("fa-snowflake", `Rook · <b>${t.cold} 2</b>`)}${pill("fa-snowflake", `Arlo · <b>—</b> <small>(${t.endure(2)})</small>`)}</span>`;
-  return `<section class="tws-jy-sec">${ghead(t.weather)}<div class="tws-jy-grid">${set}<span></span><span class="tws-jy-hint">${t.coldHint}</span>${who}</div></section>`;
+/* Party sheet, Journey tab (players and GM): roles, day, the weather as text, the three buttons */
+function journey(t, isGM) {
+  return `<div class="tws-jy"><section class="tws-jy-sec">${ghead(t.travel)}<div class="tws-jy-grid">
+      <span class="tws-jy-lbl">${t.leader}</span><span class="tws-jy-line"><span class="tws-jy-role">${sel([t.none, "Bella", "Rook", "Mira"], "Bella", !isGM, t.leader)}</span>
+        <span class="tws-jy-role"><span class="tws-jy-lbl">${t.guide}</span>${sel(isGM ? [t.none, "Bella", "Rook", "Mira"] : [t.none, "Rook"], t.none, false, t.guide)}</span></span>
+      <span class="tws-jy-lbl">${t.day}</span><span class="tws-jy-line">${t.dayLine(2, 1, 2)}<span>· ${t.leftN(3)}</span></span>
+      <span class="tws-jy-lbl">${t.weather}</span><span class="tws-jy-line">${pill("fa-cloud-bolt", `<b>${t.storm} 3</b>`)}<span class="tws-jy-hint">${t.stormHint}</span></span>
+    </div><div class="tws-jy-btns">${mbtn("fa-dice-d20", t.roll)}${mbtn("fa-campground", t.camp)}${mbtn("fa-bed", t.inn)}</div></section></div>`;
 }
 
-function journey(t, th, isGM) {
-  const travel = `<section class="tws-jy-sec">${ghead(t.travel)}<div class="tws-jy-grid">
-      <span class="tws-jy-lbl">${t.leader}</span><span class="tws-jy-line"><span class="tws-jy-role">${sel([t.none, "Bella", "Rook", "Arlo"], "Bella", !isGM, t.leader)}</span>
-        <span class="tws-jy-role"><span class="tws-jy-lbl">${t.guide}</span>${sel(isGM ? [t.none, "Bella", "Rook", "Arlo", "Mira"] : [t.none, "Rook"], t.none, false, t.guide)}</span></span>
-      <span class="tws-jy-lbl">${t.table}</span><span class="tws-jy-line">${isGM ? sel([t.tableName], t.tableName, false, t.table) + seg(["D12", "D10", "D8", "D6", "D4"], "D12")
-        : `${pill("fa-scroll", t.tableName)}<span class="tws-jy-die">D12</span>`}</span>
-      <span class="tws-jy-lbl">${t.day}</span><span class="tws-jy-line">${t.dayLine(2, 1, 2)}<span class="tws-jy-role"><span class="tws-jy-lbl">${t.left}</span>
-        ${isGM ? `<span class="tws-jy-count"><button type="button" class="tws-pm" aria-label="−1">−</button><b>3</b><button type="button" class="tws-pm" aria-label="+1">+</button></span>` : `<span class="tws-jy-count"><b>3</b></span>`}</span></span>
-    </div><div class="tws-jy-btns">${mbtn("fa-dice-d20", t.roll)}${mbtn("fa-campground", t.camp)}${mbtn("fa-bed", t.inn)}</div></section>`;
-  const cds = isGM ? `<section class="tws-jy-sec">${ghead(t.countdowns, `<span class="tws-jy-gm">${t.gmOnly}</span>`)}
-      <div class="tws-jy-cd"><span class="tws-jy-name">${t.cd1}</span><span class="tws-jy-die">D12</span><label class="tws-is-tick"><input type="checkbox" checked>${t.worked}</label><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>
-      <div class="tws-jy-cd"><span class="tws-jy-name">${t.cd2}</span><span class="tws-jy-die">D20</span><label class="tws-is-tick"><input type="checkbox">${t.worked}</label><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>
-      <div class="tws-jy-add"><input type="text" placeholder="${t.cdName}" aria-label="${t.cdName}">${seg(["D20", "D12"], "D20")}<button type="button" class="tws-ms-btn">${I("fa-plus")}${t.add}</button></div>
-      <div class="tws-jy-btns">${mbtn("fa-hourglass-half", t.rollAll)}</div></section>` : "";
-  return `<div class="tws-jy">${travel}${weatherPart(t, "storm", isGM)}${cds}</div>`;
+/* GM Journey panel: docked, everything visible, per party */
+const WX = t => [["fa-ban", t.wNone], ["fa-sun", t.hot], ["fa-snowflake", t.cold], ["fa-cloud-bolt", t.storm]];
+const iseg = (opts, on) => `<span class="tws-seg tws-jp-iseg">${opts.map(([ic, l], k) => `<button type="button" aria-pressed="${k === on}" aria-label="${l}" data-tooltip="${l}">${I(ic)}</button>`).join("")}</span>`;
+function panel(t, th, mode) {
+  const storm = mode === "storm";
+  const party = storm ? "Moonlit Lantern" : "Iron Kettle";
+  const wx = storm
+    ? `<div class="tws-jp-row">${iseg(WX(t), 3)}${seg(["1", "2", "3", "4"], "3")}</div>
+       <div class="tws-jp-row tws-jp-hit"><span class="tws-jp-ic" data-tooltip="${t.canHit}" aria-label="${t.canHit}">${I("fa-bolt")}</span>${["Bella", "Rook", "Mira"].map((n, k) => `<button type="button" class="tws-jp-chip" aria-pressed="${k !== 2}">${n}</button>`).join("")}<span class="tws-jy-die" data-tooltip="${t.thunderDie}">D12</span></div>`
+    : `<div class="tws-jp-row">${iseg(WX(t), 2)}${seg(["1", "2"], "2")}</div>
+       <div class="tws-jp-row tws-jp-end">${["Bella · 1", "Rook · 2", "Mira · —"].map(x => `<span>${x}</span>`).join("")}</div>`;
+  const cds = storm
+    ? `<div class="tws-jp-cd"><span class="tws-jp-name">${t.cd1}</span><span class="tws-jy-die">D12</span><input type="checkbox" checked aria-label="${t.worked}" data-tooltip="${t.worked}"><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>
+       <div class="tws-jp-cd"><span class="tws-jp-name">${t.cd2}</span><span class="tws-jy-die">D20</span><input type="checkbox" aria-label="${t.worked}" data-tooltip="${t.worked}"><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>`
+    : `<div class="tws-jp-cd"><span class="tws-jp-name">${t.cd3}</span><span class="tws-jy-die">D8</span><input type="checkbox" aria-label="${t.worked}" data-tooltip="${t.worked}"><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>`;
+  return `<aside class="tws-jp tws-skin tws-look-hud themed theme-${th}">
+    <div class="tws-jp-head">${I("fa-route")}<select aria-label="${t.party}"><option>${party}</option></select><button type="button" class="tws-tbtn" aria-label="${t.collapse}" data-tooltip="${t.collapse}">${I("fa-minus")}</button></div>
+    <div class="tws-jp-sec"><span class="tws-jp-lbl">${t.weather}</span>${wx}</div>
+    <div class="tws-jp-sec"><span class="tws-jp-lbl">${t.travel}</span>
+      <div class="tws-jp-row">${sel([storm ? t.tableName : t.tableRegion], storm ? t.tableName : t.tableRegion, false, t.table)}</div>
+      <div class="tws-jp-row">${seg(["D12", "D10", "D8", "D6", "D4"], storm ? "D12" : "D10")}</div>
+      <div class="tws-jp-row tws-jp-day"><span>${t.dayShort(storm ? 2 : 5, storm ? 1 : 0, storm ? 2 : 1)}</span><span class="tws-jy-count" data-tooltip="${t.left}"><button type="button" class="tws-pm" aria-label="−1">−</button><b>${storm ? 3 : 1}</b><button type="button" class="tws-pm" aria-label="+1">+</button></span></div></div>
+    <div class="tws-jp-sec"><span class="tws-jp-lbl">${t.countdowns}</span>${cds}
+      <div class="tws-jp-add"><input type="text" placeholder="${t.cdName}" aria-label="${t.cdName}">${seg(["D20", "D12"], "D20")}<button type="button" class="tws-tbtn" aria-label="${t.add}" data-tooltip="${t.add}">${I("fa-plus")}</button></div>
+      <button type="button" class="tws-ms-btn tws-jp-end-btn">${I("fa-hourglass-half")}${t.rollAll}</button></div>
+  </aside>`;
 }
+const mini = (t, th) => `<button type="button" class="tws-jp-mini tws-skin tws-look-hud themed theme-${th}" aria-label="${t.journey} · ${t.storm} 3" data-tooltip="${t.journey}">${I("fa-cloud-bolt")}<b>3</b></button>`;
+
+/* where it sits: a small sketch of the Foundry screen */
+const screen = (t, th, open) => `<div class="scr"><div class="scr-ctl">${["fa-user", "fa-ruler", "fa-lightbulb", "fa-route"].map((ic, k) => `<span class="${k === 3 ? "on" : ""}">${I(ic)}</span>`).join("")}</div>
+  <div class="scr-canvas"></div><div class="scr-side"></div><div class="scr-dock">${open ? panel(t, th, "storm") : mini(t, th)}</div></div>`;
 
 function win(t, th, isGM, inner) {
   const btns = isGM ? `<span class="tws-rs-pbtns"><button type="button" class="tws-ms-btn">${I("fa-mug-hot")}${t.short}</button><button type="button" class="tws-ms-btn">${I("fa-campground")}${t.rest}</button></span>` : "";
@@ -163,8 +180,9 @@ function win(t, th, isGM, inner) {
 }
 
 function band(t, th) {
-  const s1 = `<h3>${t.s1}</h3><div class="row">${cap(t.c1gm, win(t, th, true, journey(t, th, true)))}${cap(t.c1pl, win(t, th, false, journey(t, th, false)))}
-    ${cap(t.c1cold, `<div class="win application tws-app tws-skin tws-look-hud tws-party themed theme-${th}"><section class="window-content"><div class="tws-is tws-pt-body"><div class="tws-jy">${weatherPart(t, "cold", true)}</div></div></section></div>`)}</div>`;
+  const s1 = `<h3>${t.s1}</h3><div class="row">${cap(t.c1gm, win(t, th, true, journey(t, true)))}${cap(t.c1pl, win(t, th, false, journey(t, false)))}</div>`;
+  const s0 = `<h3>${t.s0}</h3><div class="row">${cap(t.c0a, panel(t, th, "storm"))}${cap(t.c0b, panel(t, th, "cold"))}${cap(t.c0c, mini(t, th))}</div>
+    <div class="row">${cap(t.c0d, screen(t, th, true))}${cap(t.c0e, screen(t, th, false))}</div>`;
 
   const travel = card(th, "Bella", "fa-route", t.rollTitle, t.rollSub,
     `<div class="tws-rl"><div class="tws-dice">${die(7)}</div><div class="tws-vs">D12 · ${t.tableName}</div></div>
@@ -199,7 +217,7 @@ function band(t, th) {
     `<div class="tws-jc-cd tws-ok"><b>${t.cd1}</b><span class="tws-jc-res">${t.cdDone}</span><small>${t.cdLine1}</small></div>
      <div class="tws-jc-cd"><b>${t.cd2}</b><span class="tws-jc-res">${t.cdNext("D12")}</span><small>${t.cdLine2}</small></div>`, " tws-whisp");
   const s4 = `<h3>${t.s4}</h3><div class="row">${cap(t.c4, chat(cd))}</div>`;
-  return `<h2>${th === "light" ? t.light : t.dark}</h2>${s1}${s2}${s3}${s4}`;
+  return `<h2>${th === "light" ? t.light : t.dark}</h2>${s0}${s1}${s2}${s3}${s4}`;
 }
 function render() {
   const t = T[S.lang];
