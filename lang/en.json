@@ -1434,6 +1434,10 @@
         "blue": "Blue",
         "purple": "Purple"
       }
+    },
+    "RowEffects": {
+      "title": "Row effects",
+      "noRows": "This table has no rows."
     }
   }
 }

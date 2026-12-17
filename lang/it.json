@@ -1434,6 +1434,10 @@
         "blue": "Blu",
         "purple": "Viola"
       }
+    },
+    "RowEffects": {
+      "title": "Effetti delle righe",
+      "noRows": "Questa tabella non ha righe."
     }
   }
 }

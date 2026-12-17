@@ -2152,4 +2152,19 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-rt-edbtns { display: flex; justify-content: flex-end; }
 .tws-app .tws-rt-del { margin: 0; }
 .tws-app .tws-rt-ed .tws-rt-slot .tws-rt-st { margin-left: auto; }
-.tws-rt-edapp .tws-wt { max-width: calc(100% - 80px); overflow: hidden; text-overflow: ellipsis; }
+.tws-rt-edapp .tws-wt, .tws-re-app .tws-wt { max-width: calc(100% - 80px); overflow: hidden; text-overflow: ellipsis; }
+
+/* Row effects (system.md §11.30 #7) */
+.tws-re-row { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; padding: 6px 8px; margin: 0 0 8px; }
+.tws-re-top { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.tws-re-range { flex: none; min-width: 42px; text-align: center; padding: 1px 6px; border-radius: 4px; font: 700 12.5px/1.4 "TWS Alegreya SC", Georgia, serif; background: #13254a; color: #f1e3b8; }
+.tws-app.theme-dark .tws-re-range, body.theme-dark .tws-app:not(.theme-light) .tws-re-range { background: #e3c27a; color: #13254a; }
+.tws-re-text { font-size: 13px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tws-re-row .tws-is-add { margin-top: 2px; }
+.tws-re-none { font-size: 12.5px; font-style: italic; margin: 0 0 2px; }
+.tws-re-row .tws-is-when1 { font-size: 12.5px; }
+
+.tws-re-row .tws-is-sec > .tws-is-h { display: none; }
+.tws-re-row .tws-is-sec:has(.tws-is-fxc) > .tws-is-note { display: none; }
+/* a dish or potion always works on whoever uses it, a mishap on the brewer */
+.tws-re-row .tws-is-fxt { display: none; }

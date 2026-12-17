@@ -36,6 +36,7 @@ import { registerBossHooks } from "./monster/bosses.mjs";
 import { registerJourney } from "./journey/journey.mjs";
 import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
 import * as ruleTables from "./tables/rule-tables.mjs";
+import { registerRowEffects } from "./tables/row-effects.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -107,6 +108,7 @@ Hooks.once("init", () => {
 
   // which table each rule rolls on (system.md §11.30)
   ruleTables.registerRuleTables();
+  registerRowEffects();
 
   foundry.applications.handlebars.loadTemplates(SHEET_PARTIALS);
 
