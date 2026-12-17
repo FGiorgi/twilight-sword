@@ -580,7 +580,7 @@ Audit and blank-world test: `docs/content-audit.md`. Rules for builders: §12.
 ### 11.31 Release 0.7.0 (2026-12-17)
 - **In it:** Rule tables window (slots, region tables, extra foraging tables and properties, Create blank tables, size warnings), Row effects window, linked table rows, new sheet fields (Fishing rod, At N Hearts, Ends on a critical hit, Choose one of), Effects tab on Monster and NPC sheets (statuses on the main page), converter / import writing the sheets' data (no name, key or pack lookups left), one window per GM / player does the work.
 - **Pre-release checks** (`tws-blank`): all 33 world sheets open as GM in EN and IT; Player2 in IT opens every sheet they may see; no console errors from the system; IT has all 1199 keys (23 equal strings are glossary terms or names). `npm test`: 128 pass. Step 5 tests in `tws-dev` and `tws-blank` (above).
-- **Release:** `system.json` 0.7.0, GitHub release `0.7.0` with `system.json` + `system.zip` (system.json, fonts, lang, module, styles, templates).
+- **Release:** `system.json` 0.7.0, GitHub release `0.7.0` with `system.json` + `system.zip` (system.json, fonts, lang, module, styles, templates). Pitfall: from Git Bash `tar.exe` is Git's GNU tar and makes a plain tar named .zip; use `/c/Windows/System32/tar.exe -a` and check the file starts with "PK".
 
 ## 12. Rules for future builders (content independence, 2026-12-17)
 Audit: `docs/content-audit.md`. Every feature must work for a GM who never ran the import.
