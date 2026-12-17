@@ -218,7 +218,7 @@ export async function craft(actor, { event = null } = {}) {
     out.value = C.lookupValue(roll.total, pool.props);
     const rows = [];
     for (const p of pool.props) {
-      const table = await T.findTable(C.PROPERTY_TABLES[p]);
+      const table = await T.tableFor(p);
       const row = table ? C.rowFor(T.rowsOf(table), out.value) : null;
       if (row) rows.push({ prop: p, text: row.text, fx: row.fx });
       else out.noTable = true;
@@ -230,7 +230,7 @@ export async function craft(actor, { event = null } = {}) {
     out.made = await makeItem(actor, { name: L("TWS.Craft.slop"), brew: false, props: [], slop: true,
       lines: [{ when: "used", kind: "heal", who: "self", amount: "1" }], texts: [L("TWS.Craft.slopFx")] });
   } else if (after.result === "mishap") {
-    const table = await T.findTable(C.MISHAP_TABLE);
+    const table = await T.tableFor("mishap");
     if (table) {
       const { n, row } = await T.drawRow(table);
       out.mishap = { d: n, text: row?.text ?? "" };

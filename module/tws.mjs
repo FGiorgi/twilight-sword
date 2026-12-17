@@ -35,6 +35,7 @@ import { registerEventHooks } from "./monster/events.mjs";
 import { registerBossHooks } from "./monster/bosses.mjs";
 import { registerJourney } from "./journey/journey.mjs";
 import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
+import * as ruleTables from "./tables/rule-tables.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -104,6 +105,9 @@ Hooks.once("init", () => {
     choices: { book: "TWS.Settings.partsMode.book", homebrew: "TWS.Settings.partsMode.homebrew" }
   });
 
+  // which table each rule rolls on (system.md §11.30)
+  ruleTables.registerRuleTables();
+
   foundry.applications.handlebars.loadTemplates(SHEET_PARTIALS);
 
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, ChampionSheet, {
@@ -130,7 +134,8 @@ Hooks.once("init", () => {
   registerJourneyPanelSettings();
   registerImport();   // sidebar buttons: hooked before the sidebar renders
 
-  game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster };
+  game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster,
+    ruleTables: { get: ruleTables.ruleTables, set: ruleTables.saveRuleTables, table: ruleTables.tableFor, createBlank: ruleTables.createBlankTables } };
   console.log(`${SYSTEM_ID} | init`);
 });
 

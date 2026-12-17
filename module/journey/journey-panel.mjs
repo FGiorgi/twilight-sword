@@ -11,7 +11,7 @@ import { themeClasses } from "../theme.mjs";
 import { membersOf } from "../party/party.mjs";
 import * as J from "./journey-math.mjs";
 import { feltWeather, journeyOn } from "./weather.mjs";
-import { travelTables, rollCountdowns, weatherRound, CORE_TABLE } from "./journey.mjs";
+import { travelTables, rollCountdowns, weatherRound } from "./journey.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
@@ -77,7 +77,7 @@ export class JourneyPanel extends ApplicationV2 {
     await super._onRender(context, options);
     const el = this.element;
     el.querySelector("[data-jp=party]")?.addEventListener("change", ev => this.#pickParty(ev.currentTarget.value));
-    el.querySelector("[data-jp=table]")?.addEventListener("change", ev => this.#update({ "system.journey.table": ev.currentTarget.value === CORE_TABLE ? "" : ev.currentTarget.value }));
+    el.querySelector("[data-jp=table]")?.addEventListener("change", ev => this.#update({ "system.journey.table": ev.currentTarget.value }));
     for (const box of el.querySelectorAll("[data-jp=worked]")) box.addEventListener("change", () => this.#setCd(box.dataset.id, { worked: box.checked }));
     el.querySelector("[data-jp=cdName]")?.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); JourneyPanel.#onCdAdd.call(this); } });
     if (this.floating) return;
@@ -155,8 +155,8 @@ export class JourneyPanel extends ApplicationV2 {
 
     // travel
     const tables = this.#tables ?? [];
-    const cur = j.table || CORE_TABLE;
-    const tOpts = (tables.some(t => t.key === cur) ? tables : [{ key: cur, name: cur }, ...tables])
+    const cur = tables.some(t => t.key === j.table) ? j.table : "";
+    const tOpts = tables
       .map(t => `<option value="${esc(t.key)}"${t.key === cur ? " selected" : ""}>${esc(t.name)}</option>`).join("");
     const of = J.rollsPerDay(!!j.guide);
     const travel = `<div class="tws-jp-row"><select data-jp="table" aria-label="${L("TWS.Journey.table")}">${tOpts}</select></div>`
@@ -222,7 +222,7 @@ export class JourneyPanel extends ApplicationV2 {
     try { await weatherRound(this.party); } finally { if (el.isConnected) el.disabled = false; }
   }
 
-  /** Tables may change after an import. */
+  /** The Rule tables changed, or a table was renamed. */
   refreshTables() { this.#tables = null; if (this.rendered) this.render(); }
 }
 
@@ -331,6 +331,9 @@ export function registerJourneyPanelSettings() {
 
 export function registerJourneyPanel() {
   if (!game.user.isGM || !journeyOn()) return;
+  const retable = () => { try { dockedApp?.refreshTables(); floatingApp?.refreshTables(); } catch { /* never throw */ } };
+  Hooks.on("twsRuleTables", retable);
+  Hooks.on("updateRollTable", retable);
   // members' armor, feats and effects change what they endure
   const touches = doc => {
     const a = doc?.documentName === "Actor" ? doc : doc?.parent?.documentName === "Actor" ? doc.parent : null;

@@ -10,13 +10,13 @@ import { asGM, onGM, toUser, onUser } from "../socket.mjs";
 import { membersOf } from "../party/party.mjs";
 import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
+import { ruleTables, tableFor, regionTables } from "../tables/rule-tables.mjs";
 import * as J from "./journey-math.mjs";
 import { weatherOf, feltWeather, guardUpdate, journeyOn } from "./weather.mjs";
 
 const num = v => Math.trunc(Number(v) || 0);
 const rand = d => Math.max(1, Math.ceil(CONFIG.Dice.randomUniform() * d));
 const gmIds = () => game.users.filter(u => u.isGM).map(u => u.id);
-export const CORE_TABLE = "Travel Events";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -26,53 +26,22 @@ async function partyFrom(uuid) { const p = uuid ? await fromUuid(uuid) : null; r
 const jOf = party => party.system.journey ?? {};
 const actorSync = uuid => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
 
-/** Travel tables: the core one, the imported region ones ("Travel Events — …"), then the world's own tables. key → name. */
+/** Travel tables for the panel: the Rule tables travel slot ("" = that slot), then the region tables. */
 export async function travelTables() {
-  const lang = game.i18n.lang?.startsWith("it") ? "it" : "en";
   const out = [];
-  const seen = new Set();
-  for (const l of [lang, lang === "it" ? "en" : "it"]) {
-    const pack = game.packs.get(`world.tws-${l}-tables`) ?? game.packs.find(p => p.metadata.packageType === "world" && p.metadata.name === `tws-${l}-tables`);
-    if (!pack) continue;
-    const idx = await pack.getIndex({ fields: [`flags.${SYSTEM_ID}.key`] });
-    for (const e of idx) {
-      const key = foundry.utils.getProperty(e, `flags.${SYSTEM_ID}.key`) ?? e.name;
-      if (!String(key).startsWith(CORE_TABLE) || seen.has(key)) continue;
-      seen.add(key);
-      out.push({ key, name: e.name });
-    }
-    if (out.length) break;
-  }
-  out.sort((a, b) => (a.key === CORE_TABLE ? -1 : b.key === CORE_TABLE ? 1 : a.name.localeCompare(b.name)));
-  for (const t of game.tables ?? []) {
-    const key = t.getFlag(SYSTEM_ID, "key") ?? t.name;
-    if (!seen.has(key)) { seen.add(key); out.push({ key, name: t.name }); }
-  }
+  const core = await tableFor("travel");
+  out.push({ key: "", name: core?.name ?? game.i18n.localize("TWS.RuleTables.travel") });
+  for (const t of await regionTables()) out.push({ key: t.uuid, name: t.name });
   return out;
 }
 
-/** The travel row for a roll, in both languages: { name: {en, it}, text: {en, it} } (empty without the import). */
-async function travelRow(key, n) {
-  const k = String(key || CORE_TABLE);
-  const keyOf = d => String(foundry.utils.getProperty(d, `flags.${SYSTEM_ID}.key`) ?? d.name ?? "");
-  const out = { name: {}, text: {} };
-  const rowText = t => {
-    const r = J.rowFor((t.results?.contents ?? []).map(x => ({ range: x.range, text: String(x.description ?? x.text ?? x.name ?? "").replace(/<[^>]*>/g, "").trim() })), n);
-    return r?.text ?? "";
-  };
-  const own = game.tables?.find(t => keyOf(t) === k);
-  if (own) { out.name.en = out.name.it = own.name; out.text.en = out.text.it = rowText(own); return out; }
-  for (const l of ["en", "it"]) {
-    const pack = game.packs.find(p => p.metadata.packageType === "world" && p.metadata.name === `tws-${l}-tables`);
-    if (!pack) continue;
-    const idx = await pack.getIndex({ fields: [`flags.${SYSTEM_ID}.key`] });
-    const e = idx.find(x => keyOf(x) === k);
-    if (!e) continue;
-    const t = await pack.getDocument(e._id);
-    out.name[l] = t.name;
-    out.text[l] = rowText(t);
-  }
-  return out;
+/** The travel row for a roll: { name, text } ("" without a table). A choice that is no longer a region table uses the travel slot. */
+async function travelRow(uuid, n) {
+  const regions = ruleTables().regions;
+  const t = uuid && regions.includes(uuid) ? (await regionTables()).find(x => x.uuid === uuid) ?? null : await tableFor("travel");
+  if (!t) return { name: "", text: "" };
+  const rows = (t.results?.contents ?? []).map(x => ({ range: x.range, text: (String(x.description ?? "").replace(/<[^>]*>/g, "").trim() || String(x.name ?? "").trim()) }));
+  return { name: t.name, text: J.rowFor(rows, n)?.text ?? "" };
 }
 
 async function post(extra, { speaker = null, gm = false, rolls = [] } = {}) {
@@ -120,7 +89,7 @@ onGM("jyTravel", async ({ partyUuid }, userId) => {
   const j = jOf(party);
   const of = J.rollsPerDay(!!j.guide);
   if (num(j.roll) >= of) return userNote(userId, "TWS.Journey.dayDone");
-  // automation off: no GM panel, so the core table with a D12
+  // automation off: no GM panel, so the travel table with a D12
   const die = journeyOn() && J.TRAVEL_DICE.includes(num(j.die)) ? num(j.die) : 12;
   const roll = await new Roll(`1d${die}`).evaluate();
   const row = await travelRow(journeyOn() ? j.table : "", roll.total);

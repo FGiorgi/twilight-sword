@@ -1079,9 +1079,9 @@
       },
       "needRod": "needs a fishing rod",
       "trouble": "Trouble! Monsters or worse are on the way.",
-      "noTable": "Import the content to use the tables.",
+      "noTable": "No table set: see Rule tables.",
       "nothing": "Nothing found",
-      "missing": "not in the compendium",
+      "missing": "no item linked",
       "added": "added to the inventory"
     },
     "Craft": {
@@ -1381,6 +1381,34 @@
       "afterFight": "After the fight: set the requirements",
       "restAfter": "Rest after the fight",
       "quiet": "Quiet night"
+    },
+    "RuleTables": {
+      "title": "Rule tables",
+      "hint": "Which table each rule rolls on: travel, foraging, cooking and brewing, Monster parts.",
+      "open": "Open",
+      "clear": "Clear",
+      "pick": "— drop or pick a table —",
+      "addRegion": "Drop or pick a table",
+      "g": {
+        "travel": "Travel",
+        "forage": "Foraging",
+        "craft": "Cooking and brewing",
+        "fight": "After a fight"
+      },
+      "travel": "Travel table",
+      "regions": "Region tables",
+      "mishap": "Brewing mishaps",
+      "parts": "Monster parts",
+      "rolls": "{d} table",
+      "world": "World",
+      "pack": "Compendium",
+      "rows": "{n} rows",
+      "none": "None",
+      "lost": "Table not found",
+      "otherDie": "{a}, not {b}",
+      "blank": "Create blank tables ({n} empty)",
+      "onlyTables": "Drop a roll table here.",
+      "blank1": "Create a blank table (1 empty)"
     }
   }
 }

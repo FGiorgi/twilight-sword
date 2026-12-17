@@ -47,10 +47,9 @@ async function askKind(actor, event) {
 async function findOnce(actor, kind, table) {
   const f = C.FORAGE[kind];
   const { n: d, row } = await T.drawRow(table);
-  const key = row?.items?.[f.pick ?? 0] ?? row?.items?.[0] ?? "";
   const amount = (await new Roll(f.amount).evaluate()).total;
-  const data = key ? await T.ingredientData(key) : null;
-  if (!data) return { d, n: amount, name: String(row?.text ?? "").split(":")[0].trim(), formula: f.amount.toUpperCase(), missing: true };
+  const data = await T.rowItemData(row);
+  if (!data) return { d, n: amount, name: String(row?.text ?? "").split(":")[0].trim() || "—", formula: f.amount.toUpperCase(), missing: true };
   const name = await T.addStack(actor, data, amount);
   return { d, n: amount, name, formula: f.amount.toUpperCase() };
 }
@@ -72,7 +71,7 @@ export async function forage(actor, { event = null } = {}) {
   const out = { kind, found: [] };
   if (outcome === "fumble") out.trouble = true;
   else if (outcome === "success" || outcome === "critical") {
-    const table = await T.findTable(f.table);
+    const table = await T.tableFor(kind);
     if (!table) out.noTable = true;
     else for (let i = 0; i < (outcome === "critical" ? 2 : 1); i++) out.found.push(await findOnce(actor, kind, table));
   }

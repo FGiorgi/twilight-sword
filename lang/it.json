@@ -1079,9 +1079,9 @@
       },
       "needRod": "serve una canna da pesca",
       "trouble": "Guai! Stanno arrivando Mostri o di peggio.",
-      "noTable": "Importa i contenuti per usare le tabelle.",
+      "noTable": "Nessuna tabella impostata: vedi Tabelle delle regole.",
       "nothing": "Non hai trovato niente",
-      "missing": "non è nel compendio",
+      "missing": "nessun oggetto collegato",
       "added": "aggiunti all'inventario"
     },
     "Craft": {
@@ -1381,6 +1381,34 @@
       "afterFight": "Dopo lo scontro: imposta i requisiti",
       "restAfter": "Riposo dopo lo scontro",
       "quiet": "Notte tranquilla"
+    },
+    "RuleTables": {
+      "title": "Tabelle delle regole",
+      "hint": "Su quale tabella tira ogni regola: viaggio, cercare, cucinare e distillare, parti di mostro.",
+      "open": "Apri",
+      "clear": "Togli",
+      "pick": "— trascina o scegli una tabella —",
+      "addRegion": "Trascina o scegli una tabella",
+      "g": {
+        "travel": "Viaggio",
+        "forage": "Cerca",
+        "craft": "Cucinare e distillare",
+        "fight": "Dopo lo scontro"
+      },
+      "travel": "Tabella di viaggio",
+      "regions": "Tabelle delle regioni",
+      "mishap": "Incidenti di distillazione",
+      "parts": "Parti di mostro",
+      "rolls": "tabella {d}",
+      "world": "Mondo",
+      "pack": "Compendio",
+      "rows": "{n} righe",
+      "none": "Nessuna",
+      "lost": "Tabella non trovata",
+      "otherDie": "{a}, non {b}",
+      "blank": "Crea tabelle vuote ({n} vuote)",
+      "onlyTables": "Trascina qui una tabella.",
+      "blank1": "Crea una tabella vuota (1 vuota)"
     }
   }
 }

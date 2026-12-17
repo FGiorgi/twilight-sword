@@ -167,3 +167,14 @@ New world from the setup screen (system 0.6.0, users Gamemaster + Player2, **no 
 - **No console errors.**
 - **Not tested here** (no content involved, covered by earlier batches): Rest, Defeat, Party take/split, weather, camp, countdowns. Player2 not logged in for this test.
 - Pitfall: a linked-item table row has an empty `description`, so `rowsOf` reads `""` instead of the result's name: the new code must read the linked document (or `name`).
+
+## 6. After step 1 (Rule tables), `tws-blank`, 2026-12-17
+| Check | Result |
+|---|---|
+| Rule tables window (GM): pick, drop, clear, open; status ok / none / other die | ✅ EN dark, IT light; contrast min 4.85 light, 7.57 dark |
+| Create blank tables | ✅ 8 tables in folder "Rule tables", D20 → 20 rows, D100 → 10 rows of 10, slots filled |
+| Forage, mushrooms (linked rows → world ingredient) | ✅ GM: 5 × Cave Cap added; Player2 (IT): +4, same stack |
+| Forage with an empty slot | ✅ card: "Nessuna tabella impostata: vedi Tabelle delle regole." |
+| Travel roll: travel slot, then a region table | ✅ name + row text on the card; panel lists only those two |
+| Monster parts, cooking, mishaps | 🟡 same lookup (slot + linked rows) checked by hand; full roll not run live |
+| Console | ✅ no errors (GM, Player2) |

@@ -3,24 +3,19 @@
  * no Foundry globals, shared by the pop-ups, the cards and the unit tests.
  */
 
-/** What can be foraged: ability, amount, the table (its English name = flags key) and, for Meat & Eggs, which result item. */
+/** What can be foraged: ability and amount. Each kind rolls the table in its Rule tables slot (same id). */
 export const FORAGE = {
-  fruit:    { ability: "per", amount: "1d6", table: "Foraging — Fruit & Vegetables", icon: "fa-apple-whole" },
-  meat:     { ability: "per", amount: "1d8", table: "Foraging — Meat & Eggs", pick: 0, icon: "fa-drumstick-bite" },
-  eggs:     { ability: "per", amount: "1d8", table: "Foraging — Meat & Eggs", pick: 1, icon: "fa-egg" },
-  fish:     { ability: "agl", amount: "1d6", table: "Foraging — Fish", rod: true, icon: "fa-fish" },
-  mush:     { ability: "kno", amount: "2d6", table: "Foraging — Mushrooms", icon: "fa-seedling" },
-  critters: { ability: "per", amount: "2d4", table: "Foraging — Critters", icon: "fa-bug" }
+  fruit:    { ability: "per", amount: "1d6", icon: "fa-apple-whole" },
+  meat:     { ability: "per", amount: "1d8", icon: "fa-drumstick-bite" },
+  eggs:     { ability: "per", amount: "1d8", icon: "fa-egg" },
+  fish:     { ability: "agl", amount: "1d6", rod: true, icon: "fa-fish" },
+  mush:     { ability: "kno", amount: "2d6", icon: "fa-seedling" },
+  critters: { ability: "per", amount: "2d4", icon: "fa-bug" }
 };
 export const FORAGE_KEYS = Object.keys(FORAGE);
 
-/** Effect tables by property, and the brewing mishaps (English names = flags key). */
-export const PROPERTY_TABLES = {
-  healthy: "Cooking & Brewing — Healthy", invigorating: "Cooking & Brewing — Invigorating",
-  spicy: "Cooking & Brewing — Spicy", refreshing: "Cooking & Brewing — Refreshing"
-};
-export const MISHAP_TABLE = "Brewing Mishaps";
-export const PROPERTIES = Object.keys(PROPERTY_TABLES);
+/** Ingredient properties: each rolls the table in its Rule tables slot (same id); brewing mishaps use slot "mishap". */
+export const PROPERTIES = ["healthy", "invigorating", "spicy", "refreshing"];
 
 /** The fishing rod (gear), by its English key. */
 export const ROD_KEY = "fishing rod";

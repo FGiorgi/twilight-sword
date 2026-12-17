@@ -202,7 +202,7 @@ async function gather(message, uuid, roles = null) {
       out.trouble = true;
       if (sum) out.inTrouble = names([sum.gat, ...sum.h1, ...sum.hb].filter(Boolean));
     } else if (outcome === "success" || outcome === "critical") {
-      const table = await T.findTable("Monster Parts");
+      const table = await T.tableFor("parts");
       if (!table) out.noTable = true;
       else {
         const rows = T.rowsOf(table);
@@ -214,9 +214,8 @@ async function gather(message, uuid, roles = null) {
           const v = P.tableValue(d, step.bonus);
           const row = C.rowFor(rows, v);
           const n = (await new Roll(step.amount).evaluate()).total;
-          const key = row?.items?.[0] ?? "";
-          const data = key ? await T.ingredientData(key) : null;
-          const name = data ? await T.addStack(actor, data, n) : String(row?.text ?? "").split(":")[0].trim();
+          const data = await T.rowItemData(row);
+          const name = data ? await T.addStack(actor, data, n) : String(row?.text ?? "").split(":")[0].trim() || "—";
           finds.push({ name, n, d, die: step.die, bonus: step.bonus, v, kind: g.name, amount: step.amount.toUpperCase(), missing: !data });
         }
         out.found = P.mergeFinds(finds);
