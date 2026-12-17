@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Twilight Sword · Effects on Monster and NPC sheets mock-up</title>
-<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: an Effects section added to the Monster and NPC sheets, in light and dark">
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: an Effects tab with side ribbons on the Monster and NPC sheets, in light and dark">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
 <link rel="stylesheet" href="../styles/tws.css">
 <style>
@@ -24,7 +24,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .band>h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
 .band.light>h2,.band.light .cap{color:#3d362c}.band.dark>h2,.band.dark .cap{color:#c9c1b2}
 .cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:540px}
-.win{position:relative;display:flex;flex-direction:column}
+.win{position:relative;z-index:0;display:flex;flex-direction:column;margin-right:44px}
 .win>.window-header{display:flex;align-items:center;gap:6px;position:relative;height:37px;flex:none;padding:0 8px}
 .win>.window-header .window-title{flex:1;margin:0;font-size:14px}
 .win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px;border:0;background:none;color:inherit}
@@ -34,26 +34,27 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
 .note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
-/* the new section: marked here only, so it is easy to spot */
-.tws-xfx{outline:2px dashed #2fc4b9;outline-offset:4px;border-radius:4px}
+/* new parts: marked here only, so they are easy to spot */
+.tws-xfx,.win>.tws-ribbons{outline:2px dashed #2fc4b9;outline-offset:3px;border-radius:4px}
 /* portraits are not in the capture */
 .tws-ms-img{background:radial-gradient(circle,#5b6a84,#1c2638)}
 </style>
 <link rel="stylesheet" href="actor-effects.css">
 </head><body>
 <div class="bar">
-  <h1>Effects on Monster and NPC sheets · mock-up v1</h1>
+  <h1>Effects on Monster and NPC sheets · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
 </div>
 <section class="band light" data-th="light"></section>
 <section class="band dark" data-th="dark"></section>
 <div class="notes">
-  <section class="note"><h3>What changes</h3><ol>
-    <li>A new <b>Effects</b> section (dashed teal outline here only) on the <b>Monster</b> sheet after Feats, and on the <b>NPC</b> sheet before Notes. Same rows, groups and buttons as the Champion's Effects tab: Statuses, Temporary, Lasting, From items, Effect lines.</li>
-    <li>Statuses: ✕ removes. Temporary and lasting: on/off switch, edit (Foundry's effect editor), delete. From items: on/off, edit, open the item. Effect lines: read-only, open the item.</li>
-    <li>The heading shows "3 active · 1 off". <b>+ Status</b> (the status menu) and <b>+ New effect</b> sit under it for whoever can edit the sheet.</li>
-    <li><b>NPC</b>: the old Statuses row under the abilities goes away; its "+ Status" moves into the section.</li>
-    <li><b>Monster</b> with no effects: the section is hidden in play and shows in edit mode (padlock open), with "No effects." and the two buttons.</li>
+  <section class="note"><h3>v2: Effects in its own tab</h3><ol>
+    <li>The <b>Monster</b> and <b>NPC</b> sheets get <b>side ribbons</b> like the Champion's (dashed teal outline here only): the first ribbon is the sheet as it is now, the second is <b>Effects</b>.</li>
+    <li>On the Effects ribbon the top of the sheet stays (name, picture, Hearts, Stamina, Armor, buttons; on the NPC also the abilities); everything below it is the Effects list.</li>
+    <li>The list is the Champion's Effects tab: "3 active · 1 off", <b>+ Status</b> (the status menu) and <b>+ New effect</b>, then Statuses, Temporary, Lasting, From items, Effect lines. Statuses: ✕ removes. Temporary and lasting: on/off, edit, delete. From items: on/off, edit, open the item. Effect lines: read-only, open the item.</li>
+    <li><b>NPC</b>: the old Statuses row under the abilities goes away; its "+ Status" is in the Effects tab.</li>
+    <li>No effects: the tab shows "No effects." and the two buttons (for whoever can edit the sheet).</li>
+    <li>The sheet remembers the ribbon last used, like the Champion's.</li>
     <li>Sheets are captured from the test world; the dashed outline and the plain portraits are only for this page.</li>
   </ol></section>
 </div>
@@ -62,8 +63,8 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <script>
 {
 const T = {
-  en: { light: "Light theme", dark: "Dark theme", m: "Monster, in play, with effects", me: "Monster in edit mode, no effects yet", n: "NPC with effects (the Statuses row is gone)" },
-  it: { light: "Tema chiaro", dark: "Tema scuro", m: "Mostro, in gioco, con effetti", me: "Mostro in modifica, ancora senza effetti", n: "PNG con effetti (la riga Status non c'è più)" }
+  en: { light: "Light theme", dark: "Dark theme", m: "Monster: Effects ribbon", me: "Monster: sheet ribbon (as today, plus the ribbons)", n: "NPC: Effects ribbon (the Statuses row is gone)" },
+  it: { light: "Tema chiaro", dark: "Tema scuro", m: "Mostro: nastro Effetti", me: "Mostro: nastro della scheda (come ora, più i nastri)", n: "PNG: nastro Effetti (la riga Status non c'è più)" }
 };
 const S = { lang: "en" };
 const cap = (c, inner) => `<div><p class="cap">${c}</p>${inner}</div>`;
@@ -79,7 +80,7 @@ function render() {
   const t = T[S.lang], snap = twsSnap[S.lang];
   for (const b of document.querySelectorAll(".band")) {
     const th = b.dataset.th;
-    b.innerHTML = `<h2>${t[th]}</h2>${cap(t.m, sheet(snap.monster, th))}${cap(t.n, sheet(snap.npc, th))}${cap(t.me, sheet(snap.monsterEdit, th))}`;
+    b.innerHTML = `<h2>${t[th]}</h2>${cap(t.m, sheet(snap.monster, th))}${cap(t.n, sheet(snap.npc, th))}${cap(t.me, sheet(snap.monsterSheet, th))}`;
   }
   document.documentElement.lang = S.lang;
   for (const seg of document.querySelectorAll(".bar .seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));

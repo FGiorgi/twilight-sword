@@ -69,5 +69,27 @@
     return [];
   }
 
-  globalThis.twsActorFx = { section, sample, TXT };
+  /** v2: the Effects tab (its own ribbon). The top of the sheet stays; the body below it is this list. */
+  function tab(lang, groups, { owner = true } = {}) {
+    const t = TXT[lang];
+    const titles = { status: [t.statuses, "tws-night"], temp: [t.temporary, "tws-day"], lasting: [t.lasting, "tws-day"], items: [t.fromItems, "tws-night"], line: [t.lines, "tws-day"] };
+    const shown = groups.filter(g => g.rows.length);
+    let on = 0, off = 0;
+    for (const g of shown) if (g.key !== "line") for (const r of g.rows) r.off ? off++ : on++;
+    const adds = owner ? `<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu">${I("fa-plus")}${t.addStatus}</button></span>`
+      + `<button type="button" class="tws-chip tws-add" data-action="fxNew">${I("fa-plus")}${t.newFx}</button>` : "";
+    const list = shown.map(g => `<section class="tws-invgroup"><div class="tws-lhead ${titles[g.key][1]}"><span>${titles[g.key][0]}</span></div>`
+      + `<div class="tws-rows">${g.rows.map(r => row(t, r, owner)).join("")}</div></section>`).join("");
+    return `<div class="tws-xfx tws-xfx-tab"><div class="tws-xfx-top"><span class="tws-fxcount">${on + off ? t.count(on, off) : ""}</span>${adds}</div>`
+      + (list ? `<div class="tws-xfx-list">${list}</div>` : `<p class="tws-is-note">${t.none}</p>`) + `</div>`;
+  }
+
+  /** v2: the side ribbons (same as the Champion's): the sheet, then Effects. */
+  function ribbons(lang, who, current) {
+    const L = { en: { monster: "Monster", npc: "NPC", effects: "Effects" }, it: { monster: "Mostro", npc: "PNG", effects: "Effetti" } }[lang];
+    const rib = (key, icon) => `<button type="button" class="tws-rib" role="tab" aria-label="${L[key]}" data-tooltip="${L[key]}" aria-selected="${key === current}">${I(icon)}</button>`;
+    return `<nav class="tws-ribbons" role="tablist">${rib(who, who === "monster" ? "fa-dragon" : "fa-user-shield")}${rib("effects", "fa-hand-sparkles")}</nav>`;
+  }
+
+  globalThis.twsActorFx = { section, tab, ribbons, sample, TXT };
 })();

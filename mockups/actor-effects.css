@@ -2,3 +2,6 @@
 .tws-xfx-n { margin-left: 8px; }
 .tws-xfx-adds { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .tws-xfx-list { display: flex; flex-direction: column; gap: 4px; }
+/* v2: the Effects tab */
+.tws-xfx-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+.tws-xfx-top .tws-fxcount { flex: 1; font: 700 12px/1.2 var(--tws-f-title); letter-spacing: .06em; color: var(--t-inkSoft); }
