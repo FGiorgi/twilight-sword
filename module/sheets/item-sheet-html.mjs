@@ -7,6 +7,7 @@ import { TWS, FX_KINDS, FX_MOMENT, FX_WHOSE, FX_WHOSE_KINDS, DURATION_COUNTED, f
 import { ringSVG } from "./art.mjs";
 import { TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
 import { ACTION_FX_KINDS, needsChoice } from "../data/fx.mjs";
+import { properties } from "../tables/rule-tables.mjs";
 
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
 const L = k => esc(game.i18n.localize(k));
@@ -225,7 +226,7 @@ function body(k, item, ctx) {
     out.push(k.note(L("TWS.Sheet.noSlots")));
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.die"), k.sel("system.die", map(TWS.INGREDIENT_DICE), s.die))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
     out.push(k.sec(L("TWS.Field.group"), k.chips("system.group", map(TWS.INGREDIENT_GROUPS), s.group, { single: true })));
-    out.push(k.sec(L("TWS.Field.properties"), k.chips("system.properties", map(TWS.INGREDIENT_PROPERTIES), s.properties)));
+    out.push(k.sec(L("TWS.Field.properties"), k.chips("system.properties", Object.fromEntries(properties().map(p => [p.id, esc(p.name)])), s.properties)));
     out.push(desc);
   } else if (t === "spell") {
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.ability"), k.sel("system.ability", { ...Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, abbr(a)])), "": T("noRoll") }, s.ability))}${k.tile(L("TWS.Field.range"), k.txt("system.range", s.range))}</div>`);

@@ -178,3 +178,15 @@ New world from the setup screen (system 0.6.0, users Gamemaster + Player2, **no 
 | Travel roll: travel slot, then a region table | ✅ name + row text on the card; panel lists only those two |
 | Monster parts, cooking, mishaps | 🟡 same lookup (slot + linked rows) checked by hand; full roll not run live |
 | Console | ✅ no errors (GM, Player2) |
+
+## 7. After step 1b (extra tables), `tws-blank`, 2026-12-17
+| Check | Result |
+|---|---|
+| Add / edit / delete an extra foraging table and an extra property (window, editors, live title) | ✅ |
+| Warnings: "D6, not D20", "Stops at 20, not 100", "Gap: 41–42" | ✅ |
+| Forage with the extra table (AGL, 1D4, a 9-row table set to 1d9) | ✅ rolled 8, 4 × Cave Cap added |
+| Extra property: chip on the ingredient sheet, Cook pop-up choice, card tag in its colour, dish text from its table | ✅ |
+| Player2 (IT): extra Forage choice, chip, card tags | ✅ |
+| Contrast (window + both editors) | ✅ min 4.85 light, 7.4 dark |
+| Console | ✅ no errors (GM, Player2) |
+| Brewing a potion with an extra property (potion colour), Create blank tables for extras | 🟡 unit-tested / not run live |

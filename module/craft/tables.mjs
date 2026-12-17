@@ -50,10 +50,10 @@ export async function drawRow(table) {
   return { n: roll.total, row: C.rowFor(rowsOf(table), roll.total), roll };
 }
 
-/** "Where" lines for the Forage pop-up, from each slot table's description: { kind: text }. */
-export async function whereLines() {
+/** "Where" lines for the Forage pop-up, from each kind's table description: { kind: text }. */
+export async function whereLines(ids = C.FORAGE_KEYS) {
   const out = {};
-  for (const kind of C.FORAGE_KEYS) {
+  for (const kind of ids) {
     const t = await tableFor(kind);
     out[kind] = t ? C.whereOf(t.description) : "";
   }

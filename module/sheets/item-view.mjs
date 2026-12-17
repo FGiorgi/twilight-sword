@@ -7,6 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { itemSlots } from "../data/derive.mjs";
 import { hasUseLines, firstAmount } from "../data/fx.mjs";
 import { canEatRaw } from "../craft/craft-math.mjs";
+import { propertyName } from "../tables/rule-tables.mjs";
 
 /** Fallback icon per type when the item still has Foundry's default image. */
 export const TYPE_ICON = {
@@ -73,7 +74,7 @@ function metaOf(item) {
     }
     case "ingredient":
       if (s.die && s.die !== "side") parts.push(L(`TWS.IngredientDie.${s.die}`));
-      for (const p of s.properties ?? []) parts.push(L(`TWS.IngredientProperty.${p}`));
+      for (const p of s.properties ?? []) parts.push(propertyName(p));
       if (!parts.length) parts.push(L(`TWS.IngredientGroup.${s.group}`));
       break;
   }

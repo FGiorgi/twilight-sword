@@ -2,7 +2,7 @@
 import {
   RANGES, ELEMENTS, WEAPON_CATEGORIES, WEAPON_TRAITS, WEAPON_ABILITIES, SPELL_CATEGORIES, FEAT_SOURCES, FEAT_MODES, USES_PER, DURA_TRACK,
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
-  INGREDIENT_DICE, INGREDIENT_PROPERTIES, ABILITIES, WAYS, WEAPON_FAMILIES
+  INGREDIENT_DICE, ABILITIES, WAYS, WEAPON_FAMILIES
 } from "../config.mjs";
 import { int, nonNeg, str, choice, bool, setOf, itemBase, fxLines, usesField } from "./fields.mjs";
 import { migrateToFx, firstAmount } from "./fx.mjs";
@@ -193,7 +193,8 @@ export class IngredientData extends foundry.abstract.TypeDataModel {
       category: choice(INGREDIENT_CATEGORIES, "ingredient"),
       group: choice(INGREDIENT_GROUPS, "mushroom"),
       die: choice(INGREDIENT_DICE, "d4"),
-      properties: setOf(INGREDIENT_PROPERTIES),
+      // the four built-in ids or a GM's extra property (Rule tables, system.md §11.30)
+      properties: new foundry.data.fields.SetField(new foundry.data.fields.StringField({ blank: false })),
       quantity: nonNeg(1),
       zin: nonNeg(0)
     };

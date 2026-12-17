@@ -9,6 +9,7 @@ import * as T from "./tables.mjs";
 import { popup } from "../party/party.mjs";
 import { rollFor } from "../dice/roll.mjs";
 import { applyUseLines } from "./consume.mjs";
+import { propertyIds, propertyName, propertyTag, extraPotions } from "../tables/rule-tables.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -20,7 +21,7 @@ const abilityOf = brew => (brew ? "kno" : "cha");
 /* ---------------------------------------- the pop-up */
 
 const qty = item => Math.max(0, Math.trunc(num(item?.system?.quantity)));
-const propsOf = item => [...(item?.system?.properties ?? [])].filter(p => C.PROPERTIES.includes(p));
+const propsOf = item => { const ok = propertyIds(); return [...(item?.system?.properties ?? [])].filter(p => ok.includes(p)); };
 
 /** A fresh choice for a tab: the first main with something left, 1 unit; brewing: the first other component as base. */
 function freshState(actor, brew) {
@@ -49,7 +50,7 @@ function poolFor(actor, st) {
 
 /** Default name: "<main> stew" / "Red potion" (purple with two properties). */
 function defaultName(actor, st) {
-  if (st.brew) return L(`TWS.Craft.potionName.${C.potionColor(poolFor(actor, st).props)}`);
+  if (st.brew) return L(`TWS.Craft.potionName.${C.potionColor(poolFor(actor, st).props, extraPotions())}`);
   const main = actor.items.get(st.m1.id);
   return main ? F("TWS.Craft.dishName", { name: main.name }) : "";
 }
@@ -66,13 +67,13 @@ function valid(actor, st) {
 
 const stepper = (t, n, min, max, id = "") => `<span class="tws-step"><button type="button" data-cr="step" data-t="${t}" data-id="${esc(id)}" data-d="-1"${n <= min ? " disabled" : ""} aria-label="−">${I("fa-minus")}</button>`
   + `<b>${n}</b><button type="button" data-cr="step" data-t="${t}" data-id="${esc(id)}" data-d="1"${n >= max ? " disabled" : ""} aria-label="+">${I("fa-plus")}</button></span>`;
-const tag = p => `<span class="tws-cr-tag tws-${p}">${esc(L(`TWS.IngredientProperty.${p}`))}</span>`;
+const tag = p => propertyTag(p);
 
 function propsRow(item, slot, cur) {
   const list = propsOf(item);
   if (!list.length) return "";
   const inner = list.length === 1 ? tag(list[0])
-    : `<span class="tws-seg">${list.map(p => `<button type="button" data-cr="prop" data-t="${slot}" data-v="${p}" aria-pressed="${p === cur}">${esc(L(`TWS.IngredientProperty.${p}`))}</button>`).join("")}</span>`;
+    : `<span class="tws-seg">${list.map(p => `<button type="button" data-cr="prop" data-t="${slot}" data-v="${p}" aria-pressed="${p === cur}">${esc(propertyName(p))}</button>`).join("")}</span>`;
   return `<div class="tws-cr-props">${esc(L("TWS.Craft.countsAs"))} ${inner}</div>`;
 }
 
@@ -191,7 +192,7 @@ async function useUp(actor, st) {
 /** Make the item: n portions or potions. */
 async function makeItem(actor, { name, brew, props, lines, texts, slop = false }) {
   const n = (await new Roll("1d4").evaluate()).total;
-  const img = slop ? C.SLOP_IMG : brew ? C.POTION_IMG(C.potionColor(props)) : C.FOOD_IMG;
+  const img = slop ? C.SLOP_IMG : brew ? C.POTION_IMG(C.potionColor(props, extraPotions())) : C.FOOD_IMG;
   await actor.createEmbeddedDocuments("Item", [{ name, type: "consumable", img,
     system: { category: brew ? "potion" : "food", quantity: n, fx: lines, description: texts.map(t => `<p>${esc(t)}</p>`).join("") } }]);
   return { n, name };
@@ -233,7 +234,7 @@ export async function craft(actor, { event = null } = {}) {
     const table = await T.tableFor("mishap");
     if (table) {
       const { n, row } = await T.drawRow(table);
-      out.mishap = { d: n, text: row?.text ?? "" };
+      out.mishap = { d: n, die: String(table.formula || "1d12").replace(/^1/, "").toUpperCase(), text: row?.text ?? "" };
       out.mishapRows = (await applyUseLines(actor, (row?.fx ?? []).map(l => ({ ...l, when: "used", who: "self" })), { name: L("TWS.Craft.mishap"), img: "", food: false })) ?? [];
     } else out.noTable = true;
   }

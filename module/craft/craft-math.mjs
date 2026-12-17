@@ -122,7 +122,8 @@ export const lookupValue = (total, props = []) => (props.length > 1 ? Math.ceil(
 
 /** Potion colour by property (p. 85): one property → its colour, two → purple. */
 export const POTION_COLOR = { healthy: "red", invigorating: "green", spicy: "yellow", refreshing: "blue" };
-export const potionColor = (props = []) => (props.length === 1 ? POTION_COLOR[props[0]] ?? "purple" : "purple");
+/** extra = { propertyId: colour } for the GM's extra properties. */
+export const potionColor = (props = [], extra = {}) => (props.length === 1 ? POTION_COLOR[props[0]] ?? extra[props[0]] ?? "purple" : "purple");
 export const POTION_IMG = c => `icons/consumables/potions/bottle-round-label-cork-${c}.webp`;
 export const FOOD_IMG = "icons/consumables/food/bowl-stew-brown.webp";
 export const SLOP_IMG = "icons/consumables/food/bowl-stew-tofu-potato-brown.webp";

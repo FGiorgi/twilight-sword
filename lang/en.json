@@ -1408,7 +1408,32 @@
       "otherDie": "{a}, not {b}",
       "blank": "Create blank tables ({n} empty)",
       "onlyTables": "Drop a roll table here.",
-      "blank1": "Create a blank table (1 empty)"
+      "blank1": "Create a blank table (1 empty)",
+      "gap": "Gap: {r}",
+      "stopsAt": "Stops at {a}, not {b}",
+      "addForage": "Add a foraging table",
+      "addProp": "Add a property",
+      "edit": "Edit",
+      "del": "Delete",
+      "newForage": "New foraging table",
+      "newProp": "New property",
+      "forageT": "Foraging table",
+      "propT": "Property",
+      "name": "Name",
+      "icon": "Icon",
+      "ability": "Ability",
+      "amount": "Amount",
+      "rod": "Needs a fishing rod",
+      "table": "Table",
+      "colour": "Tag colour",
+      "potion": "Potion",
+      "potions": {
+        "red": "Red",
+        "green": "Green",
+        "yellow": "Yellow",
+        "blue": "Blue",
+        "purple": "Purple"
+      }
     }
   }
 }

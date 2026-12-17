@@ -12,6 +12,7 @@ import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
 import { ruleTables, tableFor, regionTables } from "../tables/rule-tables.mjs";
 import * as J from "./journey-math.mjs";
+import { rowFor } from "../craft/craft-math.mjs";
 import { weatherOf, feltWeather, guardUpdate, journeyOn } from "./weather.mjs";
 
 const num = v => Math.trunc(Number(v) || 0);
@@ -41,7 +42,7 @@ async function travelRow(uuid, n) {
   const t = uuid && regions.includes(uuid) ? (await regionTables()).find(x => x.uuid === uuid) ?? null : await tableFor("travel");
   if (!t) return { name: "", text: "" };
   const rows = (t.results?.contents ?? []).map(x => ({ range: x.range, text: (String(x.description ?? "").replace(/<[^>]*>/g, "").trim() || String(x.name ?? "").trim()) }));
-  return { name: t.name, text: J.rowFor(rows, n)?.text ?? "" };
+  return { name: t.name, text: rowFor(rows, n)?.text ?? "" };
 }
 
 async function post(extra, { speaker = null, gm = false, rolls = [] } = {}) {

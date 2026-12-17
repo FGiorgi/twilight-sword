@@ -14,6 +14,7 @@ import { lastingText } from "../craft/consume.mjs";
 import { partsViewer, wirePartsCard } from "../parts/parts.mjs";
 import { choicesFor } from "../monster/mdefend.mjs";
 import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
+import { propertyTag } from "../tables/rule-tables.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
@@ -134,7 +135,7 @@ function partyHTML(x, open, head) {
 
 const CI = c => `<i class="fa-solid ${c}" inert></i>`;
 const plainDie = v => dieHTML({ v, kept: true }, "", false);
-const propTag = p => `<span class="tws-cr-tag tws-${esc(p)}">${esc(loc(`TWS.IngredientProperty.${p}`))}</span>`;
+const propTag = p => propertyTag(p);
 const LINE_ICON = { slots: "fa-sack-xmark", rollBonus: "fa-dice-d20", adv: "fa-circle-up", dis: "fa-circle-down", weaponDamage: "fa-khanda", ability: "fa-arrow-up",
   hot: "fa-temperature-high", cold: "fa-temperature-low", resist: "fa-shield-halved", immune: "fa-shield", maxHearts: "fa-heart", maxStamina: "fa-bolt", armor: "fa-shield-halved", reactions: "fa-person-running" };
 
@@ -226,7 +227,7 @@ function craftHTML(c) {
     if ((c.props ?? []).length > 1) out.push(`<div class="tws-cr-line">${fmt("TWS.Craft.half", { a: esc(c.total), b: `<b>${esc(c.value)}</b>` })}</div>`);
   }
   if (c.mishap) {
-    out.push(`<div class="tws-fg-found"><div class="tws-dice">${plainDie(c.mishap.d)}</div><span><b>${esc(loc("TWS.Craft.mishap"))}</b> · D12</span></div>`);
+    out.push(`<div class="tws-fg-found"><div class="tws-dice">${plainDie(c.mishap.d)}</div><span><b>${esc(loc("TWS.Craft.mishap"))}</b> · ${esc(c.mishap.die ?? "D12")}</span></div>`);
     out.push(`<div class="tws-cr-warn">${CI("fa-burst")}<span>${esc(c.mishap.text)}</span></div>`);
     if ((c.mishapRows ?? []).length) out.push(`<div class="tws-rs-sum">${useRows(c.mishapRows)}</div>`);
   }

@@ -2134,3 +2134,22 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app.theme-dark .tws-rt-slot, body.theme-dark .tws-app:not(.theme-light) .tws-rt-slot { background: color-mix(in srgb, #000 18%, transparent); }
 .tws-app.theme-dark .tws-rt-st.tws-warn, body.theme-dark .tws-app:not(.theme-light) .tws-rt-st.tws-warn { color: #f3c46b; }
 
+
+/* Rule tables v2: extra foraging tables and properties, their editor */
+.tws-rt-sw { width: 14px; height: 14px; border-radius: 4px; justify-self: center; box-shadow: 0 0 0 1px var(--t-goldLine); }
+.tws-app .tws-rt-addrow { grid-column: 2 / -1; justify-self: start; margin: 2px 0; }
+.tws-rt-ed { display: flex; flex-direction: column; gap: 10px; }
+.tws-rt-ed .tws-is-mini { flex-basis: auto; }
+.tws-rt-f { display: flex; flex-direction: column; gap: 4px; }
+.tws-rt-f > span:first-child { font: 700 10px/1.1 var(--tws-f-title); letter-spacing: .07em; text-transform: uppercase; color: var(--t-inkSoft); }
+.tws-rt-icons, .tws-rt-sws { display: flex; flex-wrap: wrap; gap: 4px; }
+.tws-rt-ed .tws-is-mini.tws-rt-ab { flex-basis: 150px; }
+.tws-app .tws-rt-icons button { width: 28px; height: 28px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 7px; border: 1px solid var(--t-paperLine); background: none; box-shadow: none; color: var(--t-ink); font-size: 14px; cursor: pointer; }
+.tws-app .tws-rt-icons button[aria-pressed=true] { border-color: var(--t-tealInk); background: color-mix(in srgb, var(--t-tealInk) 16%, transparent); color: var(--t-tealInk); box-shadow: inset 0 0 0 1px var(--t-tealInk); }
+.tws-app .tws-rt-sws button { width: 26px; height: 26px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--t-goldLine); color: #fff; font-size: 11px; cursor: pointer; }
+.tws-app .tws-rt-sws button[aria-pressed=true] { border-color: var(--t-paper1); box-shadow: 0 0 0 2px var(--t-tealInk); }
+.tws-rt-f .tws-cr-tag { align-self: flex-start; }
+.tws-rt-edbtns { display: flex; justify-content: flex-end; }
+.tws-app .tws-rt-del { margin: 0; }
+.tws-app .tws-rt-ed .tws-rt-slot .tws-rt-st { margin-left: auto; }
+.tws-rt-edapp .tws-wt { max-width: calc(100% - 80px); overflow: hidden; text-overflow: ellipsis; }

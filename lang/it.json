@@ -1408,7 +1408,32 @@
       "otherDie": "{a}, non {b}",
       "blank": "Crea tabelle vuote ({n} vuote)",
       "onlyTables": "Trascina qui una tabella.",
-      "blank1": "Crea una tabella vuota (1 vuota)"
+      "blank1": "Crea una tabella vuota (1 vuota)",
+      "gap": "Manca: {r}",
+      "stopsAt": "Finisce a {a}, non {b}",
+      "addForage": "Aggiungi una tabella per cercare",
+      "addProp": "Aggiungi una proprietà",
+      "edit": "Modifica",
+      "del": "Elimina",
+      "newForage": "Nuova tabella per cercare",
+      "newProp": "Nuova proprietà",
+      "forageT": "Tabella per cercare",
+      "propT": "Proprietà",
+      "name": "Nome",
+      "icon": "Icona",
+      "ability": "Caratteristica",
+      "amount": "Quantità",
+      "rod": "Serve una canna da pesca",
+      "table": "Tabella",
+      "colour": "Colore dell'etichetta",
+      "potion": "Pozione",
+      "potions": {
+        "red": "Rossa",
+        "green": "Verde",
+        "yellow": "Gialla",
+        "blue": "Blu",
+        "purple": "Viola"
+      }
     }
   }
 }
