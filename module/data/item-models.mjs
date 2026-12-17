@@ -117,7 +117,7 @@ export class FeatData extends foundry.abstract.TypeDataModel {
       applied: bool(false),
       lost: bool(false),
       /** A Monster threshold (2026-12-17): when its Hearts drop to N or less. Empty = not a threshold. */
-      atHearts: optInt({ min: 1 })
+      atHearts: optInt({ min: 0 })
     };
   }
 }

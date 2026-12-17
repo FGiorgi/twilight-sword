@@ -246,7 +246,7 @@ function body(k, item, ctx) {
   } else if (t === "feat") {
     out.push(`<div class="tws-is-inline">${k.seg("system.mode", map(TWS.FEAT_MODES), s.mode)}</div>`);
     // a Monster threshold: on a Monster, or a feat with Source = Other (made for one), or already set
-    if (item.parent?.type === "monster" || s.source === "other" || s.atHearts) out.push(`<label class="tws-is-at"><b>${T("atHearts")}</b>${k.num("system.atHearts", s.atHearts, 'min="1" placeholder="–"')}<b>${T("hearts")}</b></label>`);
+    if (item.parent?.type === "monster" || s.source === "other" || s.atHearts != null) out.push(`<label class="tws-is-at"><b>${T("atHearts")}</b>${k.num("system.atHearts", s.atHearts, 'min="0" placeholder="–"')}<b>${T("hearts")}</b></label>`);
     if (s.source === "way") out.push(k.rows(`<label>${L("TWS.Sheet.way")}</label>${k.sel("system.way", { "": "—", ...map(TWS.WAYS) }, s.way)}`));
     if (s.mode === "active") {
       out.push(`<div class="tws-is-tiles">${usesTile(k, s)}${k.tile(L("TWS.Field.uses.per"), k.sel("system.uses.per", map(TWS.USES_PER), s.uses.per))}</div>`);

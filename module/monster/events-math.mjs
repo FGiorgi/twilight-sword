@@ -30,10 +30,12 @@ export const savesFor = (items, when) => featLines(items, "mSave").filter(({ lin
 /** The statuses a failed roll gives. */
 export const saveStatuses = line => [line.status, line.status2].filter(Boolean);
 
-/** A feat's threshold: its At N Hearts field, or null. */
+/** A feat's threshold: its At N Hearts field (0 = when it falls), or null when empty. */
 export function atHeartsOf(item) {
-  const n = Number(item?.system?.atHearts);
-  return Number.isInteger(n) && n > 0 ? n : null;
+  const v = item?.system?.atHearts;
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 ? n : null;
 }
 
 /** Threshold feats crossed when the Hearts went from before to after (above N → N or less), highest first. */
