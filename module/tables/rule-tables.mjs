@@ -104,6 +104,14 @@ export async function createBlankTables() {
 
 /* ------------------------------------------------------------------ shared window bits */
 
+/** Redraw without jumping back to the top: the list scrolls inside .tws-is. */
+function keepScroll(content, redraw) {
+  const top = content.querySelector(".tws-is")?.scrollTop ?? 0;
+  redraw();
+  const el = content.querySelector(".tws-is");
+  if (el) el.scrollTop = top;
+}
+
 const frameTitle = (frame, title) => {
   const t = frame.querySelector(".window-header .window-title");
   if (!t) return;
@@ -233,7 +241,7 @@ export class RuleTablesApp extends ApplicationV2 {
     return `<div class="tws-is tws-rt">${secs}${foot}</div>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) { keepScroll(content, () => { content.innerHTML = result; }); }
 
   _onRender(context, options) {
     super._onRender?.(context, options);
@@ -369,7 +377,7 @@ export class ExtraEditor extends ApplicationV2 {
     return `<div class="tws-is tws-rt"><div class="tws-rt-ed">${body}</div></div>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) { keepScroll(content, () => { content.innerHTML = result; }); }
 
   _onRender(context, options) {
     super._onRender?.(context, options);
