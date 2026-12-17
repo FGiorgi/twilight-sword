@@ -10,7 +10,7 @@
 import * as E from "./events-math.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { postNotice, onNotice } from "./notice.mjs";
-import { asGM, onGM } from "../socket.mjs";
+import { asGM, onGM, isLeadGM, byMe } from "../socket.mjs";
 import { isSuccess } from "../dice/rules.mjs";
 
 const num = v => Number(v) || 0;
@@ -131,7 +131,7 @@ export function registerEventHooks() {
   });
   Hooks.on("updateActor", (actor, changes, options, userId) => {
     try {
-      if (userId !== game.user.id || !game.user.isGM || actor.type !== "monster") return;
+      if (!byMe(options, userId) || !game.user.isGM || actor.type !== "monster") return;
       const now = foundry.utils.getProperty(changes, "system.hearts.value");
       if (now == null) return;
       Hooks.callAll("twsMonsterHearts", actor, num(options.twsHeartsWas), num(now));
@@ -140,7 +140,7 @@ export function registerEventHooks() {
   });
   Hooks.on("updateCombatant", (c, changes, options, userId) => {
     try {
-      if (userId !== game.user.id || !game.user.isGM || changes?.defeated !== true || c.actor?.type !== "monster") return;
+      if (!byMe(options, userId) || !game.user.isGM || changes?.defeated !== true || c.actor?.type !== "monster") return;
       monsterDown(c.actor, c.token ?? null).catch(err => console.error("twilight-sword | events", err));
     } catch (err) { console.error("twilight-sword | events", err); }
   });
@@ -148,7 +148,7 @@ export function registerEventHooks() {
   // "when a Close Champion attacks it": a melee attack card on the Monster (GM posts the roll card for that attacker)
   Hooks.on("createChatMessage", message => {
     try {
-      if (!game.user.isActiveGM || message.type !== "roll" || message.system?.kind !== "attack") return;
+      if (!isLeadGM() || message.type !== "roll" || message.system?.kind !== "attack") return;
       const x = message.system.extra ?? {};
       let item = null;
       try { item = message.system.itemUuid ? fromUuidSync(message.system.itemUuid) : null; } catch { item = null; }

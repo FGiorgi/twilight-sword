@@ -1,12 +1,40 @@
 /**
  * GM relay over the system socket (`system.twilight-sword`): players may only update documents they own, so changes to
  * a GM's chat card (a Champion took the damage) go through the active GM.
+ *
+ * One window per GM does the GM's work: a GM may have Foundry open in two windows (same user, so both are the
+ * "active GM" and both see their own changes as theirs). Windows of the same user say hello / beat / bye on the socket;
+ * the oldest live one leads (`isLeadGM`). Hooks for a change this user made run only in the window that made it
+ * (`byMe`: the change carries this window's id from its pre-hook).
  */
 import { SYSTEM_ID } from "./config.mjs";
 
 export const SOCKET = `system.${SYSTEM_ID}`;
 const handlers = new Map();
 const userHandlers = new Map();
+
+/** This window. */
+export const CLIENT = foundry.utils.randomID(16);
+const BORN = Date.now();
+const SETTLE = 1500;      // a new window waits this long to hear older ones before it may lead
+const GONE = 45000;       // a window not heard from for this long is gone
+const BEAT = 15000;
+const peers = new Map();  // other windows of this user: client → { born, seen }
+
+const older = (id, p) => p.born < BORN || (p.born === BORN && id < CLIENT);
+/** Is this the window that does the GM's work? (the active GM, and its oldest live window) */
+export function isLeadGM() {
+  if (!game.user?.isActiveGM) return false;
+  const now = Date.now();
+  if (now - BORN < SETTLE) return false;
+  for (const [id, p] of peers) if (now - p.seen < GONE && older(id, p)) return false;
+  return true;
+}
+
+/** Did this window make the change (create / update / delete) the hook reports? */
+export const byMe = (options, userId) => userId === game.user.id && options?.twsClient === CLIENT;
+
+function hello(op) { game.socket.emit(SOCKET, { type: "_win", op, client: CLIENT, born: BORN, userId: game.user.id }); }
 
 /** Register what a client does when the GM asks this user (`toUser`). */
 export function onUser(type, fn) { userHandlers.set(type, fn); }
@@ -24,14 +52,30 @@ export function registerSocket() {
   game.socket.on(SOCKET, async data => {
     try {
       if (!data?.type) return;
+      if (data.type === "_win") {
+        if (data.userId !== game.user.id || data.client === CLIENT) return;
+        if (data.op === "bye") peers.delete(data.client);
+        else peers.set(data.client, { born: Number(data.born) || 0, seen: Date.now() });
+        if (data.op === "hello") hello("beat");
+        return;
+      }
       if (data.to) {
         if (data.to === game.user.id && game.users.get(data.userId)?.isGM) await userHandlers.get(data.type)?.(data.payload ?? {});
         return;
       }
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       await handlers.get(data.type)?.(data.payload ?? {}, data.userId);
     } catch (err) { console.error("twilight-sword | socket", err); }
   });
+  // windows of the same user (GMs only: players' windows do no shared work)
+  if (game.user.isGM) {
+    hello("hello");
+    setInterval(() => { try { hello("beat"); } catch { /* offline */ } }, BEAT);
+    window.addEventListener("beforeunload", () => { try { hello("bye"); } catch { /* closing */ } });
+  }
+  // tag the changes this window makes
+  const tag = (doc, data, options) => { if (options && typeof options === "object") options.twsClient = CLIENT; };
+  for (const h of ["preCreateItem", "preDeleteItem", "preUpdateActor", "preUpdateCombatant"]) Hooks.on(h, tag);
 }
 
 /** Run as the GM: directly if this user is a GM, else ask the active GM. */

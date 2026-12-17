@@ -4,6 +4,7 @@
  * The owner (or the GM) opens the pop-up from the sheet's Advance! tag. Deleting a feat taken this way gives the Advancement back.
  */
 import { SYSTEM_ID, TWS } from "../config.mjs";
+import { byMe } from "../socket.mjs";
 import { popup } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import { DEFAULT_IMGS } from "../sheets/item-view.mjs";
@@ -135,7 +136,7 @@ export function registerAdvance() {
   // deleting a feat taken with an Advancement gives the Advancement back
   Hooks.on("deleteItem", (item, options, userId) => {
     try {
-      if (userId !== game.user.id || item.type !== "feat" || !item.getFlag(SYSTEM_ID, "advancement")) return;
+      if (!byMe(options, userId) || item.type !== "feat" || !item.getFlag(SYSTEM_ID, "advancement")) return;
       const actor = item.parent;
       if (actor?.type !== "champion" || !actor.isOwner) return;
       actor.update({ "system.advancement.made": A.madeAfterDelete(actor.system.advancement?.made) });

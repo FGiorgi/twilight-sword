@@ -6,7 +6,7 @@
  * In combat: thunder rolls each Round (STORM 2+), Burn / Freeze at the start of a Champion's Turn (HOT 2, COLD).
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { asGM, onGM, toUser, onUser } from "../socket.mjs";
+import { asGM, onGM, toUser, onUser, isLeadGM } from "../socket.mjs";
 import { membersOf } from "../party/party.mjs";
 import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
@@ -473,13 +473,13 @@ export function registerJourney() {
   Hooks.on("preUpdateActor", (actor, changes, options, userId) => { if (userId === game.user.id) guardUpdate(actor, changes, options); });
   Hooks.on("updateCombat", (combat, changes) => {
     try {
-      if (!game.user.isActiveGM || !("round" in (changes ?? {})) || !(combat.round > 0)) return;
+      if (!isLeadGM() || !("round" in (changes ?? {})) || !(combat.round > 0)) return;
       thunderRound(combat).catch(err => console.error(`${SYSTEM_ID} | thunder`, err));
     } catch (err) { console.error(`${SYSTEM_ID} | thunder`, err); }
   });
   Hooks.on("combatTurnChange", combat => {
     try {
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       weatherTurn(combat).catch(err => console.error(`${SYSTEM_ID} | weather turn`, err));
     } catch (err) { console.error(`${SYSTEM_ID} | weather turn`, err); }
   });

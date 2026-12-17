@@ -7,7 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
 import { lineEdges, lineMods, elementLines, linePlan, lineActive } from "../data/fx.mjs";
-import { asGM, onGM } from "../socket.mjs";
+import { asGM, onGM, isLeadGM } from "../socket.mjs";
 import { isBroken } from "../data/durability.mjs";
 import { effectElements } from "../data/effects.mjs";
 
@@ -401,7 +401,7 @@ export function registerMonsterHooks() {
   // "the active GM"), the second window's copy is refused by the server instead of doubling the entries.
   Hooks.on("createCombatant", async (combatant, options) => {
     try {
-      if (!game.user.isActiveGM || options?.twsThreat) return;
+      if (!isLeadGM() || options?.twsThreat) return;
       const actor = combatant.actor, n = Math.trunc(Number(actor?.system?.threat) || 1);
       if (actor?.type !== "monster" || n < 2) return;
       const combat = combatant.parent;
@@ -422,22 +422,22 @@ export function registerMonsterHooks() {
   });
 
   // crits break rotations: new attack cards, and cards turned critical by BOON
-  Hooks.on("createChatMessage", message => { if (game.user.isActiveGM) critBreaks(message).catch(err => console.error("twilight-sword | rotation", err)); });
+  Hooks.on("createChatMessage", message => { if (isLeadGM()) critBreaks(message).catch(err => console.error("twilight-sword | rotation", err)); });
   Hooks.on("updateChatMessage", (message, changes) => {
-    if (game.user.isActiveGM && foundry.utils.getProperty(changes, "system.outcome") === "critical") critBreaks(message).catch(err => console.error("twilight-sword | rotation", err));
+    if (isLeadGM() && foundry.utils.getProperty(changes, "system.outcome") === "critical") critBreaks(message).catch(err => console.error("twilight-sword | rotation", err));
   });
 
   // reactions come back at the start of the Champion's own Turn (p. 47); all of them when a fight starts or ends
   Hooks.on("combatTurnChange", (combat, prior, current) => {
     try {
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       const c = combat.combatants.get(current?.combatantId);
       resetReactions(c?.actor).catch(err => console.error("twilight-sword | reactions", err));
     } catch (err) { console.error("twilight-sword | reactions", err); }
   });
   const resetAll = combat => {
     try {
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       for (const c of combat?.combatants ?? []) resetReactions(c.actor).catch(err => console.error("twilight-sword | reactions", err));
     } catch (err) { console.error("twilight-sword | reactions", err); }
   };
@@ -447,7 +447,7 @@ export function registerMonsterHooks() {
   // effects "until the end of the fight" go when the fight ends (batch E)
   Hooks.on("deleteCombat", combat => {
     try {
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       for (const c of combat?.combatants ?? []) {
         const ids = c.actor?.effects?.filter(e => e.getFlag(SYSTEM_ID, "untilFightEnd")).map(e => e.id) ?? [];
         if (ids.length) c.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch(err => console.error("twilight-sword | fight effects", err));
@@ -508,7 +508,7 @@ export function registerMonsterHooks() {
  * not in migrateData, which also sees token deltas (partial data: it would set the max to the lowered value).
  */
 export async function fillMonsterStaminaMax() {
-  if (!game.user.isActiveGM) return;
+  if (!isLeadGM()) return;
   for (const actor of game.actors?.filter(a => a.type === "monster") ?? []) {
     const st = actor.system.stamina ?? {}, v = Number(st.value) || 0;
     if ((Number(st.max) || 0) < v) {
@@ -519,7 +519,7 @@ export async function fillMonsterStaminaMax() {
 
 /** GM, once: turn old Monster feats into items. */
 export async function migrateAllMonsterFeats() {
-  if (!game.user.isActiveGM) return;
+  if (!isLeadGM()) return;
   for (const actor of game.actors?.filter(a => a.type === "monster" && a.system.feats?.length) ?? []) {
     try { await migrateMonsterFeats(actor); } catch (err) { console.error("twilight-sword | monster feats", err); }
   }

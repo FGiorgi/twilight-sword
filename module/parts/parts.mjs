@@ -14,7 +14,7 @@ import * as C from "../craft/craft-math.mjs";
 import * as T from "../craft/tables.mjs";
 import { popup } from "../party/party.mjs";
 import { rollFor } from "../dice/roll.mjs";
-import { onGM, onUser, asGM, toUser } from "../socket.mjs";
+import { onGM, onUser, asGM, toUser, isLeadGM } from "../socket.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -401,7 +401,7 @@ onUser("partsClose", ({ messageId }) => { OPEN.get(messageId)?.pop?.querySelecto
 export function registerParts() {
   Hooks.on("deleteCombat", combat => {
     try {
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       postCard(combat).catch(err => console.error("twilight-sword | monster parts card", err));
     } catch (err) { console.error("twilight-sword | monster parts card", err); }
   });

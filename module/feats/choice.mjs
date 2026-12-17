@@ -5,6 +5,7 @@
  * off again when the feat is deleted; learned spells are copied to the actor.
  */
 import { SYSTEM_ID, TWS, ABILITY_KEYS } from "../config.mjs";
+import { isLeadGM, byMe } from "../socket.mjs";
 import { popup } from "../party/party.mjs";
 import { lineNeedsChoice, altPending, needsChoice, regenAmount } from "../data/fx.mjs";
 import { DEFAULT_IMGS } from "../sheets/item-view.mjs";
@@ -178,14 +179,14 @@ export async function chooseForFeat(item, { event = null } = {}) {
 export function registerFeatHooks() {
   Hooks.on("createItem", (item, options, userId) => {
     try {
-      if (userId !== game.user.id || options?.twsImport || item.type !== "feat") return;
+      if (!byMe(options, userId) || options?.twsImport || item.type !== "feat") return;
       if (!["champion", "npc"].includes(item.parent?.type) || !needsChoice(item.system.fx)) return;
       setTimeout(() => chooseForFeat(item).catch(err => console.error("twilight-sword | feat choice", err)), 50);
     } catch (err) { console.error("twilight-sword | feat choice", err); }
   });
   Hooks.on("deleteItem", (item, options, userId) => {
     try {
-      if (userId !== game.user.id || item.type !== "feat" || options?.twsImport) return;
+      if (!byMe(options, userId) || item.type !== "feat" || options?.twsImport) return;
       const ab = item.getFlag(SYSTEM_ID, "applied")?.abilities, actor = item.parent;
       if (!ab || !actor?.isOwner) return;
       const upd = {};
@@ -206,7 +207,7 @@ export function registerFeatHooks() {
   // regeneration: at the start of its Turn a creature recovers Hearts (GM)
   Hooks.on("combatTurnChange", (combat, prior, current) => {
     try {
-      if (!game.user.isActiveGM) return;
+      if (!isLeadGM()) return;
       const actor = combat.combatants.get(current?.combatantId)?.actor;
       if (!actor?.system?.hearts) return;
       const n = regenAmount(actor.items.contents.map(i => ({ type: i.type, name: i.name, system: i.system })));

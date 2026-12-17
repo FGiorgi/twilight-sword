@@ -9,6 +9,7 @@
  * Swapping to another card stays a reminder.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { isLeadGM } from "../socket.mjs";
 import * as E from "./events-math.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { postNotice, onNotice } from "./notice.mjs";
@@ -170,9 +171,9 @@ export function registerBossHooks() {
   const safe = p => p.catch(err => console.error("twilight-sword | bosses", err));
   Hooks.on("twsMonsterHearts", (actor, before, after) => { try { safe(thresholds(actor, before, after)); } catch (err) { console.error("twilight-sword | bosses", err); } });
   Hooks.on("twsMonsterDown", (actor, token) => { try { safe(partsDown(actor, token)); } catch (err) { console.error("twilight-sword | bosses", err); } });
-  Hooks.on("createChatMessage", m => { try { if (game.user.isActiveGM && m.type === "roll") safe(critEnds(m)); } catch (err) { console.error("twilight-sword | bosses", err); } });
+  Hooks.on("createChatMessage", m => { try { if (isLeadGM() && m.type === "roll") safe(critEnds(m)); } catch (err) { console.error("twilight-sword | bosses", err); } });
   Hooks.on("updateChatMessage", (m, ch) => {
-    try { if (game.user.isActiveGM && foundry.utils.getProperty(ch, "system.outcome") === "critical") safe(critEnds(m)); } catch (err) { console.error("twilight-sword | bosses", err); }
+    try { if (isLeadGM() && foundry.utils.getProperty(ch, "system.outcome") === "critical") safe(critEnds(m)); } catch (err) { console.error("twilight-sword | bosses", err); }
   });
-  Hooks.on("combatStart", combat => { try { if (game.user.isActiveGM) safe(untilArmor(combat)); } catch (err) { console.error("twilight-sword | bosses", err); } });
+  Hooks.on("combatStart", combat => { try { if (isLeadGM()) safe(untilArmor(combat)); } catch (err) { console.error("twilight-sword | bosses", err); } });
 }

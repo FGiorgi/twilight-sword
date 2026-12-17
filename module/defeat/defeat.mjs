@@ -8,7 +8,7 @@
  * Who runs it: one client per actor, the same one the Rest uses (the active player who owns it, preferring the user whose
  * character it is; else the active GM). Card changes a player can't make go through the GM (`asGM`).
  */
-import { onGM, asGM } from "../socket.mjs";
+import { onGM, asGM, isLeadGM } from "../socket.mjs";
 import { rollCheck, postCard } from "../dice/roll.mjs";
 import * as D from "./defeat-math.mjs";
 
@@ -146,7 +146,7 @@ async function gmLost() {
 const turnsDone = new Set();
 function onCombat(combat, changes) {
   try {
-    if (!game.user.isActiveGM || !combat?.started) return;
+    if (!isLeadGM() || !combat?.started) return;
     if (!("turn" in changes) && !("round" in changes)) return;
     const c = combat.combatant, actor = c?.actor;
     if (!actor || !D.turnRoll({ type: actor.type, hearts: heartsOf(actor), ko: isKo(actor) })) return;

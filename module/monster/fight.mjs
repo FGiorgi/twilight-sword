@@ -6,6 +6,7 @@
  * a GM reminder is posted when it takes damage.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { isLeadGM, byMe } from "../socket.mjs";
 import * as F from "./fight-math.mjs";
 import { threatName } from "../dice/monster-rules.mjs";
 import { postNotice } from "./notice.mjs";
@@ -104,19 +105,19 @@ async function syncAfter(combat) {
 /** Hooks (all must never throw). */
 export function registerFightHooks() {
   Hooks.on("combatStart", combat => {
-    try { if (game.user.isActiveGM) setupFight(combat).catch(err => console.error("twilight-sword | fight set-up", err)); }
+    try { if (isLeadGM()) setupFight(combat).catch(err => console.error("twilight-sword | fight set-up", err)); }
     catch (err) { console.error("twilight-sword | fight set-up", err); }
   });
   Hooks.on("updateCombatant", (c, changes) => {
     try {
-      if (!game.user.isActiveGM || !("initiative" in (changes ?? {})) || c.actor?.type !== "champion") return;
+      if (!isLeadGM() || !("initiative" in (changes ?? {})) || c.actor?.type !== "champion") return;
       syncAfter(c.parent).catch(err => console.error("twilight-sword | turn order", err));
     } catch (err) { console.error("twilight-sword | turn order", err); }
   });
   // "a Turn when it takes damage": its own entry is passed over
   Hooks.on("combatTurnChange", combat => {
     try {
-      if (!game.user.isActiveGM || orderOf(combat.combatant)?.role !== "skip") return;
+      if (!isLeadGM() || orderOf(combat.combatant)?.role !== "skip") return;
       if (combat.turns.every(t => orderOf(t)?.role === "skip")) return;
       combat.nextTurn().catch(err => console.error("twilight-sword | turn order", err));
     } catch (err) { console.error("twilight-sword | turn order", err); }
@@ -141,7 +142,7 @@ export function registerFightHooks() {
   });
   Hooks.on("updateActor", (actor, changes, options, userId) => {
     try {
-      if (userId !== game.user.id || actor.type !== "monster" || !game.combat?.started) return;
+      if (!byMe(options, userId) || actor.type !== "monster" || !game.combat?.started) return;
       const now = foundry.utils.getProperty(changes, "system.hearts.value");
       if (now == null || !(num(now) < num(options.twsHeartsBefore)) || num(now) <= 0) return;
       const inFight = game.combat.combatants.find(c => c.actor === actor || (actor.isToken ? c.tokenId === actor.token?.id : c.actorId === actor.id));
