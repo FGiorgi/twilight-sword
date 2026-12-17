@@ -4,7 +4,7 @@
  *
  * One window per GM does the GM's work: a GM may have Foundry open in two windows (same user, so both are the
  * "active GM" and both see their own changes as theirs). Windows of the same user say hello / beat / bye on the socket;
- * the oldest live one leads (`isLeadGM`). Hooks for a change this user made run only in the window that made it
+ * the oldest live one leads (`isLeadGM`; for a player, the window that answers the GM's requests: `isLeadWindow`). Hooks for a change this user made run only in the window that made it
  * (`byMe`: the change carries this window's id from its pre-hook).
  */
 import { SYSTEM_ID } from "./config.mjs";
@@ -22,14 +22,15 @@ const BEAT = 15000;
 const peers = new Map();  // other windows of this user: client → { born, seen }
 
 const older = (id, p) => p.born < BORN || (p.born === BORN && id < CLIENT);
-/** Is this the window that does the GM's work? (the active GM, and its oldest live window) */
-export function isLeadGM() {
-  if (!game.user?.isActiveGM) return false;
+/** Is this the oldest live window of this user? */
+export function isLeadWindow() {
   const now = Date.now();
   if (now - BORN < SETTLE) return false;
   for (const [id, p] of peers) if (now - p.seen < GONE && older(id, p)) return false;
   return true;
 }
+/** Is this the window that does the GM's work? (the active GM, and its oldest live window) */
+export const isLeadGM = () => !!game.user?.isActiveGM && isLeadWindow();
 
 /** Did this window make the change (create / update / delete) the hook reports? */
 export const byMe = (options, userId) => userId === game.user.id && options?.twsClient === CLIENT;
@@ -60,19 +61,17 @@ export function registerSocket() {
         return;
       }
       if (data.to) {
-        if (data.to === game.user.id && game.users.get(data.userId)?.isGM) await userHandlers.get(data.type)?.(data.payload ?? {});
+        if (data.to === game.user.id && game.users.get(data.userId)?.isGM && isLeadWindow()) await userHandlers.get(data.type)?.(data.payload ?? {});
         return;
       }
       if (!isLeadGM()) return;
       await handlers.get(data.type)?.(data.payload ?? {}, data.userId);
     } catch (err) { console.error("twilight-sword | socket", err); }
   });
-  // windows of the same user (GMs only: players' windows do no shared work)
-  if (game.user.isGM) {
-    hello("hello");
-    setInterval(() => { try { hello("beat"); } catch { /* offline */ } }, BEAT);
-    window.addEventListener("beforeunload", () => { try { hello("bye"); } catch { /* closing */ } });
-  }
+  // windows of the same user
+  hello("hello");
+  setInterval(() => { try { hello("beat"); } catch { /* offline */ } }, BEAT);
+  window.addEventListener("beforeunload", () => { try { hello("bye"); } catch { /* closing */ } });
   // tag the changes this window makes
   const tag = (doc, data, options) => { if (options && typeof options === "object") options.twsClient = CLIENT; };
   for (const h of ["preCreateItem", "preDeleteItem", "preUpdateActor", "preUpdateCombatant"]) Hooks.on(h, tag);
