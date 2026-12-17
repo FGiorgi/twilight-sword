@@ -229,5 +229,7 @@ export function monsterSheetHTML(actor, ctx) {
       + `<div class="tws-ml-row tws-ml-opts"><label class="tws-is-tick"><input type="checkbox" name="flags.twilight-sword.noParts"${a.noParts ? " checked" : ""}>${T("noParts")}</label>`
       + `<label class="tws-ml-part"><span class="tws-ms-lbl">${T("partOf")}</span><select name="flags.twilight-sword.partOf">${parts.map(([k, n]) => `<option value="${esc(k)}"${k === (a.partOf ?? "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div></section>`;
   }
+  // Effects ribbon: the top stays, the list replaces the rest
+  if (ctx.fxHTML) return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${ctx.fxHTML}</div>`;
   return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${sec(T("actions"), actions)}${ed || specials.length ? sec(T("specials"), sp) : ""}${sec(T("feats"), feats)}${after}</div>`;
 }

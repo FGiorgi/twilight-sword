@@ -742,7 +742,10 @@
       "roundsLeft": "{n} rounds left",
       "daysLeft": "{n} days left",
       "capped": "Capped at {n}",
-      "from": "from {name}"
+      "from": "from {name}",
+      "roundLeft": "{n} round left",
+      "dayLeft": "{n} day left",
+      "none": "No effects."
     },
     "FxWhose": {
       "self": "Its own rolls",

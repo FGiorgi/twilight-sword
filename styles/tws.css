@@ -1350,7 +1350,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-np-side .tws-is-name { text-shadow: 0 0 3px var(--t-paper1), 0 0 6px var(--t-paper1); }
 .tws-np-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font: 400 14px/1.2 var(--tws-f-head); color: var(--t-ink); }
 .tws-np-facts > span { display: inline-flex; align-items: baseline; gap: 5px; }
-.tws-np-facts .tws-lbl, .tws-np-statusrow .tws-lbl { font: 700 10px/1 var(--tws-f-title); letter-spacing: .07em; text-transform: uppercase; color: var(--t-inkSoft); }
+.tws-np-facts .tws-lbl { font: 700 10px/1 var(--tws-f-title); letter-spacing: .07em; text-transform: uppercase; color: var(--t-inkSoft); }
 .tws-np-disp { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 11px; font: 700 12.5px/1 var(--tws-f-head); box-shadow: inset 0 0 0 1px currentColor; color: var(--t-inkSoft); }
 .tws-np-disp.tws-np-friendly { color: var(--t-tealInk); }
 .tws-np-disp.tws-np-hostile { color: var(--t-dis); }
@@ -1373,7 +1373,6 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-np-n { margin-left: 6px; font: 400 12px/1 var(--tws-f-head); letter-spacing: 0; text-transform: none; color: var(--t-inkSoft); }
 .tws-np-n.tws-over { color: var(--t-dis); font-weight: 700; }
 .tws-np-kinfeat { font: 400 14px/1.35 var(--tws-f-head); color: var(--t-ink); }
-.tws-np-statusrow { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tws-np-notes { display: block; min-height: 54px; padding: 8px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--t-paperLine); font: 400 14px/1.35 var(--tws-f-head); color: var(--t-ink); }
 .tws-app input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .tws-app input[type=number]::-webkit-inner-spin-button, .tws-app input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -2172,3 +2171,8 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 /* At N Hearts (Monster feats, 2026-12-17) */
 .tws-is-at { display: inline-flex; width: max-content; padding: 2px 6px; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; }
 .tws-is-at input { width: 54px; }
+
+/* Effects ribbon on the Monster and NPC sheets (approved mock-up actor-effects v2, 2026-12-17) */
+.tws-xfx-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+.tws-xfx-top .tws-fxcount { flex: 1; font: 700 12px/1.2 var(--tws-f-title); letter-spacing: .06em; color: var(--t-inkSoft); }
+.tws-xfx-list { display: flex; flex-direction: column; gap: 4px; }

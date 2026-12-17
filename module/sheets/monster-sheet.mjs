@@ -10,6 +10,7 @@ import * as Turn from "../monster/turn.mjs";
 import { ActionFxEditor } from "./action-fx.mjs";
 import { newLine } from "../data/fx.mjs";
 import { lootChips } from "../parts/parts.mjs";
+import { effectsView, effectsTabHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -40,7 +41,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       addFeat: MonsterSheet.#onAddFeat,
       editItem: MonsterSheet.#onEditItem,
       deleteItem: MonsterSheet.#onDeleteItem,
-      reaction: MonsterSheet.#onReaction
+      reaction: MonsterSheet.#onReaction,
+      ...FX_ACTIONS
     }
   };
 
@@ -49,6 +51,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   };
 
   editing = false;
+  /** Side ribbon shown: the sheet ("monster") or "effects" (approved mock-up actor-effects v2). */
+  section = "monster";
 
   _initializeApplicationOptions(options) {
     const o = super._initializeApplicationOptions(options);
@@ -73,6 +77,7 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       btn.dataset.action = "toggleEdit";
       header.querySelector(".window-title")?.after(btn);
     }
+    frame.append(ribbonNav());
     return frame;
   }
 
@@ -89,7 +94,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.html = monsterSheetHTML(actor, {
       editing: this.editing && this.isEditable, owner: this.isEditable, gm: game.user.isGM,
       rotation: Turn.getRotation(actor), group: Turn.groupSize(actor), feats,
-      after: this.editing && this.isEditable ? await this.#afterContext() : null
+      after: this.editing && this.isEditable && this.section !== "effects" ? await this.#afterContext() : null,
+      fxHTML: this.section === "effects" ? effectsTabHTML(effectsView(actor), { owner: this.isEditable }) : ""
     });
     return context;
   }
@@ -123,6 +129,7 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const editing = this.editing && this.isEditable;
     this.element.classList.toggle("tws-editing", editing);
+    fillRibbons(this.element, [["monster", "fa-dragon", game.i18n.localize("TYPES.Actor.monster")], ["effects", "fa-hand-sparkles", game.i18n.localize("TWS.Sheet.section.effects")]], this.section);
     // loot: drop an item or a roll table on the After the fight box
     const drop = this.element.querySelector("[data-loot-drop]");
     if (drop) {
@@ -279,7 +286,7 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onEditItem(event, target) {
-    this.actor.items.get(target.dataset.itemId)?.sheet?.render({ force: true });
+    this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId)?.sheet?.render({ force: true });
   }
 
   static async #onDeleteItem(event, target) {

@@ -53,11 +53,8 @@
   </div>
   {{#if editing}}<div class="tws-np-pts">{{points.text}} {{#if points.ok}}<span class="tws-np-ok">✓</span>{{else}}<span class="tws-np-bad">✗</span>{{/if}}</div>{{/if}}
 
-  <div class="tws-np-statusrow"><span class="tws-lbl">{{localize "TWS.Sheet.statuses"}}</span>
-    {{#each statuses}}<button type="button" class="tws-chip tws-gold-frame tws-bad" data-action="removeStatus" {{#if effectId}}data-effect="{{effectId}}"{{else}}data-status="{{id}}"{{/if}} {{#unless @root.owner}}disabled{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}{{label}}</button>{{/each}}
-    {{#if owner}}<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i>{{localize "TWS.Sheet.addStatus"}}</button></span>{{/if}}
-  </div>
-
+  {{!-- Effects ribbon (approved mock-up actor-effects v2): the list replaces the sections below --}}
+  {{#if fxHTML}}{{{fxHTML}}}{{else}}
   <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Npc.kinFeat"}}</h3>
     {{#if editing}}<input type="text" name="system.kinFeat" value="{{sys.kinFeat}}" aria-label="{{localize 'TWS.Npc.kinFeat'}}">
     {{else}}<div class="tws-np-kinfeat">{{#if sys.kinFeat}}{{sys.kinFeat}}{{else}}<em class="tws-nodesc">—</em>{{/if}}</div>{{/if}}
@@ -71,4 +68,5 @@
   <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Sheet.notes"}}</h3>
     {{#if owner}}<prose-mirror class="tws-np-notes" name="system.notes" value="{{sys.notes}}" toggled>{{{notesHTML}}}</prose-mirror>{{else}}<div class="tws-np-notes">{{{notesHTML}}}</div>{{/if}}
   </section>
+  {{/if}}
 </div>

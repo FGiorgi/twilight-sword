@@ -742,7 +742,10 @@
       "roundsLeft": "ancora {n} round",
       "daysLeft": "ancora {n} giorni",
       "capped": "Limite {n}",
-      "from": "da {name}"
+      "from": "da {name}",
+      "roundLeft": "ancora {n} round",
+      "dayLeft": "ancora {n} giorno",
+      "none": "Nessun effetto."
     },
     "FxWhose": {
       "self": "I suoi tiri",

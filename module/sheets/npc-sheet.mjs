@@ -4,13 +4,13 @@
  * Hearts stop at 0, reactions like a Champion's. No HOPE, BOON, Ways, slots or Zin.
  */
 import { typedValue } from "../defeat/defeat-math.mjs";
-import { SYSTEM_ID, ABILITY_KEYS, KINS, DISPOSITIONS, STATUS_KEYS, HELPER_STATUS_KEYS } from "../config.mjs";
+import { SYSTEM_ID, ABILITY_KEYS, KINS, DISPOSITIONS } from "../config.mjs";
 import { themeClasses } from "../theme.mjs";
 import { SMALLFL } from "./art.mjs";
 import { bigPicture } from "./monster-sheet-html.mjs";
 import { itemView, durabilityOn, bySort } from "./item-view.mjs";
-import { STATUS_ICON } from "./champion-sheet.mjs";
 import { shortRest, longRest } from "../rest/rest.mjs";
+import { effectsView, effectsTabHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -31,14 +31,13 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollAbility: { handler: NpcSheet.#onRollAbility, buttons: [0] },
       combat: NpcSheet.#onCombat,
       reaction: NpcSheet.#onReaction,
-      addStatus: NpcSheet.#onAddStatus,
-      removeStatus: NpcSheet.#onRemoveStatus,
       useItem: NpcSheet.#onUseItem,
       equip: NpcSheet.#onEquip,
       unequip: NpcSheet.#onUnequip,
       editItem: NpcSheet.#onEditItem,
       deleteItem: NpcSheet.#onDeleteItem,
-      expand: NpcSheet.#onExpand
+      expand: NpcSheet.#onExpand,
+      ...FX_ACTIONS
     }
   };
 
@@ -47,6 +46,8 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   };
 
   editing = false;
+  /** Side ribbon shown: the sheet ("npc") or "effects" (approved mock-up actor-effects v2). */
+  section = "npc";
   open = new Set();
 
   _initializeApplicationOptions(options) {
@@ -72,6 +73,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       btn.dataset.action = "toggleEdit";
       header.querySelector(".window-title")?.after(btn);
     }
+    frame.append(ribbonNav());
     return frame;
   }
 
@@ -92,14 +94,6 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const sum = abilities.reduce((t, a) => t + (Number(a.value) || 0), 0);
     const inRange = abilities.every(a => a.value >= NPC_RULES.min && a.value <= NPC_RULES.max);
 
-    const statuses = [];
-    for (const effect of actor.effects) {
-      if (effect.disabled) continue;
-      const ids = [...effect.statuses].filter(id => STATUS_ICON[id]);
-      for (const id of ids) statuses.push({ id, label: i18n.localize(`TWS.Status.${id}`), icon: STATUS_ICON[id] });
-      if (!ids.length && effect.active && effect.isTemporary) statuses.push({ effectId: effect.id, label: effect.name, img: effect.img });
-    }
-
     const enrich = html => foundry.applications.ux.TextEditor.implementation.enrichHTML(html ?? "", { secrets: actor.isOwner, relativeTo: actor });
     const dura = durabilityOn();
     const views = [];
@@ -118,12 +112,18 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       abilities,
       points: { text: i18n.format("TWS.Npc.points", { n: sum, total: NPC_RULES.points, min: NPC_RULES.min, max: NPC_RULES.max }),
         ok: sum === NPC_RULES.points && inRange },
-      statuses, items, feats, spells,
+      fxHTML: this.section === "effects" ? effectsTabHTML(effectsView(actor), { owner: this.isEditable }) : "",
+      items, feats, spells,
       itemsN: { n: items.length, max: NPC_RULES.items, over: items.length > NPC_RULES.items },
       featsN: { n: feats.length, max: NPC_RULES.feats, over: feats.length > NPC_RULES.feats },
       notesHTML: await enrich(sys.notes)
     });
     return context;
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    fillRibbons(this.element, [["npc", "fa-user-shield", game.i18n.localize("TYPES.Actor.npc")], ["effects", "fa-hand-sparkles", game.i18n.localize("TWS.Sheet.section.effects")]], this.section);
   }
 
   /** Typed Hearts stop between 0 (NPCs are K.O. at 0, core p. 117) and the max. */
@@ -177,43 +177,6 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!this.isEditable) return;
     const r = this.actor.system.reactions ?? {};
     await this.actor.update({ "system.reactions.used": (Number(r.value) || 0) > 0 ? (Number(r.used) || 0) + 1 : 0 });
-  }
-
-  static #onAddStatus(event, target) {
-    if (!this.isEditable) return;
-    const active = this.actor.statuses;
-    const menu = document.createElement("div");
-    menu.className = "tws-status-menu";
-    menu.setAttribute("role", "menu");
-    for (const id of [...STATUS_KEYS, ...HELPER_STATUS_KEYS]) {
-      if (active.has(id)) continue;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("role", "menuitem");
-      b.className = "bad";
-      b.innerHTML = `<i class="fa-solid ${STATUS_ICON[id]}" inert></i>`;
-      b.append(game.i18n.localize(`TWS.Status.${id}`));
-      b.addEventListener("click", async ev => {
-        ev.stopPropagation();
-        menu.remove();
-        await this.actor.toggleStatusEffect(id, { active: true });
-      });
-      menu.append(b);
-    }
-    this.element.querySelector(".tws-status-menu")?.remove();
-    target.after(menu);
-    const close = ev => {
-      if (menu.contains(ev.target)) return;
-      menu.remove();
-      document.removeEventListener("pointerdown", close, true);
-    };
-    document.addEventListener("pointerdown", close, true);
-  }
-
-  static async #onRemoveStatus(event, target) {
-    if (!this.isEditable) return;
-    if (target.dataset.effect) return this.actor.effects.get(target.dataset.effect)?.delete();
-    if (target.dataset.status) await this.actor.toggleStatusEffect(target.dataset.status, { active: false });
   }
 
   #itemFrom(target) {
