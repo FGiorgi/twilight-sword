@@ -3,12 +3,14 @@
  * visible, one party at a time. Weather, lightning targets, travel table and die, day and Days left, countdowns.
  * Shown / hidden from the scene controls (Journey) or a key (J); "−" collapses it to the weather icon.
  * Everything it changes is stored on the Party, so switching party shows where that party was left.
+ * v4 (2026-12-17): settings: Journey automation (world, off → no panel), Journey panel Docked / Floating and Dock
+ * corner (each GM). Floating = the same panel in a normal window (drag, resize, minimize; remembers where it was).
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { themeClasses } from "../theme.mjs";
 import { membersOf } from "../party/party.mjs";
 import * as J from "./journey-math.mjs";
-import { feltWeather } from "./weather.mjs";
+import { feltWeather, journeyOn } from "./weather.mjs";
 import { travelTables, rollCountdowns, weatherRound, CORE_TABLE } from "./journey.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -20,6 +22,12 @@ const num = v => Math.trunc(Number(v) || 0);
 const WX_ICON = { "": "fa-ban", hot: "fa-sun", cold: "fa-snowflake", storm: "fa-cloud-bolt" };
 
 const state = () => game.settings.get(SYSTEM_ID, "journeyPanel");
+const mode = () => game.settings.get(SYSTEM_ID, "journeyMode");
+const corner = () => game.settings.get(SYSTEM_ID, "journeyCorner");
+const rectOf = id => { const r = document.getElementById(id)?.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
+let dockedApp = null, floatingApp = null;
+/** The panel in use: docked or floating. */
+export const currentPanel = () => (mode() === "floating" ? (floatingApp ??= new JourneyWindow()) : (dockedApp ??= new JourneyPanel()));
 const parties = () => (game.actors ?? []).filter(a => a.type === "party").sort((a, b) => a.name.localeCompare(b.name));
 
 export class JourneyPanel extends ApplicationV2 {
@@ -37,8 +45,8 @@ export class JourneyPanel extends ApplicationV2 {
     }
   };
 
-  static #instance = null;
-  static get instance() { return (JourneyPanel.#instance ??= new JourneyPanel()); }
+  static get instance() { return currentPanel(); }
+  get floating() { return false; }
 
   newDie = 20;
   #tables = null;
@@ -58,7 +66,7 @@ export class JourneyPanel extends ApplicationV2 {
 
   async _renderHTML() {
     if (!this.#tables) this.#tables = await travelTables().catch(() => []);
-    return state() === "mini" ? this.#miniHTML() : this.#panelHTML();
+    return state() === "mini" && !this.floating ? this.#miniHTML() : this.#panelHTML();
   }
   _replaceHTML(result, content) {
     content.innerHTML = result;
@@ -72,22 +80,35 @@ export class JourneyPanel extends ApplicationV2 {
     el.querySelector("[data-jp=table]")?.addEventListener("change", ev => this.#update({ "system.journey.table": ev.currentTarget.value === CORE_TABLE ? "" : ev.currentTarget.value }));
     for (const box of el.querySelectorAll("[data-jp=worked]")) box.addEventListener("change", () => this.#setCd(box.dataset.id, { worked: box.checked }));
     el.querySelector("[data-jp=cdName]")?.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); JourneyPanel.#onCdAdd.call(this); } });
+    if (this.floating) return;
+    // a bottom corner follows the panel's own height too
+    if (!this._sizeWatch && window.ResizeObserver) (this._sizeWatch = new ResizeObserver(() => this.dock())).observe(this.element);
     this.dock();
     requestAnimationFrame(() => this.dock());
   }
 
-  /** Docked left of the sidebar, near the top. */
-  dock() { if (this.rendered) this.setPosition({}); }
+  /** Docked in its corner. */
+  dock() { if (this.rendered && !this.floating) this.setPosition({}); }
 
-  /** Every position update lands docked: left of the sidebar, near the top. */
+  /**
+   * Every position update lands docked, clear of Foundry's own parts: top right beside the sidebar, top left beside
+   * the scene controls, bottom left above the players list, bottom right beside the sidebar above the hotbar line.
+   */
   _updatePosition(position) {
     const p = super._updatePosition(position);
-    if (!this.element) return p;
-    const sb = document.getElementById("sidebar")?.getBoundingClientRect();
-    const w = Math.round(this.element.getBoundingClientRect().width) || 236;
-    const right = sb && sb.width ? sb.left : window.innerWidth;
-    p.left = Math.max(4, Math.round(right - w - 12));
-    p.top = 12;
+    if (!this.element || this.floating) return p;
+    const box = this.element.getBoundingClientRect();
+    const w = Math.round(box.width) || 236, h = Math.round(box.height) || 0;
+    const sb = rectOf("sidebar"), ctl = rectOf("scene-controls"), players = rectOf("players"), hotbar = rectOf("hotbar");
+    const right = sb ? sb.left : window.innerWidth;
+    const left = ctl ? ctl.right : 0;
+    const c = corner();
+    p.left = c === "tl" || c === "bl" ? Math.round(left + 12) : Math.round(right - w - 12);
+    if (c === "bl") p.top = Math.round((players ? players.top : window.innerHeight) - h - 12);
+    else if (c === "br") p.top = Math.round((hotbar ? Math.min(hotbar.top, window.innerHeight) : window.innerHeight) - h - 12);
+    else p.top = 12;
+    p.left = Math.max(4, p.left);
+    p.top = Math.max(12, p.top);
     return p;
   }
 
@@ -104,7 +125,7 @@ export class JourneyPanel extends ApplicationV2 {
     const party = this.party;
     const head = `<div class="tws-jp-head">${CI("fa-route")}`
       + `<select data-jp="party" aria-label="${L("TWS.Journey.party")}">${parties().map(p => `<option value="${esc(p.uuid)}"${p === party ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`
-      + `<button type="button" class="tws-tbtn" data-action="collapse" aria-label="${L("TWS.Journey.collapse")}" data-tooltip="${L("TWS.Journey.collapse")}">${CI("fa-minus")}</button></div>`;
+      + (this.floating ? "" : `<button type="button" class="tws-tbtn" data-action="collapse" aria-label="${L("TWS.Journey.collapse")}" data-tooltip="${L("TWS.Journey.collapse")}">${CI("fa-minus")}</button>`) + `</div>`;
     if (!party) return `${head}<p class="tws-jp-none">${L("TWS.Journey.noParty")}</p>`;
     const j = party.system.journey ?? {}, w = j.weather ?? {};
     const champs = membersOf(party).filter(a => a.type === "champion");
@@ -201,12 +222,46 @@ export class JourneyPanel extends ApplicationV2 {
   refreshTables() { this.#tables = null; if (this.rendered) this.render(); }
 }
 
+/** Floating (v4): the same panel in a normal window: drag, resize, minimize from the title bar. */
+export class JourneyWindow extends JourneyPanel {
+  static DEFAULT_OPTIONS = {
+    id: "tws-journey-window",
+    tag: "div",
+    window: { frame: true, positioned: true, resizable: true, minimizable: true, title: "TWS.Journey.panel", icon: "fa-solid fa-route" },
+    position: { width: 262, height: "auto" }
+  };
+  get floating() { return true; }
+
+  _initializeApplicationOptions(options) {
+    const o = super._initializeApplicationOptions(options);
+    // not the docked panel's look: a sheet-like window (the content gets the panel's look)
+    o.classes = [...o.classes.filter(c => c !== "tws-jp"), "tws-app", "tws-jp-win"];
+    const saved = game.settings.get(SYSTEM_ID, "journeyFloat") ?? {};
+    for (const k of ["left", "top", "width", "height"]) if (Number.isFinite(saved[k])) o.position[k] = saved[k];
+    return o;
+  }
+  _replaceHTML(result, content) {
+    content.innerHTML = `<div class="tws-jp tws-jp-float">${result}</div>`;
+  }
+  setPosition(position) {
+    const p = super.setPosition(position);
+    if (p && this.rendered && !this.minimized) {
+      clearTimeout(this._save);
+      this._save = setTimeout(() => {
+        const { left, top, width, height } = this.position;
+        game.settings.set(SYSTEM_ID, "journeyFloat", { left, top, width, height: Number.isFinite(height) ? height : undefined }).catch(() => {});
+      }, 400);
+    }
+    return p;
+  }
+}
+
 /* ------------------------------------------------------------------ show / hide */
 
 export async function setPanelState(s) {
-  if (!game.user.isGM) return;
+  if (!game.user.isGM || !journeyOn()) return;
   await game.settings.set(SYSTEM_ID, "journeyPanel", s);
-  const p = JourneyPanel.instance;
+  const p = currentPanel();
   if (s === "hidden") { if (p.rendered) await p.close({ animate: false }); }
   else await p.render({ force: true });
   ui.controls?.render?.();
@@ -215,22 +270,46 @@ export const togglePanel = () => setPanelState(state() === "hidden" ? "open" : "
 
 let pending = null;
 const refresh = () => {
-  const p = JourneyPanel.instance;
+  const p = currentPanel();
   if (!p.rendered) return;
   clearTimeout(pending);
   pending = setTimeout(() => p.render(), 60);
 };
 
+/** Docked ↔ floating: close the other one, show this one where it was. */
+async function switchMode() {
+  for (const app of [dockedApp, floatingApp]) if (app?.rendered && app !== currentPanel()) await app.close({ animate: false });
+  if (journeyOn() && game.user?.isGM && state() !== "hidden") currentPanel().render({ force: true });
+}
+
 export function registerJourneyPanelSettings() {
+  // the panel settings are for the GM's own screen: players don't see them
+  const me = game.data?.users?.find?.(u => u._id === game.userId);
+  const gmOnly = (me?.role ?? 0) >= CONST.USER_ROLES.ASSISTANT;
+  game.settings.register(SYSTEM_ID, "journeyOn", {
+    name: "TWS.Settings.journeyOn.name", hint: "TWS.Settings.journeyOn.hint",
+    scope: "world", config: true, type: Boolean, default: true, requiresReload: true
+  });
+  game.settings.register(SYSTEM_ID, "journeyMode", {
+    name: "TWS.Settings.journeyMode.name", scope: "client", config: gmOnly, type: String, default: "docked",
+    choices: { docked: "TWS.Settings.journeyMode.docked", floating: "TWS.Settings.journeyMode.floating" },
+    onChange: () => { switchMode().catch(err => console.error(`${SYSTEM_ID} | journey panel`, err)); }
+  });
+  game.settings.register(SYSTEM_ID, "journeyCorner", {
+    name: "TWS.Settings.journeyCorner.name", scope: "client", config: gmOnly, type: String, default: "tr",
+    choices: { tr: "TWS.Settings.journeyCorner.tr", tl: "TWS.Settings.journeyCorner.tl", bl: "TWS.Settings.journeyCorner.bl", br: "TWS.Settings.journeyCorner.br" },
+    onChange: () => { try { dockedApp?.dock(); } catch { /* never throw */ } }
+  });
+  game.settings.register(SYSTEM_ID, "journeyFloat", { scope: "client", config: false, type: Object, default: {} });
   game.settings.register(SYSTEM_ID, "journeyPanel", { scope: "client", config: false, type: String, default: "open" });
   game.settings.register(SYSTEM_ID, "journeyParty", { scope: "client", config: false, type: String, default: "" });
   game.keybindings.register(SYSTEM_ID, "journeyPanel", {
     name: "TWS.Journey.panel", editable: [{ key: "KeyJ" }], restricted: true,
-    onDown: () => { togglePanel(); return true; }
+    onDown: () => { if (!journeyOn()) return false; togglePanel(); return true; }
   });
   Hooks.on("getSceneControlButtons", controls => {
     try {
-      if (!game.user.isGM || !controls?.tokens?.tools) return;
+      if (!game.user.isGM || !journeyOn() || !controls?.tokens?.tools) return;
       controls.tokens.tools.twsJourney = {
         name: "twsJourney", title: "TWS.Journey.panel", icon: "fa-solid fa-route", order: 99, toggle: true,
         active: state() !== "hidden", onChange: (event, active) => setPanelState(active ? (state() === "mini" ? "mini" : "open") : "hidden")
@@ -240,7 +319,7 @@ export function registerJourneyPanelSettings() {
 }
 
 export function registerJourneyPanel() {
-  if (!game.user.isGM) return;
+  if (!game.user.isGM || !journeyOn()) return;
   // members' armor, feats and effects change what they endure
   const touches = doc => {
     const a = doc?.documentName === "Actor" ? doc : doc?.parent?.documentName === "Actor" ? doc.parent : null;
@@ -253,7 +332,11 @@ export function registerJourneyPanel() {
   }
   // the sidebar opens and closes with an animation: follow its size, not a hook
   const sb = document.getElementById("sidebar");
-  if (sb && window.ResizeObserver) new ResizeObserver(() => JourneyPanel.instance.dock()).observe(sb);
-  window.addEventListener("resize", () => JourneyPanel.instance.dock());
-  if (state() !== "hidden") JourneyPanel.instance.render({ force: true });
+  const redock = () => { try { dockedApp?.dock(); } catch { /* never throw */ } };
+  for (const id of ["sidebar", "scene-controls", "players", "hotbar"]) {
+    const el = document.getElementById(id);
+    if (el && window.ResizeObserver) new ResizeObserver(redock).observe(el);
+  }
+  window.addEventListener("resize", redock);
+  if (state() !== "hidden") currentPanel().render({ force: true });
 }

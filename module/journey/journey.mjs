@@ -11,7 +11,7 @@ import { membersOf } from "../party/party.mjs";
 import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
 import * as J from "./journey-math.mjs";
-import { weatherOf, feltWeather, guardUpdate } from "./weather.mjs";
+import { weatherOf, feltWeather, guardUpdate, journeyOn } from "./weather.mjs";
 
 const num = v => Math.trunc(Number(v) || 0);
 const rand = d => Math.max(1, Math.ceil(CONFIG.Dice.randomUniform() * d));
@@ -120,9 +120,10 @@ onGM("jyTravel", async ({ partyUuid }, userId) => {
   const j = jOf(party);
   const of = J.rollsPerDay(!!j.guide);
   if (num(j.roll) >= of) return userNote(userId, "TWS.Journey.dayDone");
-  const die = J.TRAVEL_DICE.includes(num(j.die)) ? num(j.die) : 12;
+  // automation off: no GM panel, so the core table with a D12
+  const die = journeyOn() && J.TRAVEL_DICE.includes(num(j.die)) ? num(j.die) : 12;
   const roll = await new Roll(`1d${die}`).evaluate();
-  const row = await travelRow(j.table, roll.total);
+  const row = await travelRow(journeyOn() ? j.table : "", roll.total);
   const r = num(j.roll) + 1;
   await party.update({ "system.journey.roll": r });
   await post({
@@ -140,7 +141,7 @@ onGM("jyCamp", async ({ partyUuid }, userId) => {
   await post({
     title: "TWS.Journey.camp", icon: "fa-campground", partyUuid: party.uuid,
     sub: [{ k: "TWS.Journey.dayN", d: { day: num(j.day) || 1 } }],
-    j: { t: "camp", req: { safety: true, shelter: !j.weather?.type, food: true }, rows, lines: [], ended: false }
+    j: { t: "camp", req: { safety: true, shelter: !(journeyOn() && j.weather?.type), food: true }, rows, lines: [], ended: false }
   }, { speaker: speakerFor(party) });
 });
 
@@ -397,6 +398,7 @@ async function thunderFor(party, allowedActors, sub) {
 
 /** GM, a new Round: STORM 2+ → thunder rolls for the Champions in the fight. */
 async function thunderRound(combat) {
+  if (!journeyOn()) return;
   for (const party of partiesIn(combat)) {
     const w = jOf(party).weather ?? {};
     if (w.type !== "storm" || J.thunderRolls(w.level) < 1) continue;

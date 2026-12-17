@@ -2094,3 +2094,9 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-jp button, .tws-jp select, .tws-jp input { font-family: inherit; }
 .tws-jp-none { margin: 0; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
 .tws-app .tws-jy .tws-ms-btn:disabled { opacity: .6; cursor: default; }
+
+/* Journey panel, floating (mock-up journey v4, 2026-12-17): a normal window, the panel's look inside */
+.tws-jp-win { min-width: 236px; }
+.tws-jp-win > .window-content { padding: 6px; overflow-y: auto; }
+.tws-jp-win .tws-jp.tws-jp-float { width: auto; border: 0; box-shadow: none; background: none; padding: 0; }
+.tws-jp-win > .window-header .window-title { color: var(--on-surf); text-shadow: var(--surf-ts); font: 700 15px/1 var(--tws-f-title); letter-spacing: .06em; }

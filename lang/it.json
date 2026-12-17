@@ -238,6 +238,22 @@
         "hint": "Manuale: raccoglie il primo giocatore che clicca. Regola della casa: ogni Campione sceglie un ruolo (raccoglie, aiuta, cerca il meglio) in un pop-up condiviso; il messaggio lo vede solo il GM.",
         "book": "Manuale",
         "homebrew": "Tutti scelgono un ruolo (Regola della casa)"
+      },
+      "journeyOn": {
+        "name": "Automazione del viaggio",
+        "hint": "Pannello Viaggio del GM ed effetti delle intemperie. Spenta: la scheda Viaggio del Gruppo resta. Ricarica Foundry."
+      },
+      "journeyMode": {
+        "name": "Pannello Viaggio",
+        "docked": "Ancorato",
+        "floating": "Mobile"
+      },
+      "journeyCorner": {
+        "name": "Angolo del pannello Viaggio",
+        "tr": "In alto a destra",
+        "tl": "In alto a sinistra",
+        "bl": "In basso a sinistra",
+        "br": "In basso a destra"
       }
     },
     "Roll": {

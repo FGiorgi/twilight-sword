@@ -238,6 +238,22 @@
         "hint": "Book: the first player to click gathers. Homebrew: every Champion picks a role (gather, help, look for better finds) in a shared pop-up; the card is for the GM only.",
         "book": "Book",
         "homebrew": "Everyone takes a role (Homebrew)"
+      },
+      "journeyOn": {
+        "name": "Journey automation",
+        "hint": "GM Journey panel and weather effects. Off: the Party sheet's Journey tab stays. Reloads Foundry."
+      },
+      "journeyMode": {
+        "name": "Journey panel",
+        "docked": "Docked",
+        "floating": "Floating"
+      },
+      "journeyCorner": {
+        "name": "Journey panel corner",
+        "tr": "Top right",
+        "tl": "Top left",
+        "bl": "Bottom left",
+        "br": "Bottom right"
       }
     },
     "Roll": {

@@ -11,6 +11,7 @@ import * as P from "./party.mjs";
 import { partyRest } from "../rest/rest.mjs";
 import * as JY from "../journey/journey.mjs";
 import { rollsPerDay, clampLevel } from "../journey/journey-math.mjs";
+import { journeyOn } from "../journey/weather.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -250,7 +251,7 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       + `<span class="tws-jy-lbl">${L("TWS.Journey.leader")}</span><span class="tws-jy-line"><span class="tws-jy-role">${role("leader", champs)}</span>`
       + `<span class="tws-jy-role"><span class="tws-jy-lbl">${L("TWS.Journey.guide")}</span>${role("guide", members)}</span></span>`
       + `<span class="tws-jy-lbl">${L("TWS.Journey.day")}</span><span class="tws-jy-line"><span>${F("TWS.Journey.dayLine", { d: Math.max(1, Number(j.day) || 1), r: Number(j.roll) || 0, n: of }).replace(/^([^·]+)/, "<b>$1</b>")}</span><span>· ${F("TWS.Journey.leftN", { n: Number(j.left) || 0 })}</span></span>`
-      + `<span class="tws-jy-lbl">${L("TWS.Journey.weather")}</span><span class="tws-jy-line">${wx}</span></div>`
+      + (journeyOn() ? `<span class="tws-jy-lbl">${L("TWS.Journey.weather")}</span><span class="tws-jy-line">${wx}</span>` : "") + `</div>`
       + `<div class="tws-jy-btns">${btn("jyTravel", "fa-dice-d20", "TWS.Journey.travelRoll")}${btn("jyCamp", "fa-campground", "TWS.Journey.camp")}${btn("jyInn", "fa-bed", "TWS.Journey.inn")}</div></section></div>`;
   }
 

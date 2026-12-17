@@ -15,8 +15,14 @@ export function partiesOf(actor) {
   return game.actors.filter(a => a.type === "party" && a.system.members?.has?.(uuid));
 }
 
+/** World setting "Journey automation" (v4): off → no GM panel and no weather anywhere. */
+export function journeyOn() {
+  try { return game.settings.get(SYSTEM_ID, "journeyOn") !== false; } catch { return true; }
+}
+
 /** The weather around an actor: the first of its parties with weather set. */
 export function weatherOf(actor) {
+  if (!journeyOn()) return { type: "", level: 0, party: null };
   for (const p of partiesOf(actor)) {
     const w = p.system.journey?.weather;
     if (w?.type) return { type: w.type, level: J.clampLevel(w.type, w.level), party: p };
