@@ -444,7 +444,8 @@
       "group": "Group",
       "die": "Die",
       "properties": "Properties",
-      "family": "Family"
+      "family": "Family",
+      "rod": "Fishing rod"
     },
     "Card": {
       "check": "Check",
@@ -718,7 +719,11 @@
       "roll": "Roll",
       "partName": "Body part",
       "partPh": "Tail, Legs…",
-      "featName": "Feat"
+      "featName": "Feat",
+      "endsCrit": "Ends on a critical hit",
+      "group": "Choose one of",
+      "atHearts": "At",
+      "hearts": "Hearts"
     },
     "FxList": {
       "temporary": "Temporary",

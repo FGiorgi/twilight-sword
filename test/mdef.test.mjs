@@ -91,6 +91,9 @@ test("Monster events: riders, rolls, thresholds", () => {
   assert.equal(E.thresholdOf("At 44 Hearts"), 44);
   assert.equal(E.thresholdOf("A 22 Cuori"), 22);
   assert.equal(E.thresholdOf("Armored"), null);
+  assert.equal(E.atHeartsOf({ name: "Stone Fury", system: { atHearts: 20 } }), 20);
+  assert.equal(E.atHeartsOf({ name: "Stone Fury", system: { atHearts: null } }), null);
+  assert.deepEqual(E.thresholdsCrossed([{ type: "feat", name: "Stone Fury", system: { atHearts: 20 } }], 25, 18).map(t => t.n), [20]);
   const th = [f([], "At 55 Hearts"), f([], "At 44 Hearts"), f([], "At 33 Hearts")];
   assert.deepEqual(E.thresholdsCrossed(th, 60, 40).map(t => t.n), [55, 44]);
   assert.deepEqual(E.thresholdsCrossed(th, 44, 40).map(t => t.n), []);

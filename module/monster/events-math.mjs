@@ -36,11 +36,17 @@ export function thresholdOf(name) {
   return m ? Number(m[1]) : null;
 }
 
+/** A feat's threshold: its At N Hearts field (the name parse goes in step 4, when the converter fills the field). */
+export function atHeartsOf(item) {
+  const n = Number(item?.system?.atHearts);
+  return Number.isInteger(n) && n > 0 ? n : thresholdOf(item?.name);
+}
+
 /** Threshold feats crossed when the Hearts went from before to after (above N → N or less), highest first. */
 export function thresholdsCrossed(items, before, after) {
   const b = num(before), a = num(after);
   if (!(a < b)) return [];
-  return (items ?? []).filter(i => i?.type === "feat").map(i => ({ item: i, n: thresholdOf(i.name) }))
+  return (items ?? []).filter(i => i?.type === "feat").map(i => ({ item: i, n: atHeartsOf(i) }))
     .filter(t => t.n != null && b > t.n && a <= t.n).sort((x, y) => y.n - x.n);
 }
 

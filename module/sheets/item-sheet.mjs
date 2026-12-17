@@ -107,6 +107,8 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         Object.assign(base[i], v);
         // card button "after a hit only" is a tick: unticked posts nothing (phase 0.4 batch 2)
         if (base[i].kind === "cardBtn") base[i].need = v.need === true || v.need === "hit" ? "hit" : "";
+        // "Ends on a critical hit" (After / until it happens lines)
+        if ("crit" in v) { if (v.crit) base[i].need = "crit"; else if (base[i].need === "crit") base[i].need = ""; delete base[i].crit; }
       }
       data.system.fx = base;
     }

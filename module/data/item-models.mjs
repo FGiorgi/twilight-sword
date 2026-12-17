@@ -4,7 +4,7 @@ import {
   GEAR_CATEGORIES, ARMOR_CATEGORIES, CONSUMABLE_CATEGORIES, INGREDIENT_CATEGORIES, INGREDIENT_GROUPS,
   INGREDIENT_DICE, ABILITIES, WAYS, WEAPON_FAMILIES
 } from "../config.mjs";
-import { int, nonNeg, str, choice, bool, setOf, itemBase, fxLines, usesField } from "./fields.mjs";
+import { int, optInt, nonNeg, str, choice, bool, setOf, itemBase, fxLines, usesField } from "./fields.mjs";
 import { migrateToFx, firstAmount } from "./fx.mjs";
 import { DURATIONS } from "../config.mjs";
 
@@ -115,7 +115,9 @@ export class FeatData extends foundry.abstract.TypeDataModel {
       fx: fxLines(),
       /** Monster feats (2026-12-16): a threshold or a body part happened ("After" lines on, "Until" lines off); lost = counts for nothing */
       applied: bool(false),
-      lost: bool(false)
+      lost: bool(false),
+      /** A Monster threshold (2026-12-17): when its Hearts drop to N or less. Empty = not a threshold. */
+      atHearts: optInt({ min: 1 })
     };
   }
 }
@@ -136,6 +138,7 @@ export class GearData extends foundry.abstract.TypeDataModel {
       stack: nonNeg(1, { min: 1 }),
       zin: nonNeg(0),
       equipped: bool(false),
+      rod: bool(false),   // a fishing rod: Forage choices that need one (2026-12-17)
       fx: fxLines(),
       uses: usesField()
     };

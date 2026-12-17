@@ -2168,3 +2168,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-re-row .tws-is-sec:has(.tws-is-fxc) > .tws-is-note { display: none; }
 /* a dish or potion always works on whoever uses it, a mishap on the brewer */
 .tws-re-row .tws-is-fxt { display: none; }
+
+/* At N Hearts (Monster feats, 2026-12-17) */
+.tws-is-at { display: inline-flex; width: max-content; padding: 2px 6px; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; }
+.tws-is-at input { width: 54px; }

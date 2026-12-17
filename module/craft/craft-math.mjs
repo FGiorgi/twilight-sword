@@ -19,7 +19,8 @@ export const PROPERTIES = ["healthy", "invigorating", "spicy", "refreshing"];
 
 /** The fishing rod (gear), by its English key. */
 export const ROD_KEY = "fishing rod";
-export const hasRod = (items = []) => items.some(i => i.type === "gear" && String(i.key ?? i.name ?? "").toLowerCase() === ROD_KEY);
+// the Fishing rod tick; the English key/name match goes in step 4 (converter sets the tick)
+export const hasRod = (items = []) => items.some(i => i.type === "gear" && (i.rod === true || String(i.key ?? i.name ?? "").toLowerCase() === ROD_KEY));
 
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const SIDES = { d4: 4, d6: 6, d8: 8, d10: 10, d12: 12, d20: 20 };

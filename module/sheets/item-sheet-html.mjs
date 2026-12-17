@@ -51,7 +51,7 @@ function durPick(k, prefix, line, units) {
 export function fxEditor(k, item, ctx) {
   const s = item.system, trig = fxTriggers(item.type, s);
   // Monster feats (and feats already using them): "After it happens" / "Until it happens" (thresholds, body parts)
-  if (item.type === "feat" && (item.parent?.type === "monster" || (s.fx ?? []).some(l => ["applied", "until"].includes(l.when)))) trig.push("applied", "until");
+  if (item.type === "feat") trig.push("applied", "until");
   if (!trig.length) return "";
   // Monster actions (batch E): only what the GM can apply from the card, plus "other"
   const kindKeys = item.type === "action" ? ACTION_FX_KINDS : Object.keys(FX_KINDS).filter(x => !(x === "cast" && item.type === "spell"));
@@ -139,6 +139,13 @@ export function fxEditor(k, item, ctx) {
     det += K.f.map(f => field[f]()).join("");
     // feats (phase 0.4): a condition on armor, and alternatives (only the chosen one counts)
     if (item.type === "feat" && !moment && !["ability", "learn", "other"].includes(x.kind) && !x.kind.startsWith("m")) det += mini(T("cond"), k.sel(`${p}cond`, map(TWS.FX_COND), x.cond ?? ""), " tws-is-sm");
+    // "After / until it happens" lines can end on a Champion's critical hit; feat lines can be one of a group (A, B, C, D)
+    if (["applied", "until"].includes(when)) det += `<div class="tws-is-inline">${k.tick(`${p}crit`, x.need === "crit", T("endsCrit"))}</div>`;
+    if (item.type === "feat") {
+      const groups = { "": "—", A: "A", B: "B", C: "C", D: "D" };
+      if (x.alt && !groups[x.alt]) groups[x.alt] = esc(x.alt);
+      det += mini(T("group"), k.sel(`${p}alt`, groups, x.alt ?? ""), " tws-is-sm");
+    }
     if (x.alt) det += `<div class="tws-is-inline">${k.tick(`${p}picked`, x.picked, T("picked"))}</div>`;
     if (K.last && moment) {
       const units = ["rounds", "fight", "untilTime", "days", ...(K.once ? ["nextRoll"] : []), ...(item.type === "spell" ? ["spell"] : [])];
@@ -217,6 +224,7 @@ function body(k, item, ctx) {
   } else if (t === "gear") {
     if (s.category === "ammunition") out.push(k.note(T("ammoNote")));
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.stack"), k.num("system.stack", s.stack, 'min="1"'))}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    out.push(`<div class="tws-is-inline">${k.tick("system.rod", s.rod, L("TWS.Field.rod"))}</div>`);
     out.push(fx, desc);
   } else if (t === "consumable") {
     if (s.category === "scroll") out.push(k.note(T("scrollNote")));
@@ -237,6 +245,8 @@ function body(k, item, ctx) {
     out.push(desc);
   } else if (t === "feat") {
     out.push(`<div class="tws-is-inline">${k.seg("system.mode", map(TWS.FEAT_MODES), s.mode)}</div>`);
+    // a Monster threshold: on a Monster, or a feat with Source = Other (made for one), or already set
+    if (item.parent?.type === "monster" || s.source === "other" || s.atHearts) out.push(`<label class="tws-is-at"><b>${T("atHearts")}</b>${k.num("system.atHearts", s.atHearts, 'min="1" placeholder="–"')}<b>${T("hearts")}</b></label>`);
     if (s.source === "way") out.push(k.rows(`<label>${L("TWS.Sheet.way")}</label>${k.sel("system.way", { "": "—", ...map(TWS.WAYS) }, s.way)}`));
     if (s.mode === "active") {
       out.push(`<div class="tws-is-tiles">${usesTile(k, s)}${k.tile(L("TWS.Field.uses.per"), k.sel("system.uses.per", map(TWS.USES_PER), s.uses.per))}</div>`);

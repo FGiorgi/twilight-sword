@@ -6,6 +6,9 @@ const f = () => foundry.data.fields;
 export const int = (initial = 0, opts = {}) =>
   new (f().NumberField)({ required: true, nullable: false, integer: true, initial, ...opts });
 
+/** A whole number that can be empty (null). */
+export const optInt = (opts = {}) => new (f().NumberField)({ required: false, nullable: true, integer: true, initial: null, ...opts });
+
 export const nonNeg = (initial = 0, opts = {}) => int(initial, { min: 0, ...opts });
 
 export const str = (initial = "", opts = {}) =>

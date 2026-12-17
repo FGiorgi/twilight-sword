@@ -444,7 +444,8 @@
       "group": "Gruppo",
       "die": "Dado",
       "properties": "Proprietà",
-      "family": "Famiglia"
+      "family": "Famiglia",
+      "rod": "Canna da pesca"
     },
     "Card": {
       "check": "Tiro",
@@ -718,7 +719,11 @@
       "roll": "Tiro",
       "partName": "Parte del corpo",
       "partPh": "Coda, Gambe…",
-      "featName": "Talento"
+      "featName": "Talento",
+      "endsCrit": "Finisce con un colpo critico",
+      "group": "Uno a scelta",
+      "atHearts": "A",
+      "hearts": "Cuori"
     },
     "FxList": {
       "temporary": "Temporanei",
