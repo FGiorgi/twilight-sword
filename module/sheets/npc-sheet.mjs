@@ -10,7 +10,7 @@ import { SMALLFL } from "./art.mjs";
 import { bigPicture } from "./monster-sheet-html.mjs";
 import { itemView, durabilityOn, bySort } from "./item-view.mjs";
 import { shortRest, longRest } from "../rest/rest.mjs";
-import { effectsView, effectsTabHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
+import { effectsView, effectsTabHTML, statusRowHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -112,7 +112,8 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       abilities,
       points: { text: i18n.format("TWS.Npc.points", { n: sum, total: NPC_RULES.points, min: NPC_RULES.min, max: NPC_RULES.max }),
         ok: sum === NPC_RULES.points && inRange },
-      fxHTML: this.section === "effects" ? effectsTabHTML(effectsView(actor), { owner: this.isEditable }) : "",
+      fxHTML: this.section === "effects" ? effectsTabHTML(effectsView(actor, { statuses: false }), { owner: this.isEditable }) : "",
+      statusHTML: statusRowHTML(actor, { owner: this.isEditable }),
       items, feats, spells,
       itemsN: { n: items.length, max: NPC_RULES.items, over: items.length > NPC_RULES.items },
       featsN: { n: feats.length, max: NPC_RULES.feats, over: feats.length > NPC_RULES.feats },

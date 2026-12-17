@@ -10,7 +10,7 @@ import * as Turn from "../monster/turn.mjs";
 import { ActionFxEditor } from "./action-fx.mjs";
 import { newLine } from "../data/fx.mjs";
 import { lootChips } from "../parts/parts.mjs";
-import { effectsView, effectsTabHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
+import { effectsView, effectsTabHTML, statusRowHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -95,7 +95,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       editing: this.editing && this.isEditable, owner: this.isEditable, gm: game.user.isGM,
       rotation: Turn.getRotation(actor), group: Turn.groupSize(actor), feats,
       after: this.editing && this.isEditable && this.section !== "effects" ? await this.#afterContext() : null,
-      fxHTML: this.section === "effects" ? effectsTabHTML(effectsView(actor), { owner: this.isEditable }) : ""
+      fxHTML: this.section === "effects" ? effectsTabHTML(effectsView(actor, { statuses: false }), { owner: this.isEditable }) : "",
+      statusHTML: statusRowHTML(actor, { owner: this.isEditable })
     });
     return context;
   }

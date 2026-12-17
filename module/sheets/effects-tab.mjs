@@ -15,9 +15,10 @@ const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 /**
  * The groups and the "{on} active · {off} off" line.
  * @param {Actor} actor
- * @param {object} [o] { caps: the book's Champion caps on Max Hearts / Max Stamina (Champions only) }
+ * @param {object} [o] { caps: the book's Champion caps on Max Hearts / Max Stamina (Champions only);
+ *   statuses: false leaves statuses out (Monster / NPC: they are on the main page) }
  */
-export function effectsView(actor, { caps = false } = {}) {
+export function effectsView(actor, { caps = false, statuses = true } = {}) {
   const sys = actor.system, i18n = game.i18n;
   const L = k => i18n.localize(k);
   const onLabel = keys => keys.map(k => (FX_ON[k] ? L(FX_ON[k]) : k.toUpperCase())).join(", ");
@@ -28,6 +29,7 @@ export function effectsView(actor, { caps = false } = {}) {
       const fromItem = e.parent !== actor;
       const statusId = [...e.statuses].find(id => STATUS_ICON[id]);
       const kind = effectGroup({ statuses: [...e.statuses], fromItem, temporary: e.isTemporary }, Object.keys(STATUS_ICON));
+      if (kind === "status" && !statuses) continue;
       const meta = [];
       for (const c of e.system?.changes ?? e.changes ?? []) {
         const type = EDGE_CHANGE_TYPES[c.type];
@@ -67,7 +69,7 @@ export function effectsView(actor, { caps = false } = {}) {
   return { groups: list, count: on + off ? i18n.format("TWS.FxList.count", { on, off }) : "" };
 }
 
-/** The Effects ribbon's body (Monster / NPC): count, + Add status, + New effect, then the groups (same rows as the Champion's). */
+/** The Effects ribbon's body (Monster / NPC): count, + New effect, then the groups (statuses are on the main page) (same rows as the Champion's). */
 export function effectsTabHTML(fx, { owner = false } = {}) {
   const L = k => esc(game.i18n.localize(k));
   const I = c => `<i class="fa-solid ${c}" inert></i>`;
@@ -87,12 +89,24 @@ export function effectsTabHTML(fx, { owner = false } = {}) {
       + (r.off ? `<span class="tws-mk tws-passive">${L("TWS.FxList.off")}</span>` : "") + (r.cap ? `<span class="tws-mk tws-warn">${esc(r.cap)}</span>` : "")
       + sw + `<span class="tws-rtools">${tools}</span></div>`;
   };
-  const adds = owner ? `<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu">${I("fa-plus")}${L("TWS.Sheet.addStatus")}</button></span>`
-    + `<button type="button" class="tws-chip tws-add" data-action="fxNew">${I("fa-plus")}${L("TWS.FxList.new")}</button>` : "";
+  const adds = owner ? `<button type="button" class="tws-chip tws-add" data-action="fxNew">${I("fa-plus")}${L("TWS.FxList.new")}</button>` : "";
   const list = fx.groups.map(g => `<section class="tws-invgroup"><div class="tws-lhead ${g.cls}"><span>${esc(g.title)}</span></div>`
     + `<div class="tws-rows">${g.rows.map(row).join("")}</div></section>`).join("");
   return `<div class="tws-xfx"><div class="tws-xfx-top"><span class="tws-fxcount">${esc(fx.count)}</span>${adds}</div>`
     + (list ? `<div class="tws-xfx-list">${list}</div>` : `<p class="tws-is-note">${L("TWS.FxList.none")}</p>`) + `</div>`;
+}
+
+/** The Statuses row on the main page (Monster / NPC): a chip per status (click removes), + Add status. */
+export function statusRowHTML(actor, { owner = false } = {}) {
+  const L = k => esc(game.i18n.localize(k));
+  const chips = [];
+  for (const id of actor.statuses) {
+    if (!STATUS_ICON[id]) continue;
+    chips.push(`<button type="button" class="tws-chip tws-gold-frame tws-bad" data-action="removeStatus" data-status="${esc(id)}" aria-label="${L("TWS.FxList.remove")} · ${L(`TWS.Status.${id}`)}"${owner ? "" : " disabled"}><i class="fa-solid ${STATUS_ICON[id]}" inert></i>${L(`TWS.Status.${id}`)}</button>`);
+  }
+  const add = owner ? `<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i>${L("TWS.Sheet.addStatus")}</button></span>` : "";
+  if (!chips.length && !add) return "";
+  return `<div class="tws-np-statusrow"><span class="tws-lbl">${L("TWS.Sheet.statuses")}</span>${chips.join("")}${add}</div>`;
 }
 
 /** The side ribbons (outside the window content, rebuilt on render). entries: [[key, icon, label]] */

@@ -231,5 +231,5 @@ export function monsterSheetHTML(actor, ctx) {
   }
   // Effects ribbon: the top stays, the list replaces the rest
   if (ctx.fxHTML) return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${ctx.fxHTML}</div>`;
-  return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${sec(T("actions"), actions)}${ed || specials.length ? sec(T("specials"), sp) : ""}${sec(T("feats"), feats)}${after}</div>`;
+  return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${ctx.statusHTML ?? ""}${sec(T("actions"), actions)}${ed || specials.length ? sec(T("specials"), sp) : ""}${sec(T("feats"), feats)}${after}</div>`;
 }

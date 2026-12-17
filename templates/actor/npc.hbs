@@ -53,8 +53,9 @@
   </div>
   {{#if editing}}<div class="tws-np-pts">{{points.text}} {{#if points.ok}}<span class="tws-np-ok">✓</span>{{else}}<span class="tws-np-bad">✗</span>{{/if}}</div>{{/if}}
 
-  {{!-- Effects ribbon (approved mock-up actor-effects v2): the list replaces the sections below --}}
+  {{!-- Effects ribbon (approved mock-up actor-effects v2): the list replaces the sections below; statuses stay on the main page --}}
   {{#if fxHTML}}{{{fxHTML}}}{{else}}
+  {{{statusHTML}}}
   <section class="tws-is-sec"><h3 class="tws-is-h">{{localize "TWS.Npc.kinFeat"}}</h3>
     {{#if editing}}<input type="text" name="system.kinFeat" value="{{sys.kinFeat}}" aria-label="{{localize 'TWS.Npc.kinFeat'}}">
     {{else}}<div class="tws-np-kinfeat">{{#if sys.kinFeat}}{{sys.kinFeat}}{{else}}<em class="tws-nodesc">—</em>{{/if}}</div>{{/if}}
