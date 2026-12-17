@@ -8,6 +8,10 @@
  * English documents are converted; each Italian twin (same English key) takes the English structure and keeps its own
  * texts (name, descriptions, effects, notes, action and feat names). Monster feats get effect lines from plain English
  * patterns ("melee attacks against … have Disadvantage", "heavy weapons deal +2 damage", …).
+ *
+ * The output holds the same data the sheets and windows write (step 4, system.md §11.30): foraging and Monster parts rows
+ * are linked (Document) results, dish / potion / mishap rows carry Row effects, the Fishing rod tick, At N Hearts,
+ * Monster loot as uuids, partOf as the main Monster's name, and the Rule tables setting per language (ruleTables).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -54,6 +58,14 @@ function automate(item, entry, lang) {
   if (entry.activation) s.activation = entry.activation[lang] ?? entry.activation.en ?? "";
   if (entry.uses) s.uses = { ...s.uses, ...entry.uses };
 }
+/** Converted documents by English key, per language: items "key" → { uuid, name, pack }, tables "key" → uuid. */
+const itemsBy = { en: new Map(), it: new Map() }, tablesBy = { en: new Map(), it: new Map() };
+const uuidOf = (lang, pack, type, id) => `Compendium.world.${packName(lang, pack)}.${type}.${id}`;
+const keyFlag = d => String(d.flags?.["twilight-sword"]?.key ?? d.name).toLowerCase();
+function register(lang, pack, docs) {
+  for (const d of docs) if (!itemsBy[lang].has(keyFlag(d))) itemsBy[lang].set(keyFlag(d), { uuid: uuidOf(lang, pack, "Item", d._id), name: d.name, pack });
+}
+
 const isText = (entry, item) => entry?.text || entry?.rest || (!entry && !item.system.fx?.length);
 
 /* ---------------------------------------- conversion */
@@ -76,6 +88,7 @@ function convertItems(id, lang) {
     const entry = autoFor[id]?.[key];
     automate(base, entry, lang);
     if (id === "weapons" && auto.weapons?.[key]) base.system.family = auto.weapons[key];
+    if (id === "gear" && base.type === "gear" && key.toLowerCase() === "fishing rod") base.system.rod = true;
     let item = base;
     if (lang === "it" && en !== doc) {
       // keep the Italian texts on the English structure
@@ -111,9 +124,11 @@ function convertActors(id, lang) {
         // "At 44 Hearts …" (boss ruin effects) happen at a moment: not a lasting line
         // a private override (auto.monsters[key].feats[feat name], 2026-12-16) wins: lines the text can't give
         const ov = auto.monsters?.[key]?.feats?.[enFeats[i]?.f_name ?? ""];
+        const at = /^at (\d+)\s/i.exec(enFeats[i]?.f_name ?? "");
         const lines = Array.isArray(ov) ? ov.map(l => fxLine(l))
-          : /^at \d+/i.test(enFeats[i]?.f_name ?? "") ? [] : monsterFeatLines(enFeats[i]?.f_text ?? "", enFeats[i]?.f_name ?? "");
+          : at ? [] : monsterFeatLines(enFeats[i]?.f_text ?? "", enFeats[i]?.f_name ?? "");
         f.system.fx = lines;
+        if (at) f.system.atHearts = Number(at[1]);
         f._id = stableId(`${aId}|feat|${i}`);
         f.flags = { "twilight-sword": { key: enFeats[i]?.f_name ?? f.name } };
         if (!lines.length) textOnly[lang].push(`${a.name} · ${f.name}`);
@@ -132,43 +147,112 @@ function convertActors(id, lang) {
     }
     // after-fight loot (GM only) and body parts that give no Monster parts (auto.monsters, private, 2026-12-16)
     const mAuto = a.type === "monster" ? auto.monsters?.[key] : null;
-    const flags = { key, ...(mAuto?.loot?.length ? { loot: mAuto.loot } : {}), ...(mAuto?.noParts ? { noParts: true } : {}), ...(mAuto?.partOf ? { partOf: mAuto.partOf } : {}) };
+    const loot = (mAuto?.loot ?? []).map(l => lootRef(l, lang, a.name)).filter(Boolean);
+    const flags = { key, ...(loot.length ? { loot } : {}), ...(mAuto?.noParts ? { noParts: true } : {}), ...(mAuto?.partOf ? { partOf: mAuto.partOf } : {}) };
     res.push({ _id: aId, name: a.name, type: a.type, img: a.img, folder: doc.folder ?? null, system: a.system, items,
       prototypeToken: { actorLink: false }, flags: { "twilight-sword": flags } });
+  }
+  // body part lines ("when the Tail is defeated"): the part Monster's name in this language, as a GM would type it
+  const K = d => String(d.flags["twilight-sword"].key ?? "").toLowerCase();
+  for (const d of res) {
+    const parts = res.filter(x => String(x.flags["twilight-sword"].partOf ?? "").toLowerCase() === K(d));
+    for (const it of d.items) for (const l of it.system?.fx ?? []) {
+      if (l.kind !== "mPart") continue;
+      const part = parts.find(x => K(x).includes(String(l.text ?? "").toLowerCase()));
+      if (part) l.text = part.name; else warn(`${lang} ${d.name} · ${it.name}: no body part "${l.text}"`);
+    }
+  }
+  // partOf: the main Monster's name in this language (the sheet's choice), not its English key
+  const nameBy = new Map(res.map(d => [String(d.flags["twilight-sword"].key).toLowerCase(), d.name]));
+  for (const d of res) {
+    const f = d.flags["twilight-sword"];
+    if (f.partOf) f.partOf = nameBy.get(String(f.partOf).toLowerCase()) ?? warn(`${lang} ${d.name}: partOf ${f.partOf} not found`, f.partOf);
   }
   return res;
 }
 
-/**
- * Roll tables. Each table keeps its English name as flags key (the Italian ones match the English ones by position).
- * Foraging and Monster Parts results name the ingredient they give (English key, "Meat/Egg" = one per choice);
- * cooking and brewing results and the brewing mishaps carry effect lines from the private automation list (tables).
- */
-function tableFlags(enTable, i) {
-  const r = enTable?.results?.[i];
-  if (!r) return {};
-  const lines = auto.tables?.[enTable.name]?.[i];
-  if (lines) return { fx: lines.map(l => fxLine({ when: "used", who: "self", ...l })) };
-  if (/^Foraging|^Monster Parts/.test(enTable.name)) {
-    const name = String(r.text).split(":")[0].trim();
-    const [first, second] = name.split("/").map(x => x.trim());
-    // "Big Meat/Egg" → Big Meat, Big Egg
-    const items = second ? [first, first.includes(" ") ? `${first.split(" ").slice(0, -1).join(" ")} ${second}` : second] : [first];
-    return { items };
+const warnings = [];
+function warn(text, value = null) { warnings.push(text); return value; }
+
+/** A Monster loot entry → { uuid, n? } like a sheet drop: an item by pack and English key, or a table by English name. */
+function lootRef(l, lang, who) {
+  if (l.table) {
+    const uuid = tablesBy[lang].get(String(l.table).toLowerCase());
+    return uuid ? { uuid } : warn(`${lang} ${who}: loot table ${l.table} not found`);
   }
-  return {};
+  const it = itemsBy[lang].get(String(l.key ?? "").toLowerCase());
+  return it ? { uuid: it.uuid, ...(l.n ? { n: l.n } : {}) } : warn(`${lang} ${who}: loot ${l.pack}/${l.key} not found`);
 }
+
+/**
+ * Roll tables, in Foundry's own form. Each table keeps its English name as flags key (bookkeeping; the Italian ones match
+ * the English ones by position).
+ * - Foraging and Monster Parts rows are linked (Document) results: the ingredient the row gives (name before ":"), the rest
+ *   of the text as the row's description. The old "Meat & Eggs" table becomes two tables, Meat and Eggs ("Meat/Egg").
+ * - Cooking, brewing and mishap rows carry Row effects (flags fx) from the private automation list.
+ * - Each rule table fills its Rule tables slot; the region travel tables fill the region list.
+ */
+const SLOT_OF = {
+  "Foraging — Fruit & Vegetables": "fruit", "Foraging — Fish": "fish", "Foraging — Mushrooms": "mush", "Foraging — Critters": "critters",
+  "Monster Parts": "parts", "Cooking & Brewing — Healthy": "healthy", "Cooking & Brewing — Invigorating": "invigorating",
+  "Cooking & Brewing — Spicy": "spicy", "Cooking & Brewing — Refreshing": "refreshing", "Brewing Mishaps": "mishap", "Travel Events": "travel"
+};
+const MEAT_EGGS = "Foraging — Meat & Eggs";
+const SPLIT = [{ slot: "meat", name: { en: "Foraging — Meat", it: "Foraggiare — Carne" } }, { slot: "eggs", name: { en: "Foraging — Eggs", it: "Foraggiare — Uova" } }];
+const ruleTables = { en: { regions: [] }, it: { regions: [] } };
+
+/** The ingredient names a foraging / parts row gives (English): "Big Meat/Egg" → Big Meat, Big Egg. */
+function rowItems(text) {
+  const name = String(text).split(":")[0].trim();
+  const [first, second] = name.split("/").map(x => x.trim());
+  return second ? [first, first.includes(" ") ? `${first.split(" ").slice(0, -1).join(" ")} ${second}` : second] : [first];
+}
+const afterColon = t => (String(t).includes(":") ? String(t).slice(String(t).indexOf(":") + 1).trim() : "");
+const weightOf = range => Math.max(1, (range?.[1] ?? 1) - (range?.[0] ?? 1) + 1);
+
+/** One row: a linked result (gives), else a text row; with its Row effects. */
+function resultOf(enT, t, j, lang, pick = null) {
+  const r = t.results[j], en = enT?.results?.[j];
+  const base = { range: r.range, weight: weightOf(r.range), drawn: false };
+  const lines = auto.tables?.[enT?.name]?.[j];
+  const fx = lines ? { flags: { "twilight-sword": { fx: lines.map(l => fxLine({ when: "used", who: "self", ...l })) } } } : {};
+  if (en && /^Foraging|^Monster Parts/.test(enT.name)) {
+    const names = rowItems(en.text);
+    const key = pick === null ? (names.length === 1 ? names[0] : null) : names[pick] ?? names[0];
+    const it = key ? itemsBy[lang].get(key.toLowerCase()) : null;
+    if (it) return { ...base, type: "document", documentUuid: it.uuid, name: it.name, img: null, description: afterColon(r.text), ...fx };
+    warn(`${lang} ${t.name} row ${j + 1}: no item for "${en.text}"`);
+  }
+  return { ...base, type: "text", name: "", description: String(r.text ?? ""), ...fx };
+}
+
 function convertTables(lang) {
   const docs = P[`${lang === "it" ? "it-" : ""}tables`]?.docs ?? [];
   const en = P.tables?.docs ?? [];
-  const extra = (travel[lang] ?? []).map(t => ({ _id: stableId(`${lang}|travel|${t.key}`), name: t.name, folder: null, formula: t.formula || "1d12", description: "",
-    flags: { "twilight-sword": { key: t.key } }, results: (t.results ?? []).map(r => ({ range: r.range, text: r.text })) }));
-  return [...docs.map((t, i) => ({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, folder: t.folder ?? null, formula: t.formula,
-    description: t.description ?? "", flags: { "twilight-sword": { key: en[i]?.name ?? t.name } },
-    results: (t.results ?? []).map((r, j) => {
-      const f = tableFlags(en[i], j);
-      return { range: r.range, text: r.text, ...(Object.keys(f).length ? { flags: { "twilight-sword": f } } : {}) };
-    }) })), ...extra];
+  const out = [];
+  const add = (d, slot) => {
+    out.push(d);
+    tablesBy[lang].set(String(d.flags["twilight-sword"].key).toLowerCase(), uuidOf(lang, "tables", "RollTable", d._id));
+    if (slot) ruleTables[lang][slot] = uuidOf(lang, "tables", "RollTable", d._id);
+  };
+  docs.forEach((t, i) => {
+    const enT = en[i], key = enT?.name ?? t.name;
+    const common = { folder: t.folder ?? null, formula: t.formula, description: t.description ?? "" };
+    if (key === MEAT_EGGS) {
+      SPLIT.forEach((sp, k) => add({ _id: stableId(`${lang}|tables|${i}|${sp.slot}`), name: sp.name[lang], ...common,
+        flags: { "twilight-sword": { key: sp.name.en } }, results: t.results.map((r, j) => resultOf(enT, t, j, lang, k)) }, sp.slot));
+      return;
+    }
+    add({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, ...common, flags: { "twilight-sword": { key } },
+      results: (t.results ?? []).map((r, j) => resultOf(enT, t, j, lang)) }, SLOT_OF[key]);
+  });
+  for (const t of travel[lang] ?? []) {
+    const d = { _id: stableId(`${lang}|travel|${t.key}`), name: t.name, folder: null, formula: t.formula || "1d12", description: "",
+      flags: { "twilight-sword": { key: t.key } }, results: (t.results ?? []).map(r => ({ range: r.range, weight: weightOf(r.range), drawn: false, type: "text", name: "", description: r.text })) };
+    add(d, null);
+    ruleTables[lang].regions.push(uuidOf(lang, "tables", "RollTable", d._id));
+  }
+  return out;
 }
 
 for (const lang of ["en", "it"]) {
@@ -179,19 +263,28 @@ for (const lang of ["en", "it"]) {
 for (const lang of ["en", "it"]) {
   const L = id => P[`${lang === "it" ? "it-" : ""}${id}`]?.label ?? id;
   const push = (id, type, label, docs) => out.packs.push({ id, lang, type, name: packName(lang, id), label, docs });
-  push("weapons", "Item", L("weapons"), convertItems("weapons", lang));
-  push("armor", "Item", L("armor"), convertItems("armor", lang));
-  const gear = convertItems("gear", lang);
-  push("gear", "Item", LABELS.gear[lang], gear.filter(d => d.type !== "ingredient"));
-  push("ingredients", "Item", LABELS.ingredients[lang], gear.filter(d => d.type === "ingredient"));
-  push("spells", "Item", L("spells"), convertItems("spells", lang));
-  push("feats", "Item", L("feats"), convertItems("feats", lang));
+  // items first (tables and Monster loot link them), then tables (loot links them), then actors
+  const weapons = convertItems("weapons", lang), armor = convertItems("armor", lang), gearAll = convertItems("gear", lang);
+  const gear = gearAll.filter(d => d.type !== "ingredient"), ingredients = gearAll.filter(d => d.type === "ingredient");
+  const spells = convertItems("spells", lang), feats = convertItems("feats", lang);
+  register(lang, "ingredients", ingredients); register(lang, "gear", gear); register(lang, "weapons", weapons);
+  register(lang, "armor", armor); register(lang, "spells", spells); register(lang, "feats", feats);
+  const tables = convertTables(lang);
+  push("weapons", "Item", L("weapons"), weapons);
+  push("armor", "Item", L("armor"), armor);
+  push("gear", "Item", LABELS.gear[lang], gear);
+  push("ingredients", "Item", LABELS.ingredients[lang], ingredients);
+  push("spells", "Item", L("spells"), spells);
+  push("feats", "Item", L("feats"), feats);
   push("monsters", "Actor", L("monsters"), convertActors("monsters", lang));
   push("npcs", "Actor", L("npcs"), convertActors("npcs", lang));
-  push("tables", "RollTable", L("tables"), convertTables(lang));
+  push("tables", "RollTable", L("tables"), tables);
 }
+out.ruleTables = ruleTables;
 
 fs.writeFileSync(outPath, JSON.stringify(out));
 for (const p of out.packs) console.log(`${p.name.padEnd(22)} ${String(p.docs.length).padStart(4)}  ${p.label}`);
+for (const l of ["en", "it"]) console.log(`rule tables ${l}: ${Object.keys(ruleTables[l]).filter(k => k !== "regions").length} slots, ${ruleTables[l].regions.length} regions`);
 console.log(`text only: en ${textOnly.en.length}, it ${textOnly.it.length}`);
+if (warnings.length) console.log(`warnings (${warnings.length}):\n  ${warnings.join("\n  ")}`);
 console.log(`→ ${outPath}`);

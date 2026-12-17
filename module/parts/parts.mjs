@@ -42,7 +42,7 @@ function defeatedOf(combat) {
   return [...byToken.values()].filter(e => e.down).map(({ actor }) => {
     const base = baseOf(actor);
     const f = k => actor.getFlag(SYSTEM_ID, k) ?? base?.getFlag?.(SYSTEM_ID, k);
-    return { key: f("key") ?? base?.name ?? actor.name, name: base?.name ?? actor.name, threat: Number(actor.system?.threat) || 0,
+    return { key: base?.name ?? actor.name, name: base?.name ?? actor.name, threat: Number(actor.system?.threat) || 0,
       noParts: !!f("noParts"), loot: f("loot") ?? [] };
   });
 }
@@ -56,22 +56,15 @@ function championsOf(combat) {
   return out;
 }
 
-/** Loot refs → chips: { kind: "item", uuid, name, img, n } or { kind: "table", key, name }. */
+/** Loot refs ({ uuid, n? }) → chips: { kind: "item", uuid, name, img, n } or { kind: "table", key: uuid, name }. */
 export async function lootChips(loot) {
   const out = [];
   for (const l of loot ?? []) {
     try {
-      if (l.uuid) {
-        const d = await fromUuid(l.uuid);
-        if (d) out.push(d.documentName === "RollTable" ? { kind: "table", key: l.uuid, name: d.name } : { kind: "item", uuid: d.uuid, name: d.name, img: d.img ?? "", n: l.n ?? "", ic: d.type === "weapon" ? "fa-khanda" : "fa-sack" });
-      } else if (l.table) {
-        const t = await T.findTable(l.table);
-        out.push({ kind: "table", key: l.table, name: t?.name ?? l.table });
-      } else if (l.key) {
-        const r = await T.itemRef(l.pack ?? "gear", l.key);
-        out.push({ kind: "item", uuid: r?.uuid ?? "", name: r?.name ?? l.key, img: r?.img ?? "", n: l.n ?? "",
-          ic: l.n ? "fa-bullseye" : (l.pack ?? "gear") === "weapons" ? "fa-khanda" : "fa-sack" });
-      }
+      const d = l?.uuid ? await fromUuid(l.uuid) : null;
+      if (!d) continue;
+      out.push(d.documentName === "RollTable" ? { kind: "table", key: d.uuid, name: d.name }
+        : { kind: "item", uuid: d.uuid, name: d.name, img: d.img ?? "", n: l.n ?? "", ic: l.n ? "fa-bullseye" : d.type === "weapon" ? "fa-khanda" : "fa-sack" });
     } catch (err) { console.warn("twilight-sword | loot", err); }
   }
   return out;
@@ -137,7 +130,7 @@ export function wirePartsCard(message, html) {
   }
   for (const b of html.querySelectorAll("[data-tws-chest]")) b.addEventListener("click", async ev => {
     ev.preventDefault();
-    try { const t = await T.findTable(b.dataset.twsChest); if (t) await t.draw(); else ui.notifications.warn("TWS.Forage.noTable", { localize: true }); }
+    try { const t = await fromUuid(b.dataset.twsChest); if (t) await t.draw(); else ui.notifications.warn("TWS.Forage.noTable", { localize: true }); }
     catch (err) { console.error("twilight-sword | chest", err); }
   });
 }

@@ -1,7 +1,7 @@
 /**
  * Import (phase 0.4; approved mock-up import v1). GM only.
  * - Import content (Compendiums tab): the converted content file (tools/convert-content.mjs) → world compendiums
- *   "tws-<lang>-<kind>", replaced on every run.
+ *   "tws-<lang>-<kind>", replaced on every run; the Rule tables setting points at the imported tables (GM's language).
  * - Import actors (Actors tab): Foundry "Export Data" files from the old Custom System Builder world (or the export
  *   macro's file) → Champions, NPCs, Monsters, Party. Items are taken from the compendiums by English name, keeping the
  *   actor's own values. An actor imported before (same old id) is updated, not copied.
@@ -12,6 +12,8 @@ import { popup } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import { templateOf, actorFromCsb, itemFromCsb, legacyKey, ownValues, LEGACY_FLAG } from "./csb-map.mjs";
 import { lineNeedsChoice } from "../data/fx.mjs";
+import { ruleTables, saveRuleTables } from "../tables/rule-tables.mjs";
+import { SLOT_IDS } from "../tables/rule-tables-math.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -127,10 +129,6 @@ export async function runContentImport(data, langs = ["en", "it"]) {
       const list = p.docs.map(d => {
         const out = foundry.utils.deepClone(d);
         out.folder = fid[d.folder] ?? null;
-        if (p.type === "RollTable") {
-          out.results = (d.results ?? []).map(r => ({ type: "text", name: "", description: r.text, range: r.range, weight: Math.max(1, (r.range?.[1] ?? 1) - (r.range?.[0] ?? 1) + 1), ...(r.flags ? { flags: r.flags } : {}) }));
-          delete out.text;
-        }
         return out;
       });
       for (let i = 0; i < list.length; i += 100) {
@@ -138,9 +136,25 @@ export async function runContentImport(data, langs = ["en", "it"]) {
       }
       packs++; docs += list.length;
     }
+    await fillRuleTables(data.ruleTables, langs);
   } finally { note?.remove?.(); }
   const text = langs.includes(myLang()) ? data.textOnly?.[myLang()] ?? [] : data.textOnly?.[langs[0]] ?? [];
   return report("TWS.Import.rContent", "fa-book-atlas", [langs.map(l => l.toUpperCase()).join(" + ")], { mode: "content", packs, docs, text });
+}
+
+/**
+ * Point the Rule tables setting at the imported tables, in the GM's language when imported (else the first one).
+ * A slot the GM set to another table keeps it; the region list keeps the GM's own tables after the imported ones.
+ */
+async function fillRuleTables(byLang, langs) {
+  const lang = langs.includes(myLang()) ? myLang() : langs[0];
+  const rt = byLang?.[lang];
+  if (!rt) return;
+  const imported = u => /^Compendium.world.tws-(?:en|it)-tables./.test(String(u ?? ""));
+  const cur = ruleTables(), next = { ...cur };
+  for (const id of SLOT_IDS) if (rt[id] && (!cur[id] || imported(cur[id]))) next[id] = rt[id];
+  next.regions = [...(rt.regions ?? []), ...cur.regions.filter(u => !imported(u))];
+  await saveRuleTables(next);
 }
 
 /* ---------------------------------------- actors */
@@ -256,12 +270,13 @@ export async function runActorImport(docs) {
   for (const doc of ordered) {
     const a = actorFromCsb(doc, { lang });
     if (!a) continue;
-    let items = [];
+    let items = [], after = {};
     if (a.type === "monster") {
-      // the compendium Monster's feats carry the automation; else the old feats as text
+      // the compendium Monster's feats carry the automation; else the old feats as text. Its loot / body part too.
       const uuid = actorKeys.get(`monster|${a.key.toLowerCase()}`);
       const src = uuid ? await fromUuid(uuid) : null;
       items = src ? src.items.map(i => { const d = i.toObject(); delete d._id; return d; }) : a.featItems;
+      for (const k of ["loot", "noParts", "partOf"]) { const v = src?.getFlag(SYSTEM_ID, k); if (v !== undefined) after[k] = foundry.utils.deepClone(v); }
     } else if (a.type !== "party") {
       const bonus = { hearts: a.system.hearts?.bonus ?? 0, stamina: a.system.stamina?.bonus ?? 0 };
       for (const old of a.items) { const d = await itemFor(old, itemKeys, lang, notFound, a.name, bonus); if (d) items.push(d); }
@@ -273,14 +288,14 @@ export async function runActorImport(docs) {
     const prototypeToken = { name: t.name ?? a.name, actorLink: a.type === "monster" ? false : (t.actorLink ?? a.type === "champion"),
       disposition: t.disposition ?? (a.type === "monster" ? -1 : 1), width: t.width ?? 1, height: t.height ?? 1, ...(t.texture?.src ? { texture: { src: t.texture.src } } : {}) };
     const data = { name: a.name, type: a.type, img: a.img, system: a.system, prototypeToken,
-      flags: { [SYSTEM_ID]: { legacyId: a.legacyId, key: a.key } } };
+      flags: { [SYSTEM_ID]: { legacyId: a.legacyId, key: a.key, ...after } } };
     let actor = existingFor(doc);
     const updated = !!actor;
     if (actor) {
       const ids = actor.items.map(i => i.id);
       if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids, { twsImport: true });
       for (const e of actor.effects.filter(e => e.statuses?.size)) await e.delete();
-      await actor.update({ name: data.name, img: data.img, system: data.system, prototypeToken: data.prototypeToken }, { twsNoDefeat: true });
+      await actor.update({ name: data.name, img: data.img, system: data.system, prototypeToken: data.prototypeToken, flags: data.flags }, { twsNoDefeat: true });
     } else actor = await Actor.create(data, { twsImport: true });
     if (items.length) await actor.createEmbeddedDocuments("Item", items, { twsImport: true });
     for (const s of a.statuses) await actor.toggleStatusEffect(s, { active: true });

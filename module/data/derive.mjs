@@ -54,7 +54,7 @@ export function slots(str, items, bonus = 0) {
 
 /**
  * Equipped count (core p. 62): max 3 (a Champion's own Equip slots, user 2026-12-04); heavy counts 2; two identical small weapons count 1.
- * "Identical" = same key (English name), falling back to the name.
+ * "Identical" = same name.
  */
 export function equippedCount(items, max = LIMITS.maxEquipped, { heavyOne = false } = {}) {
   const eq = items.filter(i => (i.type === "weapon" || i.type === "gear") && i.system?.equipped);
@@ -63,7 +63,7 @@ export function equippedCount(items, max = LIMITS.maxEquipped, { heavyOne = fals
   for (const i of eq) {
     const traits = new Set(i.system?.traits ?? []);
     if (i.type === "weapon" && traits.has("small")) {
-      const k = (i.key ?? i.name ?? "").toLowerCase();
+      const k = String(i.name ?? "").toLowerCase();
       smallGroups.set(k, (smallGroups.get(k) ?? 0) + 1);
     } else count += traits.has("heavy") && !heavyOne ? 2 : 1;   // heavyOne: a feat (phase 0.4)
   }

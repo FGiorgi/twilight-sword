@@ -17,10 +17,8 @@ export const FORAGE_KEYS = Object.keys(FORAGE);
 /** Ingredient properties: each rolls the table in its Rule tables slot (same id); brewing mishaps use slot "mishap". */
 export const PROPERTIES = ["healthy", "invigorating", "spicy", "refreshing"];
 
-/** The fishing rod (gear), by its English key. */
-export const ROD_KEY = "fishing rod";
-// the Fishing rod tick; the English key/name match goes in step 4 (converter sets the tick)
-export const hasRod = (items = []) => items.some(i => i.type === "gear" && (i.rod === true || String(i.key ?? i.name ?? "").toLowerCase() === ROD_KEY));
+/** A fishing rod: gear with the Fishing rod tick. */
+export const hasRod = (items = []) => items.some(i => i.type === "gear" && i.rod === true);
 
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const SIDES = { d4: 4, d6: 6, d8: 8, d10: 10, d12: 12, d20: 20 };

@@ -90,7 +90,7 @@ test("healTo", () => {
 });
 
 test("fishing rod", () => {
-  assert.equal(C.hasRod([{ type: "gear", key: "Fishing Rod" }]), true);
+  assert.equal(C.hasRod([{ type: "gear", name: "Fishing Rod" }]), false); // the tick, never the name
   assert.equal(C.hasRod([{ type: "gear", name: "Rope" }]), false);
   assert.equal(C.hasRod([{ type: "gear", name: "Canna da pesca", rod: true }]), true);
   assert.equal(C.hasRod([{ type: "consumable", name: "Bait", rod: true }]), false);

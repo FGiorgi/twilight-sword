@@ -238,7 +238,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const item = views.get(it.id);
       if (!item) continue;
       const small = it.type === "weapon" && it.system.traits?.has?.("small");
-      const key = (it.getFlag(SYSTEM_ID, "key") ?? it.name ?? "").toLowerCase();
+      const key = String(it.name ?? "").toLowerCase();
       const mate = small ? waiting.get(key) : null;
       if (mate) { mate.pair = [mate.item, item]; mate.item = null; mate.cls = ""; waiting.delete(key); continue; }
       const width = item.heavy ? 2 : 1;

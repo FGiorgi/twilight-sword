@@ -88,13 +88,13 @@ test("Monster events: riders, rolls, thresholds", () => {
   assert.equal(E.ridersFor(items, 0, new Set(["fear"])).length, 0);
   assert.equal(E.savesFor([f([{ kind: "mSave", opts: "attacked" }])], "defeated").length, 0);
   assert.deepEqual(E.saveStatuses({ status: "poison", status2: "confusion" }), ["poison", "confusion"]);
-  assert.equal(E.thresholdOf("At 44 Hearts"), 44);
-  assert.equal(E.thresholdOf("A 22 Cuori"), 22);
-  assert.equal(E.thresholdOf("Armored"), null);
+  // the name is never read: only the At N Hearts field
+  assert.equal(E.atHeartsOf({ name: "At 44 Hearts", system: {} }), null);
   assert.equal(E.atHeartsOf({ name: "Stone Fury", system: { atHearts: 20 } }), 20);
   assert.equal(E.atHeartsOf({ name: "Stone Fury", system: { atHearts: null } }), null);
   assert.deepEqual(E.thresholdsCrossed([{ type: "feat", name: "Stone Fury", system: { atHearts: 20 } }], 25, 18).map(t => t.n), [20]);
-  const th = [f([], "At 55 Hearts"), f([], "At 44 Hearts"), f([], "At 33 Hearts")];
+  const at = n => ({ type: "feat", name: `Rage ${n}`, system: { fx: [], atHearts: n } });
+  const th = [at(55), at(44), at(33)];
   assert.deepEqual(E.thresholdsCrossed(th, 60, 40).map(t => t.n), [55, 44]);
   assert.deepEqual(E.thresholdsCrossed(th, 44, 40).map(t => t.n), []);
 });

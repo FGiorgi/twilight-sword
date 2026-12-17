@@ -104,9 +104,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The After the fight section: loot chips, the Monsters this one can be a body part of. */
   async #afterContext() {
     const actor = this.actor, f = k => actor.getFlag(SYSTEM_ID, k);
-    const keyOf = a => a.getFlag(SYSTEM_ID, "key") ?? a.name;
     const mains = new Map();
-    for (const a of game.actors) if (a.type === "monster" && a !== actor && !a.getFlag(SYSTEM_ID, "partOf")) mains.set(keyOf(a), a.name);
+    for (const a of game.actors) if (a.type === "monster" && a !== actor && !a.getFlag(SYSTEM_ID, "partOf")) mains.set(a.name, a.name);
     return { loot: await lootChips(f("loot") ?? []), noParts: !!f("noParts"), partOf: f("partOf") ?? "",
       mains: [...mains].map(([key, name]) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name)) };
   }
@@ -189,18 +188,14 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return a;
   }
 
-  /** An item or a roll table dropped on the loot box: the system's own (by key and pack) or any other (by uuid). */
+  /** An item or a roll table dropped on the loot box: kept by uuid. */
   async #dropLoot(event) {
     let data = null;
     try { data = JSON.parse(event.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
     if (!data?.uuid || !["Item", "RollTable"].includes(data.type)) return;
     const doc = await fromUuid(data.uuid);
     if (!doc) return;
-    const key = doc.getFlag?.(SYSTEM_ID, "key");
-    const pack = /^tws-(?:en|it)-(.+)$/.exec(doc.pack ? game.packs.get(doc.pack)?.metadata.name ?? "" : "")?.[1];
-    const entry = doc.documentName === "RollTable" ? (key && pack ? { table: key } : { uuid: doc.uuid })
-      : (key && pack ? { pack, key } : { uuid: doc.uuid });
-    const loot = [...(this.actor.getFlag(SYSTEM_ID, "loot") ?? []), entry];
+    const loot = [...(this.actor.getFlag(SYSTEM_ID, "loot") ?? []), { uuid: doc.uuid }];
     await this.actor.setFlag(SYSTEM_ID, "loot", loot);
   }
 

@@ -1,9 +1,9 @@
 /**
  * Boss thresholds and body parts (approved mock-up automation v2, 2026-12-16).
- *  - A feat named "At 44 Hearts": when the Hearts cross it, the GM gets its text; if it does something the system can
+ *  - A feat with At N Hearts: when the Hearts cross it, the GM gets its text; if it does something the system can
  *    do, an Apply button does it (a modifier on the Monster, statuses on the Champions, a roll for the Champions, a feat
  *    lost, +Threat). Effects marked "until a critical hit" end when a Champion lands one on it.
- *  - Body parts: a part Monster has the flag partOf (the main Monster's key or name). When the main falls, its parts
+ *  - Body parts: a part Monster has the flag partOf (the main Monster's name). When the main falls, its parts
  *    fall too. When a part falls, the main's feats with "happens when <part> is defeated" apply at once.
  *  - "Until it happens" Armor (+3 while the spawn lives) is added when the fight starts and taken off when it happens.
  * Swapping to another card stays a reminder.
@@ -16,8 +16,7 @@ import { postNotice, onNotice } from "./notice.mjs";
 const num = v => Number(v) || 0;
 const plain = actor => (actor?.items?.contents ?? []).map(i => ({ id: i.id, type: i.type, name: i.name, system: i.system }));
 const nameOf = actor => actor?.token?.name ?? actor?.name ?? "";
-const keyOf = actor => actor?.getFlag?.(SYSTEM_ID, "key") ?? actor?.name ?? "";
-const namesOf = (actor, token = null) => [keyOf(actor), actor?.name, token?.name ?? actor?.token?.name].filter(Boolean);
+const namesOf = (actor, token = null) => [actor?.name, token?.name ?? actor?.token?.name].filter(Boolean);
 
 /** Monster actors in the fight and on the scene (one per token, with its tracker entries). */
 function monstersAround() {

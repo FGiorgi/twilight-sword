@@ -30,16 +30,10 @@ export const savesFor = (items, when) => featLines(items, "mSave").filter(({ lin
 /** The statuses a failed roll gives. */
 export const saveStatuses = line => [line.status, line.status2].filter(Boolean);
 
-/** "At 44 Hearts" → 44 (also "A 44 Cuori"); null if the name isn't a threshold. */
-export function thresholdOf(name) {
-  const m = String(name ?? "").match(/^\s*(?:at|a)\s+(\d+)\s/i);
-  return m ? Number(m[1]) : null;
-}
-
-/** A feat's threshold: its At N Hearts field (the name parse goes in step 4, when the converter fills the field). */
+/** A feat's threshold: its At N Hearts field, or null. */
 export function atHeartsOf(item) {
   const n = Number(item?.system?.atHearts);
-  return Number.isInteger(n) && n > 0 ? n : thresholdOf(item?.name);
+  return Number.isInteger(n) && n > 0 ? n : null;
 }
 
 /** Threshold feats crossed when the Hearts went from before to after (above N → N or less), highest first. */
@@ -55,7 +49,7 @@ export function thresholdsCrossed(items, before, after) {
 /** Which body part's defeat applies this feat ("Tail", "Legs"), or "". */
 export const partOfFeat = item => String((item?.system?.fx ?? []).find(l => l?.kind === "mPart")?.text ?? "").trim();
 
-/** Does a part name match a defeated Monster (its key, name or token name; case ignored)? */
+/** Does a part name match a defeated Monster (its name or token name; case ignored)? */
 export const partMatches = (part, names) => !!part && (names ?? []).some(n => String(n ?? "").toLowerCase().includes(part.toLowerCase()));
 
 /**

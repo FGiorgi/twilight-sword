@@ -228,13 +228,15 @@ async function doAct(actor, act) {
   return null;
 }
 
-/** Arrows: added to the Champion's arrows (Ammunition named like arrows), else a new stack. */
+/** Arrows: added to the ammunition a weapon of the Champion uses (equipped first), else its only ammunition, else a new stack. */
 async function addArrows(actor, n) {
-  const ammo = actor.items.find(i => i.type === "gear" && i.system.category === "ammunition"
-    && /arrow|frecc/i.test(`${i.getFlag(SYSTEM_ID, "key") ?? ""} ${i.name}`));
+  const isAmmo = i => i?.type === "gear" && i.system.category === "ammunition";
+  const weapons = actor.items.filter(i => i.type === "weapon").sort((a, b) => Number(!!b.system.equipped) - Number(!!a.system.equipped));
+  const all = actor.items.filter(isAmmo);
+  const ammo = weapons.map(w => actor.items.get(w.system.ammo?.itemId ?? "")).find(isAmmo) ?? (all.length === 1 ? all[0] : null);
   if (ammo) return ammo.update({ "system.quantity": num(ammo.system.quantity) + n });
   return actor.createEmbeddedDocuments("Item", [{ name: game.i18n.localize("TWS.Journey.arrows"), type: "gear", img: "icons/weapons/ammunition/arrows-fletching-steel.webp",
-    system: { category: "ammunition", quantity: n }, flags: { [SYSTEM_ID]: { key: "Arrows" } } }]);
+    system: { category: "ammunition", quantity: n } }]);
 }
 
 onGM("jyCampDone", async ({ messageId, uuid, res }, userId) => {

@@ -8,7 +8,6 @@ import * as C from "./craft-math.mjs";
 import * as T from "./tables.mjs";
 import { popup } from "../party/party.mjs";
 import { rollFor } from "../dice/roll.mjs";
-import { SYSTEM_ID } from "../config.mjs";
 import { forageExtras } from "../tables/rule-tables.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -22,7 +21,7 @@ function kinds() {
 }
 const kindOfId = id => kinds().find(k => k.id === id) ?? null;
 
-const plain = actor => actor.items.contents.map(i => ({ type: i.type, name: i.name, key: i.getFlag(SYSTEM_ID, "key"), rod: i.system?.rod === true }));
+const plain = actor => actor.items.contents.map(i => ({ type: i.type, name: i.name, rod: i.system?.rod === true }));
 
 /** The Forage pop-up: the kind, or null. */
 async function askKind(actor, event) {

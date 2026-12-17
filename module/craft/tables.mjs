@@ -7,34 +7,6 @@ import * as C from "./craft-math.mjs";
 import { tableFor } from "../tables/rule-tables.mjs";
 export { tableFor };
 
-const myLang = () => (game.i18n.lang?.startsWith("it") ? "it" : "en");
-const langs = () => (myLang() === "it" ? ["it", "en"] : ["en", "it"]);
-const keyOf = e => String(foundry.utils.getProperty(e, `flags.${SYSTEM_ID}.key`) ?? e.name ?? "").toLowerCase();
-
-function packsOf(type, id) {
-  const out = [];
-  for (const l of langs()) for (const p of game.packs) {
-    if (p.metadata.packageType === "world" && p.documentName === type && p.metadata.name === `tws-${l}-${id}`) out.push(p);
-  }
-  return out;
-}
-
-/**
- * Monster loot only (chest tables and imported items by key): replaced by uuids when the converter changes
- * (system.md §11.30 #9). Nothing else may find content by name or key.
- */
-export async function findTable(key) {
-  const k = String(key).toLowerCase();
-  const own = game.tables?.find(t => keyOf(t) === k);
-  if (own) return own;
-  for (const pack of packsOf("RollTable", "tables")) {
-    const idx = await pack.getIndex({ fields: [`flags.${SYSTEM_ID}.key`] });
-    const e = idx.find(x => keyOf(x) === k);
-    if (e) return pack.getDocument(e._id);
-  }
-  return null;
-}
-
 /** Plain rows of a table: { range, text, fx, uuid } (uuid = the item a linked row gives, "" for a text row). */
 export function rowsOf(table) {
   return (table?.results?.contents ?? []).map(r => {
@@ -79,15 +51,4 @@ export async function addStack(actor, data, n) {
   d.system = { ...(d.system ?? {}), quantity: n };
   await actor.createEmbeddedDocuments("Item", [d]);
   return d.name;
-}
-
-/** Monster loot only (see findTable): an imported item by pack id and English key, { uuid, name, img } or null. */
-export async function itemRef(id, key) {
-  const k = String(key).toLowerCase();
-  for (const pack of packsOf("Item", id)) {
-    const idx = await pack.getIndex({ fields: [`flags.${SYSTEM_ID}.key`, "img"] });
-    const e = idx.find(x => keyOf(x) === k);
-    if (e) return { uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`, name: e.name, img: e.img ?? "" };
-  }
-  return null;
 }

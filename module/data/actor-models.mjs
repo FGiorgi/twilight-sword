@@ -10,7 +10,7 @@ const { fields } = foundry.data;
 
 /** Plain view of embedded items for the pure derive functions. */
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({
-  type: i.type, name: i.name, uuid: i.uuid, key: i.getFlag?.("twilight-sword", "key"), system: i.system, broken: isBroken(i)
+  type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i)
 }));
 
 /** Shared derived data for creatures with abilities (Champion, NPC). */
