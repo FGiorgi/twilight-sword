@@ -29,7 +29,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:520px}
 .row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
 .win{position:relative;width:540px;display:flex;flex-direction:column}
-.win.w600{width:600px}
+.win.w600{width:600px}.win.w380{width:380px}
 .win>.window-header{display:flex;align-items:center;gap:6px;position:relative;height:37px;flex:none;padding:0 8px}
 .win>.window-header .window-title{flex:1;margin:0;font-size:14px}
 .win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px;border:0;background:none;color:inherit}
@@ -44,13 +44,22 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .tws-is-pic>svg{display:none}
 </style></head><body>
 <div class="bar">
-  <h1>Rule tables · mock-up v1.1</h1>
+  <h1>Rule tables · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
 </div>
 <section class="band light" data-th="light"></section>
 <section class="band dark" data-th="dark"></section>
 <div class="notes">
-  <section class="note"><h3>What this round adds</h3><ol>
+  <section class="note"><h3>v2: extra tables</h3><ol>
+    <li><b>Add a foraging table</b> (end of Foraging) and <b>Add a property</b> (end of Cooking and brewing). Extra rows have a dashed teal outline here; a pencil opens their editor. The six foraging kinds and four properties always stay.</li>
+    <li>A <b>foraging table</b> has a name, an icon (10 to choose from), the ability, the amount, "Needs a fishing rod" and its table. It is one more choice in the Forage pop-up.</li>
+    <li>A <b>property</b> has a name, a tag colour (8 presets, all readable with white text), the potion it makes and its table. It is one more chip on ingredient and component sheets and in the Cook / Brew pop-up, with the same rules as the four built-in ones (two properties: half the total, purple potion).</li>
+    <li><b>Potion</b>: the system has pictures and names for red, green, yellow, blue and purple potions only, so a new property picks one of those five (default purple).</li>
+    <li><b>Tables of any size</b>: foraging and mishaps roll the table's own formula (a 9-row table set to 1d9 rolls 1d9, with the amber "D9, not D20"). Cooking, brewing, travel and Monster parts roll what the rules say (ingredient dice, the Journey panel die, the Threat die): there the warning says where the rows stop ("Stops at 20, not 100": higher totals take the last row).</li>
+    <li><b>Gaps</b>: a table whose rows skip numbers gets "Gap: 5–6" (a roll there finds nothing).</li>
+    <li>Delete removes the extra category, not its table.</li>
+  </ol></section>
+  <section class="note"><h3>v1: what this round adds</h3><ol>
     <li><b>Rule tables</b> (Configure Settings → Twilight Sword → <b>Rule tables</b>, GM only): one slot per table the rules roll on. Pick any table from the world or a compendium, or drop one on the slot. A tick shows it's set and how many rows it has; red means none set; amber means the die is not the one the rule rolls (it still works). Saves at once, like the sheets.</li>
     <li><b>Region tables</b> under Travel: the extra tables the GM wants in the Journey panel's travel list. The panel lists the core table and these, nothing else (today it lists every table in the world).</li>
     <li><b>Create blank tables</b>: makes a table for every empty slot, in a <b>Rule tables</b> folder, with the right die and empty rows for the GM to fill. Set slots are never touched.</li>
@@ -78,6 +87,13 @@ const T = {
     reTitle: "Row effects", used: "When used", noFx: "No effects: only the text", add: "Add effect",
     who: "Who", self: "Yourself", amount: "Amount", for: "For", rounds: "Rounds", kHeal: "Heal Hearts", kStam: "Recover Stamina", kAdv: "Advantage", kHot: "Endure heat", on: "On", all: "All rolls", level: "Level", days: "Days",
     r1: "A thin broth that barely warms you.", r2: "Warm and filling; you feel steady on your feet.", r3: "A rich meal that keeps the cold away for a day.",
+s5: "5 · Extra tables (v2)", c5a: "Edit a foraging table (pencil on its row)", c5b: "Edit a property (pencil on its row)", c5c: "Forage pop-up: an extra table is one more choice", c5d: "Ingredient sheet: an extra property is one more chip",
+    addForage: "Add a foraging table", addProp: "Add a property", edit: "Edit", del: "Delete",
+    stopsAt: (a, b) => `Stops at ${a}, not ${b}`, gap: r => `Gap: ${r}`, fName: "Name", fIcon: "Icon", fAbility: "Ability", fAmount: "Amount", fRod: "Needs a fishing rod", fTable: "Table",
+    fColour: "Tag colour", fPotion: "Potion", pots: ["Red", "Green", "Yellow", "Blue", "Purple"], forageT: "Foraging table", propT: "Property", forage1: "Forage", cancel: "Cancel",
+    abL: ["Perception", "Agility", "Knowledge", "Strength", "Vitality", "Will", "Charisma", "Stealth"], ab: { per: "PER", agl: "AGL", kno: "KNO", str: "STR", vit: "VIT", wil: "WIL", cha: "CHA", ste: "STE" },
+    kinds: ["Fruit & vegetables", "Meat", "Eggs", "Fish", "Mushrooms", "Critters"], props: ["Healthy", "Invigorating", "Spicy", "Refreshing"], properties: "Properties",
+    ingredient: "Ingredient", rodNeed: "needs a fishing rod",
     s4: "4 · New fields on the sheets", c4a: "Gear: Fishing rod", c4b: "Monster feat: At N Hearts, and Ends on a critical hit", c4c: "Champion feat: Choose one of (group A)",
     gear: "Gear", item: "Item", accessory: "Accessory", magic: "Magic item", ammo: "Ammunition", other: "Other", perSlot: "Per slot", slots: "Slots", price: "Price (Zin)", effects: "Effects", noEffects: "No effects yet.",
     rod: "Fishing rod", feat: "Feat", way: "Way", kin: "Kin", patron: "Patron", active: "Active", passive: "Passive", atHearts: "At", hearts: "Hearts",
@@ -95,6 +111,13 @@ const T = {
     reTitle: "Effetti delle righe", used: "Quando si usa", noFx: "Nessun effetto: solo il testo", add: "Aggiungi effetto",
     who: "Chi", self: "Te stesso", amount: "Quantità", for: "Per", rounds: "Round", kHeal: "Cura Cuori", kStam: "Recupera Stamina", kAdv: "Vantaggio", kHot: "Resiste al caldo", on: "Su", all: "Tutti i tiri", level: "Livello", days: "Giorni",
     r1: "Un brodo leggero che scalda appena.", r2: "Caldo e sostanzioso; ti senti saldo sulle gambe.", r3: "Un pasto ricco che tiene lontano il freddo per un giorno.",
+s5: "5 · Tabelle in più (v2)", c5a: "Modifica una tabella per cercare (matita sulla riga)", c5b: "Modifica una proprietà (matita sulla riga)", c5c: "Pop-up Cerca: una tabella in più è una scelta in più", c5d: "Scheda dell'ingrediente: una proprietà in più è un'etichetta in più",
+    addForage: "Aggiungi una tabella per cercare", addProp: "Aggiungi una proprietà", edit: "Modifica", del: "Elimina",
+    stopsAt: (a, b) => `Finisce a ${a}, non ${b}`, gap: r => `Manca: ${r}`, fName: "Nome", fIcon: "Icona", fAbility: "Caratteristica", fAmount: "Quantità", fRod: "Serve una canna da pesca", fTable: "Tabella",
+    fColour: "Colore dell'etichetta", fPotion: "Pozione", pots: ["Rossa", "Verde", "Gialla", "Blu", "Viola"], forageT: "Tabella per cercare", propT: "Proprietà", forage1: "Cerca", cancel: "Annulla",
+    abL: ["Percezione", "Agilità", "Sapere", "Forza", "Vitalità", "Volontà", "Carisma", "Furtività"], ab: { per: "PER", agl: "AGL", kno: "SAP", str: "FOR", vit: "VIT", wil: "VOL", cha: "CAR", ste: "FUR" },
+    kinds: ["Frutta e verdura", "Carne", "Uova", "Pesce", "Funghi", "Insetti e rettili"], props: ["Salutare", "Energetico", "Piccante", "Rinfrescante"], properties: "Proprietà",
+    ingredient: "Ingrediente", rodNeed: "serve una canna da pesca",
     s4: "4 · Nuovi campi sulle schede", c4a: "Equipaggiamento: Canna da pesca", c4b: "Tratto di un Mostro: A N Cuori, e Finisce con un colpo critico", c4c: "Tratto di un Campione: Uno a scelta (gruppo A)",
     gear: "Equipaggiamento", item: "Oggetto", accessory: "Accessorio", magic: "Oggetto magico", ammo: "Munizioni", other: "Altro", perSlot: "Quantità per slot", slots: "Slot occupati", price: "Prezzo (Zin)", effects: "Effetti", noEffects: "Ancora nessun effetto.",
     rod: "Canna da pesca", feat: "Tratto", way: "Via", kin: "Kin", patron: "Patrono", active: "Attivo", passive: "Passivo", atHearts: "A", hearts: "Cuori",
@@ -121,6 +144,9 @@ function ruleTables(t) {
   const bad = () => `<div class="tws-rt-st tws-bad">${I("fa-circle-xmark")}<span>${t.none}</span></div>`;
   const warn = (a, b) => `<div class="tws-rt-st tws-warn">${I("fa-triangle-exclamation")}<span>${t.otherDie(a, b)}</span><button type="button" aria-label="${t.open}">${I("fa-eye")}</button><button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></div>`;
   const sec = (title, inner) => `<section class="tws-is-sec"><h3 class="tws-is-h">${title}</h3>${inner}</section>`;
+  const warnOnly = txt => `<div class="tws-rt-st tws-warn">${I("fa-triangle-exclamation")}<span>${txt}</span><button type="button" aria-label="${t.open}">${I("fa-eye")}</button><button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></div>`;
+  const extra = (icon, name, sub, slot, st, swatch = "") => `<div class="tws-rt-row tws-rt-extra tws-is-new">${swatch ? `<span class="tws-rt-sw" style="background:${swatch}"></span>` : I(icon)}<div class="tws-rt-role"><b>${name}</b><small>${sub}</small></div>${slot}${st.replace('<button type="button" aria-label="' + t.open + '">', `<button type="button" aria-label="${t.edit}">${I("fa-pen")}</button><button type="button" aria-label="${t.open}">`)}</div>`;
+  const addRow = txt => `<div class="tws-rt-row tws-is-new"><span></span><button type="button" class="tws-is-add tws-rt-addrow">${I("fa-plus")}${txt}</button></div>`;
   const regions = `<div class="tws-rt-row"><span></span><div class="tws-rt-chips">
       <span class="tws-rt-chip">${I("fa-table-list")}Hill roads <button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></span>
       <span class="tws-rt-chip">${I("fa-table-list")}Marsh paths <button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></span>
@@ -131,14 +157,18 @@ function ruleTables(t) {
     + sec(t.forage, row("fa-apple-whole", t.fruit, "D20", set("Orchard finds", t.world), ok(16))
         + row("fa-drumstick-bite", t.meat, "D20", set("Hunting", t.world), ok(2))
         + row("fa-egg", t.eggs, "D20", empty(), bad())
-        + row("fa-fish", t.fish, "D20", set("River catch", t.pack), warn("D12", "D20"))
-        + row("fa-seedling", t.mush, "D20", set("Cave caps", t.world), ok(6))
-        + row("fa-bug", t.critters, "D20", empty(), bad()))
-    + sec(t.craft, row("fa-leaf", t.healthy, "D100", set("Healthy dishes", t.world), ok(13))
+        + row("fa-fish", t.fish, "D20", set("River catch", t.pack), warnOnly(t.gap("5–6")))
+        + row("fa-seedling", t.mush, "D20", set("Cave caps", t.world), warn("D9", "D20"))
+        + row("fa-bug", t.critters, "D20", empty(), bad())
+        + extra("fa-water", "Seaweed", `${t.ab.agl} · 1D6 · ${t.rolls("D20")}`, set("Shore finds", t.world), ok(20))
+        + addRow(t.addForage))
+    + sec(t.craft, row("fa-leaf", t.healthy, "D100", set("Healthy dishes", t.world), warnOnly(t.stopsAt(20, 100)))
         + row("fa-bolt", t.invig, "D100", set("Lively dishes", t.world), ok(13))
         + row("fa-pepper-hot", t.spicy, "D100", set("Hot dishes", t.world), ok(13))
         + row("fa-snowflake", t.refresh, "D100", set("Cool dishes", t.world), ok(13))
-        + row("fa-flask", t.mishap, "D12", empty(), bad()))
+        + row("fa-flask", t.mishap, "D12", empty(), bad())
+        + extra("", "Bitter", t.rolls("D100"), set("Bitter dishes", t.world), ok(10), "#4f5b14")
+        + addRow(t.addProp))
     + sec(t.fight, row("fa-paw", t.parts, "D20", set("Beast bits", t.world), ok(8)))
     + `<div class="tws-rt-foot"><button type="button" class="tws-is-add">${I("fa-table-cells")}${t.blank(3)}</button></div></div>`;
   return win(S.th, "fa-table-list", t.rt, body, " w600");
@@ -195,12 +225,55 @@ function champFeat(t) {
   return win(S.th, "fa-medal", `${t.feat}: Hardy Stock`, body);
 }
 
+const SW = ["#0b6d67", "#23407a", "#7a2a5e", "#9b1f60", "#9c3d10", "#6b4423", "#4f5b14", "#3d4a5c"];
+const ICONS = ["fa-water", "fa-leaf", "fa-feather", "fa-shrimp", "fa-worm", "fa-carrot", "fa-lemon", "fa-wheat-awn", "fa-spider", "fa-gem"];
+const lbl = (text, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${text}</span>${inner}</label>`;
+const tableSlot = name => `<div class="tws-rt-slot">${I("fa-table-list")}<span>${name}</span><small>${S.lang === "it" ? "Mondo" : "World"}</small></div>`;
+const btns = t => `<div class="tws-rt-edbtns"><button type="button" class="tws-is-add tws-rt-del">${I("fa-trash")}${t.del}</button></div>`;
+
+function forageEdit(t) {
+  const icons = `<div class="tws-rt-icons" role="group" aria-label="${t.fIcon}">${ICONS.map((c, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${c}">${I(c)}</button>`).join("")}</div>`;
+  const ab = sel(t.abL, t.abL[1]);
+  const body = `<div class="tws-rt-ed">${lbl(t.fName, `<input type="text" value="Seaweed">`, " tws-is-grow")}
+    <div class="tws-rt-f"><span>${t.fIcon}</span>${icons}</div>
+    <div class="tws-is-inline">${lbl(t.fAbility, ab, " tws-is-sm tws-rt-ab")}${lbl(t.fAmount, `<input type="text" value="1D6">`, " tws-is-xs")}</div>
+    <label class="tws-is-tick"><input type="checkbox">${t.fRod}</label>
+    <div class="tws-rt-f"><span>${t.fTable}</span>${tableSlot("Shore finds")}</div>${btns(t)}</div>`;
+  return win(S.th, "fa-seedling", `${t.forageT}: Seaweed`, body, " w380");
+}
+
+function propEdit(t) {
+  const sw = `<div class="tws-rt-sws" role="group" aria-label="${t.fColour}">${SW.map((c, i) => `<button type="button" aria-pressed="${i === 6}" style="background:${c}" aria-label="${c}">${i === 6 ? I("fa-check") : ""}</button>`).join("")}</div>`;
+  const body = `<div class="tws-rt-ed">${lbl(t.fName, `<input type="text" value="Bitter">`, " tws-is-grow")}
+    <div class="tws-rt-f"><span>${t.fColour}</span>${sw}<span class="tws-cr-tag" style="background:${SW[6]}">Bitter</span></div>
+    <div class="tws-is-inline">${lbl(t.fPotion, sel(t.pots, t.pots[4]), " tws-is-sm")}</div>
+    <div class="tws-rt-f"><span>${t.fTable}</span>${tableSlot("Bitter dishes")}</div>${btns(t)}</div>`;
+  return win(S.th, "fa-flask", `${t.propT}: Bitter`, body, " w380");
+}
+
+function foragePop(t) {
+  const k = [["fa-apple-whole", t.kinds[0], "PER · 1D6"], ["fa-drumstick-bite", t.kinds[1], "PER · 1D8"], ["fa-egg", t.kinds[2], "PER · 1D8"], ["fa-fish", t.kinds[3], "AGL · 1D6"],
+    ["fa-seedling", t.kinds[4], `${t.ab.kno} · 2D6`], ["fa-bug", t.kinds[5], "PER · 2D4"], ["fa-water", "Seaweed", "AGL · 1D6", true]];
+  const opts = k.map(([ic, n, sm, nw], i) => `<label class="tws-rs-opt tws-fg-opt${i === 6 ? " tws-on" : ""}${nw ? " tws-is-new" : ""}"><input type="radio" name="fg-${S.th}" ${i === 6 ? "checked" : ""}><span>${I(ic)}${n}<small>${sm}</small></span></label>`).join("");
+  return `<div class="tws-skin tws-look-hud tws-boonpop tws-xpop tws-pt-pop tws-forage themed theme-${S.th} tws-mk-pop"><div class="tws-bp"><div class="tws-bp-ribw"><div class="tws-bp-rib"><span>${I("fa-seedling")}${t.forage1}</span></div></div>
+    <div class="tws-xp-what"><b>Hand Champion</b></div><div class="tws-rs-opts">${opts}</div>
+    <div class="tws-xp-btns"><button type="button" class="tws-bp-use">${I("fa-seedling")}<span><b>${t.forage1} · AGL</b></span></button><button type="button" class="tws-xp-cancel">${t.cancel}</button></div></div></div>`;
+}
+
+function ingredientSheet(t) {
+  const chip = (v, on, nw) => `<button type="button" class="tws-is-chip${nw ? " tws-is-new" : ""}" aria-pressed="${on}">${I(on ? "fa-check" : "fa-plus")}${v}</button>`;
+  const body = `<div class="tws-is-head"><button type="button" class="tws-is-pic" aria-label="pic">${I("fa-leaf")}</button><div class="tws-is-id"><input type="text" value="Sea Lettuce" class="tws-is-name" aria-label="Name"><div class="tws-is-kind"><span class="tws-is-type">${t.ingredient}</span></div></div></div>
+    <section class="tws-is-sec"><h3 class="tws-is-h">${t.properties}</h3><div class="tws-is-chips">${t.props.map((p, i) => chip(p, i === 0)).join("")}${chip("Bitter", true, true)}</div></section>`;
+  return win(S.th, "fa-leaf", `${t.ingredient}: Sea Lettuce`, body, " w380");
+}
+
 function band(t, th) {
   S.th = th;
   return `<h2>${th === "light" ? t.light : t.dark}</h2>
     <h3>${t.s1}</h3><div class="row">${cap(t.c1, ruleTables(t))}</div>
     <h3>${t.s2}</h3><div class="row">${cap(t.c2a, foundryTable(t, true))}${cap(t.c2b, foundryTable(t, false))}</div>
     <h3>${t.s3}</h3><div class="row">${cap(t.c3, rowEffects(t))}</div>
+    <h3>${t.s5}</h3><div class="row">${cap(t.c5a, forageEdit(t))}${cap(t.c5b, propEdit(t))}</div><div class="row">${cap(t.c5c, foragePop(t))}${cap(t.c5d, ingredientSheet(t))}</div>
     <h3>${t.s4}</h3><div class="row">${cap(t.c4a, gearSheet(t))}${cap(t.c4b, monsterFeat(t))}${cap(t.c4c, champFeat(t))}</div>`;
 }
 function render() {
