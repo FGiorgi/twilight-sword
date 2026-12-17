@@ -38,16 +38,32 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
 .note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
-.popw{width:300px}.popw .tws-boonpop{position:relative}
+.popw{width:300px}
+.scr-sm{width:420px;height:270px}.scr-sm .scr-side{width:100px}.scr-sm .scr-canvas{inset:0 100px 0 30px}
+.scr-players{position:absolute;left:36px;bottom:6px;width:70px;height:26px;border-radius:5px;background:#1b1f26}
+.scr-hot{position:absolute;left:150px;right:150px;bottom:6px;height:24px;border-radius:5px;background:#1b1f26cc}
+.scr-sm .scr-dock{transform:scale(.4)}
+.scr-sm .scr-tr{right:106px;top:6px;transform-origin:top right}
+.scr-sm .scr-tl{left:36px;top:6px;transform-origin:top left}
+.scr-sm .scr-bl{left:36px;bottom:38px;top:auto;right:auto;transform-origin:bottom left}
+.scr-sm .scr-br{right:106px;bottom:36px;top:auto;transform-origin:bottom right}
+.tws-jp-win{width:262px}.tws-jp-win>.window-header .header-control{margin-left:auto}.tws-jp-win>.window-content{padding:6px}
+.tws-jp-win .tws-jp.tws-jp-float{width:auto;border:0;box-shadow:none;background:none;padding:0}
+.scr-resize{position:absolute;right:3px;bottom:3px;width:10px;height:10px;border-right:2px solid #c9a75a;border-bottom:2px solid #c9a75a}.popw .tws-boonpop{position:relative}
 </style></head><body>
 <div class="bar">
-  <h1>Journey · mock-up v3</h1>
+  <h1>Journey · mock-up v4</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
 </div>
 <section class="band light" data-th="light"></section>
 <section class="band dark" data-th="dark"></section>
 <div class="notes">
-  <section class="note"><h3>What changes in v3</h3><ol>
+  <section class="note"><h3>What changes in v4 (section 1b)</h3><ol>
+    <li><b>Settings</b> (Configure Settings → Twilight Sword): <b>Journey automation</b> on/off for the whole world (off: no GM panel, no toolbar button or J key, no weather automation; the Party sheet Journey tab stays, travel uses the core table with D12). Per GM: <b>Journey panel</b> Docked / Floating, and <b>Dock corner</b> top right / top left / bottom left / bottom right.</li>
+    <li><b>Floating</b>: the same panel in a normal Foundry window with a title bar: drag it anywhere, resize it, minimize it from the title bar. It remembers where it was and its size. The party picker stays inside.</li>
+    <li><b>Dock corners</b> stay clear of Foundry's own parts: top left beside the scene controls, bottom left above the players list, bottom right beside the sidebar above the hotbar line. The collapsed weather icon sits in the same corner. Everything moves when the sidebar opens or closes.</li>
+  </ol></section>
+  <section class="note"><h3>v3</h3><ol>
     <li><b>Apply one Round</b> (GM panel, under the weather): for groups that count Rounds outside combat. One press does what the start of a combat Round does, for every Champion in the party: STORM 2–4 makes the thunder rolls (only Champions allowed by the lightning chips can be hit), HOT 2 gives Burn, COLD gives Freeze or −1 Heart if already frozen. One card for all. HOT 1 has nothing to apply (the Stamina block is always on).</li>
     <li><b>Camp actions can change</b>: your chosen action stays lit. Click another to switch, click the lit one to clear it. Nothing rolls or opens yet.</li>
     <li><b>End camp</b> is on the card for everyone in the party (GM and players). It locks the choices; then each player gets the pop-up or roll for their action, all together: Cook and brew and Forage open their windows, Scout rolls Perception, Arrows rolls 1D8; Cast, Watch and Work are only written on the card.</li>
@@ -58,7 +74,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 <script>
 {
 const T = {
-  en: { light: "Light", dark: "Dark", party: "Party", inventory: "Inventory", journal: "Journal", journey: "Journey", short: "Short Rest", rest: "Rest",
+  en: { s0b: "1b · Panel settings (v4)", c0g: "Floating: a normal window, drag and resize", c0h: "Dock corner: top right (default)", c0i: "Top left", c0j: "Bottom left", c0k: "Bottom right", c0l: "Collapsed, bottom left", jTitle: "Journey", light: "Light", dark: "Dark", party: "Party", inventory: "Inventory", journal: "Journal", journey: "Journey", short: "Short Rest", rest: "Rest",
     s0: "1 · GM Journey panel (docked)", c0a: "Moonlit Lantern in STORM 3", c0b: "Switch to Iron Kettle: its own COLD 2, table, day and countdowns", c0c: "Collapsed", c0d: "Where it sits: left of the sidebar; the Journey button in the scene controls (or J) shows and hides it", c0e: "Collapsed: only the weather icon",
     s1: "2 · Party sheet, Journey tab (for the players)", c1gm: "GM view (members above are unchanged)", c1pl: "Rook's player: can take the free Guide role, not Bella's Leader",
     collapse: "Collapse", leftN: n => `${n} days left`, dayShort: (d, r, n) => `<b>Day ${d}</b> · ${r}/${n}`, cd3: "Find the lost bell", tableRegion: "Travel table · Hills",
@@ -86,7 +102,7 @@ const T = {
     turnStart: w => `${w} · start of Turn`, frozenLoss: "Already frozen: <b>−1 Heart</b> (8 → 7)", noHearts: "No Hearts back until Freeze ends", burn: "<b>Burn</b> · HOT 2", hotStam: "No Stamina while HOT",
     s4: "5 · Countdowns card", c4: "End of session (GM only)", cdSub: "End of session", cdDone: "Done", cdNext: d => `Next: ${d}`,
     cdLine1: "D12 → D10 (worked on) · rolled <b>2</b>", cdLine2: "D20 · rolled <b>14</b>" },
-  it: { light: "Chiaro", dark: "Scuro", party: "Gruppo", inventory: "Inventario", journal: "Diario", journey: "Viaggio", short: "Riposo Breve", rest: "Riposo",
+  it: { s0b: "1b · Impostazioni del pannello (v4)", c0g: "Mobile: una finestra normale, da spostare e ridimensionare", c0h: "Angolo: in alto a destra (predefinito)", c0i: "In alto a sinistra", c0j: "In basso a sinistra", c0k: "In basso a destra", c0l: "Ridotto, in basso a sinistra", jTitle: "Viaggio", light: "Chiaro", dark: "Scuro", party: "Gruppo", inventory: "Inventario", journal: "Diario", journey: "Viaggio", short: "Riposo Breve", rest: "Riposo",
     s0: "1 · Pannello Viaggio del GM (ancorato)", c0a: "Moonlit Lantern con TEMPESTA 3", c0b: "Passando a Iron Kettle: il suo FREDDO 2, tabella, giorno e conti alla rovescia", c0c: "Chiuso", c0d: "Dove sta: a sinistra della barra laterale; il pulsante Viaggio nei controlli di scena (o J) lo mostra e lo nasconde", c0e: "Chiuso: solo l'icona del meteo",
     s1: "2 · Scheda del Gruppo, scheda Viaggio (per i giocatori)", c1gm: "Vista del GM (i membri sopra non cambiano)", c1pl: "Il giocatore di Rook: può prendere il ruolo libero di Guida, non quello di Capofila di Bella",
     collapse: "Chiudi", leftN: n => `${n} giorni rimasti`, dayShort: (d, r, n) => `<b>Giorno ${d}</b> · ${r}/${n}`, cd3: "Ritrovare la campana perduta", tableRegion: "Tabella di viaggio · Colline",
@@ -148,7 +164,7 @@ function journey(t, isGM) {
 const WX = t => [["fa-ban", t.wNone], ["fa-sun", t.hot], ["fa-snowflake", t.cold], ["fa-cloud-bolt", t.storm]];
 const iseg = (opts, on) => `<span class="tws-seg tws-jp-iseg">${opts.map(([ic, l], k) => `<button type="button" aria-pressed="${k === on}" aria-label="${l}" data-tooltip="${l}">${I(ic)}</button>`).join("")}</span>`;
 const round = t => `<div class="tws-jp-row"><button type="button" class="tws-ms-btn tws-jp-end-btn">${I("fa-forward-step")}${t.oneRound}</button></div>`;
-function panel(t, th, mode) {
+function panel(t, th, mode, floating = false) {
   const storm = mode === "storm";
   const party = storm ? "Moonlit Lantern" : "Iron Kettle";
   const wx = storm
@@ -162,8 +178,8 @@ function panel(t, th, mode) {
     ? `<div class="tws-jp-cd"><span class="tws-jp-name">${t.cd1}</span><span class="tws-jy-die">D12</span><input type="checkbox" checked aria-label="${t.worked}" data-tooltip="${t.worked}"><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>
        <div class="tws-jp-cd"><span class="tws-jp-name">${t.cd2}</span><span class="tws-jy-die">D20</span><input type="checkbox" aria-label="${t.worked}" data-tooltip="${t.worked}"><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>`
     : `<div class="tws-jp-cd"><span class="tws-jp-name">${t.cd3}</span><span class="tws-jy-die">D8</span><input type="checkbox" aria-label="${t.worked}" data-tooltip="${t.worked}"><button type="button" class="tws-tbtn tws-del" aria-label="×">${I("fa-xmark")}</button></div>`;
-  return `<aside class="tws-jp tws-skin tws-look-hud themed theme-${th}">
-    <div class="tws-jp-head">${I("fa-route")}<select aria-label="${t.party}"><option>${party}</option></select><button type="button" class="tws-tbtn" aria-label="${t.collapse}" data-tooltip="${t.collapse}">${I("fa-minus")}</button></div>
+  return `<aside class="tws-jp tws-skin tws-look-hud themed theme-${th}${floating ? " tws-jp-float" : ""}">
+    <div class="tws-jp-head">${I("fa-route")}<select aria-label="${t.party}"><option>${party}</option></select>${floating ? "" : `<button type="button" class="tws-tbtn" aria-label="${t.collapse}" data-tooltip="${t.collapse}">${I("fa-minus")}</button>`}</div>
     <div class="tws-jp-sec"><span class="tws-jp-lbl">${t.weather}</span>${wx}</div>
     <div class="tws-jp-sec"><span class="tws-jp-lbl">${t.travel}</span>
       <div class="tws-jp-row">${sel([storm ? t.tableName : t.tableRegion], storm ? t.tableName : t.tableRegion, false, t.table)}</div>
@@ -174,8 +190,14 @@ function panel(t, th, mode) {
       <button type="button" class="tws-ms-btn tws-jp-end-btn">${I("fa-hourglass-half")}${t.rollAll}</button></div>
   </aside>`;
 }
+const mini_ = (t, th) => mini(t, th);
 const mini = (t, th) => `<button type="button" class="tws-jp-mini tws-skin tws-look-hud themed theme-${th}" aria-label="${t.journey} · ${t.storm} 3" data-tooltip="${t.journey}">${I("fa-cloud-bolt")}<b>3</b></button>`;
 
+const corner = (t, th, pos, mini = false) => `<div class="scr scr-sm"><div class="scr-ctl">${["fa-user", "fa-ruler", "fa-lightbulb", "fa-route"].map((ic, k) => `<span class="${k === 3 ? "on" : ""}">${I(ic)}</span>`).join("")}</div>
+  <div class="scr-canvas"></div><div class="scr-side"></div><div class="scr-players"></div><div class="scr-hot"></div><div class="scr-dock scr-${pos}">${mini ? mini_(t, th) : panel(t, th, "storm")}</div></div>`;
+const floatWin = (t, th) => `<div class="win application tws-app tws-skin tws-look-hud tws-jp-win themed theme-${th}">
+    <header class="window-header">${I("fa-route")}<h1 class="window-title tws-wt">${t.jTitle}</h1><button type="button" class="header-control" aria-label="×">${I("fa-xmark")}</button></header>
+    <section class="window-content">${panel(t, th, "storm", true)}</section><span class="scr-resize" aria-hidden="true"></span></div>`;
 /* where it sits: a small sketch of the Foundry screen */
 const screen = (t, th, open) => `<div class="scr"><div class="scr-ctl">${["fa-user", "fa-ruler", "fa-lightbulb", "fa-route"].map((ic, k) => `<span class="${k === 3 ? "on" : ""}">${I(ic)}</span>`).join("")}</div>
   <div class="scr-canvas"></div><div class="scr-side"></div><div class="scr-dock">${open ? panel(t, th, "storm") : mini(t, th)}</div></div>`;
@@ -192,6 +214,8 @@ function win(t, th, isGM, inner) {
 }
 
 function band(t, th) {
+  const s0b = `<h3>${t.s0b}</h3><div class="row">${cap(t.c0g, floatWin(t, th))}${cap(t.c0h, corner(t, th, "tr"))}${cap(t.c0i, corner(t, th, "tl"))}</div>
+    <div class="row">${cap(t.c0j, corner(t, th, "bl"))}${cap(t.c0k, corner(t, th, "br"))}${cap(t.c0l, corner(t, th, "bl", true))}</div>`;
   const s1 = `<h3>${t.s1}</h3><div class="row">${cap(t.c1gm, win(t, th, true, journey(t, true)))}${cap(t.c1pl, win(t, th, false, journey(t, false)))}</div>`;
   const s0 = `<h3>${t.s0}</h3><div class="row">${cap(t.c0a, panel(t, th, "storm"))}${cap(t.c0f, panel(t, th, "cold"))}${cap(t.c0c, mini(t, th))}</div>
     <div class="row">${cap(t.c0d, screen(t, th, true))}${cap(t.c0e, screen(t, th, false))}</div>`;
@@ -249,7 +273,7 @@ function band(t, th) {
     `<div class="tws-jc-cd tws-ok"><b>${t.cd1}</b><span class="tws-jc-res">${t.cdDone}</span><small>${t.cdLine1}</small></div>
      <div class="tws-jc-cd"><b>${t.cd2}</b><span class="tws-jc-res">${t.cdNext("D12")}</span><small>${t.cdLine2}</small></div>`, " tws-whisp");
   const s4 = `<h3>${t.s4}</h3><div class="row">${cap(t.c4, chat(cd))}</div>`;
-  return `<h2>${th === "light" ? t.light : t.dark}</h2>${s0}${s1}${s2}${s3}${s3b}${s4}`;
+  return `<h2>${th === "light" ? t.light : t.dark}</h2>${s0}${s0b}${s1}${s2}${s3}${s3b}${s4}`;
 }
 function render() {
   const t = T[S.lang];
