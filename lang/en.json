@@ -254,6 +254,11 @@
         "tl": "Top left",
         "bl": "Bottom left",
         "br": "Bottom right"
+      },
+      "journeyOffset": {
+        "x": "Journey panel: horizontal shift",
+        "y": "Journey panel: vertical shift",
+        "hint": "Pixels away from the corner (negative: closer). Docked panel only."
       }
     },
     "Roll": {

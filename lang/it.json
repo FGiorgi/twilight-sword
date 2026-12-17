@@ -254,6 +254,11 @@
         "tl": "In alto a sinistra",
         "bl": "In basso a sinistra",
         "br": "In basso a destra"
+      },
+      "journeyOffset": {
+        "x": "Pannello Viaggio: spostamento orizzontale",
+        "y": "Pannello Viaggio: spostamento verticale",
+        "hint": "Pixel di distanza dall'angolo (negativo: più vicino). Solo pannello ancorato."
       }
     },
     "Roll": {

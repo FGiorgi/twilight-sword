@@ -107,8 +107,12 @@ export class JourneyPanel extends ApplicationV2 {
     if (c === "bl") p.top = Math.round((players ? players.top : window.innerHeight) - h - 12);
     else if (c === "br") p.top = Math.round((hotbar ? Math.min(hotbar.top, window.innerHeight) : window.innerHeight) - h - 12);
     else p.top = 12;
-    p.left = Math.max(4, p.left);
-    p.top = Math.max(12, p.top);
+    // the GM's own nudge, away from the corner (negative: closer to it)
+    const dx = num(game.settings.get(SYSTEM_ID, "journeyOffsetX")), dy = num(game.settings.get(SYSTEM_ID, "journeyOffsetY"));
+    p.left += c === "tl" || c === "bl" ? dx : -dx;
+    p.top += c === "bl" || c === "br" ? -dy : dy;
+    p.left = Math.max(4, Math.min(p.left, window.innerWidth - w - 4));
+    p.top = Math.max(4, Math.min(p.top, window.innerHeight - h - 4));
     return p;
   }
 
@@ -300,6 +304,13 @@ export function registerJourneyPanelSettings() {
     choices: { tr: "TWS.Settings.journeyCorner.tr", tl: "TWS.Settings.journeyCorner.tl", bl: "TWS.Settings.journeyCorner.bl", br: "TWS.Settings.journeyCorner.br" },
     onChange: () => { try { dockedApp?.dock(); } catch { /* never throw */ } }
   });
+  for (const [key, axis] of [["journeyOffsetX", "x"], ["journeyOffsetY", "y"]]) {
+    game.settings.register(SYSTEM_ID, key, {
+      name: `TWS.Settings.journeyOffset.${axis}`, hint: "TWS.Settings.journeyOffset.hint", scope: "client", config: gmOnly,
+      type: Number, default: 0, range: { min: -100, max: 800, step: 2 },
+      onChange: () => { try { dockedApp?.dock(); } catch { /* never throw */ } }
+    });
+  }
   game.settings.register(SYSTEM_ID, "journeyFloat", { scope: "client", config: false, type: Object, default: {} });
   game.settings.register(SYSTEM_ID, "journeyPanel", { scope: "client", config: false, type: String, default: "open" });
   game.settings.register(SYSTEM_ID, "journeyParty", { scope: "client", config: false, type: String, default: "" });
