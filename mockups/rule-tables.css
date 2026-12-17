@@ -1,0 +1,64 @@
+/* Rule tables, Row effects and new fields (mock-up v1, 2026-12-17). Uses the system's tws.css; only new parts here. */
+
+/* ---------- Rule tables window */
+.tws-rt .tws-is-sec { margin-top: 8px; }
+.tws-rt-row { display: grid; grid-template-columns: 22px 140px minmax(0, 1fr) 150px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--t-ink) 14%, transparent); }
+.tws-rt-row:last-child { border-bottom: 0; }
+.tws-rt-row > i { text-align: center; color: var(--t-tealInk); }
+.tws-rt-role { display: flex; flex-direction: column; line-height: 1.15; }
+.tws-rt-role b { font: 600 13.5px/1.2 "TWS Alegreya", Georgia, serif; }
+.tws-rt-role small { font-size: 11.5px; opacity: .85; }
+.tws-rt-slot { display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 2px 6px; border-radius: 5px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: color-mix(in srgb, #fff 40%, transparent); }
+.tws-rt-slot > i { opacity: .8; }
+.tws-rt-slot span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.tws-rt-slot small { font-size: 11px; opacity: .85; white-space: nowrap; }
+.tws-rt-slot.tws-rt-empty { border-style: dashed; background: none; }
+.tws-rt-slot.tws-rt-empty span { font-style: italic; }
+.tws-rt-slot select { flex: 1; min-width: 0; height: 24px; font-size: 12.5px; }
+.tws-rt-st { display: flex; align-items: center; gap: 4px; justify-content: flex-end; white-space: nowrap; font-size: 12px; font-weight: 600; }
+.tws-rt-st.tws-ok { color: var(--t-tealInk); }
+.tws-rt-st.tws-bad { color: var(--t-dis); }
+.tws-rt-st.tws-warn { color: #7a4a00; }
+.tws-rt-st button { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; font-size: 12px; }
+.tws-rt-chips { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 5px; }
+.tws-rt-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 8px; border-radius: 12px; font-size: 12.5px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+.tws-rt-chip button { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: inherit; font-size: 11px; }
+.tws-rt-chip.tws-rt-add { border-style: dashed; padding-right: 8px; font-style: italic; }
+.tws-rt-foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.tws-rt-foot .tws-is-add { margin: 0; }
+.tws-rt-foot small { font-size: 12px; }
+
+.theme-dark .tws-rt-slot { background: color-mix(in srgb, #000 18%, transparent); }
+.theme-dark .tws-rt-st.tws-warn { color: #f3c46b; }
+
+/* ---------- Row effects window */
+.tws-re-row { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; padding: 6px 8px; margin: 0 0 8px; }
+.tws-re-top { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.tws-re-range { flex: none; min-width: 42px; text-align: center; padding: 1px 6px; border-radius: 4px; font: 700 12.5px/1.4 "TWS Alegreya SC", Georgia, serif; background: #13254a; color: #f1e3b8; }
+.theme-dark .tws-re-range { background: #e3c27a; color: #13254a; }
+.tws-re-text { font-size: 13px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tws-re-row .tws-is-add { margin-top: 2px; }
+.tws-re-none { font-size: 12.5px; font-style: italic; margin: 0 0 2px; }
+.tws-re-row .tws-is-when1 { font-size: 12.5px; }
+
+/* ---------- Foundry's own table sheet (simplified, Foundry's dark look) */
+.fvtt-tb { width: 420px; background: #1c1c22; color: #e8e2d4; border: 1px solid #000; border-radius: 6px; box-shadow: 0 4px 16px #0008; font: 13px/1.4 "Signika", "Segoe UI", sans-serif; }
+.fvtt-tb header { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border-bottom: 1px solid #000; }
+.fvtt-tb header h4 { flex: 1; margin: 0; font-size: 13.5px; font-weight: 600; }
+.fvtt-tb header button { width: 26px; height: 26px; border: 0; background: none; color: #e8e2d4; display: grid; place-items: center; border-radius: 4px; }
+.fvtt-tb header button.new { outline: 2px solid #41f9f1; outline-offset: -2px; color: #41f9f1; }
+.fvtt-tb .rows { padding: 6px 10px 10px; }
+.fvtt-tb .r { display: grid; grid-template-columns: 26px 44px 1fr; gap: 6px; align-items: center; padding: 5px 4px; border-radius: 4px; }
+.fvtt-tb .r:nth-child(odd) { background: #26262e; }
+.fvtt-tb .r .rg { text-align: center; font-weight: 600; }
+.fvtt-tb .r img, .fvtt-tb .r .ph { width: 24px; height: 24px; border-radius: 3px; background: #444; display: grid; place-items: center; font-size: 12px; }
+.fvtt-tb .r .doc { display: inline-flex; gap: 5px; align-items: center; padding: 1px 7px; border-radius: 3px; background: #2f2f38; border: 1px solid #555; }
+.fvtt-tb .tip { margin: 0 10px 10px; padding: 6px 8px; border-radius: 4px; background: #0e3a38; color: #e8fffd; font-size: 12.5px; }
+
+/* ---------- new fields */
+.mk { position: relative; }
+.mk::after { content: attr(data-new); position: absolute; top: -9px; right: -6px; padding: 0 5px; border-radius: 8px; background: #0e7a75; color: #fff; font: 700 10px/16px "Segoe UI", sans-serif; letter-spacing: .03em; pointer-events: none; }
+.tws-is-new { outline: 2px dashed #0e7a75; outline-offset: 2px; border-radius: 4px; }
+.theme-dark .tws-is-new { outline-color: #41f9f1; }
+.tws-is-at { display: inline-flex; width: max-content; padding: 2px 6px; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; }
+.tws-is-at input { width: 54px; }

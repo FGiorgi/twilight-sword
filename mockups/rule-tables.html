@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Rule tables mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: a Rule tables settings window, a Row effects window for roll tables, and new fields on gear and feat sheets, in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/rule-tables.css">
+<style>
+/* VOICE: a working review board for one person approving the content-independence round.
+   PICTURE: per theme, the new Rule tables window, Foundry's table sheet with the new button, the Row effects window,
+   and the new fields on the gear and feat sheets.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band>h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band>h3{flex-basis:100%;margin:6px 0 -8px;font:700 14px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light>h2,.band.light>h3,.band.light .cap{color:#3d362c}.band.dark>h2,.band.dark>h3,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:520px}
+.row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.win{position:relative;width:540px;display:flex;flex-direction:column}
+.win.w600{width:600px}
+.win>.window-header{display:flex;align-items:center;gap:6px;position:relative;height:37px;flex:none;padding:0 8px}
+.win>.window-header .window-title{flex:1;margin:0;font-size:14px}
+.win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px;border:0;background:none;color:inherit}
+.win>.window-content{display:block;padding:8px}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+.tws-is-pic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#e9dcc0 55%,#2d4b7a 57%,#13254a 70%,#241204 72%);border:0}
+.tws-is-pic i{color:#13254a!important;font-size:22px}
+.tws-is-pic>svg{display:none}
+</style></head><body>
+<div class="bar">
+  <h1>Rule tables · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>What this round adds</h3><ol>
+    <li><b>Rule tables</b> (Configure Settings → Twilight Sword → <b>Rule tables</b>, GM only): one slot per table the rules roll on. Pick any table from the world or a compendium, or drop one on the slot. A tick shows it's set and how many rows it has; red means none set; amber means the die is not the one the rule rolls (it still works). Saves at once, like the sheets.</li>
+    <li><b>Region tables</b> under Travel: the extra tables the GM wants in the Journey panel's travel list. The panel lists the core table and these, nothing else (today it lists every table in the world).</li>
+    <li><b>Create blank tables</b>: makes a table for every empty slot, in a <b>Rule tables</b> folder, with the right die and empty rows for the GM to fill. Set slots are never touched.</li>
+    <li><b>Meat and Eggs</b> get a slot each (a table row can link only one item). The import splits the book's table in two.</li>
+    <li><b>Items a table gives</b> (foraging, Monster parts): Foundry's own linked rows. Open the table, drag an ingredient onto a row. Nothing new to learn; the card shows the linked item's name.</li>
+    <li><b>Row effects</b>: a new button on the table window's title bar (GM). It opens one block per row with the same effect lines as the item sheets ("When used"). Used by the four property tables (the dish or potion gets them) and Brewing mishaps (applied at once). Rows with no effects still give their text.</li>
+    <li><b>New fields</b>: <b>Fishing rod</b> tick on gear; <b>At N Hearts</b> on feats owned by a Monster (empty = not a threshold); <b>Ends on a critical hit</b> tick on "After / until it happens" lines; <b>Choose one of</b> group (A, B, C) on feat lines: the Choice pop-up asks which one counts.</li>
+    <li>"After / until it happens" is offered on every feat, not only once it is on a Monster.</li>
+    <li>Card line when a slot is empty: "No table set: see Rule tables" (replaces "Import the content to use the tables").</li>
+    <li>The import fills the same slots, links, fields and lines. No name matching is left in the automation. Names and texts here are made up.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { light: "Light", dark: "Dark", s1: "1 · Rule tables window (Configure Settings → Twilight Sword)", c1: "A world where some slots are set, one is missing and one has another die",
+    rt: "Rule tables", travel: "Travel", forage: "Foraging", craft: "Cooking and brewing", fight: "After a fight",
+    core: "Travel table", regions: "Region tables", addRegion: "Drop or pick a table", fruit: "Fruit & vegetables", meat: "Meat", eggs: "Eggs", fish: "Fish", mush: "Mushrooms", critters: "Critters",
+    healthy: "Healthy", invig: "Invigorating", spicy: "Spicy", refresh: "Refreshing", mishap: "Brewing mishaps", parts: "Monster parts",
+    rolls: d => `${d} table`, world: "World", pack: "Compendium", rowsN: n => `${n} rows`, none: "None", otherDie: (a, b) => `${a}, not ${b}`, pick: "— drop or pick a table —",
+    open: "Open", clear: "Clear", blank: n => `Create blank tables (${n} empty)`,
+    s2: "2 · Foundry's table window: the new Row effects button", c2a: "Foraging table: rows link the ingredient they give (Foundry's own feature: drag the item onto a row)", c2b: "Title bar of any table, GM: Row effects (highlighted)",
+    tbTitle: "Rollable Table", rowEff: "Row effects",
+    s3: "3 · Row effects window", c3: "A property table: each row's effect lines; the dish or potion gets them",
+    reTitle: "Row effects", used: "When used", noFx: "No effects: only the text", add: "Add effect",
+    who: "Who", self: "Yourself", amount: "Amount", for: "For", rounds: "Rounds", kHeal: "Heal Hearts", kStam: "Recover Stamina", kAdv: "Advantage", kHot: "Endure heat", on: "On", all: "All rolls", level: "Level", days: "Days",
+    r1: "A thin broth that barely warms you.", r2: "Warm and filling; you feel steady on your feet.", r3: "A rich meal that keeps the cold away for a day.",
+    s4: "4 · New fields on the sheets", c4a: "Gear: Fishing rod", c4b: "Monster feat: At N Hearts, and Ends on a critical hit", c4c: "Champion feat: Choose one of (group A)",
+    gear: "Gear", item: "Item", accessory: "Accessory", magic: "Magic item", ammo: "Ammunition", other: "Other", perSlot: "Per slot", slots: "Slots", price: "Price (Zin)", effects: "Effects", noEffects: "No effects yet.",
+    rod: "Fishing rod", feat: "Feat", way: "Way", kin: "Kin", patron: "Patron", active: "Active", passive: "Passive", atHearts: "At", hearts: "Hearts",
+    applied: "After it happens (threshold, body part)", until: "Until it happens", always: "Always (while you have it)", kThreat: "Monster: Threat +", kArmor: "Armor bonus", bonus: "Bonus", endsCrit: "Ends on a critical hit",
+    kMaxH: "Max Hearts", kStamMax: "Max Stamina", group: "Choose one of", gNone: "—", newTag: "NEW", isNew: "new" },
+  it: { light: "Chiaro", dark: "Scuro", s1: "1 · Finestra Tabelle delle regole (Configura impostazioni → Twilight Sword)", c1: "Un mondo con alcune caselle impostate, una mancante e una con un altro dado",
+    rt: "Tabelle delle regole", travel: "Viaggio", forage: "Cerca", craft: "Cucinare e distillare", fight: "Dopo lo scontro",
+    core: "Tabella di viaggio", regions: "Tabelle delle regioni", addRegion: "Trascina o scegli una tabella", fruit: "Frutta e verdura", meat: "Carne", eggs: "Uova", fish: "Pesce", mush: "Funghi", critters: "Insetti e rettili",
+    healthy: "Salutare", invig: "Energetico", spicy: "Piccante", refresh: "Rinfrescante", mishap: "Incidenti di distillazione", parts: "Parti di mostro",
+    rolls: d => `tabella ${d}`, world: "Mondo", pack: "Compendio", rowsN: n => `${n} righe`, none: "Nessuna", otherDie: (a, b) => `${a}, non ${b}`, pick: "— trascina o scegli una tabella —",
+    open: "Apri", clear: "Togli", blank: n => `Crea tabelle vuote (${n} vuote)`,
+    s2: "2 · La finestra delle tabelle di Foundry: il nuovo pulsante Effetti delle righe", c2a: "Tabella per cercare: le righe collegano l'ingrediente che danno (funzione di Foundry: trascina l'oggetto su una riga)", c2b: "Barra del titolo di qualsiasi tabella, GM: Effetti delle righe (evidenziato)",
+    tbTitle: "Tabella", rowEff: "Effetti delle righe",
+    s3: "3 · Finestra Effetti delle righe", c3: "Una tabella di proprietà: le linee di effetto di ogni riga; il piatto o la pozione le riceve",
+    reTitle: "Effetti delle righe", used: "Quando si usa", noFx: "Nessun effetto: solo il testo", add: "Aggiungi effetto",
+    who: "Chi", self: "Te stesso", amount: "Quantità", for: "Per", rounds: "Round", kHeal: "Cura Cuori", kStam: "Recupera Stamina", kAdv: "Vantaggio", kHot: "Resiste al caldo", on: "Su", all: "Tutti i tiri", level: "Livello", days: "Giorni",
+    r1: "Un brodo leggero che scalda appena.", r2: "Caldo e sostanzioso; ti senti saldo sulle gambe.", r3: "Un pasto ricco che tiene lontano il freddo per un giorno.",
+    s4: "4 · Nuovi campi sulle schede", c4a: "Equipaggiamento: Canna da pesca", c4b: "Tratto di un Mostro: A N Cuori, e Finisce con un colpo critico", c4c: "Tratto di un Campione: Uno a scelta (gruppo A)",
+    gear: "Equipaggiamento", item: "Oggetto", accessory: "Accessorio", magic: "Oggetto magico", ammo: "Munizioni", other: "Altro", perSlot: "Quantità per slot", slots: "Slot occupati", price: "Prezzo (Zin)", effects: "Effetti", noEffects: "Ancora nessun effetto.",
+    rod: "Canna da pesca", feat: "Tratto", way: "Via", kin: "Kin", patron: "Patrono", active: "Attivo", passive: "Passivo", atHearts: "A", hearts: "Cuori",
+    applied: "Dopo che succede (soglia, parte del corpo)", until: "Finché non succede", always: "Sempre (finché ce l'hai)", kThreat: "Mostro: Minaccia +", kArmor: "Bonus Armatura", bonus: "Bonus", endsCrit: "Finisce con un colpo critico",
+    kMaxH: "Cuori massimi", kStamMax: "Stamina massima", group: "Uno a scelta", gNone: "—", newTag: "NUOVO", isNew: "nuovo" }
+};
+const S = { lang: "en" };
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const win = (th, icon, title, body, cls = "") => `<div class="win application sheet tws-app tws-skin tws-look-hud tws-item-sheet themed theme-${th}${cls}">
+  <header class="window-header">${I(icon)}<h1 class="window-title tws-wt">${title}</h1><button type="button" class="header-control" aria-label="×">${I("fa-xmark")}</button></header>
+  <section class="window-content"><div class="tws-is">${body}</div></section></div>`;
+const sel = (opts, cur) => `<select>${opts.map(o => `<option${o === cur ? " selected" : ""}>${o}</option>`).join("")}</select>`;
+const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
+const fxc = (when, kind, det, extra = "") => `<div class="tws-is-fxc"><div class="tws-is-fxtop">${when}${kind}<button type="button" class="tws-is-x" aria-label="×">${I("fa-xmark")}</button></div><div class="tws-is-fxd">${det}</div>${extra}</div>`;
+const when1 = t => `<span class="tws-is-when1">${t}</span>`;
+const add = t => `<button type="button" class="tws-is-add">${I("fa-plus")}${t.add}</button>`;
+
+function ruleTables(t) {
+  const row = (icon, name, die, slot, st) => `<div class="tws-rt-row">${I(icon)}<div class="tws-rt-role"><b>${name}</b><small>${t.rolls(die)}</small></div>${slot}${st}</div>`;
+  const set = (name, src) => `<div class="tws-rt-slot">${I("fa-table-list")}<span>${name}</span><small>${src}</small></div>`;
+  const empty = () => `<div class="tws-rt-slot tws-rt-empty"><span>${t.pick}</span></div>`;
+  const ok = n => `<div class="tws-rt-st tws-ok">${I("fa-check")}<span>${t.rowsN(n)}</span><button type="button" aria-label="${t.open}">${I("fa-eye")}</button><button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></div>`;
+  const bad = () => `<div class="tws-rt-st tws-bad">${I("fa-circle-xmark")}<span>${t.none}</span></div>`;
+  const warn = (a, b) => `<div class="tws-rt-st tws-warn">${I("fa-triangle-exclamation")}<span>${t.otherDie(a, b)}</span><button type="button" aria-label="${t.open}">${I("fa-eye")}</button><button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></div>`;
+  const sec = (title, inner) => `<section class="tws-is-sec"><h3 class="tws-is-h">${title}</h3>${inner}</section>`;
+  const regions = `<div class="tws-rt-row"><span></span><div class="tws-rt-chips">
+      <span class="tws-rt-chip">${I("fa-table-list")}Hill roads <button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></span>
+      <span class="tws-rt-chip">${I("fa-table-list")}Marsh paths <button type="button" aria-label="${t.clear}">${I("fa-xmark")}</button></span>
+      <span class="tws-rt-chip tws-rt-add">${I("fa-plus")}${t.addRegion}</span></div></div>`;
+  const body = `<div class="tws-rt">`
+    + sec(t.travel, row("fa-route", t.core, "D12", set("Road events", t.world), ok(12))
+        + `<div class="tws-rt-row">${I("fa-map")}<div class="tws-rt-role"><b>${t.regions}</b></div><span></span><span></span></div>` + regions)
+    + sec(t.forage, row("fa-apple-whole", t.fruit, "D20", set("Orchard finds", t.world), ok(16))
+        + row("fa-drumstick-bite", t.meat, "D20", set("Hunting", t.world), ok(2))
+        + row("fa-egg", t.eggs, "D20", empty(), bad())
+        + row("fa-fish", t.fish, "D20", set("River catch", t.pack), warn("D12", "D20"))
+        + row("fa-seedling", t.mush, "D20", set("Cave caps", t.world), ok(6))
+        + row("fa-bug", t.critters, "D20", empty(), bad()))
+    + sec(t.craft, row("fa-leaf", t.healthy, "D100", set("Healthy dishes", t.world), ok(13))
+        + row("fa-bolt", t.invig, "D100", set("Lively dishes", t.world), ok(13))
+        + row("fa-pepper-hot", t.spicy, "D100", set("Hot dishes", t.world), ok(13))
+        + row("fa-snowflake", t.refresh, "D100", set("Cool dishes", t.world), ok(13))
+        + row("fa-flask", t.mishap, "D12", empty(), bad()))
+    + sec(t.fight, row("fa-paw", t.parts, "D20", set("Beast bits", t.world), ok(8)))
+    + `<div class="tws-rt-foot"><button type="button" class="tws-is-add">${I("fa-table-cells")}${t.blank(3)}</button></div></div>`;
+  return win(S.th, "fa-table-list", t.rt, body, " w600");
+}
+
+function foundryTable(t, withItems) {
+  const rows = withItems
+    ? [["1–4", "Cave Cap"], ["5–8", "Ink Moss"], ["9–12", "Pale Stalk"], ["13–16", "Glow Cap"]].map(([r, n]) => `<div class="r"><span class="ph">${I("fa-seedling")}</span><span class="rg">${r}</span><span><span class="doc">${I("fa-suitcase")}${n}</span></span></div>`).join("")
+    : [["1–3", t.r1], ["4–11", t.r2], ["12–19", t.r3]].map(([r, n]) => `<div class="r"><span class="ph">${I("fa-dice-d20")}</span><span class="rg">${r}</span><span>${n}</span></div>`).join("");
+  return `<div class="fvtt-tb"><header>${I("fa-table-list")}<h4>${t.tbTitle}: ${withItems ? "Cave caps" : "Healthy dishes"}</h4>
+    ${withItems ? "" : `<button type="button" class="new" aria-label="${t.rowEff}">${I("fa-wand-magic-sparkles")}</button>`}
+    <button type="button" aria-label="⋮">${I("fa-ellipsis-vertical")}</button><button type="button" aria-label="×">${I("fa-xmark")}</button></header><div class="rows">${rows}</div></div>`;
+}
+
+function rowEffects(t) {
+  const who = mini(t.who, sel([t.self], t.self), " tws-is-sm");
+  const r = (range, text, lines) => `<div class="tws-re-row"><div class="tws-re-top"><span class="tws-re-range">${range}</span><span class="tws-re-text">${text}</span></div>${lines}${add(t)}</div>`;
+  const body = r("1–3", t.r1, `<p class="tws-re-none">${t.noFx}</p>`)
+    + r("4–11", t.r2, fxc(when1(t.used), sel([t.kHeal], t.kHeal), `<div class="tws-is-fxt">${who}</div>${mini(t.amount, `<input type="text" value="1D4">`, " tws-is-sm")}`))
+    + r("12–19", t.r3, fxc(when1(t.used), sel([t.kHeal], t.kHeal), `<div class="tws-is-fxt">${who}</div>${mini(t.amount, `<input type="text" value="2D4">`, " tws-is-sm")}`)
+      + fxc(when1(t.used), sel([t.kHot], t.kHot), `<div class="tws-is-fxt">${who}</div>${mini(t.level, `<input type="number" value="1">`, " tws-is-xs")}${mini(t.for, `<span class="tws-is-dur"><input type="text" value="1" class="tws-is-durn">${sel([t.days], t.days)}</span>`, " tws-is-grow")}`));
+  return win(S.th, "fa-wand-magic-sparkles", `${t.reTitle}: Healthy dishes`, body);
+}
+
+function gearSheet(t) {
+  const seg = `<div class="tws-is-seg" role="group">${[t.item, t.accessory, t.magic, t.ammo, t.other].map((x, i) => `<button type="button" aria-pressed="${i === 0}">${x}</button>`).join("")}</div>`;
+  const body = `<div class="tws-is-head"><button type="button" class="tws-is-pic" aria-label="pic">${I("fa-toolbox")}</button><div class="tws-is-id"><input type="text" value="Willow Rod" class="tws-is-name" aria-label="Name"><div class="tws-is-kind"><span class="tws-is-type">${t.gear}</span>${seg}</div></div></div>
+    <div class="tws-is-tiles"><label class="tws-is-tile tws-gold-frame"><span>${t.perSlot}</span><input type="number" value="1"></label><label class="tws-is-tile tws-gold-frame"><span>${t.slots}</span><input type="number" value="1"></label><label class="tws-is-tile tws-gold-frame"><span>${t.price}</span><input type="number" value="5"></label></div>
+    <div class="tws-is-inline"><span class="tws-is-new"><label class="tws-is-tick"><input type="checkbox" checked>${t.rod}</label></span></div>
+    <section class="tws-is-sec"><h3 class="tws-is-h">${t.effects}</h3><p class="tws-is-note">${t.noEffects}</p>${add(t)}</section>`;
+  return win(S.th, "fa-toolbox", `${t.gear}: Willow Rod`, body);
+}
+
+function featHead(t, name, src, mode) {
+  const segS = `<div class="tws-is-seg" role="group">${[t.way, t.kin, t.patron, t.other].map((x, i) => `<button type="button" aria-pressed="${i === src}">${x}</button>`).join("")}</div>`;
+  const segM = `<div class="tws-is-seg" role="group">${[t.active, t.passive].map((x, i) => `<button type="button" aria-pressed="${i === mode}">${x}</button>`).join("")}</div>`;
+  return `<div class="tws-is-head"><button type="button" class="tws-is-pic" aria-label="pic">${I("fa-medal")}</button><div class="tws-is-id"><input type="text" value="${name}" class="tws-is-name" aria-label="Name"><div class="tws-is-kind"><span class="tws-is-type">${t.feat}</span>${segS}</div></div></div><div class="tws-is-inline">${segM}</div>`;
+}
+
+function monsterFeat(t) {
+  const at = `<div class="tws-is-at tws-is-new"><b>${t.atHearts}</b><input type="number" value="20" min="1"><b>${t.hearts}</b></div>`;
+  const tick = `<div class="tws-is-inline tws-is-new"><label class="tws-is-tick"><input type="checkbox" checked>${t.endsCrit}</label></div>`;
+  const lines = fxc(sel([t.applied], t.applied), sel([t.kThreat], t.kThreat), mini(t.bonus, `<input type="text" value="1">`, " tws-is-xs"))
+    + fxc(sel([t.until], t.until), sel([t.kArmor], t.kArmor), mini(t.bonus, `<input type="text" value="2">`, " tws-is-xs"), tick);
+  const body = featHead(t, "Stone Fury", 3, 1) + at + `<section class="tws-is-sec"><h3 class="tws-is-h">${t.effects}</h3>${lines}${add(t)}</section>`;
+  return win(S.th, "fa-medal", `${t.feat}: Stone Fury`, body);
+}
+
+function champFeat(t) {
+  const grp = v => `<span class="tws-is-new">${mini(t.group, sel([t.gNone, "A", "B", "C"], v), " tws-is-sm")}</span>`;
+  const lines = fxc(sel([t.always], t.always), sel([t.kMaxH], t.kMaxH), mini(t.bonus, `<input type="text" value="2">`, " tws-is-xs") + grp("A"))
+    + fxc(sel([t.always], t.always), sel([t.kStamMax], t.kStamMax), mini(t.bonus, `<input type="text" value="1">`, " tws-is-xs") + grp("A"));
+  const body = featHead(t, "Hardy Stock", 1, 1) + `<section class="tws-is-sec"><h3 class="tws-is-h">${t.effects}</h3>${lines}${add(t)}</section>`;
+  return win(S.th, "fa-medal", `${t.feat}: Hardy Stock`, body);
+}
+
+function band(t, th) {
+  S.th = th;
+  return `<h2>${th === "light" ? t.light : t.dark}</h2>
+    <h3>${t.s1}</h3><div class="row">${cap(t.c1, ruleTables(t))}</div>
+    <h3>${t.s2}</h3><div class="row">${cap(t.c2a, foundryTable(t, true))}${cap(t.c2b, foundryTable(t, false))}</div>
+    <h3>${t.s3}</h3><div class="row">${cap(t.c3, rowEffects(t))}</div>
+    <h3>${t.s4}</h3><div class="row">${cap(t.c4a, gearSheet(t))}${cap(t.c4b, monsterFeat(t))}${cap(t.c4c, champFeat(t))}</div>`;
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) b.innerHTML = band(t, b.dataset.th);
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".bar .seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
