@@ -36,7 +36,8 @@ function dieHTML(d, outcome, single, badge = false) {
 function headerHTML(x, o = {}) {
   const pic = x.img && !/item-bag|mystery-man/.test(x.img) ? `<img src="${esc(x.img)}" alt="">` : `<i class="fa-solid ${esc(x.icon || "fa-dice-d20")}" inert></i>`;
   const sub = (x.sub ?? []).map(p => (p && typeof p === "object" && p.k) ? fmt(p.k, p.d ?? {}) : loc(p)).filter(Boolean).join(" · ");
-  const clover = o.boon ? `<button type="button" class="tws-cboon" data-tws-boon aria-label="${esc(loc("TWS.Boon.use"))}" data-tooltip="${esc(loc("TWS.Boon.use"))}"><i class="fa-solid fa-clover" inert></i></button>` : "";
+  const clover = o.boon ? `<button type="button" class="tws-cboon" data-tws-boon aria-label="${esc(loc("TWS.Boon.use"))}" data-tooltip="${esc(loc("TWS.Boon.use"))}"><i class="fa-solid fa-clover" inert></i></button>`
+    : o.lastHope ? `<button type="button" class="tws-cboon tws-clast" data-tws-lasthope aria-label="${esc(loc("TWS.Boon.lastHope"))}" data-tooltip="${esc(loc("TWS.Boon.lastHope"))}"><i class="fa-solid fa-sun" inert></i></button>` : "";
   return `<div class="tws-ch">${clover}<span class="tws-ico">${pic}</span><span class="tws-tt"><b>${esc(x.title && typeof x.title === "object" ? fmt(x.title.k, x.title.d ?? {}) : loc(x.title))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span></div>`;
 }
 
@@ -52,7 +53,9 @@ function reasonsHTML(s, x) {
   for (const a of s.advSources ?? []) lines.push(`<span class="tws-adv"><b>${esc(loc("TWS.Roll.advantage"))}</b> · ${esc(loc(a))}</span>`);
   for (const d of s.disSources ?? []) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Roll.disadvantage"))}</b> · ${esc(loc(d))}</span>`);
   for (const m of x.mods ?? []) lines.push(`<span class="tws-mod"><b>${m.value > 0 ? "+" : "−"}${Math.abs(m.value)}</b> · ${esc(loc(m.label))}</span>`);
-  if (x.boon) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Sheet.boon"))}</b> · ${esc(loc("TWS.Boon.reason"))}</span>`);
+  if (x.boon && !x.lastHope) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Sheet.boon"))}</b> · ${esc(loc("TWS.Boon.reason"))}</span>`);
+  if (x.sneak) lines.push(`<span class="tws-adv"><b>${esc(loc("TWS.Card.sneak"))}</b> · ${esc(loc("TWS.Card.sneakWhy"))}</span>`);
+  if (x.lastHope) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Boon.lastHopeT"))}</b> · ${esc(fmt("TWS.Boon.lastHopeN", { n: x.lastHope }))}</span>`);
   if (x.ko) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Status.ko"))}</b> · ${esc(loc("TWS.Card.koFails"))}</span>`);
   if (x.paidExpended) lines.push(`<span class="tws-mod">${esc(loc("TWS.Card.paidExpended"))}</span>`);
   if (s.kind === "spell" && s.outcome === "critical") lines.push(`<span class="tws-mod">${esc(loc("TWS.Card.spellStaysReady"))}</span>`);
@@ -461,7 +464,8 @@ function afterHTML(s, x, o = {}) {
   const def = (o.defend ?? []).map(d => d.btns.length
     ? `<div class="tws-cacts">${d.btns.map(b => `<button type="button" class="tws-cbtn" data-tws-m="mdef" data-token="${esc(d.uuid)}" data-feat="${esc(b.feat)}" data-how="${b.how}"><i class="fa-solid ${b.how === "dodge" ? "fa-person-running" : "fa-shield-halved"}" inert></i>${esc(loc(`TWS.Sheet.${b.how}`))} ${esc(b.target)}${b.cost === "stamina" ? ` · 1 ${esc(loc("TWS.Sheet.stamina"))}` : ""} · ${esc(d.name)}</button>`).join("")}</div>`
     : `<div class="tws-ctook"><i class="fa-solid fa-ban" inert></i><span>${fmt("TWS.Card.noReactionLeft", { name: esc(d.name) })}</span></div>`).join("");
-  const deal = (o.deal ?? []).map(t => `<button type="button" class="tws-cbtn tws-take" data-tws-m="deal" data-token="${esc(t.uuid)}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.deal"))} · ${esc(t.name)}</button>`).join("");
+  const deal = (o.deal ?? []).map(t => `<button type="button" class="tws-cbtn tws-take" data-tws-m="deal" data-token="${esc(t.uuid)}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.deal"))} · ${esc(t.name)}</button>`).join("")
+    + (o.sneakBtn ? `<button type="button" class="tws-cbtn" data-tws-m="sneak"><i class="fa-solid fa-user-ninja" inert></i>${esc(loc("TWS.Card.sneak"))}</button>` : "");
   if (deal || def) parts.push(gmBox(def + deal));
   return parts.join("");
 }
@@ -477,7 +481,7 @@ function mdefHTML(m) {
 /** Per viewer, for attack and spell cards: { dura: bool, deal: [{uuid, name}] }. */
 function afterViewer(message) {
   const s = message.system, x = s?.extra ?? {};
-  const out = { dura: false, deal: [], defend: [] };
+  const out = { dura: false, deal: [], defend: [], sneakBtn: false };
   if (!["attack", "spell"].includes(s?.kind)) return out;
   const gm = game.user.isGM;
   if (s.kind === "attack" && s.outcome === "fumble" && x.action === "attack" && !x.dura && s.itemUuid) {
@@ -495,11 +499,13 @@ function afterViewer(message) {
       try { token = fromUuidSync(uuid); } catch { token = null; }
       if (!token?.actor || took.has(token.actor.uuid)) continue;
       out.deal.push({ uuid, name: token.name });
-      if (s.kind !== "attack" || tried.has(uuid)) continue; // one try per attack
+      if (s.kind !== "attack" || tried.has(uuid) || x.sneak) continue; // one try per attack; a sneak attack can't be avoided
       const ch = choicesFor(message, token);
       if (ch?.ok.length) out.defend.push({ uuid, name: token.name, btns: ch.ok.map(o => ({ feat: o.item.id, how: o.how, target: o.target, cost: o.cost })) });
       else if (ch?.blocked.length) out.defend.push({ uuid, name: token.name, btns: [] });
     }
+    // Sneak attack (core p. 43): the GM marks it before any damage is dealt
+    out.sneakBtn = s.kind === "attack" && !x.sneak && out.deal.length > 0 && !(x.took ?? []).length && !(x.mdef ?? []).length;
   }
   return out;
 }
@@ -616,15 +622,34 @@ export function speakerActor(message) {
  * not a K.O. auto-failure, Initiative or a Durability test, and not already turned by BOON.
  */
 export function canUseBoon(message) {
+  const actor = boonRoller(message);
+  return !!actor && (Number(actor.system.boon?.value) || 0) > 0;
+}
+
+/** Today's session key for Last HOPE (once per Session, core p. 35: one real day = one Session). */
+export const sessionKey = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Can this viewer use Last HOPE on this roll card (core p. 35)? Same rolls as BOON, for a Champion without BOON,
+ * once per Session for the whole party, with a GM online (HOPE is shared).
+ */
+export function canUseLastHope(message) {
+  const actor = boonRoller(message);
+  if (!actor || (Number(actor.system.boon?.value) || 0) > 0 || !game.users.activeGM) return false;
+  try { return game.settings.get(SYSTEM_ID, "lastHope") !== sessionKey(); } catch { return false; }
+}
+
+/** The Champion whose roll this is, when BOON could turn it (see canUseBoon), else null. */
+function boonRoller(message) {
   const s = message?.system, x = s?.extra ?? {};
-  if (message?.type !== "roll" || !s) return false;
-  if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return false;
-  if (x.forage || x.craft || x.gather) return false;   // what the roll found or made is already done (2026-12-14)
-  if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return false;
+  if (message?.type !== "roll" || !s) return null;
+  if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return null;
+  if (x.forage || x.craft || x.gather) return null;   // what the roll found or made is already done (2026-12-14)
+  if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return null;
   const actor = speakerActor(message);
-  if (actor?.type !== "champion" || !actor.isOwner) return false;
-  if (!game.user.isGM && !message.isAuthor) return false;
-  return (Number(actor.system.boon?.value) || 0) > 0;
+  if (actor?.type !== "champion" || !actor.isOwner) return null;
+  if (!game.user.isGM && !message.isAuthor) return null;
+  return actor;
 }
 
 /** Per viewer, for defeat cards: { savers: [{uuid, name}], turnRoll } (Champions whose BOON they may spend; their turn button). */
@@ -668,7 +693,7 @@ export function onRenderChatMessage(message, html) {
     const defeat = message.system?.extra?.defeat ? defeatViewer(message) : {};
     const feats = monster ? "" : featRowHTML(message);
     const parts = message.system?.kind === "parts" ? partsViewer(message) : null;
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), monster, after, feats, rolls: message.rolls, id: message.id, parts, ...defeat });
+    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), lastHope: canUseLastHope(message), monster, after, feats, rolls: message.rolls, id: message.id, parts, ...defeat });
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
@@ -681,6 +706,12 @@ export function onRenderChatMessage(message, html) {
       try { const N = await import("../monster/notice.mjs"); await N.noticeClick(message, Number(b.dataset.twsNotice)); }
       catch (err) { console.error("twilight-sword | notice", err); }
       finally { b.disabled = false; }
+    });
+    html.querySelector("[data-tws-lasthope]")?.addEventListener("click", async ev => {
+      ev.preventDefault();
+      ev.currentTarget.disabled = true;
+      try { const { useBoon } = await import("./roll.mjs"); await useBoon(message, { last: true }); }
+      catch (err) { console.error("twilight-sword | Last HOPE", err); }
     });
     html.querySelector("[data-tws-boon]")?.addEventListener("click", async ev => {
       ev.preventDefault();
@@ -727,6 +758,7 @@ export function onRenderChatMessage(message, html) {
         if (how === "rotation") return await T.startRotationFrom(message);
         if (how === "apply") return await T.applyEffects(message);
         if (how === "deal") return await T.dealDamage(message, btn.dataset.token);
+        if (how === "sneak") return game.user.isGM && await message.update({ "system.extra.sneak": true });
         if (how === "mdef") { const D = await import("../monster/mdefend.mjs"); return await D.monsterDefend(message, btn.dataset.token, btn.dataset.feat, btn.dataset.how); }
         if (how === "dura") return await T.testCardDurability(message);
         const actor = await fromUuid(btn.dataset.actor);

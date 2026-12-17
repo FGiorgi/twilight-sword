@@ -218,8 +218,12 @@ async function applyTaken(message, actor, token = null) {
   const { weak, resist } = elementLines(plainItems(actor));
   const fx = effectElements(actor);   // food and potions
   for (const e of fx.resist) resist.add(e);
-  const armor = Number(actor.system.armor?.value) || 0;
-  const res = R.damageTaken(Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", weak, resist, immune: fx.immune, armor });
+  const aff = R.affinityElements(actor.type === "monster" ? actor.system.affinity : ""); // p. 88
+  for (const e of aff.weak) weak.add(e);
+  for (const e of aff.resist) resist.add(e);
+  const immune = new Set([...fx.immune, ...aff.immune]);
+  const armor = s.extra?.sneak ? 0 : (Number(actor.system.armor?.value) || 0); // a sneak attack ignores Armor (p. 43)
+  const res = R.damageTaken(Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", weak, resist, immune, armor });
   const h = actor.system.hearts ?? {};
   const temp = Number(h.temp) || 0, value = Number(h.value) || 0;
   const fromTemp = Math.min(temp, res.taken);
@@ -313,7 +317,14 @@ export async function applyPlan(actor, plan, { origin, source, more = null }) {
   const flags = plan.fight ? { [SYSTEM_ID]: { untilFightEnd: true } } : plan.time ? { [SYSTEM_ID]: { untilTime: true } } : {};
   if (more) flags[SYSTEM_ID] = { ...(flags[SYSTEM_ID] ?? {}), ...more };
   if (plan.type === "status") {
-    if (actor.statuses?.has(plan.status)) return;
+    // the same status twice: 1 damage instead (p. 54); never for K.O. or Defeated
+    if (actor.statuses?.has(plan.status)) {
+      if (["ko", "dead"].includes(plan.status)) return;
+      const { hurt } = await import("./mdefend.mjs");
+      await hurt(actor, "1", { armor: false });
+      ui.notifications.info(game.i18n.format("TWS.TurnFx.twice", { name: actor.token?.name ?? actor.name, st: L(`TWS.Status.${plan.status}`) }));
+      return "twice";
+    }
     const effect = await ActiveEffect.implementation.fromStatusEffect(plan.status);
     const data = effect.toObject();
     if (plan.duration) data.duration = plan.duration;

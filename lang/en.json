@@ -509,7 +509,9 @@
         "parryFail": "{name} failed to parry · rolled {roll} vs {n}",
         "dodgeOk": "{name} dodged · rolled {roll} vs {n}",
         "dodgeFail": "{name} failed to dodge · rolled {roll} vs {n}"
-      }
+      },
+      "sneak": "Sneak attack",
+      "sneakWhy": "ignores Armor, can't be parried or dodged"
     },
     "Boon": {
       "title": "BOON",
@@ -525,7 +527,10 @@
       "open": "BOON {n} of 1. Open BOON options",
       "none": "No BOON left.",
       "staminaDone": "BOON used: all Stamina recovered.",
-      "cantUse": "This roll can no longer use BOON."
+      "cantUse": "This roll can no longer use BOON.",
+      "lastHope": "Last HOPE: sacrifice 1D4 HOPE to use a BOON",
+      "lastHopeT": "Last HOPE",
+      "lastHopeN": "−{n} HOPE, critical success"
     },
     "Msg": {
       "whisperTo": "Whisper to {names}",
@@ -1446,6 +1451,14 @@
     "RowEffects": {
       "title": "Row effects",
       "noRows": "This table has no rows."
+    },
+    "TurnFx": {
+      "title": "Start of Turn",
+      "lost": "{st}: {name} takes {n} damage",
+      "skip": "{name} is paralyzed and skips the Turn",
+      "roll": "{st} · Roll {ab}",
+      "has": "{name} has {st}",
+      "twice": "{name} already has {st}: 1 damage instead"
     }
   }
 }

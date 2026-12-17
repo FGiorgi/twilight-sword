@@ -172,3 +172,27 @@ export function compareInitiative(a, b) {
 
 /** "Reroll all 1s on damage rolls" (phase 0.4 batch 2): every die term of a formula rerolls a 1 once ("1d6" → "1d6r1"). */
 export const rerollOnes = formula => String(formula ?? "").replace(/(\d*d\d+)(?!\d|r)/gi, "$1r1");
+
+/** The wheel of the elements (p. 88): each beats the next; the last beats the first. Light and Darkness beat each other. */
+export const WHEEL = ["fire", "ice", "wind", "earth", "thunder", "water"];
+
+/**
+ * Elemental affinity (p. 88): immune to its element, weak against the previous one on the wheel, resistant to the next.
+ * Light/Darkness: immune to itself, weak against the other.
+ * @returns {{immune:Set<string>, weak:Set<string>, resist:Set<string>}}
+ */
+export function affinityElements(affinity) {
+  const out = { immune: new Set(), weak: new Set(), resist: new Set() };
+  const a = String(affinity ?? "");
+  if (a === "light" || a === "darkness") {
+    out.immune.add(a);
+    out.weak.add(a === "light" ? "darkness" : "light");
+    return out;
+  }
+  const i = WHEEL.indexOf(a);
+  if (i < 0) return out;
+  out.immune.add(a);
+  out.weak.add(WHEEL[(i + WHEEL.length - 1) % WHEEL.length]);
+  out.resist.add(WHEEL[(i + 1) % WHEEL.length]);
+  return out;
+}

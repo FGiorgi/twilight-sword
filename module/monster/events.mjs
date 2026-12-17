@@ -93,11 +93,13 @@ async function rollSave(message, i) {
       n = plan?.duration?.value ?? n;
     }
     let hurt = null;
-    if (save.dmg) { const { hurt: h } = await import("./mdefend.mjs"); hurt = await h(actor, save.dmg); }
+    if (save.dmg) { const { hurt: h } = await import("./mdefend.mjs"); hurt = await h(actor, save.dmg, { armor: !save.noArmor }); }
     // status keys, localized by each viewer
     const [s1, s2] = (save.statuses ?? []).map(s => `TWS.Status.${s}`);
     const two = s2 ? "2" : "";
-    line = hurt ? { icon: "fa-heart-crack", cls: "tws-mrider", key: "TWS.Card.took", data: { name: actor.name, n: String(hurt.n), dmg: String(hurt.dmg), armor: String(hurt.armor) } }
+    line = save.skip ? { icon: "fa-face-dizzy", cls: "tws-mrider", key: "TWS.TurnFx.skip", data: { name: actor.name } }
+      : hurt && save.lost ? { icon: "fa-heart-crack", cls: "tws-mrider", key: "TWS.TurnFx.lost", data: { st: save.lost, name: actor.name, n: String(hurt.n) } }
+      : hurt ? { icon: "fa-heart-crack", cls: "tws-mrider", key: "TWS.Card.took", data: { name: actor.name, n: String(hurt.n), dmg: String(hurt.dmg), armor: String(hurt.armor) } }
       : { icon: "fa-flask", cls: "tws-mrider", key: (n ? (n === 1 ? "TWS.Events.failedFor1" : "TWS.Events.failedFor") : "TWS.Events.failed") + two, data: { name: actor.name, st: s1 ?? "", st2: s2 ?? "", n: String(n) } };
   }
   await asGM("noticeRolled", { messageId: message.id, i, uuid: actor.uuid, line });
@@ -123,6 +125,20 @@ export async function monsterDown(actor, tokenDoc = null) {
   Hooks.callAll("twsMonsterDown", actor, tokenDoc);
 }
 
+/**
+ * A Monster at 0 Hearts is defeated (GM): its entries in every combat are marked defeated and it gets the Defeated
+ * overlay; Hearts back above 0 undo both.
+ */
+async function markDefeated(actor, on) {
+  for (const combat of game.combats) {
+    for (const c of combat.combatants) {
+      if (c.actor?.uuid !== actor.uuid || !!c.defeated === on) continue;
+      await c.update({ defeated: on }, { twsAuto: true });
+    }
+  }
+  if (!!actor.statuses?.has("dead") !== on) await actor.toggleStatusEffect("dead", { active: on, overlay: true });
+}
+
 /** Hooks (all must never throw). */
 export function registerEventHooks() {
   Hooks.on("preUpdateActor", (actor, changes, options) => {
@@ -135,12 +151,16 @@ export function registerEventHooks() {
       const now = foundry.utils.getProperty(changes, "system.hearts.value");
       if (now == null) return;
       Hooks.callAll("twsMonsterHearts", actor, num(options.twsHeartsWas), num(now));
-      if (num(now) <= 0 && num(options.twsHeartsWas) > 0) monsterDown(actor, actor.token ?? null).catch(err => console.error("twilight-sword | events", err));
+      const was = num(options.twsHeartsWas);
+      if (num(now) <= 0 && was > 0) {
+        markDefeated(actor, true).catch(err => console.error("twilight-sword | events", err));
+        monsterDown(actor, actor.token ?? null).catch(err => console.error("twilight-sword | events", err));
+      } else if (num(now) > 0 && was <= 0) markDefeated(actor, false).catch(err => console.error("twilight-sword | events", err));
     } catch (err) { console.error("twilight-sword | events", err); }
   });
   Hooks.on("updateCombatant", (c, changes, options, userId) => {
     try {
-      if (!byMe(options, userId) || !game.user.isGM || changes?.defeated !== true || c.actor?.type !== "monster") return;
+      if (options?.twsAuto || !byMe(options, userId) || !game.user.isGM || changes?.defeated !== true || c.actor?.type !== "monster") return;
       monsterDown(c.actor, c.token ?? null).catch(err => console.error("twilight-sword | events", err));
     } catch (err) { console.error("twilight-sword | events", err); }
   });

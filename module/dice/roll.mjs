@@ -13,6 +13,7 @@ import { isBroken } from "../data/durability.mjs";
 import { lineEdges, lineMods, weaponLines } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
 import { spendableStamina } from "../journey/weather.mjs";
+import { onGM } from "../socket.mjs";
 
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
 
@@ -184,12 +185,20 @@ async function rollDamage(dmg, outcome, kind, critMult = 2) {
  * not rolled again (user, 2026-12-04); a miss or fumble had no damage, so it is rolled once as a critical.
  * a spell stays ready (as on a natural 1), the Champion's BOON goes to 0. The same card is updated.
  */
-export async function useBoon(message) {
-  const { canUseBoon, speakerActor } = await import("./card.mjs");
-  if (!canUseBoon(message)) return ui.notifications.warn("TWS.Boon.cantUse", { localize: true });
+export async function useBoon(message, { last = false } = {}) {
+  const { canUseBoon, canUseLastHope, speakerActor } = await import("./card.mjs");
+  if (!(last ? canUseLastHope(message) : canUseBoon(message))) return ui.notifications.warn("TWS.Boon.cantUse", { localize: true });
   const actor = speakerActor(message);
   const s = message.system, x = s.extra ?? {};
   const update = { "system.outcome": "critical", "system.extra.boon": true };
+  // Last HOPE (core p. 35): sacrifice 1D4 HOPE (shared, may go below 0) to gain and use a BOON at once
+  if (last) {
+    const lost = await new Roll("1d4").evaluate();
+    try { game.dice3d?.showForRoll?.(lost, game.user, true); } catch {}
+    update["system.extra.lastHope"] = lost.total;
+    const { asGM } = await import("../socket.mjs");
+    await asGM("lastHope", { actorUuid: actor.uuid, n: lost.total });
+  }
   const dmg = x.dmgSpec ?? (s.damage?.formula ? { formula: s.damage.formula } : null);
   const rolled = !!s.damage?.formula && Number(s.damage.total) > 0;
   if (rolled && !s.damage.doubled) {
@@ -206,7 +215,7 @@ export async function useBoon(message) {
   }
   if (x.defeat?.ko && !x.defeat.saved) update["system.extra.defeat.ko"] = false;
   await message.update(update);
-  await actor.update({ "system.boon.value": 0 });
+  if (!last) await actor.update({ "system.boon.value": 0 });
   if (x.defeat?.ko && !x.defeat.saved && actor.statuses?.has("ko")) await actor.toggleStatusEffect("ko", { active: false });
   if (s.kind === "spell") {
     const item = s.itemUuid ? await fromUuid(s.itemUuid) : null;
@@ -419,3 +428,20 @@ export async function testDurability(actor, item) {
 }
 
 export const ROLLS = { rollFor, rollCheck, rollAttack, rollUnarmed, castSpell, postItem, rollInitiative, testDurability, SYSTEM_ID };
+
+/** GM: Last HOPE was used (core p. 35, 139): mark this Session, lower the shared HOPE of the Champion and their party. */
+onGM("lastHope", async ({ actorUuid, n }) => {
+  const { sessionKey } = await import("./card.mjs");
+  await game.settings.set(SYSTEM_ID, "lastHope", sessionKey());
+  const actor = actorUuid ? await fromUuid(actorUuid) : null;
+  if (!actor) return;
+  const { membersOf } = await import("../party/party.mjs");
+  const champs = new Map([[actor.uuid, actor]]);
+  for (const party of game.actors.filter(a => a.type === "party")) {
+    const members = membersOf(party);
+    if (!members.some(m => m.uuid === actor.uuid)) continue;
+    for (const m of members) if (m.type === "champion") champs.set(m.uuid, m);
+  }
+  const lose = Math.max(0, Number(n) || 0);
+  for (const c of champs.values()) await c.update({ "system.hope.value": (Number(c.system.hope?.value) || 0) - lose });
+});

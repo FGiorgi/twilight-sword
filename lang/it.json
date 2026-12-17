@@ -509,7 +509,9 @@
         "parryFail": "{name} non ha parato · tirato {roll} contro {n}",
         "dodgeOk": "{name} ha schivato · tirato {roll} contro {n}",
         "dodgeFail": "{name} non ha schivato · tirato {roll} contro {n}"
-      }
+      },
+      "sneak": "Attacco furtivo",
+      "sneakWhy": "ignora l'Armatura, non si può parare né schivare"
     },
     "Boon": {
       "title": "FAVORE",
@@ -525,7 +527,10 @@
       "open": "FAVORE {n} su 1. Apri le opzioni del FAVORE",
       "none": "Nessun FAVORE rimasto.",
       "staminaDone": "FAVORE usato: tutta la Stamina recuperata.",
-      "cantUse": "Questo tiro non può più usare il FAVORE."
+      "cantUse": "Questo tiro non può più usare il FAVORE.",
+      "lastHope": "Ultima Speranza: sacrifica 1D4 Speranza per usare un Favore",
+      "lastHopeT": "Ultima Speranza",
+      "lastHopeN": "−{n} Speranza, successo critico"
     },
     "Msg": {
       "whisperTo": "Sussurro a {names}",
@@ -1446,6 +1451,14 @@
     "RowEffects": {
       "title": "Effetti delle righe",
       "noRows": "Questa tabella non ha righe."
+    },
+    "TurnFx": {
+      "title": "Inizio del Turno",
+      "lost": "{st}: {name} subisce danni: {n}",
+      "skip": "{name} è paralizzato e salta il Turno",
+      "roll": "{st} · Tira {ab}",
+      "has": "{name} ha {st}",
+      "twice": "{name} ha già {st}: 1 danno al suo posto"
     }
   }
 }

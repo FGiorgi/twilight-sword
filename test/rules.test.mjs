@@ -123,3 +123,21 @@ test("effect edges: targets, ability-level vs action-level, once", () => {
   assert.deepEqual(r.effectSources(edges, { ability: "per", action: "attack", ranged: true }), { adv: ["Steady"], dis: [], once: ["A", "B"] });
   assert.deepEqual(r.effectSources(edges, { ability: "agl", action: "dodge" }), { adv: [], dis: ["Slowed"], once: ["A"] });
 });
+
+test("affinity: immune to itself, weak to the previous, resistant to the next (p. 88)", () => {
+  const t = r.affinityElements("thunder");
+  assert.deepEqual([...t.immune], ["thunder"]);
+  assert.deepEqual([...t.weak], ["earth"]);
+  assert.deepEqual([...t.resist], ["water"]);
+  const f = r.affinityElements("fire");
+  assert.deepEqual([...f.weak], ["water"]);
+  assert.deepEqual([...f.resist], ["ice"]);
+  const d = r.affinityElements("darkness");
+  assert.deepEqual([...d.immune], ["darkness"]);
+  assert.deepEqual([...d.weak], ["light"]);
+  assert.equal(r.affinityElements("none").immune.size, 0);
+  const a = r.affinityElements("fire");
+  assert.equal(r.damageTaken(6, { element: "fire", ...a }).taken, 0);
+  assert.equal(r.damageTaken(6, { element: "water", ...a }).taken, 12);
+  assert.equal(r.damageTaken(5, { element: "ice", ...a, armor: 1 }).taken, 2);
+});

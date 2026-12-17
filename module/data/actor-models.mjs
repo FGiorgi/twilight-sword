@@ -80,7 +80,7 @@ export class ChampionData extends foundry.abstract.TypeDataModel {
       ...creatureSchema(),
       origin: str(""),
       ways: new fields.SchemaField({ primary: choice(WAYS, "blade"), secondary: str("", { choices: ["", ...Object.keys(WAYS)] }) }),
-      hope: new fields.SchemaField({ value: nonNeg(1) }),
+      hope: new fields.SchemaField({ value: int(1) }), // Last HOPE can take it below 0 (core p. 35)
       boon: new fields.SchemaField({ value: nonNeg(0) }),
       advancement: new fields.SchemaField({ made: nonNeg(0) }),
       /** how many equip slots (3 by the book; the GM can change it, user 2026-12-04) */

@@ -32,6 +32,7 @@ import { registerImport } from "./import/import.mjs";
 import { registerParts } from "./parts/parts.mjs";
 import { registerFightHooks } from "./monster/fight.mjs";
 import { registerEventHooks } from "./monster/events.mjs";
+import { registerTurnStatus } from "./monster/turn-status.mjs";
 import { registerBossHooks } from "./monster/bosses.mjs";
 import { registerJourney } from "./journey/journey.mjs";
 import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
@@ -93,6 +94,9 @@ Hooks.once("init", () => {
     onChange: () => ChampionSheet.refreshAll()
   });
 
+  // Last HOPE (core p. 35): the day it was last used; one real day = one Session
+  game.settings.register(SYSTEM_ID, "lastHope", { scope: "world", config: false, type: String, default: "" });
+
   // homebrew (user, 2026-12-14): removing K.O. with a Short Rest brings Hearts up to 1
   game.settings.register(SYSTEM_ID, "koShortRest", {
     name: "TWS.Settings.koShortRest.name", hint: "TWS.Settings.koShortRest.hint",
@@ -131,6 +135,7 @@ Hooks.once("init", () => {
   monster.registerMonsterHooks();
   registerFightHooks();
   registerEventHooks();
+  registerTurnStatus();
   registerBossHooks();
   registerJourney();
   registerJourneyPanelSettings();

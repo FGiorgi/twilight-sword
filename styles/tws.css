@@ -910,6 +910,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
   font-size: 10px; color: #f8e2a2; text-shadow: none; border: 1.5px solid transparent;
   background: radial-gradient(circle at 40% 35%, #34588a, #0c1a36) padding-box, var(--metal) border-box; box-shadow: 0 0 0 1px var(--t-goldLine); transition: box-shadow .15s, transform .15s; }
 .tws-card .tws-cboon:hover, .tws-card .tws-cboon:focus-visible { outline: none; transform: scale(1.12); box-shadow: 0 0 0 1px var(--t-goldLine), 0 0 8px 2px rgb(65 249 241 / .7); color: #fff; }
+.tws-card .tws-cboon.tws-clast { background: radial-gradient(circle at 40% 35%, #8a5a1c, #3a2208) padding-box, var(--metal) border-box; }
 @media (prefers-reduced-motion: reduce) { .tws-card .tws-cboon { transition: none; } }
 
 /* ------------------------------------------------------------------ usability fixes (user, 2026-12-04) */

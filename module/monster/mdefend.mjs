@@ -72,13 +72,19 @@ export async function monsterDefend(message, tokenUuid, featId, how) {
   await message.update({ "system.extra.mdef": [...(x.mdef ?? []), entry] });
 }
 
-/** Damage to an actor (element none): Armor first (p. 68), temporary Hearts first. → { n, dmg, armor } */
-export async function hurt(actor, formula, { element = "" } = {}) {
+/**
+ * Damage to an actor (element none): Armor first (p. 68), temporary Hearts first. → { n, dmg, armor }
+ * armor: false for damage that is not an attack (Poison, Burn, the same status twice; p. 49, 54).
+ */
+export async function hurt(actor, formula, { element = "", armor: useArmor = true } = {}) {
   const r = await new Roll(String(formula)).evaluate();
   const { weak, resist } = elementLines(plain(actor));
   const fx = effectElements(actor);
   for (const e of fx.resist) resist.add(e);
-  const res = R.damageTaken(r.total, { element, weak, resist, immune: fx.immune, armor: num(actor.system.armor?.value) });
+  const aff = R.affinityElements(actor.type === "monster" ? actor.system.affinity : ""); // p. 88
+  for (const e of aff.weak) weak.add(e);
+  for (const e of aff.resist) resist.add(e);
+  const res = R.damageTaken(r.total, { element, weak, resist, immune: new Set([...fx.immune, ...aff.immune]), armor: useArmor ? num(actor.system.armor?.value) : 0 });
   const h = actor.system.hearts ?? {}, temp = num(h.temp), fromTemp = Math.min(temp, res.taken);
   const left = num(h.value) - (res.taken - fromTemp);
   const update = { "system.hearts.value": actor.type === "champion" ? left : Math.max(0, left) };
