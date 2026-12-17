@@ -1,0 +1,4 @@
+/* Effects section on the Monster and NPC sheets (mock-up v1): goes into styles/tws.css when built. */
+.tws-xfx-n { margin-left: 8px; }
+.tws-xfx-adds { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.tws-xfx-list { display: flex; flex-direction: column; gap: 4px; }
