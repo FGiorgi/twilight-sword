@@ -9,6 +9,7 @@ import { SMALLFL } from "../sheets/art.mjs";
 import { itemView, durabilityOn, bySort } from "../sheets/item-view.mjs";
 import * as P from "./party.mjs";
 import { partyRest } from "../rest/rest.mjs";
+import { boonAtRandom } from "../creator/creator.mjs";
 import * as JY from "../journey/journey.mjs";
 import { rollsPerDay, clampLevel } from "../journey/journey-math.mjs";
 import { journeyOn } from "../journey/weather.mjs";
@@ -30,6 +31,7 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     actions: {
       ptTab: PartySheet.#onTab,
       partyRest: PartySheet.#onPartyRest,
+      partyBoon: PartySheet.#onBoon,
       openMember: PartySheet.#onOpenMember,
       removeMember: PartySheet.#onRemoveMember,
       memberAdjust: PartySheet.#onMemberAdjust,
@@ -139,7 +141,8 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       + `<h3 class="tws-pt-title"><i class="fa-solid fa-campground" inert></i><span>${esc(party.name)}</span>`
       + (gm ? `<button type="button" class="tws-tbtn" data-action="background" aria-label="${L("TWS.Party.picture")}" data-tooltip="${L("TWS.Party.picture")}"><i class="fa-solid fa-image" inert></i></button>`
         + `<span class="tws-rs-pbtns"><button type="button" class="tws-ms-btn" data-action="partyRest" data-kind="short"><i class="fa-solid fa-mug-hot" inert></i>${L("TWS.Sheet.shortRest")}</button>`
-        + `<button type="button" class="tws-ms-btn" data-action="partyRest" data-kind="rest"><i class="fa-solid fa-campground" inert></i>${L("TWS.Sheet.rest")}</button></span>` : "") + `</h3>`
+        + `<button type="button" class="tws-ms-btn" data-action="partyRest" data-kind="rest"><i class="fa-solid fa-campground" inert></i>${L("TWS.Sheet.rest")}</button>`
+        + `<button type="button" class="tws-ms-btn" data-action="partyBoon"><i class="fa-solid fa-clover" inert></i>${L("TWS.Creator.boonT")}</button></span>` : "") + `</h3>`
       + `<div class="tws-pt-members">${members.map(a => this.#memberHTML(a)).join("")}`
       + (gm ? `<div class="tws-pt-drop"><i class="fa-solid fa-user-plus" inert></i>${L("TWS.Party.drop")}</div>` : "") + `</div></div>`;
     const tabs = `<div class="tws-pt-tabs" role="tablist">`
@@ -310,6 +313,7 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #onTakeZin(event) { return P.takeZin(this.actor, event); }
   static #onPartyRest(event, target) { return partyRest(this.actor, target.dataset.kind, event); }
+  static #onBoon() { return boonAtRandom(this.actor); }
 
   static #onJyTravel() { return JY.travelRoll(this.actor); }
   static #onJyCamp() { return JY.makeCamp(this.actor); }

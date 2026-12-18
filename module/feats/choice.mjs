@@ -20,19 +20,21 @@ const isFamilyLine = l => ["weaponDamage", "critRange", "critMult"].includes(l.k
 const n0 = v => Math.trunc(Number(v) || 0);
 
 /** Spells in the world and in every Item compendium, of a category ("any" = all). One per name. */
-async function allSpells(cat) {
+export async function allSpells(cat) {
   const out = new Map();
   const add = (s, uuid) => {
     if (s.type !== "spell") return;
     if (cat && cat !== "any" && s.system?.category !== cat) return;
     const k = s.name.toLowerCase();
-    if (!out.has(k)) out.set(k, { uuid, name: s.name, img: s.img, desc: plain(s.system?.effect || s.system?.description) });
+    const y = s.system ?? {};
+    if (!out.has(k)) out.set(k, { uuid, name: s.name, img: s.img, desc: plain(y.effect || y.description),
+      category: y.category ?? "", ability: y.ability ?? "", range: y.range ?? "", dur: y.dur ?? "", durN: y.durN ?? "", effect: y.effect || y.description || "" });
   };
   for (const i of game.items) add(i, i.uuid);
   for (const pack of game.packs) {
     if (pack.documentName !== "Item" || !pack.visible || !packInLang(pack)) continue;
     try {
-      const idx = await pack.getIndex({ fields: ["system.category", "system.effect", "system.description"] });
+      const idx = await pack.getIndex({ fields: ["system.category", "system.effect", "system.description", "system.ability", "system.range", "system.dur", "system.durN"] });
       for (const e of idx) add(e, e.uuid);
     } catch (err) { console.warn("twilight-sword | choice: could not read", pack.collection, err); }
   }
@@ -40,18 +42,18 @@ async function allSpells(cat) {
 }
 
 /** "+3 Max Hearts" for an alternative line. */
-function altLabel(l) {
+export function altLabel(l) {
   const v = n0(l.amount);
   const icon = { maxHearts: "fa-heart", maxStamina: "fa-bolt", slots: "fa-box", armor: "fa-shield-halved" }[l.kind] ?? "fa-star";
   return `${I(icon)} <b>${v > 0 ? "+" : ""}${esc(v || l.amount)}</b> ${esc(L(`TWS.FxKind.${l.kind}`))}`;
 }
 
 /**
- * Ask for every open choice of a feat. Resolves { lines (new fx array), abilities {key: n}, spells [uuid] } or null.
+ * The open choices of a feat's lines (also used inline by the Champion creator):
+ * [{ type: "abil" | "learn" | "fam" | "alt", i (line index), line, g, idx }]. Spells are loaded by loadSpells().
  */
-async function ask(actor, item, event) {
-  const fx = foundry.utils.deepClone(item.system.fx ?? []);
-  const secs = [], st = {};
+export function choiceSections(fx = []) {
+  const secs = [];
   fx.forEach((l, i) => {
     if (!lineNeedsChoice(l)) return;
     if (l.kind === "ability") secs.push({ type: "abil", i, line: l });
@@ -59,30 +61,57 @@ async function ask(actor, item, event) {
     else if (isFamilyLine(l)) secs.push({ type: "fam", i, line: l });
   });
   for (const g of altPending(fx)) secs.push({ type: "alt", g, idx: fx.map((l, i) => (l.alt === g ? i : -1)).filter(i => i >= 0) });
+  return secs;
+}
+export async function loadSpells(secs) { for (const s of secs) if (s.type === "learn") s.spells = await allSpells(s.line.opts || "any"); return secs; }
+/** Ability keys an "abil" section offers. */
+export const abilOptions = s => { const keys = String(s.line.opts || "").split(/[\s,]+/).filter(x => ABILITY_KEYS.includes(x)); return keys.length ? keys : ABILITY_KEYS; };
+/** Family keys a "fam" section offers. */
+export const famOptions = s => { const all = Object.keys(TWS.WEAPON_FAMILIES); const o = String(s.line.opts || "").split(/[\s,]+/).filter(x => all.includes(x)); return o.length ? o : all; };
+/** "learn 2 arcane spells", "+1 to one ability"… */
+export function sectionLabel(s) {
+  if (s.type === "abil") return F("TWS.Choice.abil", { n: n0(s.line.amount) || 1 });
+  if (s.type === "alt") return L("TWS.Choice.opt");
+  if (s.type === "fam") return L("TWS.Choice.fam");
+  const n = n0(s.line.amount) || 1, cat = s.line.opts || "any";
+  return F("TWS.Choice.learn", { n, what: L(`TWS.${n === 1 ? "FxSpellCat1" : "FxSpellCat"}.${cat}`) });
+}
+/** How many picks a section needs (learn: its number, or fewer if there are fewer spells to learn). */
+export const sectionNeed = (s, known = new Set()) => (s.type === "learn" ? Math.min(n0(s.line.amount) || 1, (s.spells ?? []).filter(sp => !known.has(sp.name.toLowerCase())).length) : 1);
+/** The lines with the choices made: values[k] = ability key / family key / line index (alt) / spell uuids (learn). */
+export function resolveChoices(fx0, secs, values) {
+  const fx = foundry.utils.deepClone(fx0), abilities = {}, spells = [];
+  secs.forEach((s, k) => {
+    const v = values[k] ?? (s.type === "learn" ? [] : "");
+    if (s.type === "abil") { fx[s.i].chosen = v; abilities[v] = (abilities[v] ?? 0) + (n0(s.line.amount) || 1); }
+    else if (s.type === "fam") fx[s.i].chosen = v;
+    else if (s.type === "alt") for (const i of s.idx) fx[i].picked = String(i) === String(v);
+    else { spells.push(...v); fx[s.i].chosen = v.map(u => s.spells.find(sp => sp.uuid === u)?.name ?? "").filter(Boolean).join(", "); }
+  });
+  return { lines: fx, abilities, spells };
+}
+
+/**
+ * Ask for every open choice of a feat. Resolves { lines (new fx array), abilities {key: n}, spells [uuid] } or null.
+ */
+async function ask(actor, item, event) {
+  const fx = foundry.utils.deepClone(item.system.fx ?? []);
+  const secs = choiceSections(fx), st = {};
   if (!secs.length) return null;
 
   const known = new Set(actor.items.filter(i => i.type === "spell").map(i => i.name.toLowerCase()));
-  for (const s of secs) if (s.type === "learn") s.spells = await allSpells(s.line.opts || "any");
+  await loadSpells(secs);
 
-  const summary = s => {
-    if (s.type === "abil") return F("TWS.Choice.abil", { n: n0(s.line.amount) || 1 });
-    if (s.type === "alt") return L("TWS.Choice.opt");
-    if (s.type === "fam") return L("TWS.Choice.fam");
-    const n = n0(s.line.amount) || 1, cat = s.line.opts || "any";
-    return F("TWS.Choice.learn", { n, what: L(`TWS.${n === 1 ? "FxSpellCat1" : "FxSpellCat"}.${cat}`) });
-  };
-  const famKeys = Object.keys(TWS.WEAPON_FAMILIES);
+  const summary = sectionLabel;
   const sec = (s, k) => {
     if (s.type === "abil") {
-      const keys = String(s.line.opts || "").split(/[\s,]+/).filter(x => ABILITY_KEYS.includes(x));
-      return `<div class="tws-fc-abils">${(keys.length ? keys : ABILITY_KEYS).map(a =>
+      return `<div class="tws-fc-abils">${abilOptions(s).map(a =>
         `<button type="button" class="tws-adv-chip" data-fc="${k}" data-v="${a}" aria-pressed="false">${esc(L(`TWS.Ability.${a}.abbr`))}</button>`).join("")}</div>`;
     }
     if (s.type === "alt") return `<div class="tws-rs-opts">${s.idx.map(i =>
       `<label class="tws-rs-opt"><input type="radio" name="tws-fc-${k}" data-fc="${k}" value="${i}"><span>${altLabel(fx[i])}</span></label>`).join("")}</div>`;
     if (s.type === "fam") {
-      const opts = String(s.line.opts || "").split(/[\s,]+/).filter(x => famKeys.includes(x));
-      return `<label class="tws-rs-pick">${esc(L("TWS.Choice.family"))}<select data-fc="${k}"><option value=""></option>${(opts.length ? opts : famKeys).map(f =>
+      return `<label class="tws-rs-pick">${esc(L("TWS.Choice.family"))}<select data-fc="${k}"><option value=""></option>${famOptions(s).map(f =>
         `<option value="${f}">${esc(L(TWS.WEAPON_FAMILIES[f]))}</option>`).join("")}</select></label>`;
     }
     const rows = s.spells.map(sp => {
@@ -99,7 +128,7 @@ async function ask(actor, item, event) {
     : `<div class="tws-xp-what"><b>${esc(item.name)}</b></div>`;
   const body = head + secs.map((s, k) => (secs.length > 1 ? `<div class="tws-fc-count">${esc(summary(s))}</div>` : "") + sec(s, k)).join("");
 
-  const need = s => (s.type === "learn" ? Math.min(n0(s.line.amount) || 1, s.spells.filter(sp => !known.has(sp.name.toLowerCase())).length) : 1);
+  const need = s => sectionNeed(s, known);
   const value = k => st[k] ?? (secs[k].type === "learn" ? [] : "");
   const done = k => (secs[k].type === "learn" ? value(k).length === need(secs[k]) : !!value(k));
 
@@ -133,17 +162,7 @@ async function ask(actor, item, event) {
       return L("TWS.Choice.ok");
     },
     ok: () => secs.every((s, k) => done(k)),
-    read: () => {
-      const abilities = {}, spells = [];
-      secs.forEach((s, k) => {
-        const v = value(k);
-        if (s.type === "abil") { fx[s.i].chosen = v; abilities[v] = (abilities[v] ?? 0) + (n0(s.line.amount) || 1); }
-        else if (s.type === "fam") fx[s.i].chosen = v;
-        else if (s.type === "alt") for (const i of s.idx) fx[i].picked = String(i) === String(v);
-        else { spells.push(...v); fx[s.i].chosen = v.map(u => s.spells.find(sp => sp.uuid === u)?.name ?? "").filter(Boolean).join(", "); }
-      });
-      return { lines: fx, abilities, spells };
-    }
+    read: () => resolveChoices(fx, secs, secs.map((x, k) => value(k)))
   });
 }
 

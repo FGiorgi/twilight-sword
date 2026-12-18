@@ -9,6 +9,8 @@ import { SYSTEM_ID } from "../config.mjs";
 import { popup } from "../party/party.mjs";
 import { postNotice } from "../monster/notice.mjs";
 import { ruleTables, saveRuleTables } from "../tables/rule-tables.mjs";
+import { startingGear, saveStartingGear } from "../creator/starting-gear.mjs";
+import * as SG from "../creator/gear-math.mjs";
 import { CONTENT_LANGS, contentLang } from "../content-lang.mjs";
 import { itemSwap, actorSwap, pickText } from "./lang-swap-math.mjs";
 
@@ -132,6 +134,9 @@ export async function switchContent(to) {
       else if (Array.isArray(v)) next[k] = v.map(x => { const u = typeof x === "string" ? mapUuid(x) : x; if (u !== x) { rtChanged = true; count.links++; } return u; });
     }
     if (rtChanged) await saveRuleTables(next);
+    // Starting gear (Champion creator) points at the new language's items
+    const sg = startingGear();
+    if (SG.uuidsOf(sg).some(u => mapUuid(u) !== u)) { count.links += SG.uuidsOf(sg).filter(u => mapUuid(u) !== u).length; await saveStartingGear(SG.mapUuids(sg, mapUuid)); }
     // the GM's own tables: results linked to imported documents follow them
     for (const table of game.tables) {
       const ups = [];

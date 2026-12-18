@@ -372,6 +372,23 @@ function noticeHTML(x, open, head) {
   return `${open}${head}<div class="tws-cb">${n.text ? `<div class="tws-desc">${n.text}</div>` : ""}${lines}${btns ? `<div class="tws-cacts">${btns}</div>` : ""}</div></div>`;
 }
 
+/** Champion creator (2026-12-18): a new Champion joins the party, or the BOON given at random. Names are never translated. */
+function joinHTML(x, open, head) {
+  if (x.boon) {
+    const b = x.boon;
+    return `${open}${head}<div class="tws-cb"><div class="tws-mk-boon">${fmt("TWS.Creator.boonGets", { name: `<b>${esc(b.name)}</b>` })}</div>`
+      + `<div class="tws-mk-roll">D${esc(b.die)} → ${esc(b.roll)} · ${esc((b.names ?? []).join(", "))}</div></div></div>`;
+  }
+  const j = x.join ?? {};
+  const kin = TWS.KINS?.[j.kin] ? loc(TWS.KINS[j.kin]) : "", way = TWS.WAYS?.[j.way] ? fmt("TWS.Adv.ofWay", { way: loc(TWS.WAYS[j.way]) }) : "";
+  const line = (icon, html) => (html ? `<div>${CI(icon)}<span>${html}</span></div>` : "");
+  const b = s => `<b>${esc(s)}</b>`;
+  const zin = [j.green || j.dice ? fmt("TWS.Creator.joinGreen", { n: b(j.green ?? 0) }) : "", j.blue ? fmt("TWS.Creator.joinBlue", { n: b(j.blue) }) : ""].filter(Boolean).join(", ");
+  return `${open}${head}<div class="tws-cb"><div class="tws-mk-cl">${line("fa-feather", esc([kin, way].filter(Boolean).join(" · ")))}`
+    + `${line("fa-medal", (j.feats ?? []).map(b).join(" · "))}${line("fa-wand-magic-sparkles", esc((j.spells ?? []).join(", ")))}`
+    + `${line("fa-coins", zin ? `Zin: ${j.dice ? `${esc(j.dice)} → ` : ""}${zin}` : "")}</div></div></div>`;
+}
+
 /** Import report (phase 0.4, GM only): content counts and rules left as text, or the actors imported. */
 function importHTML(x, open, head) {
   const m = x.imp ?? {};
@@ -410,6 +427,7 @@ export function cardHTML(s, o = {}) {
   if (s.kind === "consume") return consumeHTML(x, open, head);
   if (s.kind === "parts") return partsHTML(x, o, open, head);
   if (s.kind === "notice") return noticeHTML(x, open, head);
+  if (s.kind === "join") return joinHTML(x, open, head);
   if (s.kind === "journey") return journeyHTML(x, open, head, o);
   if (s.kind === "feat" || s.kind === "use") {
     return `${open}${head}${x.description ? `<div class="tws-cb tws-desc">${x.description}</div>` : ""}</div>`;

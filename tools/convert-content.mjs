@@ -294,9 +294,21 @@ for (const lang of ["en", "it"]) {
 }
 out.ruleTables = ruleTables;
 
+// starting gear per Way (Champion creator, 2026-12-18): private/starting-gear.json by English item key → uuids per language
+const sgPath = path.join(root, "private/starting-gear.json");
+if (fs.existsSync(sgPath)) {
+  const sg = JSON.parse(fs.readFileSync(sgPath, "utf8"));
+  const uuidOfItem = (lang, n) => { const it = itemsBy[lang].get(String(n).toLowerCase()); if (!it) warn(`${lang} starting gear: no item "${n}"`); return it?.uuid ?? ""; };
+  out.startingGear = Object.fromEntries(["en", "it"].map(lang => [lang, Object.fromEntries(Object.entries(sg).filter(([k]) => !k.startsWith("_")).map(([way, w]) => [way, {
+    green: w.green ?? "3D6", blue: w.blue ?? 0,
+    kits: (w.kits ?? []).map((kit, k) => kit.map((r, i) => ({ id: `${way}-${k}-${i}`, kind: r.kind, qty: r.qty ?? 1, items: (r.items ?? []).map(n => uuidOfItem(lang, n)).filter(Boolean) })))
+  }]))]));
+}
+
 fs.writeFileSync(outPath, JSON.stringify(out));
 for (const p of out.packs) console.log(`${p.name.padEnd(22)} ${String(p.docs.length).padStart(4)}  ${p.label}`);
 for (const l of ["en", "it"]) console.log(`rule tables ${l}: ${Object.keys(ruleTables[l]).filter(k => k !== "regions").length} slots, ${ruleTables[l].regions.length} regions`);
 console.log(`text only: en ${textOnly.en.length}, it ${textOnly.it.length}`);
+if (out.startingGear) console.log(`starting gear: ${Object.keys(out.startingGear.en).length} Ways`);
 if (warnings.length) console.log(`warnings (${warnings.length}):\n  ${warnings.join("\n  ")}`);
 console.log(`→ ${outPath}`);

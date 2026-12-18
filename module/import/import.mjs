@@ -14,6 +14,8 @@ import { templateOf, actorFromCsb, itemFromCsb, legacyKey, ownValues, LEGACY_FLA
 import { lineNeedsChoice } from "../data/fx.mjs";
 import { ruleTables, saveRuleTables } from "../tables/rule-tables.mjs";
 import { SLOT_IDS } from "../tables/rule-tables-math.mjs";
+import { startingGear, saveStartingGear } from "../creator/starting-gear.mjs";
+import * as SG from "../creator/gear-math.mjs";
 import { contentLang, CONTENT_LANGS } from "../content-lang.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -137,6 +139,7 @@ export async function runContentImport(data) {
       packs++; docs += list.length;
     }
     await fillRuleTables(data.ruleTables, langs);
+    await fillStartingGear(data.startingGear, langs);
   } finally { note?.remove?.(); }
   const text = data.textOnly?.[langs.includes(myLang()) ? myLang() : langs[0]] ?? [];
   return report("TWS.Import.rContent", "fa-book-atlas", [langs.map(l => l.toUpperCase()).join(" + ")], { mode: "content", packs, docs, text });
@@ -155,6 +158,23 @@ async function fillRuleTables(byLang, langs) {
   for (const id of SLOT_IDS) if (rt[id] && (!cur[id] || imported(cur[id]))) next[id] = rt[id];
   next.regions = [...(rt.regions ?? []), ...cur.regions.filter(u => !imported(u))];
   await saveRuleTables(next);
+}
+
+/**
+ * Fill the Starting gear setting (Champion creator) in the world's content language. A Way the GM set up with their own
+ * items keeps it; a Way that is empty or only holds imported items takes the imported kit.
+ */
+async function fillStartingGear(byLang, langs) {
+  const lang = langs.includes(myLang()) ? myLang() : langs[0];
+  const sg = byLang?.[lang];
+  if (!sg) return;
+  const imported = u => /^Compendium.world.tws-(?:en|it)-/.test(String(u ?? ""));
+  const cur = startingGear(), next = { ...cur };
+  for (const [way, w] of Object.entries(sg)) {
+    const have = SG.uuidsOf({ [way]: cur[way] });
+    if (!SG.hasGear(cur[way]) || have.every(imported)) next[way] = w;
+  }
+  await saveStartingGear(next);
 }
 
 /* ---------------------------------------- actors */

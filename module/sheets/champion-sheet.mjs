@@ -17,6 +17,7 @@ import { shortRest, longRest } from "../rest/rest.mjs";
 import { forage } from "../craft/forage.mjs";
 import { craft } from "../craft/craft.mjs";
 import { advance } from "../advance/advance.mjs";
+import { openCreator, isBlankChampion } from "../creator/creator.mjs";
 import { takeLootQty } from "../parts/parts.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -298,6 +299,14 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#shownSection = this.section;
     const el = this.element;
     el.classList.toggle("tws-editing", context.editing);
+
+    // an empty Champion: the creator fills it (system.md §11.38)
+    el.querySelector(".tws-mk-blank")?.remove();
+    if (isBlankChampion(this.actor)) {
+      const wc = el.querySelector(".window-content");
+      wc?.insertAdjacentHTML("afterbegin", `<div class="tws-mk-blank"><button type="button" class="tws-mk-next"><i class="fa-solid fa-wand-magic-sparkles" inert></i>${foundry.utils.escapeHTML(game.i18n.localize("TWS.Creator.openCreator"))}</button></div>`);
+      wc?.querySelector(".tws-mk-blank button")?.addEventListener("click", () => openCreator(this.actor));
+    }
 
     // Edit toggle icon
     const lock = el.querySelector(".tws-edit-toggle");

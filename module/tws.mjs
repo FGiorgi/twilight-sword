@@ -42,6 +42,8 @@ import { registerJourney } from "./journey/journey.mjs";
 import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
 import * as ruleTables from "./tables/rule-tables.mjs";
 import { registerRowEffects } from "./tables/row-effects.mjs";
+import * as startGear from "./creator/starting-gear.mjs";
+import { registerCreator, registerCreatorButton, openCreator } from "./creator/creator.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -121,6 +123,8 @@ Hooks.once("init", () => {
   // which table each rule rolls on (system.md §11.30)
   ruleTables.registerRuleTables();
   registerRowEffects();
+  // the Champion creator's starting gear per Way (system.md §11.38)
+  startGear.registerStartingGear();
 
   foundry.applications.handlebars.loadTemplates(SHEET_PARTIALS);
 
@@ -148,9 +152,11 @@ Hooks.once("init", () => {
   registerJourney();
   registerJourneyPanelSettings();
   registerImport();   // sidebar buttons: hooked before the sidebar renders
+  registerCreatorButton();
 
   game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster,
-    ruleTables: { get: ruleTables.ruleTables, set: ruleTables.saveRuleTables, table: ruleTables.tableFor, createBlank: ruleTables.createBlankTables } };
+    ruleTables: { get: ruleTables.ruleTables, set: ruleTables.saveRuleTables, table: ruleTables.tableFor, createBlank: ruleTables.createBlankTables },
+    startingGear: { get: startGear.startingGear, set: startGear.saveStartingGear }, openCreator };
   console.log(`${SYSTEM_ID} | init`);
 });
 
@@ -176,6 +182,7 @@ Hooks.once("ready", () => {
   registerDragSource();
   registerSmithHooks();
   registerAdvance();
+  registerCreator();
   registerFeatHooks();
   registerCardFeatHooks();
   registerParts();
