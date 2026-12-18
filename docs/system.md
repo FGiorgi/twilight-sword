@@ -647,7 +647,7 @@ Audit: `docs/content-audit.md`. Every feature must work for a GM who never ran t
 5. **No content → say so.** A missing table or item gives a short "no table" / "not found" line on the card, never an empty row or a silent skip.
 6. **Defaults are rules, never book text.** A blank table may carry the die and ranges; its rows stay empty for the GM.
 
-### 11.38 Roadmap step 3: the Champion creator (user, 2026-12-18) — decisions, mock-up next
+### 11.38 Roadmap step 3: the Champion creator (user, 2026-12-18; mock-up `mockups/creator.html/.css` v1, artifact https://claude.ai/artifact/16JmVtpXxncC7zNk3o7Qxy) — waiting for approval
 Rules: core p. 10 (steps), 11 (Origins), 12–17 (Kin), 18 (abilities), 19 (Hearts/Stamina), 20–21 (Ways), Way pages 23–33 (starting gear: every Way 3D6 Green Zin, Magic and Light + 1 Blue); LoR 15–17 (Aura, Dero, Groda; only one Aura per party), 19–21 (Hammer, Shield).
 User: "yes to all" on these:
 1. **Kin field on feats** (feat sheet, shown when Source = Kin, like Way). The converter fills it for the 8 kin feats. The Kin list stays the system's fixed 8 + Other.

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Champion creator mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: a step-by-step Champion creator window (who, kin, abilities, way and feat, starting gear, done), a GM starting gear settings window, a kin field on feat sheets, a join card and a random BOON card, in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/creator.css">
+<style>
+/* VOICE: a working review board for one person approving the Champion creator.
+   PICTURE: per theme, the creator window on the chosen page, plus the GM Starting gear window and small extras.
+   COLOUR and TYPE: the system's own palettes; page chrome stays neutral slate. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band>h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light>h2,.band.light .cap{color:#3d362c}.band.dark>h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:700px}
+.win{position:relative;width:720px;display:flex;flex-direction:column}
+.win.w640{width:640px}.win.w480{width:480px}.win.w380{width:380px}
+.win>.window-header h1{margin:0}
+.win>.window-header{display:flex;align-items:center;gap:6px;position:relative;height:37px;flex:none;padding:0 8px}
+.win>.window-header .header-control{width:24px;height:24px;display:grid;place-items:center;font-size:14px;border:0;background:none;color:inherit;margin-left:auto}
+.win>.window-content{display:block;padding:0}
+.win .tws-is{padding:8px}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+.tws-is-pic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#e9dcc0 55%,#2d4b7a 57%,#13254a 70%,#241204 72%);border:0}
+.tws-is-pic i{color:#13254a!important;font-size:22px}
+</style></head><body>
+<div class="bar">
+  <h1>Champion creator · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Page</span><div class="seg" data-k="pg"><button data-v="who">1 Who</button><button data-v="kin">2 Kin</button><button data-v="abil">3 Abilities</button><button data-v="way">4 Way</button><button data-v="gear">5 Gear</button><button data-v="done">6 Done</button><button data-v="extra">Other windows</button></div></div>
+  <div class="grp"><span>Content</span><div class="seg" data-k="ct"><button data-v="yes">Imported</button><button data-v="no">Empty world</button></div></div>
+  <div class="grp"><span>Abilities</span><div class="seg" data-k="ab"><button data-v="set">Set scores</button><button data-v="pts">Points</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li><b>Start:</b> "New Champion" on the Actors sidebar, or "Creator" on an empty Champion sheet. A player without Foundry's "Create actors" permission still can: the GM's client makes the actor and gives it to them.</li>
+    <li><b>Rail:</b> six steps; done steps get a check, any visited step can be clicked. <b>Next</b> stays off until the page is complete (the reason sits next to it). Nothing is created until <b>Create Champion</b>; closing the window throws the draft away.</li>
+    <li><b>Left column</b> = the Champion so far: Hearts (10 + VIT + feat bonuses), Stamina, Armor (worn armor), HOPE 1, abilities, feats, gear.</li>
+    <li><b>Kin:</b> the system's 8 Kin + Other. Each card shows the kin feat found for it (feats with Source = Kin and the new <b>Kin</b> field), from the world and every compendium. Several feats for one Kin = a list. A kin feat with <b>One per party</b> ticked warns when a party member already has that Kin (never blocks).</li>
+    <li><b>Feat choices</b> (spells to learn, +1 ability, "Choose one of") appear under the picked feat, no pop-up. Next waits until they're made.</li>
+    <li><b>Abilities:</b> Set scores = click a score, then an ability (click a filled ability to take its score back). Points = − / + from 5 to 9, 56 in total, one 9 at most.</li>
+    <li><b>Gear</b> comes from the GM's <b>Starting gear</b> window (System settings), per Way. "One of" rows and "an old weapon of your choice" are picked here. Armor is worn, weapons equipped up to 3, the rest carried. More items can be dropped in.</li>
+    <li><b>Create:</b> rolls the Zin, makes the actor with everything on it, Hearts and Stamina full, HOPE 1, and posts the public "joins" card. The Kin and the Way are set on the sheet.</li>
+    <li><b>BOON:</b> "BOON at random" on the Party sheet (GM) rolls among the Champions in the party and gives it to one.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: {
+    title: "New Champion", steps: ["Who", "Kin", "Abilities", "Way & feat", "Gear", "Done"],
+    back: "Back", next: "Next", create: "Create Champion", of: (a, b) => `Step ${a} of ${b}`,
+    noName: "No name yet", name: "Name", origin: "Origin", origins: ["Awakened", "Stranger", "Chosen", "Heir", "Unknown"], orOwn: "or write your own", ownOrigin: "Origin",
+    player: "Player", picture: "Picture", choosePic: "Choose picture", gmOnly: "GM only",
+    kinT: "Kin", kinFeat: "Kin feat", noKinFeat: "No kin feat", dropKin: "Drop a kin feat here", noKinFeatFor: k => `No kin feat for ${k} in the world or the compendiums.`,
+    passive: "Passive", active: "Active", learn: (n, c) => `Learn ${n} ${c}`, arcane: "arcane spells", arcane1: "arcane spell", blessings: "blessings", blessing1: "blessing", chosen: (a, b) => `${a} of ${b}`,
+    onePer: (k, who) => `One per party: ${who} is already ${k}.`,
+    abT: "Abilities", setScores: "Set scores", points: "Points", pickScore: "Click a score, then an ability.", left: n => `Points left <b>${n}</b>`,
+    abs: { str: ["STR", "Strength"], agl: ["AGL", "Agility"], vit: ["VIT", "Vitality"], per: ["PER", "Perception"], wil: ["WIL", "Will"], kno: ["KNO", "Knowledge"], cha: ["CHA", "Charisma"], ste: ["STE", "Stealth"] },
+    hearts: "Hearts", stamina: "Stamina", armor: "Armor", hope: "HOPE",
+    wayT: "Way", wayFeat: "Feat of the Way", noWayFeat: w => `No feats of the Way of the ${w} in the world or the compendiums.`, dropFeat: "Or drop a feat here", plus1: "+1 to one of",
+    ways: { blade: "Blade", magic: "Magic", light: "Light", wild: "Wild", shadow: "Shadow", song: "Song", hammer: "Hammer", shield: "Shield" }, wayOf: w => `Way of the ${w}`,
+    gearT: "Starting gear", kitA: "Kit A", kitB: "Kit B", equipped: "Equipped", worn: "Worn", carried: "Carried", oldPick: "Old weapon of your choice", dropGear: "Drop more items here",
+    noGear: w => `No starting gear set for the Way of the ${w}.`, zinRoll: "rolled on Create", green: "Green", blue: "Blue",
+    doneT: "Ready", mWho: "Champion", mKin: "Kin", mWay: "Way", mFeats: "Feats", mSpells: "Spells", mGear: "Gear", mZin: "Zin", mPlayer: "Player",
+    why: { name: "Give a name", kin: "Choose a Kin", kinChoice: "Pick 1 more spell", abil: "2 scores left", way: "Pick a feat", gear: "Pick a weapon" },
+    sgT: "Starting gear", kit2: "Second kit (choose one)", item: "Item", oneOf: "One of", oldAny: "Any weapon with Old weapon ticked", qty: "Qty",
+    addDrop: "Drop an item", addOne: "Add “one of”", addOld: "Add “old weapon of your choice”", zinG: "Green Zin (dice)", zinB: "Blue Zin", items: n => `${n} items`, none: "none",
+    featT: "Feat", src: { way: "Way", kin: "Kin", patron: "Patron", other: "Other" }, onePerParty: "One per party", effects: "Effects", always: "Always (while you have it)",
+    kEndure: "Endures HOT / COLD", weather: "Weather", hot: "HOT", cold: "COLD", level: "Level", add: "Add",
+    newChamp: "New Champion", createActor: "Create Actor", blankTitle: "Ilse", openCreator: "Creator", sidebar: "Actors sidebar", blank: "An empty Champion sheet",
+    joins: "joins the party", joinZin: (g, b) => `Zin: 3D6 → <b>${g}</b> Green${b ? `, <b>${b}</b> Blue` : ""}`,
+    boonT: "BOON at random", boonGets: n => `<b>${n}</b> gets the BOON`, boonRoll: "D3 → 2 · Bella, Kael, Tom", partyBtn: "Party sheet (GM)",
+    cap: { creator: "Champion creator", sg: "Starting gear (System settings, GM)", feat: "Feat sheet: Kin field, One per party, Endures line", card: "Chat cards", btns: "Where it starts" }
+  },
+  it: {
+    title: "Nuovo Campione", steps: ["Chi sei", "Kin", "Caratteristiche", "Via e talento", "Equipaggiamento", "Fatto"],
+    back: "Indietro", next: "Avanti", create: "Crea il Campione", of: (a, b) => `Passo ${a} di ${b}`,
+    noName: "Ancora senza nome", name: "Nome", origin: "Origine", origins: ["Risvegliato", "Straniero", "Prescelto", "Erede", "Sconosciuto"], orOwn: "oppure scrivi la tua", ownOrigin: "Origine",
+    player: "Giocatore", picture: "Immagine", choosePic: "Scegli immagine", gmOnly: "Solo GM",
+    kinT: "Kin", kinFeat: "Talento del Kin", noKinFeat: "Nessun talento", dropKin: "Trascina qui un talento del Kin", noKinFeatFor: k => `Nessun talento del Kin ${k} nel mondo o nei compendi.`,
+    passive: "Passivo", active: "Attivo", learn: (n, c) => `Impara ${n} ${c}`, arcane: "magie arcane", arcane1: "magia arcana", blessings: "benedizioni", blessing1: "benedizione", chosen: (a, b) => `${a} su ${b}`,
+    onePer: (k, who) => `Uno per gruppo: ${who} è già ${k}.`,
+    abT: "Caratteristiche", setScores: "Valori fissi", points: "Punti", pickScore: "Clicca un valore, poi una caratteristica.", left: n => `Punti rimasti <b>${n}</b>`,
+    abs: { str: ["FOR", "Forza"], agl: ["AGL", "Agilità"], vit: ["VIT", "Vitalità"], per: ["PER", "Percezione"], wil: ["VOL", "Volontà"], kno: ["SAP", "Sapere"], cha: ["CAR", "Carisma"], ste: ["FUR", "Furtività"] },
+    hearts: "Cuori", stamina: "Stamina", armor: "Armatura", hope: "SPERANZA",
+    wayT: "Via", wayFeat: "Talento della Via", noWayFeat: w => `Nessun talento della Via (${w}) nel mondo o nei compendi.`, dropFeat: "Oppure trascina qui un talento", plus1: "+1 a una fra",
+    ways: { blade: "Lama", magic: "Magia", light: "Luce", wild: "Caccia", shadow: "Ombre", song: "Canto", hammer: "Martello", shield: "Scudo" }, wayOf: w => `Via: ${w}`,
+    gearT: "Equipaggiamento iniziale", kitA: "Dotazione A", kitB: "Dotazione B", equipped: "Impugnato", worn: "Indossata", carried: "Nello zaino", oldPick: "Arma vecchia a scelta", dropGear: "Trascina qui altri oggetti",
+    noGear: w => `Nessun equipaggiamento iniziale per la Via (${w}).`, zinRoll: "tirati alla creazione", green: "verdi", blue: "blu",
+    doneT: "Pronto", mWho: "Campione", mKin: "Kin", mWay: "Via", mFeats: "Talenti", mSpells: "Incantesimi", mGear: "Oggetti", mZin: "Zin", mPlayer: "Giocatore",
+    why: { name: "Scrivi un nome", kin: "Scegli un Kin", kinChoice: "Scegli ancora 1 incantesimo", abil: "Mancano 2 valori", way: "Scegli un talento", gear: "Scegli un'arma" },
+    sgT: "Equipaggiamento iniziale", kit2: "Seconda dotazione (se ne sceglie una)", item: "Oggetto", oneOf: "Uno fra", oldAny: "Qualsiasi arma con Arma vecchia spuntato", qty: "Q.tà",
+    addDrop: "Trascina un oggetto", addOne: "Aggiungi “uno fra”", addOld: "Aggiungi “arma vecchia a scelta”", zinG: "Zin verdi (dadi)", zinB: "Zin blu", items: n => `${n} oggetti`, none: "nessuno",
+    featT: "Talento", src: { way: "Via", kin: "Kin", patron: "Patrono", other: "Altro" }, onePerParty: "Uno per gruppo", effects: "Effetti", always: "Sempre (finché ce l'hai)",
+    kEndure: "Sopporta CALDO / FREDDO", weather: "Clima", hot: "CALDO", cold: "FREDDO", level: "Livello", add: "Aggiungi",
+    newChamp: "Nuovo Campione", createActor: "Crea Attore", blankTitle: "Ilse", openCreator: "Creazione guidata", sidebar: "Barra degli Attori", blank: "Scheda di un Campione vuoto",
+    joins: "si unisce al gruppo", joinZin: (g, b) => `Zin: 3D6 → <b>${g}</b> verdi${b ? `, <b>${b}</b> blu` : ""}`,
+    boonT: "FAVORE a caso", boonGets: n => `<b>${n}</b> riceve il FAVORE`, boonRoll: "D3 → 2 · Bella, Kael, Tom", partyBtn: "Scheda del gruppo (GM)",
+    cap: { creator: "Creazione del Campione", sg: "Equipaggiamento iniziale (Impostazioni del sistema, GM)", feat: "Scheda talento: campo Kin, Uno per gruppo, riga Sopporta", card: "Messaggi in chat", btns: "Da dove si parte" }
+  }
+};
+/* made-up content (no book text) */
+const KINF = { huma: ["fa-star", "Quick Study"], kedi: ["fa-paw", "Soft Paws"], pengu: ["fa-snowflake", "Hardy Stock"], strix: ["fa-wand-sparkles", "Spark Born"],
+  toluna: ["fa-dumbbell", "Broad Back"], aura: ["fa-leaf", "Old Blood"], groda: ["fa-water", "Marsh Legs"], dero: ["fa-mountain", "Rock Skin"], other: null };
+const KIN_DESC = { strix: { en: "Learn 2 arcane spells. You see in the dark.", it: "Impari 2 magie arcane. Vedi al buio." } };
+const SPELLS = { en: ["Spark", "Mist Veil", "Frost Pin", "Echo Step", "Glimmer", "Tide Call"], it: ["Scintilla", "Velo di nebbia", "Spillo di gelo", "Passo d'eco", "Barlume", "Richiamo della marea"] };
+const BLESS = { en: ["Warm Hands", "Calm Word", "Dawn Ward", "Small Mercy"], it: ["Mani calde", "Parola quieta", "Scudo dell'alba", "Piccola grazia"] };
+const WAYF = [["fa-sun", "Dawn Practice", "passive", { en: "Learn 1 blessing. +1 to CHA, WIL or VIT.", it: "Impari 1 benedizione. +1 a CAR, VOL o VIT." }],
+  ["fa-hand-holding-heart", "Gentle Hands", "active", { en: "Learn 2 blessings. Healing restores 1 more Heart.", it: "Impari 2 benedizioni. Le cure ridanno 1 Cuore in più." }],
+  ["fa-shield-halved", "Bright Guard", "passive", { en: "Learn 2 blessings. Cast in light armor.", it: "Impari 2 benedizioni. Lanci in armatura leggera." }],
+  ["fa-feather", "Quiet Prayer", "active", { en: "Learn 2 blessings. Recover 1 Stamina once a day.", it: "Impari 2 benedizioni. Recuperi 1 Stamina una volta al giorno." }]];
+const GEAR = { en: { staff: "Old Staff", potion: "Health Potion", padded: "Padded Armor", olds: ["Old Dagger", "Old Spear", "Old Axe", "Old Short Sword"], torch: "Torch", rope: "Rope", bow: "Old Bow", boom: "Old Boomerang", arrows: "Arrows" },
+  it: { staff: "Bastone vecchio", potion: "Pozione di cura", padded: "Armatura imbottita", olds: ["Pugnale vecchio", "Lancia vecchia", "Ascia vecchia", "Spada corta vecchia"], torch: "Torcia", rope: "Corda", bow: "Arco vecchio", boom: "Boomerang vecchio", arrows: "Frecce" } };
+
+const S = { lang: "en", pg: "who", ct: "yes", ab: "set" }; let TH = "light";
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const win = (icon, title, body, cls = "") => `<div class="win application tws-app tws-skin tws-look-hud themed theme-${TH}${cls}">
+  <header class="window-header">${I(icon)}<h1 class="window-title tws-wt"><span class="tws-wt-text">${title}</span></h1><button type="button" class="header-control" aria-label="×">${I("fa-xmark")}</button></header>
+  <section class="window-content">${body}</section></div>`;
+const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
+const h = (t, small = "") => `<h3 class="tws-is-h">${t}${small ? `<small>${small}</small>` : ""}</h3>`;
+const chip = (v, on) => `<button type="button" class="tws-is-chip" aria-pressed="${on}">${I(on ? "fa-check" : "fa-plus")}${v}</button>`;
+const PAGES = ["who", "kin", "abil", "way", "gear", "done"];
+
+/* the draft, as far as the shown page goes */
+function draft(t) {
+  const at = PAGES.indexOf(S.pg), ok = n => at > n || (at === n && S.pg === "done");
+  const base = S.ab === "pts" ? { str: 7, agl: 9, vit: 7, per: 7, wil: 8, kno: 5, cha: 6, ste: 7 } : { str: 6, agl: 9, vit: 7, per: 8, wil: 8, kno: 5, cha: null, ste: null };
+  if (at > 2) { base.cha = base.cha ?? 7; base.ste = base.ste ?? 6; }
+  const wayDone = at > 3 || S.pg === "done";
+  if (wayDone) base.cha = (base.cha ?? 7) + 1;
+  return {
+    name: at >= 0 ? "Ilse" : "", kin: at >= 1 ? "strix" : "", way: at >= 3 ? "light" : "",
+    abs: at >= 2 ? base : null, armor: at >= 4 ? 1 : 0, wayDone, gearDone: at > 4 || S.pg === "done", kinDone: at > 1 || S.pg === "done"
+  };
+}
+function summary(t, d) {
+  const vit = d.abs?.vit;
+  const hearts = vit ? 10 + vit : "–";
+  const ab = d.abs ? Object.entries(t.abs).map(([k, [a]]) => `<div class="tws-cr-ab"><small>${a}</small><b${d.abs[k] == null ? ' class="tws-cr-empty"' : ""}>${d.abs[k] ?? "–"}</b></div>`).join("")
+    : Object.values(t.abs).map(([a]) => `<div class="tws-cr-ab"><small>${a}</small><b class="tws-cr-empty">–</b></div>`).join("");
+  const kf = d.kin && S.ct === "yes" ? `<div>${I("fa-medal")}<span>${KINF[d.kin][1]}</span></div>` : "";
+  const wf = d.wayDone && S.ct === "yes" ? `<div>${I("fa-medal")}<span>${WAYF[0][1]}</span></div>` : "";
+  const sp = d.kinDone && S.ct === "yes" ? `<div>${I("fa-wand-magic-sparkles")}<span>${SPELLS[S.lang][0]}, ${SPELLS[S.lang][2]}${d.wayDone ? `, ${BLESS[S.lang][1]}` : ""}</span></div>` : "";
+  const g = GEAR[S.lang];
+  const gr = d.gearDone && S.ct === "yes" ? `<div>${I("fa-shield-halved")}<span>${g.padded}, ${g.olds[1]}</span></div>` : "";
+  const list = kf + wf + sp + gr;
+  return `<aside class="tws-cr-sum"><div class="tws-cr-pic">${I("fa-user")}</div>
+    <div class="tws-cr-sname${d.name ? "" : " tws-cr-none"}">${d.name || t.noName}</div>
+    <div class="tws-cr-sline">${[d.kin ? (S.lang === "it" ? "Strix" : "Strix") : "", d.way ? t.wayOf(t.ways[d.way]) : ""].filter(Boolean).join(" · ") || "&nbsp;"}</div>
+    <div class="tws-cr-stats">
+      <div class="tws-cr-stat" title="${t.hearts}"><i class="fa-solid fa-heart tws-cr-h" inert></i><b>${hearts}</b><small>${t.hearts}</small></div>
+      <div class="tws-cr-stat" title="${t.stamina}"><i class="fa-solid fa-bolt tws-cr-s" inert></i><b>3</b><small>${t.stamina}</small></div>
+      <div class="tws-cr-stat" title="${t.armor}"><i class="fa-solid fa-shield-halved tws-cr-a" inert></i><b>${d.armor}</b><small>${t.armor}</small></div>
+      <div class="tws-cr-stat" title="${t.hope}"><i class="fa-solid fa-sun tws-cr-o" inert></i><b>1</b><small>${t.hope}</small></div></div>
+    <div class="tws-cr-abs">${ab}</div>
+    ${list ? `<div class="tws-cr-slist">${list}</div>` : ""}</aside>`;
+}
+function rail(t) {
+  const at = PAGES.indexOf(S.pg);
+  return `<nav class="tws-cr-rail">${t.steps.map((s, i) => {
+    const done = i < at || (S.pg === "done" && i < 5);
+    return `<button type="button" class="tws-cr-step${done ? " tws-done" : ""}"${i === at ? ' aria-current="step"' : ""}><span class="tws-cr-n">${done ? I("fa-check") : i + 1}</span><span>${s}</span></button>`;
+  }).join("")}</nav>`;
+}
+function foot(t, why = "") {
+  const at = PAGES.indexOf(S.pg), last = S.pg === "done";
+  return `<div class="tws-cr-foot">${at > 0 ? `<button type="button" class="tws-cr-back">${I("fa-arrow-left")}${t.back}</button>` : ""}
+    ${why ? `<span class="tws-cr-why">${why}</span>` : ""}<span class="tws-cr-of">${t.of(at + 1, 6)}</span>
+    <button type="button" class="tws-cr-next"${why ? " disabled" : ""}>${last ? `${I("fa-user-plus")}${t.create}` : `${t.next}${I("fa-arrow-right")}`}</button></div>`;
+}
+const featRow = (ic, name, mode, desc, on, t) => `<label class="tws-cr-feat${on ? " tws-on" : ""}"><input type="radio" name="f${TH}${S.pg}"${on ? " checked" : ""}>
+  <span class="tws-cr-ico">${I(ic)}</span><span class="tws-cr-txt"><span class="tws-cr-fname">${name}<span class="tws-cr-tag">${t[mode]}</span></span><span class="tws-cr-desc">${desc}</span></span></label>`;
+
+function pageWho(t) {
+  const origins = `<div class="tws-cr-row">${t.origins.map((o, i) => chip(o, i === 1)).join("")}</div>`;
+  return `${mini(t.name, `<input type="text" value="Ilse">`, " tws-is-grow tws-cr-name")}
+    ${h(t.origin)}${origins}<div class="tws-cr-own"><input type="text" placeholder="${t.orOwn}" value="${S.ct === "yes" ? t.origins[1] : ""}" aria-label="${t.origin}"></div>
+    ${h(t.picture)}<div class="tws-cr-row"><button type="button" class="tws-is-add">${I("fa-image")}${t.choosePic}</button></div>
+    ${h(t.player, t.gmOnly)}<div class="tws-cr-own"><select aria-label="${t.player}"><option>Player2</option><option>GM</option></select></div>`;
+}
+function pageKin(t) {
+  const kins = ["huma", "kedi", "pengu", "strix", "toluna", "aura", "groda", "dero", "other"];
+  const name = k => k === "other" ? (S.lang === "it" ? "Altro" : "Other") : k[0].toUpperCase() + k.slice(1);
+  const cards = `<div class="tws-cr-cards">${kins.map(k => {
+    const f = S.ct === "yes" ? KINF[k] : null;
+    return `<button type="button" class="tws-cr-card" aria-pressed="${k === "strix"}"><b>${name(k)}</b><small${f ? "" : ' class="tws-cr-miss"'}>${f ? f[1] : t.noKinFeat}</small></button>`;
+  }).join("")}</div>`;
+  let feat;
+  if (S.ct === "yes") {
+    const sp = SPELLS[S.lang];
+    feat = `<div class="tws-cr-list">${featRow("fa-wand-sparkles", "Spark Born", "passive", KIN_DESC.strix[S.lang], true, t)}</div>
+      <div class="tws-cr-choice"><div class="tws-cr-ask">${t.learn(2, t.arcane)}<small class="tws-cr-todo">${t.chosen(1, 2)}</small></div>
+      <div class="tws-cr-row">${sp.map((s, i) => chip(s, i === 0)).join("")}</div></div>`;
+  } else feat = `<div class="tws-cr-none">${t.noKinFeatFor("Strix")}</div><div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropKin}</div>`;
+  const warn = `<div class="tws-cr-warn">${I("fa-triangle-exclamation")}${t.onePer("Aura", "Rin")}</div>`;
+  return { html: `${h(t.kinT)}${cards}${h(t.kinFeat)}${feat}${S.ct === "yes" ? "" : ""}`, why: S.ct === "yes" ? t.why.kinChoice : "", warnDemo: warn };
+}
+function pageAbil(t) {
+  const d = draft(t);
+  if (S.ab === "pts") {
+    const tiles = Object.entries(t.abs).map(([k, [a, l]]) => `<div class="tws-cr-abt"><small>${a} · ${l}</small><div class="tws-cr-pm"><span>${I("fa-minus")}</span><b>${d.abs[k]}</b><span>${I("fa-plus")}</span></div></div>`).join("");
+    return { html: `<div class="tws-cr-row"><div class="tws-is-seg" role="group"><button type="button" aria-pressed="false">${t.setScores}</button><button type="button" aria-pressed="true">${t.points}</button></div>
+      <span class="tws-cr-left">${t.left(0)} / 56</span></div><div class="tws-cr-abgrid">${tiles}</div>`, why: "" };
+  }
+  const pool = [5, 6, 6, 7, 7, 8, 8, 9], used = [5, 6, 7, 8, 8, 9];
+  const left = [...pool]; for (const u of used) left.splice(left.indexOf(u), 1);
+  let picked = false;
+  const chips = pool.map((v, i) => { const isUsed = i !== 2 && i !== 4 && used.includes(v) && (used.splice(used.indexOf(v), 1), true); const on = !isUsed && !picked && v === 7 && (picked = true); return `<button type="button" class="tws-cr-sc${isUsed ? " tws-used" : ""}" aria-pressed="${on}">${v}</button>`; }).join("");
+  const tiles = Object.entries(t.abs).map(([k, [a, l]]) => { const v = d.abs[k]; return `<button type="button" class="tws-cr-abt${v == null ? " tws-cr-target" : ""}"><small>${a} · ${l}</small><b${v == null ? ' class="tws-cr-empty"' : ""}>${v ?? "–"}</b></button>`; }).join("");
+  return { html: `<div class="tws-cr-row"><div class="tws-is-seg" role="group"><button type="button" aria-pressed="true">${t.setScores}</button><button type="button" aria-pressed="false">${t.points}</button></div></div>
+    <div class="tws-cr-pool">${chips}<span class="tws-cr-or">${t.pickScore}</span></div><div class="tws-cr-abgrid">${tiles}</div>`, why: t.why.abil };
+}
+function pageWay(t) {
+  const ways = Object.keys(t.ways);
+  const cards = `<div class="tws-cr-cards tws-cr-4">${ways.map(w => `<button type="button" class="tws-cr-card" aria-pressed="${w === "light"}"><b>${t.ways[w]}</b></button>`).join("")}</div>`;
+  if (S.ct !== "yes") return { html: `${h(t.wayT)}${cards}${h(t.wayFeat)}<div class="tws-cr-none">${t.noWayFeat(t.ways.light)}</div><div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropFeat}</div>`, why: t.why.way };
+  const list = `<div class="tws-cr-list">${WAYF.map((f, i) => featRow(f[0], f[1], f[2], f[3][S.lang], i === 0, t)).join("")}</div>`;
+  const b = BLESS[S.lang];
+  const ch = `<div class="tws-cr-choice"><div class="tws-cr-ask">${t.learn(1, t.blessing1)}<small>${t.chosen(1, 1)}</small></div><div class="tws-cr-row">${b.map((s, i) => chip(s, i === 1)).join("")}</div>
+    <div class="tws-cr-ask">${t.plus1}<small>${t.chosen(1, 1)}</small></div><div class="tws-cr-row">${["cha", "wil", "vit"].map((k, i) => chip(t.abs[k][0], i === 0)).join("")}</div></div>`;
+  return { html: `${h(t.wayT)}${cards}${h(t.wayFeat)}${list}${ch}<div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropFeat}</div>`, why: "" };
+}
+function pageGear(t) {
+  const g = GEAR[S.lang];
+  if (S.ct !== "yes") return { html: `${h(t.gearT)}<div class="tws-cr-none">${t.noGear(t.ways.light)}</div><div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropGear}</div>
+    <div class="tws-cr-zin"><span class="tws-cr-coin tws-green"></span><b>3D6</b> ${t.green}<small>${t.zinRoll}</small></div>`, why: "" };
+  const kits = `<div class="tws-cr-cards" style="grid-template-columns:1fr 1fr"><button type="button" class="tws-cr-card tws-cr-kit" aria-pressed="false"><b>${t.kitA}</b><small>${g.staff}, ${g.potion}</small></button>
+    <button type="button" class="tws-cr-card tws-cr-kit" aria-pressed="true"><b>${t.kitB}</b><small>${t.oldPick}, ${g.padded}</small></button></div>`;
+  const where = k => `<span class="tws-cr-where ${k === "c" ? "tws-carry" : "tws-eq"}">${k === "e" ? t.equipped : k === "w" ? t.worn : t.carried}</span>`;
+  const row = (ic, name, q, w) => `<div class="tws-cr-g"><span class="tws-cr-ico">${I(ic)}</span><span class="tws-cr-gname">${name}</span><span class="tws-cr-q">${q > 1 ? `×${q}` : ""}</span>${where(w)}</div>`;
+  const sel = `<select aria-label="${t.oldPick}">${g.olds.map((o, i) => `<option${i === 1 ? " selected" : ""}>${o}</option>`).join("")}</select>`;
+  const rows = `<div class="tws-cr-gear">${row("fa-khanda", `${t.oldPick}: ${sel}`, 1, "e")}${row("fa-shirt", g.padded, 1, "w")}${row("fa-fire", g.torch, 1, "c")}</div>`;
+  const zin = `<div class="tws-cr-zin"><span class="tws-cr-coin tws-green"></span><b>3D6</b> ${t.green} · <span class="tws-cr-coin tws-blue"></span><b>1</b> ${t.blue}<small>${t.zinRoll}</small></div>`;
+  return { html: `${h(t.gearT, t.wayOf(t.ways.light))}${kits}${rows}<div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropGear}</div>${zin}`, why: "" };
+}
+function pageDone(t) {
+  const g = GEAR[S.lang], yes = S.ct === "yes";
+  const sp = SPELLS[S.lang], b = BLESS[S.lang];
+  const rows = [[t.mWho, `<b>Ilse</b> · ${t.origins[1]}`], [t.mPlayer, "Player2"], [t.mKin, "Strix"], [t.mWay, t.wayOf(t.ways.light)],
+    [t.mFeats, yes ? "Spark Born · Dawn Practice (+1 " + t.abs.cha[0] + ")" : "–"], [t.mSpells, yes ? `${sp[0]}, ${sp[2]}, ${b[1]}` : "–"],
+    [t.mGear, yes ? `${g.olds[1]}, ${g.padded}, ${g.torch}` : "–"], [t.mZin, `3D6 ${t.green} + 1 ${t.blue}`]];
+  return { html: `${h(t.doneT)}<div class="tws-cr-made">${rows.map(([a, b]) => `<span>${a}</span><div>${b}</div>`).join("")}</div>`, why: "" };
+}
+function creator(t) {
+  const d = draft(t);
+  let p;
+  switch (S.pg) {
+    case "who": p = { html: pageWho(t), why: "" }; break;
+    case "kin": p = pageKin(t); break;
+    case "abil": p = pageAbil(t); break;
+    case "way": p = pageWay(t); break;
+    case "gear": p = pageGear(t); break;
+    default: p = pageDone(t);
+  }
+  const body = `<div class="tws-cr">${rail(t)}${summary(t, d)}<div class="tws-cr-page">${p.html}</div>${foot(t, p.why)}</div>`;
+  let out = cap(t.cap.creator, win("fa-user-plus", t.title, body));
+  if (S.pg === "kin" && S.ct === "yes") out += cap(S.lang === "it" ? "Avviso Uno per gruppo (sotto il talento del Kin)" : "One per party warning (under the kin feat)", `<div class="win application tws-app tws-skin tws-look-hud themed theme-${TH}" style="width:460px"><section class="window-content"><div style="padding:10px">${p.warnDemo}</div></section></div>`);
+  return out;
+}
+
+/* ---------- other windows */
+function startingGear(t) {
+  const g = GEAR[S.lang];
+  const ways = Object.keys(t.ways), counts = { blade: 3, magic: 4, light: 5, wild: 6, shadow: 5, song: 4, hammer: 0, shield: 3 };
+  const list = `<div class="tws-sg-ways">${ways.map(w => `<button type="button" class="tws-sg-way" aria-pressed="${w === "light"}">${t.ways[w]}<small${counts[w] ? "" : ' class="tws-sg-bad"'}>${counts[w] ? t.items(counts[w]) : t.none}</small></button>`).join("")}</div>`;
+  const x = `<button type="button" class="tws-is-x" aria-label="×">${I("fa-xmark")}</button>`;
+  const qty = v => `<label class="tws-sg-q">×<input type="number" value="${v}" aria-label="${t.qty}"></label>`;
+  const r = (ic, what, q) => `<div class="tws-sg-r"><span class="tws-cr-ico">${I(ic)}</span><div class="tws-sg-what">${what}</div>${qty(q)}${x}</div>`;
+  const pill = n => `<span class="tws-sg-pill">${n}<button type="button" class="tws-is-x" style="width:18px;height:18px;font-size:10px" aria-label="×">${I("fa-xmark")}</button></span>`;
+  const adds = `<div class="tws-sg-adds"><span class="tws-cr-drop" style="padding:3px 10px">${I("fa-arrow-down")} ${t.addDrop}</span><button type="button" class="tws-is-add">${I("fa-plus")}${t.addOne}</button><button type="button" class="tws-is-add">${I("fa-plus")}${t.addOld}</button></div>`;
+  const main = `<div class="tws-sg-main">${h(t.kitA)}${r("fa-staff-snake", g.staff, 1)}${r("fa-flask", g.potion, 1)}${adds}
+    <label class="tws-is-tick"><input type="checkbox" checked>${t.kit2}</label>
+    ${h(t.kitB)}${r("fa-khanda", `<small>${t.oldPick}</small>`, 1)}${r("fa-shirt", g.padded, 1)}${r("fa-fire", g.torch, 1)}
+    ${r("fa-bullseye", `<small>${t.oneOf}</small>${pill(g.bow)}${pill(g.boom)}`, 1)}${adds}
+    ${h("Zin")}<div class="tws-sg-zin">${mini(t.zinG, `<input type="text" value="3D6">`, " tws-is-sm")}${mini(t.zinB, `<input type="number" value="1">`, " tws-is-xs")}</div></div>`;
+  return win("fa-box-open", t.sgT, `<div class="tws-sg">${list}${main}</div>`, " w640");
+}
+function featSheet(t) {
+  const seg = `<div class="tws-is-seg" role="group">${Object.entries(t.src).map(([k, v]) => `<button type="button" aria-pressed="${k === "kin"}">${v}</button>`).join("")}</div>`;
+  const head = `<div class="tws-is-head"><button type="button" class="tws-is-pic" aria-label="pic">${I("fa-medal")}</button><div class="tws-is-id"><input type="text" value="Hardy Stock" class="tws-is-name" aria-label="${t.name}"><div class="tws-is-kind"><span class="tws-is-type">${t.featT}</span>${seg}</div></div></div>`;
+  const kin = `<div class="tws-is-inline">${mini(t.kinT, `<select><option>Pengu</option></select>`, " tws-is-sm")}<label class="tws-is-tick"><input type="checkbox">${t.onePerParty}</label></div>`;
+  const line = `<div class="tws-is-fxc"><div class="tws-is-fxtop"><select><option>${t.always}</option></select><select><option>${t.kEndure}</option></select><button type="button" class="tws-is-x" aria-label="×">${I("fa-xmark")}</button></div>
+    <div class="tws-is-fxd">${mini(t.weather, `<select><option>${t.cold}</option><option>${t.hot}</option></select>`)}${mini(t.level, `<input type="number" value="1">`, " tws-is-xs")}</div></div>`;
+  return win("fa-medal", `${t.featT}: Hardy Stock`, `<div class="tws-is">${head}${kin}<section class="tws-is-sec">${h(t.effects)}${line}<button type="button" class="tws-is-add">${I("fa-plus")}${t.add}</button></section></div>`, " w480");
+}
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+function cards(t) {
+  const sp = SPELLS[S.lang], b = BLESS[S.lang];
+  const join = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${TH}">${meta("Ilse")}${head("fa-user-plus", "Ilse", t.joins)}
+    <div class="tws-cb"><div class="tws-cr-cl"><div>${I("fa-feather")}<span>Strix · ${t.wayOf(t.ways.light)}</span></div><div>${I("fa-medal")}<span><b>Spark Born</b> · <b>Dawn Practice</b></span></div>
+    <div>${I("fa-wand-magic-sparkles")}<span>${sp[0]}, ${sp[2]}, ${b[1]}</span></div><div>${I("fa-coins")}<span>${t.joinZin(11, 1)}</span></div></div></div></div></li>`;
+  const boon = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${TH}">${meta("GM")}${head("fa-clover", t.boonT, "")}
+    <div class="tws-cb"><div class="tws-cr-boon">${t.boonGets("Kael")}</div><div class="tws-cr-roll">${t.boonRoll}</div></div></div></li>`;
+  return `<ul class="chat">${join}${boon}</ul>`;
+}
+function starts(t) {
+  const side = `<div class="tws-cr-sidebar ${TH}"><button type="button">${I("fa-user")}${t.createActor}</button><button type="button" class="tws-cr-newc">${I("fa-user-plus")}${t.newChamp}</button></div>`;
+  const blank = win("fa-user", t.blankTitle, `<div class="tws-cr-blank"><button type="button" class="tws-cr-next">${I("fa-wand-magic-sparkles")}${t.openCreator}</button></div>`, " w380");
+  const party = win("fa-people-group", S.lang === "it" ? "Gruppo Lupi" : "Wolf party", `<div class="tws-cr-blank"><button type="button" class="tws-cr-next">${I("fa-clover")}${t.boonT}</button></div>`, " w380");
+  return `<div style="display:grid;gap:10px"><p class="cap">${t.sidebar}</p>${side}<p class="cap">${t.blank}</p>${blank}<p class="cap">${t.partyBtn}</p>${party}</div>`;
+}
+function band(t, th) {
+  TH = th;
+  const head = `<h2>${th === "light" ? (S.lang === "it" ? "Chiaro" : "Light") : (S.lang === "it" ? "Scuro" : "Dark")}</h2>`;
+  if (S.pg === "extra") return head + cap(t.cap.sg, startingGear(t)) + cap(t.cap.feat, featSheet(t)) + cap(t.cap.card, cards(t)) + cap(t.cap.btns, starts(t));
+  return head + creator(t);
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) b.innerHTML = band(t, b.dataset.th);
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".bar .seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
