@@ -239,6 +239,7 @@ function body(k, item, ctx) {
   } else if (t === "spell") {
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.ability"), k.sel("system.ability", { ...Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, abbr(a)])), "": T("noRoll") }, s.ability))}${k.tile(L("TWS.Field.range"), k.txt("system.range", s.range))}</div>`);
     out.push(k.rows(`<label>${L("TWS.Field.duration")}</label>${durPick(k, "system.", s, ["instant", "rounds", "fight", "untilTime", "days"])}`));
+    out.push(`<div class="tws-is-inline">${k.tick("system.noArmor", s.noArmor, L("TWS.Field.noArmor"))}</div>`);
     out.push(fx);
     out.push(k.sec(T("cardText"), k.rows(`<label>${L("TWS.Field.effect")}</label>${k.area("system.effect", s.effect)}
       <label>${L("TWS.Field.failure")}</label>${k.area("system.failure", s.failure)}<label>${L("TWS.Field.critFailure")}</label>${k.area("system.critFailure", s.critFailure)}`)));

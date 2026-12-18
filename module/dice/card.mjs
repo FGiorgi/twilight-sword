@@ -54,6 +54,7 @@ function reasonsHTML(s, x) {
   for (const d of s.disSources ?? []) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Roll.disadvantage"))}</b> · ${esc(loc(d))}</span>`);
   for (const m of x.mods ?? []) lines.push(`<span class="tws-mod"><b>${m.value > 0 ? "+" : "−"}${Math.abs(m.value)}</b> · ${esc(loc(m.label))}</span>`);
   if (x.boon && !x.lastHope) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Sheet.boon"))}</b> · ${esc(loc("TWS.Boon.reason"))}</span>`);
+  if (x.noArmor && s.kind === "spell") lines.push(`<span class="tws-mod"><b>${esc(loc("TWS.Card.noArmor"))}</b></span>`);
   if (x.sneak) lines.push(`<span class="tws-adv"><b>${esc(loc("TWS.Card.sneak"))}</b> · ${esc(loc("TWS.Card.sneakWhy"))}</span>`);
   if (x.lastHope) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Boon.lastHopeT"))}</b> · ${esc(fmt("TWS.Boon.lastHopeN", { n: x.lastHope }))}</span>`);
   if (x.ko) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Status.ko"))}</b> · ${esc(loc("TWS.Card.koFails"))}</span>`);
@@ -543,6 +544,7 @@ function monsterHTML(s, x, o, open) {
   if (x.effect) parts.push(`<div class="tws-ctext">${esc(x.effect)}</div>`);
   if (x.kind === "red") parts.push(`<div class="tws-ckind tws-red"><i class="fa-solid fa-hand-fist" inert></i>${esc(loc("TWS.Card.noParry"))}</div>`);
   if (x.kind === "blue") parts.push(`<div class="tws-ckind tws-blue"><i class="fa-solid fa-bolt" inert></i>${esc(loc("TWS.Card.noDodge"))}</div>`);
+  if (x.noArmor && s.damage?.formula) parts.push(`<div class="tws-ckind"><i class="fa-solid fa-shield-halved" inert></i>${esc(loc("TWS.Card.noArmor"))}</div>`);
   const names = x.targetNames ?? [];
   parts.push(`<div class="tws-ctgt"><span>${esc(loc("TWS.Card.target"))}:</span><b>${esc(names.length ? names.join(", ") : loc("TWS.Card.noTarget"))}</b></div>`);
   if (x.broken) parts.push(`<div class="tws-cnote">${esc(loc("TWS.Card.rotBroken"))}</div>`);
@@ -552,11 +554,14 @@ function monsterHTML(s, x, o, open) {
     for (const d of mv.defenders) {
       const u = esc(d.uuid);
       const btn = (how, icon, abbr) => `<button type="button" class="tws-cbtn" data-tws-m="${how}" data-actor="${u}"><i class="fa-solid ${icon}" inert></i>${esc(loc(`TWS.Sheet.${how}`))} <small>${esc(loc(`TWS.Ability.${abbr}.abbr`))}</small></button>`;
-      const defs = (x.kind !== "blue" ? btn("dodge", "fa-person-running", "agl") : "") + (x.kind !== "red" ? btn("parry", "fa-shield-halved", "str") : "");
-      const free = d.actor ? freeDefenseHTML(d.actor, d.uuid, { canDodge: x.kind !== "blue", canParry: x.kind !== "red" }) : "";
-      const none = d.actor?.system?.reactions && (Number(d.actor.system.reactions.value) || 0) < 1
+      // Freeze (p. 54): no reactions at all, only Take damage
+      const frozen = !!d.actor?.statuses?.has("freeze");
+      const defs = frozen ? "" : (x.kind !== "blue" ? btn("dodge", "fa-person-running", "agl") : "") + (x.kind !== "red" ? btn("parry", "fa-shield-halved", "str") : "");
+      const free = d.actor && !frozen ? freeDefenseHTML(d.actor, d.uuid, { canDodge: x.kind !== "blue", canParry: x.kind !== "red" }) : "";
+      const none = frozen ? `<div class="tws-cdef-norx"><i class="fa-solid fa-snowflake" inert></i><span>${esc(fmt("TWS.Reaction.frozen", { name: d.name }))}</span></div>`
+        : d.actor?.system?.reactions && (Number(d.actor.system.reactions.value) || 0) < 1
         ? `<div class="tws-cdef-norx"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(fmt("TWS.Reaction.none", { name: d.name }))}</span></div>` : "";
-      parts.push(`<div class="tws-cdef">${mv.named ? `<span class="tws-cdefn">${esc(d.name)}</span>` : ""}${none}<div class="tws-cacts">${defs}</div>${free}`
+      parts.push(`<div class="tws-cdef">${mv.named ? `<span class="tws-cdefn">${esc(d.name)}</span>` : ""}${none}${defs ? `<div class="tws-cacts">${defs}</div>` : ""}${free}`
         + `<button type="button" class="tws-cbtn tws-take" data-tws-m="take" data-actor="${u}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.take"))}</button></div>`);
     }
   }

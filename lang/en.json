@@ -445,7 +445,8 @@
       "die": "Die",
       "properties": "Properties",
       "family": "Family",
-      "rod": "Fishing rod"
+      "rod": "Fishing rod",
+      "noArmor": "Ignores Armor"
     },
     "Card": {
       "check": "Check",
@@ -511,7 +512,8 @@
         "dodgeFail": "{name} failed to dodge · rolled {roll} vs {n}"
       },
       "sneak": "Sneak attack",
-      "sneakWhy": "ignores Armor, can't be parried or dodged"
+      "sneakWhy": "ignores Armor, can't be parried or dodged",
+      "noArmor": "Ignores Armor"
     },
     "Boon": {
       "title": "BOON",
@@ -820,7 +822,8 @@
     "Reaction": {
       "none": "{name} has no reaction left",
       "cancel": "Cancel",
-      "rolledAnyway": "No reaction left: rolled anyway"
+      "rolledAnyway": "No reaction left: rolled anyway",
+      "frozen": "{name} is Frozen: no reactions"
     },
     "Npc": {
       "role": "Role",

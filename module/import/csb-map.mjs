@@ -32,6 +32,9 @@ const ELEMENT_WORDS = {
   thunder: ["thunder", "fulmine", "tuono"], water: ["water", "acqua"], light: ["light", "luce"], darkness: ["darkness", "oscurità", "tenebre", "buio"]
 };
 /** One element named alone ("Fire", "Fuoco") → its key; anything else → "none". */
+/** "ignoring Armor" / "che ignorano l'Armatura" in an action's or spell's text. */
+export const ignoresArmor = text => /\bignor\w*\s+(?:the\s+|l['’]\s*)?arm(?:or|our|atura)\b/i.test(stripHTML(text));
+
 export function elementOf(text) {
   const t = lower(text);
   for (const [k, words] of Object.entries(ELEMENT_WORDS)) if (words.includes(t)) return k;
@@ -161,7 +164,7 @@ function spell(p) {
   }
   return {
     category, ability: ABILITY_KEYS.includes(ab) ? ab : "", range: String(p.srange ?? ""), dur: d.dur, durN: d.durN,
-    expended: bool(p.expended), effect, failure: stripHTML(p.sfail), critFailure: stripHTML(p.scritfail),
+    expended: bool(p.expended), noArmor: ignoresArmor(effect), effect, failure: stripHTML(p.sfail), critFailure: stripHTML(p.scritfail),
     favorite: bool(p.favorite), description: String(p.effect ?? ""), fx
   };
 }
@@ -295,7 +298,7 @@ function monsterRows(table, special) {
     ...(special ? {} : { num: int(r.a_num ?? i + 1) }),
     name: String(r[`${P}name`] ?? ""), toHit: nn(r[`${P}hit`]), damage: dice(r[`${P}dmg`]),
     kind: ["normal", "red", "blue"].includes(lower(r[`${P}kind`])) ? lower(r[`${P}kind`]) : "normal",
-    element: "monster", effect: String(r[`${P}effect`] ?? ""), stamina: special ? 1 : (bool(r[`${P}stam`]) ? 1 : 0), fx: []
+    element: "monster", effect: String(r[`${P}effect`] ?? ""), noArmor: ignoresArmor(r[`${P}effect`]), stamina: special ? 1 : (bool(r[`${P}stam`]) ? 1 : 0), fx: []
   }));
 }
 

@@ -126,7 +126,7 @@ export async function useAction(actor, { how = "act", index = 0 } = {}) {
     targets: targets.map(t => t.document.uuid),
     extra: {
       action: "monster", title: special ? `★ ${a.name}` : `${a.num || i + 1}. ${a.name}`, icon: "fa-dragon", img: actor.img,
-      by, die: s.actionMode, dieRoll, index: i, special, cost, broken, kind: a.kind, effect: a.effect, hasDamage: !!dmgFormula,
+      by, die: s.actionMode, dieRoll, index: i, special, cost, broken, kind: a.kind, effect: a.effect, hasDamage: !!dmgFormula, noArmor: !!a.noArmor,
       fx: (a.fx ?? []).map(l => ({ ...l })), applied: null,
       dice: hitRoll ? [{ v: hitRoll, kept: true }] : [], monsterUuid: actor.uuid, group: M.groupKey(actor.name),
       targetNames: targets.map(t => t.name), took: [], rotStarted: false
@@ -186,6 +186,8 @@ export async function defend(message, actor, how, event = null, { free = false, 
   const s = message.system, x = s.extra ?? {};
   if (!actor?.isOwner) return;
   if (!M.canDefend(x.kind, how)) return;
+  // Freeze (p. 54): no reactions, so no Dodge or Parry, not even a feat's free one
+  if (actor.statuses?.has("freeze")) return ui.notifications.warn(game.i18n.format("TWS.Reaction.frozen", { name: actor.name }));
   // free: a feat's Dodge / Parry without a reaction, or a reroll (phase 0.4 batch 2)
   const noRx = free ? false : (await spendReaction(actor)).over;
   const monster = x.monsterUuid ? await fromUuid(x.monsterUuid) : null;
@@ -222,7 +224,8 @@ async function applyTaken(message, actor, token = null) {
   for (const e of aff.weak) weak.add(e);
   for (const e of aff.resist) resist.add(e);
   const immune = new Set([...fx.immune, ...aff.immune]);
-  const armor = s.extra?.sneak ? 0 : (Number(actor.system.armor?.value) || 0); // a sneak attack ignores Armor (p. 43)
+  // a sneak attack (p. 43) and "ignoring Armor" actions and spells: no Armor
+  const armor = s.extra?.sneak || s.extra?.noArmor ? 0 : (Number(actor.system.armor?.value) || 0);
   const res = R.damageTaken(Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", weak, resist, immune, armor });
   const h = actor.system.hearts ?? {};
   const temp = Number(h.temp) || 0, value = Number(h.value) || 0;

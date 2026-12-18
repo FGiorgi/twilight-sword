@@ -84,6 +84,8 @@ export class SpellData extends foundry.abstract.TypeDataModel {
       dur: choice(DURATIONS, "instant"),
       durN: str(""),
       expended: bool(false),
+      /** "ignoring Armor": the target's Armor doesn't lower the damage */
+      noArmor: bool(false),
       /** Effect lines by outcome; effect/failure/critFailure stay as the text the card prints. */
       fx: fxLines(),
       effect: str(""),

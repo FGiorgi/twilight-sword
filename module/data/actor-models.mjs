@@ -116,6 +116,8 @@ const actionSchema = withNum => new fields.SchemaField({
   damage: str(""),           // "" = no damage
   kind: choice(ACTION_KINDS, "normal"),
   element: choice(ACTION_ELEMENTS, "monster"),
+  /** "ignoring Armor": the target's Armor doesn't lower the damage */
+  noArmor: bool(false),
   effect: str(""),
   /** special actions: Stamina cost (core p. 52; any number, user 2026-12-06) */
   stamina: nonNeg(withNum ? 0 : 1),

@@ -445,7 +445,8 @@
       "die": "Dado",
       "properties": "Proprietà",
       "family": "Famiglia",
-      "rod": "Canna da pesca"
+      "rod": "Canna da pesca",
+      "noArmor": "Ignora l'Armatura"
     },
     "Card": {
       "check": "Tiro",
@@ -511,7 +512,8 @@
         "dodgeFail": "{name} non ha schivato · tirato {roll} contro {n}"
       },
       "sneak": "Attacco furtivo",
-      "sneakWhy": "ignora l'Armatura, non si può parare né schivare"
+      "sneakWhy": "ignora l'Armatura, non si può parare né schivare",
+      "noArmor": "Ignora l'Armatura"
     },
     "Boon": {
       "title": "FAVORE",
@@ -820,7 +822,8 @@
     "Reaction": {
       "none": "{name} non ha più reazioni",
       "cancel": "Annulla",
-      "rolledAnyway": "Nessuna reazione rimasta: tirato lo stesso"
+      "rolledAnyway": "Nessuna reazione rimasta: tirato lo stesso",
+      "frozen": "{name} ha Gelo: nessuna reazione"
     },
     "Npc": {
       "role": "Ruolo",

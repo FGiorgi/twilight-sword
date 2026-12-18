@@ -77,7 +77,8 @@ function edRow(a, i, list) {
     + `<select name="${p}kind" aria-label="${T("kind")}">${opt(KIND_SHORT, a.kind)}</select>`
     + `<button type="button" class="tws-tbtn tws-del" data-action="delAction" data-list="${list}" data-index="${i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark" inert></i></button>`
     + `<span></span><textarea name="${p}effect" aria-label="${T("what")}">${esc(a.effect)}</textarea>`
-    + `<select class="tws-ms-elsel" name="${p}element" aria-label="${L("TWS.Field.element")}" data-tooltip="${L("TWS.Field.element")}">${opt(elements, a.element || "monster")}</select>`
+    + `<div class="tws-ms-elcol"><select class="tws-ms-elsel" name="${p}element" aria-label="${L("TWS.Field.element")}" data-tooltip="${L("TWS.Field.element")}">${opt(elements, a.element || "monster")}</select>`
+    + `<label class="tws-ms-noarm"><input type="checkbox" name="${p}noArmor"${a.noArmor ? " checked" : ""}>${L("TWS.Field.noArmor")}</label></div>`
     + fxRow(a, i, list) + `</div>`;
 }
 

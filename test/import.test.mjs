@@ -147,3 +147,18 @@ test("card buttons: reroll, double, no damage, attack back, free defenses", () =
   const free = fx.freeDefenses(items, { stamina: 0 }).map(f => `${f.how}:${f.block}`);
   assert.deepEqual(free, ["dodge:noStamina"]); // Parry needs a shield
 });
+
+test("ignoresArmor finds 'ignoring Armor' in EN and IT texts", async () => {
+  const { ignoresArmor } = await import("../module/import/csb-map.mjs");
+  assert.equal(ignoresArmor("Deal 1D6 damage (ignoring Armor) to a Close PC"), true);
+  assert.equal(ignoresArmor("infligge 1D8 danni da Fuoco che ignorano l’Armatura"), true);
+  assert.equal(ignoresArmor("Deal 1D6 damage to a Close PC"), false);
+  assert.equal(ignoresArmor("+1 Armor"), false);
+});
+
+test("card buttons: two identical weapons give one second-attack button", () => {
+  const W = (id, name) => ({ id, type: "weapon", name, system: { equipped: true, category: "melee", durability: { value: null }, traits: ["small"], fx: [] } });
+  const feat = { id: "jab", type: "feat", name: "jab", system: { fx: [line({ kind: "cardBtn", act: "secondAttack", opts: "small" })], uses: { value: 0, max: 0, per: "none" } } };
+  const main = W("main", "Claw"), items = [main, W("c1", "Old Claw"), W("c2", "Old Claw"), feat];
+  assert.deepEqual(fx.cardButtons(items, { kind: "attack", action: "attack", outcome: "success", weapon: main }, { stamina: 3 }).map(b => b.id), ["jab.c1"]);
+});

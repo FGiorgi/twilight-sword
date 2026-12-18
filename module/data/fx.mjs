@@ -154,7 +154,12 @@ export function cardButtons(items, card, { used = [], stamina = 0 } = {}) {
   for (const { item, line } of cardLines(items, ["secondAttack", "counter", "reroll", "double", "avoid"])) {
     if (used.includes(item.id)) continue;
     const block = featBlock(item, line, stamina);
-    const add = (weapon = null) => out.push({ id: weapon ? `${item.id}.${weapon.id}` : item.id, item, line, act: line.act, weapon, block });
+    // one button per weapon name: two identical weapons (two Old Claws) are the same choice
+    const named = new Set();
+    const add = (weapon = null) => {
+      if (weapon) { const n = String(weapon.name ?? "").toLowerCase(); if (named.has(n)) return; named.add(n); }
+      out.push({ id: weapon ? `${item.id}.${weapon.id}` : item.id, item, line, act: line.act, weapon, block });
+    };
     switch (line.act) {
       case "secondAttack": {
         // never from a second attack or an attack back (no chains)

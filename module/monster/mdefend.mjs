@@ -37,6 +37,7 @@ function othersInFight(token) {
 export function choicesFor(message, token) {
   const actor = token?.actor;
   if (actor?.type !== "monster") return null;
+  if (actor.statuses?.has("freeze") || actor.statuses?.has("ko")) return null; // Freeze: no reactions (p. 54)
   const lines = D.defendLines(plain(actor));
   if (!lines.length) return null;
   const others = othersInFight(token);

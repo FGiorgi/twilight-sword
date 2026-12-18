@@ -347,7 +347,7 @@ function spellSpec(actor, item, extra = {}) {
   return {
     kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
     sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
-    damage: formula ? { formula } : null, extra
+    damage: formula ? { formula } : null, extra: { ...(s.noArmor ? { noArmor: true } : {}), ...extra }
   };
 }
 
