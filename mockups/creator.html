@@ -46,7 +46,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .tws-cr-tipw:hover:not(.tws-pin)~.tws-pin>.tws-cr-tip{display:none}
 </style></head><body>
 <div class="bar">
-  <h1>Champion creator · mock-up v2</h1>
+  <h1>Champion creator · mock-up v2.1</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Page</span><div class="seg" data-k="pg"><button data-v="who">1 Who</button><button data-v="kin">2 Kin</button><button data-v="abil">3 Abilities</button><button data-v="way">4 Way</button><button data-v="gear">5 Gear</button><button data-v="done">6 Done</button><button data-v="extra">Other windows</button></div></div>
   <div class="grp"><span>Content</span><div class="seg" data-k="ct"><button data-v="yes">Imported</button><button data-v="no">Empty world</button></div></div>
@@ -220,7 +220,6 @@ function pageWho(t) {
   const origins = `<div class="tws-cr-row">${t.origins.map((o, i) => chip(o, i === 1)).join("")}</div>`;
   return `${mini(t.name, `<input type="text" value="Ilse">`, " tws-is-grow tws-cr-name")}
     ${h(t.origin)}${origins}<div class="tws-cr-own"><input type="text" placeholder="${t.orOwn}" value="${S.ct === "yes" ? t.origins[1] : ""}" aria-label="${t.origin}"></div>
-    ${h(t.picture)}<div class="tws-cr-row"><button type="button" class="tws-is-add">${I("fa-image")}${t.choosePic}</button></div>
     ${h(t.player, t.gmOnly)}<div class="tws-cr-own"><select aria-label="${t.player}"><option>Player2</option><option>GM</option></select></div>`;
 }
 function pageKin(t) {

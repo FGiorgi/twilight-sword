@@ -647,7 +647,7 @@ Audit: `docs/content-audit.md`. Every feature must work for a GM who never ran t
 5. **No content → say so.** A missing table or item gives a short "no table" / "not found" line on the card, never an empty row or a silent skip.
 6. **Defaults are rules, never book text.** A blank table may carry the die and ranges; its rows stay empty for the GM.
 
-### 11.38 Roadmap step 3: the Champion creator (user, 2026-12-18; mock-up `mockups/creator.html/.css` v2, artifact https://claude.ai/artifact/16JmVtpXxncC7zNk3o7Qxy) — waiting for approval
+### 11.38 Roadmap step 3: the Champion creator (user, 2026-12-18; mock-up `mockups/creator.html/.css` v2.1, artifact https://claude.ai/artifact/16JmVtpXxncC7zNk3o7Qxy) — approved
 Rules: core p. 10 (steps), 11 (Origins), 12–17 (Kin), 18 (abilities), 19 (Hearts/Stamina), 20–21 (Ways), Way pages 23–33 (starting gear: every Way 3D6 Green Zin, Magic and Light + 1 Blue); LoR 15–17 (Aura, Dero, Groda; only one Aura per party), 19–21 (Hammer, Shield).
 User: "yes to all" on these:
 1. **Kin field on feats** (feat sheet, shown when Source = Kin, like Way). The converter fills it for the 8 kin feats. The Kin list stays the system's fixed 8 + Other.
@@ -663,4 +663,5 @@ User: "yes to all" on these:
 11. Gear lands equipped where it fits (armor worn, weapons up to 3 equipped); current Hearts and Stamina start at max; HOPE 1.
 12. **v2 (user):** hovering a spell in a feat choice (Kin and Way pages) shows what it does (category, ability, range, duration, effect) in the system's `tws-tooltip`.
 13. **Kits (checked, core p. 21–33, IT manual, LoR 19–21):** every Way gives one kit + its Zin; no "Zin instead of the kit" option exists. Only the Way of Light has "this or that" (old staff + health potion, or old weapon + padded armor), so Kit B is optional and the creator shows the kit cards only when a Way has one.
-14. Book note (core p. 139): a new Champion joining an ongoing campaign may make all the Advancements the others made, based on current HOPE.
+14. Book note (core p. 139): a new Champion joining an ongoing campaign may make all the Advancements the others made, based on current HOPE. **User: done with the usual Advancement, not in the creator.**
+15. **No picture choice** (user, v2.1): players can't browse the server's files (Forge, Sqyre…). The portrait stays the default; it can be changed on the sheet later.
