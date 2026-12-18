@@ -1,6 +1,8 @@
 /**
  * Twilight Sword — native Foundry VTT v14 system. Entry point.
  */
+import { registerSmithHooks } from "./party/smith.mjs";
+import { registerDragSource } from "./data/weapon-origin.mjs";
 import { TWS, SYSTEM_ID, STATUS_KEYS, HELPER_STATUS_KEYS } from "./config.mjs";
 import { ChampionData, NpcData, MonsterData, PartyData } from "./data/actor-models.mjs";
 import {
@@ -171,6 +173,8 @@ Hooks.once("ready", () => {
   registerRest();
   registerDefeat();
   registerPopupDrag();
+  registerDragSource();
+  registerSmithHooks();
   registerAdvance();
   registerFeatHooks();
   registerCardFeatHooks();

@@ -15,6 +15,8 @@ import { partsViewer, wirePartsCard } from "../parts/parts.mjs";
 import { choicesFor } from "../monster/mdefend.mjs";
 import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
 import { propertyTag } from "../tables/rule-tables.mjs";
+import { smithHTML, wireSmith } from "../party/smith.mjs";
+import { duraTracked } from "../data/durability.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
@@ -356,7 +358,7 @@ function advanceHTML(x, open, head) {
 function noticeHTML(x, open, head) {
   const n = x.notice ?? {};
   const bold = d => Object.fromEntries(Object.entries(d ?? {}).map(([k, v]) => [k, `<b>${esc(loc(v))}</b>`]));
-  const lines = (n.lines ?? []).map(l => `<div class="tws-ctook${l.cls ? ` ${esc(l.cls)}` : ""}">${CI(l.icon || "fa-circle-info")}<span>${fmt(l.key, bold(l.data))}</span></div>`).join("");
+  const lines = (n.lines ?? []).map(l => (typeof l === "string" ? { icon: "fa-circle-info", key: l } : l)).map(l => `<div class="tws-ctook${l.cls ? ` ${esc(l.cls)}` : ""}">${CI(l.icon || "fa-circle-info")}<span>${fmt(l.key, bold(l.data))}</span></div>`).join("");
   const mine = b => {
     if (!b.pub) return game.user.isGM;
     // a player whose Champion already rolled doesn't see the button again
@@ -459,7 +461,13 @@ function afterHTML(s, x, o = {}) {
     parts.push(`<div class="tws-ctook tws-duradone"><i class="fa-solid fa-hammer" inert></i><span>${text}</span></div>`);
   } else if (o.dura) {
     parts.push(`<button type="button" class="tws-cbtn tws-dura" data-tws-m="dura"><i class="fa-solid fa-hammer" inert></i>${esc(loc("TWS.Card.testDura"))}</button>`);
+  } else for (const w of o.duraParry ?? []) {
+    // a fumbled Parry (p. 72): the parrying weapon tests durability; the owner picks which one
+    parts.push(`<button type="button" class="tws-cbtn tws-dura" data-tws-m="dura" data-weapon="${esc(w.uuid)}"><i class="fa-solid fa-hammer" inert></i>${esc(loc("TWS.Card.testDura"))} · ${esc(w.name)}</button>`);
   }
+  // Hit hard (p. 72): the damage was rolled again, the weapon tested durability
+  if (x.hard) parts.unshift(`<div class="tws-ctook"><i class="fa-solid fa-burst" inert></i><span>${fmt("TWS.Card.hardDone", { from: esc(x.hard.from), to: `<b>${esc(x.hard.to)}</b>` })}</span></div>`);
+  else if (o.hard) parts.unshift(`<div class="tws-cacts"><button type="button" class="tws-cbtn" data-tws-m="hard"><i class="fa-solid fa-burst" inert></i>${esc(loc("TWS.Card.hitHard"))} <small>${esc(loc("TWS.Card.hitHardS"))}</small></button></div>`);
   for (const m of x.mdef ?? []) parts.push(mdefHTML(m));
   for (const t of x.took ?? []) parts.push(tookHTML(t));
   // the Monster's Parry/Dodge (automation v2, 2026-12-16): before Deal damage, or "no reaction left"
@@ -483,9 +491,22 @@ function mdefHTML(m) {
 /** Per viewer, for attack and spell cards: { dura: bool, deal: [{uuid, name}] }. */
 function afterViewer(message) {
   const s = message.system, x = s?.extra ?? {};
-  const out = { dura: false, deal: [], defend: [], sneakBtn: false };
-  if (!["attack", "spell"].includes(s?.kind)) return out;
+  const out = { dura: false, deal: [], defend: [], sneakBtn: false, hard: false, duraParry: [] };
   const gm = game.user.isGM;
+  // a fumbled Parry (p. 72): the Champion's equipped weapons that track durability and aren't broken
+  if (s?.kind === "check" && x.action === "parry" && s.outcome === "fumble" && !x.dura) {
+    const actor = speakerActor(message);
+    if (actor && (gm || actor.isOwner)) out.duraParry = actor.items.filter(i => i.type === "weapon" && i.system.equipped && duraTracked(i) && i.system.durability?.value !== 0).map(i => ({ uuid: i.uuid, name: i.name }));
+    return out;
+  }
+  if (!["attack", "spell"].includes(s?.kind)) return out;
+  // Hit hard (p. 72): after a successful weapon attack, before any damage is dealt, reroll the damage; the weapon tests durability
+  if (s.kind === "attack" && x.action === "attack" && ["success", "critical"].includes(s.outcome) && !x.hard && !x.dura && s.itemUuid
+    && Number(s.damage?.total) > 0 && !(x.took ?? []).length && !(x.mdef ?? []).length) {
+    let item = null;
+    try { item = fromUuidSync(s.itemUuid); } catch { item = null; }
+    out.hard = !!item && item.type === "weapon" && duraTracked(item) && item.system.durability?.value !== 0 && (gm || item.isOwner);
+  }
   if (s.kind === "attack" && s.outcome === "fumble" && x.action === "attack" && !x.dura && s.itemUuid) {
     let on = false;
     try { on = !!game.settings.get(SYSTEM_ID, "durability"); } catch { on = false; }
@@ -707,6 +728,16 @@ export function onRenderChatMessage(message, html) {
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
+    // repairs (blacksmith card, Build cast card; p. 73)
+    if (message.system?.extra?.smith) {
+      const lines = smithHTML(message);
+      if (lines) {
+        let body = html.querySelector(".tws-cb:not(.tws-desc)");
+        if (!body) { body = document.createElement("div"); body.className = "tws-cb"; html.querySelector(".tws-card")?.append(body); }
+        body.insertAdjacentHTML("beforeend", lines);
+        wireSmith(message, html);
+      }
+    }
     // a failed Stun roll (core p. 54): Pass the Turn, for the Champion's owners and the GM
     const sp = message.system?.extra?.stunPass;
     if (sp && !sp.done && ["failure", "fumble"].includes(message.system.outcome)) {
@@ -786,7 +817,8 @@ export function onRenderChatMessage(message, html) {
         if (how === "deal") return await T.dealDamage(message, btn.dataset.token);
         if (how === "sneak") return game.user.isGM && await message.update({ "system.extra.sneak": true });
         if (how === "mdef") { const D = await import("../monster/mdefend.mjs"); return await D.monsterDefend(message, btn.dataset.token, btn.dataset.feat, btn.dataset.how); }
-        if (how === "dura") return await T.testCardDurability(message);
+        if (how === "dura") return await T.testCardDurability(message, btn.dataset.weapon);
+        if (how === "hard") { const { hitHard } = await import("./roll.mjs"); return await hitHard(message); }
         const actor = await fromUuid(btn.dataset.actor);
         if (how === "take") await T.takeDamage(message, actor);
         else if (how === "free") {

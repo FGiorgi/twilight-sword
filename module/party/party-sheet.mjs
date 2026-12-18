@@ -370,7 +370,10 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (["feat", "spell"].includes(item.type)) return ui.notifications.warn("TWS.Party.noFeats", { localize: true });
       if (item.parent) return P.depositItem(this.actor, item);
       if (!game.user.isGM) return null;
-      const src = item.toObject();
+      // a weapon's origin (p. 73), kept until a Champion takes it and its durability is rolled
+      const { weaponOrigin, originData } = await import("../data/weapon-origin.mjs");
+      const origin = await weaponOrigin(item, event);
+      const src = origin ? originData(item, origin) : item.toObject();
       delete src._id;
       return this.actor.createEmbeddedDocuments("Item", [src]);
     }

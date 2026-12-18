@@ -182,6 +182,8 @@ function spell(p) {
     fx.push(heal ? fxLine({ when: "success", kind: "heal", amount, who: "one", of: "allies", within: "close" })
       : fxLine({ when: "success", kind: "damage", amount, element: el, who: "one", of: "enemies", within: "near" }));
   }
+  // "repair weapons as if you were a blacksmith" (Build, p. 97): the cast card lists free repairs (2026-12-18)
+  if (/as if you were a blacksmith|come se fossi un fabbro/i.test(effect)) fx.push(fxLine({ when: "success", kind: "repair" }));
   return {
     category, ability: ABILITY_KEYS.includes(ab) ? ab : "", range: String(p.srange ?? ""), dur: d.dur, durN: d.durN,
     expended: bool(p.expended), noArmor: ignoresArmor(effect), effect, failure: stripHTML(p.sfail), critFailure: stripHTML(p.scritfail),

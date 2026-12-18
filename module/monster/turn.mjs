@@ -260,10 +260,11 @@ export async function dealDamage(message, tokenUuid) {
 }
 
 /** Weapon owner or GM: test the weapon's durability after a fumble (optional rule, p. 73); the card records it. */
-export async function testCardDurability(message) {
+export async function testCardDurability(message, weaponUuid = "") {
   const s = message.system, x = s.extra ?? {};
-  if (s.kind !== "attack" || s.outcome !== "fumble" || x.dura) return;
-  const item = s.itemUuid ? await fromUuid(s.itemUuid) : null;
+  const parry = s.kind === "check" && x.action === "parry";
+  if ((s.kind !== "attack" && !parry) || s.outcome !== "fumble" || x.dura) return;
+  const item = parry ? (weaponUuid ? await fromUuid(weaponUuid) : null) : s.itemUuid ? await fromUuid(s.itemUuid) : null;
   if (!item || item.type !== "weapon" || !(game.user.isGM || item.isOwner)) return;
   if (!game.user.isGM && !game.users.activeGM && !message.isOwner) return ui.notifications.warn("TWS.Socket.noGM", { localize: true });
   const key = `${message.id}|dura`;

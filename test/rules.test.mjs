@@ -141,3 +141,17 @@ test("affinity: immune to itself, weak to the previous, resistant to the next (p
   assert.equal(r.damageTaken(6, { element: "water", ...a }).taken, 12);
   assert.equal(r.damageTaken(5, { element: "ice", ...a, armor: 1 }).taken, 2);
 });
+
+test("durability: loot and shop count; repairs", () => {
+  assert.deepEqual(r.durabilityStart(6, { loot: true }), { mod: -1, value: 5 });
+  assert.deepEqual(r.durabilityStart(6, { shop: true, heavy: true }), { mod: 2, value: 8 });
+  assert.deepEqual(r.durabilityStart(6, { small: true, old: true, loot: true }), { mod: -3, value: 3 });
+  assert.equal(r.repairState({ value: 4, max: 7 }), "can");
+  assert.equal(r.repairState({ value: 4, max: 7, repaired: true }), "repaired");
+  assert.equal(r.repairState({ value: 0, max: 7 }), "broken");
+  assert.equal(r.repairState({ value: 7, max: 7 }), "");
+  assert.equal(r.repairState({ value: null, max: null }), "");
+  assert.deepEqual(r.repairPay(80, 0), { own: 50, party: 0 });
+  assert.deepEqual(r.repairPay(20, 40), { own: 20, party: 30 });
+  assert.equal(r.repairPay(0, 10), null);
+});

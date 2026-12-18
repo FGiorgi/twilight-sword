@@ -7,6 +7,7 @@
  * corner (each GM). Floating = the same panel in a normal window (drag, resize, minimize; remembers where it was).
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { durabilityOn } from "../data/durability.mjs";
 import { themeClasses } from "../theme.mjs";
 import { membersOf } from "../party/party.mjs";
 import * as J from "./journey-math.mjs";
@@ -38,6 +39,7 @@ export class JourneyPanel extends ApplicationV2 {
     window: { frame: false, positioned: true },
     position: { width: 236, height: "auto" },
     actions: {
+      smith: JourneyPanel.#onSmith,
       collapse: JourneyPanel.#onCollapse, expand: JourneyPanel.#onExpand,
       wx: JourneyPanel.#onWx, level: JourneyPanel.#onLevel, hit: JourneyPanel.#onHit,
       die: JourneyPanel.#onDie, left: JourneyPanel.#onLeft,
@@ -177,7 +179,9 @@ export class JourneyPanel extends ApplicationV2 {
       + `<div class="tws-jp-sec"><span class="tws-jp-lbl">${L("TWS.Journey.weather")}</span>${wx}</div>`
       + `<div class="tws-jp-sec"><span class="tws-jp-lbl">${L("TWS.Journey.travel")}</span>${travel}</div>`
       + `<div class="tws-jp-sec"><span class="tws-jp-lbl">${L("TWS.Journey.countdowns")}</span>${cds}${add}`
-      + `<button type="button" class="tws-ms-btn tws-jp-end-btn" data-action="rollAll">${CI("fa-hourglass-half")}${L("TWS.Journey.rollAll")}</button></div>`;
+      + `<button type="button" class="tws-ms-btn tws-jp-end-btn" data-action="rollAll">${CI("fa-hourglass-half")}${L("TWS.Journey.rollAll")}</button></div>`
+      // the blacksmith (p. 73): only with the Durability rule
+      + (durabilityOn() ? `<div class="tws-jp-sec"><button type="button" class="tws-ms-btn tws-jp-end-btn" data-action="smith">${CI("fa-hammer")}${L("TWS.Smith.title")}</button></div>` : "");
   }
 
   /* ------------------------------------------------------------------ actions (GM: the Party is theirs) */
@@ -217,6 +221,7 @@ export class JourneyPanel extends ApplicationV2 {
     await this.#update({ "system.journey.countdowns": (p.system.journey.countdowns ?? []).filter(c => c.id !== el.dataset.id) });
   }
   static #onRollAll() { return rollCountdowns(this.party); }
+  static async #onSmith() { const { postSmith } = await import("../party/smith.mjs"); return postSmith(this.party); }
   static async #onOneRound(ev, el) {
     el.disabled = true;
     try { await weatherRound(this.party); } finally { if (el.isConnected) el.disabled = false; }

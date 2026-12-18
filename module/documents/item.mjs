@@ -24,6 +24,20 @@ export class TwsItem extends Item {
     }
   }
 
+  /**
+   * Durability bookkeeping (p. 73, 2026-12-18): losing durability ends "repaired" (it may be repaired again); a number
+   * typed on a weapon with no starting value becomes its starting value.
+   */
+  async _preUpdate(changes, options, user) {
+    if ((await super._preUpdate(changes, options, user)) === false) return false;
+    if (this.type !== "weapon") return;
+    const v = foundry.utils.getProperty(changes, "system.durability.value");
+    if (v === undefined || v === null) return;
+    const d = this.system.durability ?? {};
+    if (d.value != null && v < d.value && d.repaired) foundry.utils.setProperty(changes, "system.durability.repaired", false);
+    if (d.max == null && foundry.utils.getProperty(changes, "system.durability.max") === undefined) foundry.utils.setProperty(changes, "system.durability.max", v);
+  }
+
   _onCreate(data, options, userId) {
     super._onCreate(data, options, userId);
     if (options.twsDuraRolled && game.user.id === userId && duraTracked(this)) postDurability(this);

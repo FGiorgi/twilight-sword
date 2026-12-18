@@ -407,7 +407,9 @@
         "value": "Durabilità",
         "max": "Durabilità (massima)",
         "track": "Traccia la durabilità",
-        "old": "Arma vecchia"
+        "old": "Arma vecchia",
+        "loot": "Bottino di un Mostro",
+        "shop": "Comprata in negozio"
       },
       "ammo": {
         "uses": "Usa munizioni"
@@ -517,7 +519,10 @@
       },
       "sneak": "Attacco furtivo",
       "sneakWhy": "ignora l'Armatura, non si può parare né schivare",
-      "noArmor": "Ignora l'Armatura"
+      "noArmor": "Ignora l'Armatura",
+      "hitHard": "Colpo potente",
+      "hitHardS": "ritira i danni",
+      "hardDone": "Colpo potente: {from} → {to}"
     },
     "Boon": {
       "title": "FAVORE",
@@ -561,7 +566,9 @@
       "small": "piccola −1",
       "old": "vecchia −1",
       "heavy": "pesante +1",
-      "shield": "scudo +1"
+      "shield": "scudo +1",
+      "loot": "bottino −1",
+      "shop": "negozio +1"
     },
     "DuraTrack": {
       "default": "Come l'impostazione del mondo",
@@ -631,7 +638,8 @@
       "mPart": "Mostro: succede quando una parte del corpo è sconfitta",
       "mThreat": "Mostro: Minaccia +",
       "mLose": "Mostro: perde un talento",
-      "check": "Tiro (caratteristica)"
+      "check": "Tiro (caratteristica)",
+      "repair": "Ripara armi (come un fabbro)"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -1482,6 +1490,27 @@
       "go": "Cambia",
       "working": "Cambio della lingua dei contenuti…",
       "done": "Modificati: {actors} attori, {items} oggetti, {tokens} segnalini, {links} collegamenti."
+    },
+    "Origin": {
+      "title": "Arma",
+      "ask": "{name}: è stata comprata in negozio?",
+      "yes": "Sì",
+      "no": "No"
+    },
+    "Smith": {
+      "title": "Fabbro",
+      "sub": "Riparare: +1 durabilità · 50 Zin",
+      "party": "Gruppo: {z} Zin",
+      "zin": "{z} Zin",
+      "repair": "Ripara",
+      "repaired": "Riparata",
+      "broken": "Rotta: non si ripara",
+      "short": "Zin insufficienti",
+      "paid": "{name} riparata: {from} → {to} · {pay}",
+      "payBoth": "{a} Zin + {b} dal gruppo",
+      "free": "gratis",
+      "buildSub": "Ripara un'arma come un fabbro",
+      "none": "Nessuna arma danneggiata."
     }
   }
 }

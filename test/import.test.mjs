@@ -171,3 +171,9 @@ test("travelCheckLines: the roll, and what a failure gives", async () => {
   assert.deepEqual(one("Wolves: you can avoid them with a Stealth roll"), ["ste", "", "", "", false]);
   assert.equal(one("Safe Travel: nothing happens"), null);
 });
+
+test("spells that repair as a blacksmith get a repair line", async () => {
+  const { itemFromCsb } = await import("../module/import/csb-map.mjs");
+  const out = itemFromCsb({ name: "Mend", template: "Spell", props: { category: "Common", effect: "Fix things. You can also use this spell to repair weapons as if you were a blacksmith." } });
+  assert.ok((out?.system?.fx ?? []).some(l => l.kind === "repair"));
+});

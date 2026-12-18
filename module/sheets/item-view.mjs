@@ -127,7 +127,7 @@ export async function itemView(item, { open, dura, enrich }) {
   }
   if (duraTracked(item)) {
     const val = s.durability.value;
-    v.dura = { value: val ?? "?", broken: val === 0, unset: val == null };
+    v.dura = { value: val ?? "?", broken: val === 0, unset: val == null, repaired: val !== 0 && !!item.system.durability?.repaired };
     v.broken = val === 0; // greyed icon (user, 2026-12-10)
   }
   if (item.type === "weapon") {

@@ -100,6 +100,8 @@ export const FX_KINDS = {
   mLose:        { f: ["featName"] },
   /* travel table rows (2026-12-18): everyone rolls an ability; a failure gives statuses and/or damage */
   check:        { f: ["check"] },
+  /* spells (2026-12-18): repairs weapons as a blacksmith, free (Build, core p. 73, 97) */
+  repair:       { f: [] },
   other:        { f: ["text"] }
 };
 /** Which weapons a weapon line is for (several = any of them; "meleeOneHanded" = both). "family" = the chosen family. */

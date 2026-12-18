@@ -55,7 +55,7 @@ export function fxEditor(k, item, ctx) {
   if (!trig.length) return "";
   // Monster actions (batch E): only what the GM can apply from the card, plus "other"
   const kindKeys = item.type === "action" ? ACTION_FX_KINDS : item.type === "travel" ? ["check", "other"]
-    : Object.keys(FX_KINDS).filter(x => x !== "check" && !(x === "cast" && item.type === "spell"));
+    : Object.keys(FX_KINDS).filter(x => x !== "check" && !(x === "cast" && item.type === "spell") && (x !== "repair" || item.type === "spell"));
   const kinds = Object.fromEntries(kindKeys.map(x => [x, L(`TWS.FxKind.${x}`)]));
   const elements = { none: T("anyElement"), ...Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)])) };
   const statuses = Object.fromEntries(TWS.STATUS_KEYS.map(x => [x, L(`TWS.Status.${x}`)]));
@@ -214,7 +214,7 @@ function body(k, item, ctx) {
     out.push(k.sec(L("TWS.Field.traits"), k.chips("system.traits", map(TWS.WEAPON_TRAITS), s.traits)
       + (s.traits.has("elemental") ? k.note(`${L("TWS.Field.element")}:`) + k.chips("system.element", noElement(), s.element, { single: true }) : "")
       + (ranged ? `<div class="tws-is-inline">${k.tick("system.ammo.uses", s.ammo.uses, L("TWS.Field.ammo.uses"))}</div>` : "")));
-    out.push(k.sec(L("TWS.Field.durability.value"), k.rows(`<label>${T("current")}</label><div class="tws-is-inline">${k.num("system.durability.value", s.durability.value, 'min="0" max="12" placeholder="–"')}${k.tick("system.durability.old", s.durability.old, L("TWS.Field.durability.old"))}</div>
+    out.push(k.sec(L("TWS.Field.durability.value"), k.rows(`<label>${T("current")}</label><div class="tws-is-inline">${k.num("system.durability.value", s.durability.value, 'min="0" max="12" placeholder="–"')}${k.tick("system.durability.old", s.durability.old, L("TWS.Field.durability.old"))}${k.tick("system.durability.loot", s.durability.loot, L("TWS.Field.durability.loot"))}${k.tick("system.durability.shop", s.durability.shop, L("TWS.Field.durability.shop"))}</div>
       <label>${L("TWS.Field.durability.track")}</label>${k.sel("system.durability.track", map(TWS.DURA_TRACK), s.durability.track)}`) + k.note(T("notRolled"))));
     out.push(fx, desc);
     out.push(`<details class="tws-is-more"${ctx.moreOpen ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${T("more")}</summary>${k.rows(`

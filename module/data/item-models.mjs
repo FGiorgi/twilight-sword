@@ -23,6 +23,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       d.track ??= "default";
       delete d.enabled;
     }
+    // a number typed before 2026-12-18 had no starting value: it becomes the starting value (repairs go up to it)
+    if (d && d.value != null && d.max == null && "value" in d && "max" in d) d.max = d.value;
     return super.migrateData(source);
   }
   static defineSchema() {
@@ -44,7 +46,12 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
         max: new fields.NumberField({ required: true, nullable: true, integer: true, min: 0, max: 12, initial: null }),
         track: choice(DURA_TRACK, "default"),
         /** an old weapon: −1 when its durability is rolled (p. 73) */
-        old: bool(false)
+        old: bool(false),
+        /** from a Monster's loot: −1; bought at a shop: +1 (p. 73; set by the loot chips, the drop pop-up and the shop) */
+        loot: bool(false),
+        shop: bool(false),
+        /** repaired by a blacksmith or Build: no new repair until it loses durability (p. 73) */
+        repaired: bool(false)
       }),
       /** Uses ammunition: which one is picked on the Champion sheet (itemId, kept out of the item sheet). */
       ammo: new fields.SchemaField({ uses: bool(false), itemId: str("") }),

@@ -129,9 +129,24 @@ export function durabilityResult(roll, value) {
  * (also bought at a shop), each side at most 3; the result stays 1–12. The system knows small, heavy and shield;
  * the GM edits the number for the rest.
  */
-export function durabilityStart(d12, { small = false, old = false, heavy = false, shield = false } = {}) {
-  const minus = Math.min(3, (small ? 1 : 0) + (old ? 1 : 0)), plus = Math.min(3, (heavy ? 1 : 0) + (shield ? 1 : 0));
+export function durabilityStart(d12, { small = false, old = false, loot = false, heavy = false, shield = false, shop = false } = {}) {
+  const minus = Math.min(3, (small ? 1 : 0) + (old ? 1 : 0) + (loot ? 1 : 0)), plus = Math.min(3, (heavy ? 1 : 0) + (shield ? 1 : 0) + (shop ? 1 : 0));
   return { mod: plus - minus, value: Math.max(1, Math.min(12, Number(d12) + plus - minus)) };
+}
+
+/** A blacksmith's repair (p. 73): 50 Green Zin. */
+export const REPAIR_COST = 50;
+/** Can this weapon be repaired: damaged (below its starting value), not broken, not repaired since it was last damaged. */
+export function repairState(d = {}) {
+  const v = d.value, max = d.max;
+  if (v === 0) return "broken";
+  if (v == null || max == null || v >= max) return "";
+  return d.repaired ? "repaired" : "can";
+}
+/** Who pays a repair (Green Zin): the Champion what they can, the party the rest; null when both together can't. */
+export function repairPay(own, party, cost = REPAIR_COST) {
+  const mine = Math.min(Math.max(0, own), cost), rest = cost - mine;
+  return rest > Math.max(0, party) ? null : { own: mine, party: rest };
 }
 
 /**

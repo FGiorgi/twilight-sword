@@ -152,7 +152,7 @@ export async function switchContent(to) {
   } finally { note?.remove?.(); }
   await postNotice({
     title: "TWS.LangSwitch.title", icon: "fa-language", sub: [L(`TWS.Import.${to}`)],
-    lines: [F("TWS.LangSwitch.done", { actors: count.actors, items: count.items, tokens: count.tokens, links: count.links })]
+    lines: [{ icon: "fa-language", key: "TWS.LangSwitch.done", data: { actors: String(count.actors), items: String(count.items), tokens: String(count.tokens), links: String(count.links) } }]
   });
   return count;
 }

@@ -225,6 +225,35 @@ export async function useBoon(message, { last = false } = {}) {
   return message;
 }
 
+/**
+ * Hit hard (core p. 72): after a successful weapon attack, roll the damage again (keep the new result; a critical stays
+ * doubled) and the weapon tests durability. Once per attack, before any damage is dealt.
+ */
+export async function hitHard(message) {
+  const s = message.system, x = s.extra ?? {};
+  if (s.kind !== "attack" || x.action !== "attack" || x.hard || !["success", "critical"].includes(s.outcome)) return null;
+  if ((x.took ?? []).length || (x.mdef ?? []).length) return null;
+  const item = s.itemUuid ? await fromUuid(s.itemUuid) : null;
+  if (!item || !(game.user.isGM || item.isOwner) || !message.isOwner) return null;
+  const dmg = x.dmgSpec ?? (s.damage?.formula ? { formula: s.damage.formula } : null);
+  if (!dmg?.formula) return null;
+  const r = await rollDamage(dmg, s.outcome, s.kind, x.critMult);
+  try { game.dice3d?.showForRoll?.(r.rolls[0], game.user, true); } catch {}
+  foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, false);
+  await message.update({
+    "system.damage": r.damage, "system.extra.damageParts": r.damageParts, "system.extra.hard": { from: Number(s.damage.total) || 0, to: r.damage.total },
+    rolls: [...(message.rolls ?? []), ...r.rolls].map(z => (typeof z.toJSON === "function" ? z.toJSON() : z))
+  });
+  // the weapon gets damaged: its durability test (the card then says "worn to N" / "broken")
+  const had = item.system.durability?.value;
+  const out = await testDurability(item.parent, item);
+  let dura = null;
+  if (had == null && typeof out === "number") dura = { after: out, broken: false };
+  else if (out?.system?.extra?.action === "durability") dura = { after: out.system.extra.after, broken: !!out.system.extra.broken };
+  if (dura) await message.update({ "system.extra.dura": dura });
+  return message;
+}
+
 /** Create the chat message (content = card in the roller's language, re-drawn per viewer on render). */
 export async function postCard(actor, system, rolls = []) {
   const msg = {
@@ -322,13 +351,17 @@ export async function castSpell(actor, item, o = {}) {
   // a spell with no roll just happens (phase 0.4): its card, then it is expended
   if (!s.ability) {
     const sub = ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`];
+    const { spellSmith } = await import("../party/smith.mjs");
+    const smith = spellSmith(actor, item);
     const system = { kind: "use", itemUuid: item.uuid, extra: { action: "use", title: item.name, sub, img: item.img, icon: "fa-wand-sparkles",
-      description: s.effect ? `<p>${foundry.utils.escapeHTML(s.effect)}</p>` : (s.description ?? ""), paidExpended: pay } };
+      description: s.effect ? `<p>${foundry.utils.escapeHTML(s.effect)}</p>` : (s.description ?? ""), paidExpended: pay, ...(smith ? { smith } : {}) } };
     const msg = await postCard(actor, system);
     if (msg && !wasExpended) await item.update({ "system.expended": true });
     return msg;
   }
-  const msg = await rollFor(actor, spellSpec(actor, item, { paidExpended: pay }), o);
+  const { spellSmith } = await import("../party/smith.mjs");
+  const smith = spellSmith(actor, item);
+  const msg = await rollFor(actor, spellSpec(actor, item, { paidExpended: pay, ...(smith ? { smith } : {}) }), o);
   if (!msg) {
     if (pay) await actor.update({ "system.stamina.value": actor.system.stamina.value + 1 });
     return null;
@@ -400,12 +433,13 @@ export async function rollInitiative(actor, { combatant = null, noCombat = false
 export async function determineDurability(item, { source = false, post = false } = {}) {
   const roll = await new Roll("1d12").evaluate();
   const t = item.system.traits;
-  const small = !!t?.has?.("small"), old = !!item.system.durability?.old, heavy = !!t?.has?.("heavy"), shield = item.system.category === "shield";
-  const res = R.durabilityStart(roll.total, { small, old, heavy, shield });
+  const D = item.system.durability ?? {};
+  const small = !!t?.has?.("small"), old = !!D.old, loot = !!D.loot, shop = !!D.shop, heavy = !!t?.has?.("heavy"), shield = item.system.category === "shield";
+  const res = R.durabilityStart(roll.total, { small, old, loot, heavy, shield, shop });
   const data = { "system.durability.value": res.value, "system.durability.max": res.value };
   if (source) item.updateSource(data); else await item.update(data);
   if (post) {
-    const why = [small && "small", old && "old", heavy && "heavy", shield && "shield"].filter(Boolean).map(k => game.i18n.localize(`TWS.DuraWhy.${k}`));
+    const why = [small && "small", old && "old", loot && "loot", heavy && "heavy", shield && "shield", shop && "shop"].filter(Boolean).map(k => game.i18n.localize(`TWS.DuraWhy.${k}`));
     const flavor = game.i18n.format("TWS.DuraWhy.flavor", { name: foundry.utils.escapeHTML(item.name), value: res.value })
       + (why.length ? ` (${why.join(", ")})` : "");
     await roll.toMessage({ flavor, speaker: ChatMessage.getSpeaker({ actor: item.parent }) });

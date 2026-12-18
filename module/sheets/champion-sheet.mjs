@@ -749,7 +749,14 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const fromFav = this.#dragFromFav;
     this.#dragFromFav = false;
     if (!own) {
-      const created = await super._onDropItem(event, item);
+      // a weapon's origin (Monster loot / bought at a shop, p. 73): before its durability is rolled
+      const { weaponOrigin, originData } = await import("../data/weapon-origin.mjs");
+      const origin = await weaponOrigin(item, event);
+      let created;
+      if (origin) {
+        const keepId = !this.actor.items.has(item.id);
+        created = await Item.implementation.create(originData(item, origin, { keepId }), { parent: this.actor, keepId });
+      } else created = await super._onDropItem(event, item);
       // a loot chip from the Monster parts card carries its rolled quantity (1D8 arrows)
       const qty = await takeLootQty(item.uuid);
       const made = Array.isArray(created) ? created[0] : created;

@@ -407,7 +407,9 @@
         "value": "Durability",
         "max": "Durability (max)",
         "track": "Track durability",
-        "old": "Old weapon"
+        "old": "Old weapon",
+        "loot": "Monster loot",
+        "shop": "Bought at a shop"
       },
       "ammo": {
         "uses": "Uses ammunition"
@@ -517,7 +519,10 @@
       },
       "sneak": "Sneak attack",
       "sneakWhy": "ignores Armor, can't be parried or dodged",
-      "noArmor": "Ignores Armor"
+      "noArmor": "Ignores Armor",
+      "hitHard": "Hit hard",
+      "hitHardS": "reroll damage",
+      "hardDone": "Hit hard: {from} → {to}"
     },
     "Boon": {
       "title": "BOON",
@@ -561,7 +566,9 @@
       "small": "small −1",
       "old": "old −1",
       "heavy": "heavy +1",
-      "shield": "shield +1"
+      "shield": "shield +1",
+      "loot": "loot −1",
+      "shop": "shop +1"
     },
     "DuraTrack": {
       "default": "Follow the world setting",
@@ -631,7 +638,8 @@
       "mPart": "Monster: happens when a body part is defeated",
       "mThreat": "Monster: Threat +",
       "mLose": "Monster: loses a feat",
-      "check": "Roll (ability)"
+      "check": "Roll (ability)",
+      "repair": "Repairs weapons (as a blacksmith)"
     },
     "FxWho": {
       "self": "Yourself",
@@ -1482,6 +1490,27 @@
       "go": "Switch",
       "working": "Switching the content language…",
       "done": "Changed: {actors} actors, {items} items, {tokens} tokens, {links} links."
+    },
+    "Origin": {
+      "title": "Weapon",
+      "ask": "{name}: was it bought in a shop?",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "Smith": {
+      "title": "Blacksmith",
+      "sub": "Repair: +1 durability · 50 Zin",
+      "party": "Party: {z} Zin",
+      "zin": "{z} Zin",
+      "repair": "Repair",
+      "repaired": "Repaired",
+      "broken": "Broken: can't be repaired",
+      "short": "Not enough Zin",
+      "paid": "{name} repaired: {from} → {to} · {pay}",
+      "payBoth": "{a} Zin + {b} from the party",
+      "free": "free",
+      "buildSub": "Repair a weapon as a blacksmith",
+      "none": "No damaged weapons."
     }
   }
 }
