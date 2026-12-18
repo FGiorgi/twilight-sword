@@ -633,6 +633,10 @@ Approved mock-up `mockups/blacksmith.html` v1 (artifact "Twilight Sword · Black
 - **Fumbled Parry:** "Test durability · <weapon>" for each equipped, tracked, unbroken weapon of the Champion (owner and GM); the first click tests and closes it.
 - **Fix:** the content-language switch card stored its line as plain text and failed to draw; it now stores a key (old cards draw as plain text).
 - Tested live (GM EN, Player2 IT): card as mock-up; Player2 repaired own Spear (80 → 30 Zin), GM repaired Tom's axe (20 + 30 from the party); losing durability made the Spear repairable again; Build repaired a Dagger for free; Hit hard 1 → 6 and durability 4 → 3; fumbled Parry offered Spear and Short Bow, Spear tested; drops: loot chip → loot (8), chat card → neither, sidebar → pop-up, Yes → shop (10), No → neither, from another Champion → no pop-up. Contrast: chat cards light 4.85, dark 6.37; mock-up min 4.75. `npm test` 138 pass.
+- **Follow-up fixes (user, 2026-12-18):**
+  - **Sneak attack only before Initiative:** attack cards remember `extra.inFight` (the attacker's combatant has an Initiative in any combat). Then the GM's Sneak attack button shows only if the Champion has a feat line "Sneak attack in a fight" (new card-button action `sneak`, cost + weapon filter); the GM's click pays its cost and the card says "Sneak attack (Backstab)". Backstab gets it from the private automation list (1 Stamina, small weapon). Old cards (no flag) keep the button.
+  - **Weapon sheet durability:** Current with − / + (0 … Max; an empty one starts from Max), Max typed by hand, Origin ticks (Old weapon, Monster loot, Bought at a shop) on their own row. A current typed above Max raises Max. The Champion sheet still shows the current value only.
+  - Tested in `tws-dev`: Sneak button outside a fight, gone in a fight, back with Backstab (Stamina 3 → 2); − / + 5 → 6 → 4, capped at Max 6, typed 9 raises Max to 9.
 
 ## 12. Rules for future builders (content independence, 2026-12-17)
 Audit: `docs/content-audit.md`. Every feature must work for a GM who never ran the import.

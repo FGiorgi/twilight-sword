@@ -14,7 +14,7 @@ const L = k => game.i18n.localize(k);
 const F = (k, d) => game.i18n.format(k, d);
 const I = c => `<i class="fa-solid ${c}" inert></i>`;
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
-const ACT_ICON = { secondAttack: "fa-khanda", counter: "fa-khanda", reroll: "fa-rotate", double: "fa-bolt-lightning", avoid: "fa-person-falling-burst", freeParry: "fa-shield-halved", freeDodge: "fa-person-running" };
+const ACT_ICON = { secondAttack: "fa-khanda", counter: "fa-khanda", reroll: "fa-rotate", double: "fa-bolt-lightning", avoid: "fa-person-falling-burst", freeParry: "fa-shield-halved", freeDodge: "fa-person-running", sneak: "fa-user-ninja" };
 const BLOCK = { usedRound: "TWS.CardFeat.usedRound", usedRest: "TWS.CardFeat.usedRest", noStamina: "TWS.CardFeat.noStamina" };
 
 function speaker(message) {

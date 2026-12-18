@@ -17,6 +17,7 @@ import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
 import { propertyTag } from "../tables/rule-tables.mjs";
 import { smithHTML, wireSmith } from "../party/smith.mjs";
 import { duraTracked } from "../data/durability.mjs";
+import { weaponMatches } from "../data/fx.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const loc = k => (typeof k === "string" && /^(TWS|TYPES)\./.test(k) && game.i18n.has(k)) ? game.i18n.localize(k) : String(k ?? "");
@@ -57,7 +58,7 @@ function reasonsHTML(s, x) {
   for (const m of x.mods ?? []) lines.push(`<span class="tws-mod"><b>${m.value > 0 ? "+" : "−"}${Math.abs(m.value)}</b> · ${esc(loc(m.label))}</span>`);
   if (x.boon && !x.lastHope) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Sheet.boon"))}</b> · ${esc(loc("TWS.Boon.reason"))}</span>`);
   if (x.noArmor && s.kind === "spell") lines.push(`<span class="tws-mod"><b>${esc(loc("TWS.Card.noArmor"))}</b></span>`);
-  if (x.sneak) lines.push(`<span class="tws-adv"><b>${esc(loc("TWS.Card.sneak"))}</b> · ${esc(loc("TWS.Card.sneakWhy"))}</span>`);
+  if (x.sneak) lines.push(`<span class="tws-adv"><b>${esc(loc("TWS.Card.sneak"))}</b>${x.sneakBy ? ` (${esc(x.sneakBy)})` : ""} · ${esc(loc("TWS.Card.sneakWhy"))}</span>`);
   if (x.lastHope) lines.push(`<span class="tws-boonr"><b>${esc(loc("TWS.Boon.lastHopeT"))}</b> · ${esc(fmt("TWS.Boon.lastHopeN", { n: x.lastHope }))}</span>`);
   if (x.ko) lines.push(`<span class="tws-dis"><b>${esc(loc("TWS.Status.ko"))}</b> · ${esc(loc("TWS.Card.koFails"))}</span>`);
   if (x.paidExpended) lines.push(`<span class="tws-mod">${esc(loc("TWS.Card.paidExpended"))}</span>`);
@@ -475,7 +476,8 @@ function afterHTML(s, x, o = {}) {
     ? `<div class="tws-cacts">${d.btns.map(b => `<button type="button" class="tws-cbtn" data-tws-m="mdef" data-token="${esc(d.uuid)}" data-feat="${esc(b.feat)}" data-how="${b.how}"><i class="fa-solid ${b.how === "dodge" ? "fa-person-running" : "fa-shield-halved"}" inert></i>${esc(loc(`TWS.Sheet.${b.how}`))} ${esc(b.target)}${b.cost === "stamina" ? ` · 1 ${esc(loc("TWS.Sheet.stamina"))}` : ""} · ${esc(d.name)}</button>`).join("")}</div>`
     : `<div class="tws-ctook"><i class="fa-solid fa-ban" inert></i><span>${fmt("TWS.Card.noReactionLeft", { name: esc(d.name) })}</span></div>`).join("");
   const deal = (o.deal ?? []).map(t => `<button type="button" class="tws-cbtn tws-take" data-tws-m="deal" data-token="${esc(t.uuid)}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.deal"))} · ${esc(t.name)}</button>`).join("")
-    + (o.sneakBtn ? `<button type="button" class="tws-cbtn" data-tws-m="sneak"><i class="fa-solid fa-user-ninja" inert></i>${esc(loc("TWS.Card.sneak"))}</button>` : "");
+    + (o.sneakBtn ? `<button type="button" class="tws-cbtn" data-tws-m="sneak"><i class="fa-solid fa-user-ninja" inert></i>${esc(loc("TWS.Card.sneak"))}`
+      + `${o.sneakBy ? ` <small>· ${esc(o.sneakBy.name)}</small>${o.sneakBy.cost ? `<span class="tws-cost"><i class="fa-solid fa-bolt" inert></i>${o.sneakBy.cost}</span>` : ""}` : ""}</button>` : "");
   if (deal || def) parts.push(gmBox(def + deal));
   return parts.join("");
 }
@@ -486,6 +488,20 @@ function mdefHTML(m) {
   let html = `<div class="tws-mdef${m.ok ? " tws-ok" : ""}"><div class="tws-dice">${plainDie(m.roll)}</div><i class="fa-solid ${m.ok ? (m.how === "dodge" ? "fa-person-running" : "fa-shield-halved") : "fa-heart-crack"}" inert></i><span>${fmt(k, { name: `<b>${esc(m.name)}</b>`, roll: `<b>${esc(m.roll)}</b>`, n: `<b>${esc(m.target)}</b>` })}</span></div>`;
   if (m.back) html += `<div class="tws-ctook"><i class="fa-solid fa-heart-crack" inert></i><span>${fmt("TWS.Card.took", { name: esc(m.back.name), n: `<b>${esc(m.back.n)}</b>`, dmg: esc(m.back.dmg), armor: esc(m.back.armor) })}</span></div>`;
   return html;
+}
+
+/** A feat line that allows a sneak attack in a fight, for this attack card's Champion and weapon: { actor, item, line } or null. */
+export function sneakFeat(message) {
+  const actor = speakerActor(message);
+  if (!actor) return null;
+  let weapon = null;
+  try { weapon = message.system.itemUuid ? fromUuidSync(message.system.itemUuid) : null; } catch { weapon = null; }
+  for (const item of actor.items) {
+    if (item.type !== "feat") continue;
+    const line = (item.system.fx ?? []).find(l => l.kind === "cardBtn" && l.act === "sneak" && (!l.weapon || l.weapon === "any" || (weapon && weaponMatches(l, weapon))));
+    if (line) return { actor, item, line };
+  }
+  return null;
 }
 
 /** Per viewer, for attack and spell cards: { dura: bool, deal: [{uuid, name}] }. */
@@ -528,7 +544,10 @@ function afterViewer(message) {
       else if (ch?.blocked.length) out.defend.push({ uuid, name: token.name, btns: [] });
     }
     // Sneak attack (core p. 43): the GM marks it before any damage is dealt
-    out.sneakBtn = s.kind === "attack" && !x.sneak && out.deal.length > 0 && !(x.took ?? []).length && !(x.mdef ?? []).length;
+    // only outside a fight, or with a feat that allows it in a fight (Backstab: the GM's click pays its cost; user, 2026-12-18)
+    out.sneakBtn = s.kind === "attack" && !x.sneak && out.deal.length > 0 && !(x.took ?? []).length && !(x.mdef ?? []).length
+      && (!x.inFight || !!sneakFeat(message));
+    if (out.sneakBtn && x.inFight) { const f = sneakFeat(message); out.sneakBy = { name: f.item.name, cost: Math.max(0, Math.trunc(Number(f.line.amount) || 0)) }; }
   }
   return out;
 }
@@ -815,7 +834,17 @@ export function onRenderChatMessage(message, html) {
         if (how === "rotation") return await T.startRotationFrom(message);
         if (how === "apply") return await T.applyEffects(message);
         if (how === "deal") return await T.dealDamage(message, btn.dataset.token);
-        if (how === "sneak") return game.user.isGM && await message.update({ "system.extra.sneak": true });
+        if (how === "sneak") {
+          if (!game.user.isGM) return;
+          const x = message.system.extra ?? {};
+          if (x.inFight) {
+            const f = sneakFeat(message);
+            const { payFeat } = await import("../feats/card-buttons.mjs");
+            if (!f || !(await payFeat(f.actor, f.item, f.line))) return;
+            return await message.update({ "system.extra.sneak": true, "system.extra.sneakBy": f.item.name });
+          }
+          return await message.update({ "system.extra.sneak": true });
+        }
         if (how === "mdef") { const D = await import("../monster/mdefend.mjs"); return await D.monsterDefend(message, btn.dataset.token, btn.dataset.feat, btn.dataset.how); }
         if (how === "dura") return await T.testCardDurability(message, btn.dataset.weapon);
         if (how === "hard") { const { hitHard } = await import("./roll.mjs"); return await hitHard(message); }

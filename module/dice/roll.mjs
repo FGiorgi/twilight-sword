@@ -155,7 +155,9 @@ export async function rollFor(actor, spec, o = {}) {
     extra: {
       action: spec.action, title: spec.title, sub: spec.sub ?? [], icon: spec.icon ?? "", img: spec.img ?? "",
       dice, mods, damageParts, ko, cancelled: adv.length > 0 && dis.length > 0,
-      targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, critMult: spec.critMult ?? 2, ...(spec.extra ?? {})
+      targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, critMult: spec.critMult ?? 2,
+      // attacks once Initiative is rolled can't be sneak attacks (core p. 43; user, 2026-12-18)
+      ...(spec.kind === "attack" && inFight(actor) ? { inFight: true } : {}), ...(spec.extra ?? {})
     }
   };
   return postCard(actor, system, rolls);
@@ -252,6 +254,13 @@ export async function hitHard(message) {
   else if (out?.system?.extra?.action === "durability") dura = { after: out.system.extra.after, broken: !!out.system.extra.broken };
   if (dura) await message.update({ "system.extra.dura": dura });
   return message;
+}
+
+/** Has this actor's Initiative been rolled in a fight (any combat with its combatant and an Initiative)? */
+export function inFight(actor) {
+  try {
+    return (game.combats ?? []).some(c => c.combatants.some(cb => cb.initiative != null && (cb.actor === actor || (cb.actorId && cb.actorId === actor?.id))));
+  } catch { return false; }
 }
 
 /** Create the chat message (content = card in the roller's language, re-drawn per viewer on render). */

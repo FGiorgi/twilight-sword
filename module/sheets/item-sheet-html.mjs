@@ -214,7 +214,11 @@ function body(k, item, ctx) {
     out.push(k.sec(L("TWS.Field.traits"), k.chips("system.traits", map(TWS.WEAPON_TRAITS), s.traits)
       + (s.traits.has("elemental") ? k.note(`${L("TWS.Field.element")}:`) + k.chips("system.element", noElement(), s.element, { single: true }) : "")
       + (ranged ? `<div class="tws-is-inline">${k.tick("system.ammo.uses", s.ammo.uses, L("TWS.Field.ammo.uses"))}</div>` : "")));
-    out.push(k.sec(L("TWS.Field.durability.value"), k.rows(`<label>${T("current")}</label><div class="tws-is-inline">${k.num("system.durability.value", s.durability.value, 'min="0" max="12" placeholder="–"')}${k.tick("system.durability.old", s.durability.old, L("TWS.Field.durability.old"))}${k.tick("system.durability.loot", s.durability.loot, L("TWS.Field.durability.loot"))}${k.tick("system.durability.shop", s.durability.shop, L("TWS.Field.durability.shop"))}</div>
+    // current with − / +, max typed by hand (user, 2026-12-18); the Champion sheet shows the current one only
+    const step = (d, label) => `<button type="button" class="tws-pm" data-action="duraStep" data-d="${d}" aria-label="${T("current")} ${label}"${k.dis}>${label}</button>`;
+    out.push(k.sec(L("TWS.Field.durability.value"), k.rows(`<label>${T("current")}</label><div class="tws-is-inline tws-is-dura">${step(-1, "−")}${k.num("system.durability.value", s.durability.value, 'min="0" max="12" placeholder="–"')}${step(1, "+")}</div>
+      <label>${T("max")}</label><div class="tws-is-inline tws-is-dura">${k.num("system.durability.max", s.durability.max, 'min="0" max="12" placeholder="–"')}</div>
+      <label>${T("origin")}</label><div class="tws-is-inline">${k.tick("system.durability.old", s.durability.old, L("TWS.Field.durability.old"))}${k.tick("system.durability.loot", s.durability.loot, L("TWS.Field.durability.loot"))}${k.tick("system.durability.shop", s.durability.shop, L("TWS.Field.durability.shop"))}</div>
       <label>${L("TWS.Field.durability.track")}</label>${k.sel("system.durability.track", map(TWS.DURA_TRACK), s.durability.track)}`) + k.note(T("notRolled"))));
     out.push(fx, desc);
     out.push(`<details class="tws-is-more"${ctx.moreOpen ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${T("more")}</summary>${k.rows(`

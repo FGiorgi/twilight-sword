@@ -2207,3 +2207,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 /* the durability pill on the Champion sheet: a check when the weapon was repaired (no second repair until it is damaged) */
 .tws-app .tws-dura.tws-repaired { border-color: var(--t-tealInk); }
 .tws-app .tws-dura.tws-repaired .tws-rep { color: var(--t-tealInk); font-size: 10px; }
+
+/* weapon sheet: current durability with − / +, max typed by hand (2026-12-18) */
+.tws-is-inline.tws-is-dura { gap: 4px; flex-wrap: nowrap; }
+.tws-app .tws-is-dura input[type="number"] { width: 64px; flex: none; text-align: center; }

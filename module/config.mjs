@@ -109,7 +109,7 @@ export const FX_WEAPON = labels("FxWeapon", ["any", "melee", "ranged", "finesse"
 /** Rule switches a feat can turn on. */
 export const FX_RULES = labels("FxRule", ["castLight", "castMedium", "noWound", "heavyOne", "noArmorDis", "noProne", "spellOnes"]);
 /** What a card button does. secondAttack: opts = which weapon (FX_SECOND); reroll: opts = which roll (FX_REROLL). need "hit" = after a hit only. */
-export const FX_ACTS = labels("FxAct", ["secondAttack", "counter", "reroll", "double", "avoid", "freeParry", "freeDodge"]);
+export const FX_ACTS = labels("FxAct", ["secondAttack", "counter", "reroll", "double", "avoid", "freeParry", "freeDodge", "sneak"]);
 /** Monster Parry/Dodge: once per Round (its reaction), any number, any number at −1 per try, one more for 1 Stamina. */
 export const FX_DEFEND = labels("FxDefend", ["once", "many", "manyMinus", "stamina"]);
 /** Monster turn order besides its first Turns (fight set-up, 2026-12-16). */

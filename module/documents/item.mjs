@@ -35,7 +35,10 @@ export class TwsItem extends Item {
     if (v === undefined || v === null) return;
     const d = this.system.durability ?? {};
     if (d.value != null && v < d.value && d.repaired) foundry.utils.setProperty(changes, "system.durability.repaired", false);
-    if (d.max == null && foundry.utils.getProperty(changes, "system.durability.max") === undefined) foundry.utils.setProperty(changes, "system.durability.max", v);
+    const newMax = foundry.utils.getProperty(changes, "system.durability.max");
+    const max = newMax === undefined ? d.max : newMax;
+    // no max yet, or a current above it: the max follows
+    if (max == null || v > max) foundry.utils.setProperty(changes, "system.durability.max", v);
   }
 
   _onCreate(data, options, userId) {

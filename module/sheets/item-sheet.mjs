@@ -37,7 +37,8 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       toggleExpended: TwsItemSheet.#onToggleExpended,
       addFx: TwsItemSheet.#onAddFx,
       delFx: TwsItemSheet.#onDelFx,
-      chooseFx: TwsItemSheet.#onChooseFx
+      chooseFx: TwsItemSheet.#onChooseFx,
+      duraStep: TwsItemSheet.#onDuraStep
     }
   };
 
@@ -117,6 +118,16 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   /* ---------------------------------------- actions */
+
+  /** Weapon durability − / +: stays 0 … max (12 without one); an empty one starts from its max. */
+  static async #onDuraStep(event, target) {
+    if (!this.isEditable) return;
+    const d = this.item.system.durability ?? {}, top = d.max ?? 12, step = Number(target.dataset.d) || 0;
+    const from = d.value ?? (step > 0 ? top - 1 : null);
+    if (from == null) return;
+    const v = Math.max(0, Math.min(top, from + step));
+    if (v !== d.value) await this.item.update({ "system.durability.value": v });
+  }
 
   static async #onSetField(event, target) {
     if (!this.isEditable) return;

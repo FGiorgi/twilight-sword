@@ -747,7 +747,9 @@
       "hearts": "Hearts",
       "failStatus": "On failure",
       "failDamage": "Damage",
-      "armorCounts": "Armor counts (an attack)"
+      "armorCounts": "Armor counts (an attack)",
+      "max": "Max",
+      "origin": "Origin"
     },
     "FxList": {
       "temporary": "Temporary",
@@ -1063,7 +1065,8 @@
       "double": "Double spell damage",
       "avoid": "No damage after a failed Parry",
       "freeParry": "Parry without a reaction",
-      "freeDodge": "Dodge without a reaction"
+      "freeDodge": "Dodge without a reaction",
+      "sneak": "Sneak attack in a fight"
     },
     "FxSecond": {
       "same": "Same weapon",
