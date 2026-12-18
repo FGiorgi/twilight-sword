@@ -34,6 +34,7 @@ import { registerFightHooks } from "./monster/fight.mjs";
 import { registerEventHooks } from "./monster/events.mjs";
 import { registerTurnStatus } from "./monster/turn-status.mjs";
 import { registerContentLang, initContentLang } from "./content-lang.mjs";
+import { registerLangSwitch, onContentLangChange } from "./import/lang-switch.mjs";
 import { registerBossHooks } from "./monster/bosses.mjs";
 import { registerJourney } from "./journey/journey.mjs";
 import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
@@ -96,7 +97,8 @@ Hooks.once("init", () => {
   });
 
   // the world's content language: imports and compendium lookups use only it
-  registerContentLang();
+  registerContentLang(onContentLangChange);
+  registerLangSwitch();
 
   // Last HOPE (core p. 35): the day it was last used; one real day = one Session
   game.settings.register(SYSTEM_ID, "lastHope", { scope: "world", config: false, type: String, default: "" });

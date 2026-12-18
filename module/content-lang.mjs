@@ -1,6 +1,6 @@
 /**
- * The world's content language (2026-12-18): the GM picks English or Italian for the world; imports bring in that
- * language only, and every compendium lookup (Advancement, feat choices, spell lists, the old-world importer) skips the
+ * The world's content language (2026-12-18): the GM picks English or Italian for the world; imports bring in both
+ * languages; changing it swaps the world's content live (import/lang-switch.mjs, §11.34); every compendium lookup (Advancement, feat choices, spell lists, the old-world importer) skips the
  * other language's imported compendiums ("tws-<lang>-…"). The UI still follows each user's own Foundry language.
  */
 import { SYSTEM_ID } from "./config.mjs";
@@ -26,10 +26,10 @@ export function packInLang(pack) {
   return !l || l === contentLang();
 }
 
-export function registerContentLang() {
+export function registerContentLang(onChange = null) {
   game.settings.register(SYSTEM_ID, KEY, {
     name: "TWS.Settings.contentLang.name", hint: "TWS.Settings.contentLang.hint",
-    scope: "world", config: true, type: String, default: "",
+    scope: "world", config: true, type: String, default: "", ...(onChange ? { onChange } : {}),
     choices: { en: "TWS.Import.en", it: "TWS.Import.it" }
   });
 }
@@ -39,8 +39,6 @@ export async function initContentLang() {
   if (!game.user?.isActiveGM) return;
   try {
     if (CONTENT_LANGS.includes(game.settings.get(SYSTEM_ID, KEY))) return;
-    await game.settings.set(SYSTEM_ID, KEY, uiLang());
+    await game.settings.set(SYSTEM_ID, KEY, uiLang(), { twsNoSwap: true }); // nothing to swap: just remember it
   } catch (err) { console.error(`${SYSTEM_ID} | content language`, err); }
 }
-
-export const setContentLang = lang => (CONTENT_LANGS.includes(lang) ? game.settings.set(SYSTEM_ID, KEY, lang) : null);

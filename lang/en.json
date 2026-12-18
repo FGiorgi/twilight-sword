@@ -262,7 +262,7 @@
       },
       "contentLang": {
         "name": "Content language",
-        "hint": "Imports, Advancement and feat lists use only this language's compendiums."
+        "hint": "Imported content on sheets, tokens and lists uses this language. Changing it switches the world's content."
       }
     },
     "Roll": {
@@ -1041,8 +1041,7 @@
       "badFile": "{name} is not a content file.",
       "noActors": "No actors found in these files.",
       "working": "Importing…",
-      "failed": "Import failed: {error}",
-      "lang": "Language"
+      "failed": "Import failed: {error}"
     },
     "FxAct": {
       "secondAttack": "Second attack",
@@ -1466,6 +1465,13 @@
       "roll": "{st} · Roll {ab}",
       "has": "{name} has {st}",
       "twice": "{name} already has {st}: 1 damage instead"
+    },
+    "LangSwitch": {
+      "title": "Content language",
+      "ask": "Switch the world's content to {lang}? Imported names and texts on sheets, tokens and items change; texts you edited stay.",
+      "go": "Switch",
+      "working": "Switching the content language…",
+      "done": "Changed: {actors} actors, {items} items, {tokens} tokens, {links} links."
     }
   }
 }

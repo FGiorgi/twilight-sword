@@ -1693,7 +1693,6 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-xpop .tws-imp-tick { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 4px; display: grid; place-items: center; cursor: pointer;
   border: 1.5px solid var(--t-goldLo); background: var(--t-paper1); }
 .tws-xpop .tws-imp-tick:checked { border-color: #0e7a75; background: #0e7a75; }
-.tws-xpop input[type="radio"].tws-imp-tick { border-radius: 50%; }
 .tws-xpop .tws-imp-tick:checked::after { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* counts table (content) */

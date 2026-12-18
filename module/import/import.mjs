@@ -14,7 +14,7 @@ import { templateOf, actorFromCsb, itemFromCsb, legacyKey, ownValues, LEGACY_FLA
 import { lineNeedsChoice } from "../data/fx.mjs";
 import { ruleTables, saveRuleTables } from "../tables/rule-tables.mjs";
 import { SLOT_IDS } from "../tables/rule-tables-math.mjs";
-import { contentLang, setContentLang, CONTENT_LANGS } from "../content-lang.mjs";
+import { contentLang, CONTENT_LANGS } from "../content-lang.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -71,17 +71,17 @@ function report(title, icon, sub, imp) {
 
 export async function importContent(event = null) {
   if (!game.user.isGM) return;
-  const st = { data: null, lang: myLang() };
+  const st = { data: null };
   const body = fileRow(false, L("TWS.Import.noFile"), false) + `<div data-imp-read></div>`;
   const drawRead = pop => {
     const box = pop.querySelector("[data-imp-read]");
     if (!st.data) { box.innerHTML = ""; return; }
-    const has = l => st.data.packs.some(p => p.lang === l);
-    if (!has(st.lang)) st.lang = CONTENT_LANGS.find(has) ?? st.lang;
-    const shown = st.data.packs.filter(p => p.lang === st.lang);
-    const tick = l => has(l) ? `<label><input type="radio" name="tws-imp-lang" class="tws-imp-tick" data-imp-lang="${l}"${st.lang === l ? " checked" : ""}>${esc(L(`TWS.Import.${l}`))}</label>` : "";
+    // both languages always (the Content language setting picks the one in use); the counts in the world's language
+    const langs = CONTENT_LANGS.filter(l => st.data.packs.some(p => p.lang === l));
+    const lang = langs.includes(myLang()) ? myLang() : langs[0];
+    const shown = st.data.packs.filter(p => p.lang === lang);
     box.innerHTML = `<div class="tws-imp-counts">${shown.map(p => `<span>${esc(p.label)}</span><b>${p.docs.length}</b>`).join("")}</div>`
-      + `<div class="tws-imp-langs"><span>${esc(L("TWS.Import.lang"))}</span>${CONTENT_LANGS.map(tick).join("")}</div>`
+      + `<div class="tws-imp-langs"><span>${esc(langs.map(l => L(`TWS.Import.${l}`)).join(" + "))}</span></div>`
       + `<div class="tws-fc-count">${esc(L("TWS.Import.replace"))}</div>`;
   };
   const pick = await popup({
@@ -95,25 +95,19 @@ export async function importContent(event = null) {
         refresh();
         fit(pop);
       });
-      pop.addEventListener("change", ev => {
-        const l = ev.target.dataset?.impLang;
-        if (l && ev.target.checked) { st.lang = l; drawRead(pop); refresh(); fit(pop); }
-      });
     },
     go: () => L("TWS.Import.import"),
-    ok: () => !!st.data && st.data.packs.some(p => p.lang === st.lang),
-    read: () => ({ data: st.data, lang: st.lang })
+    ok: () => !!st.data && st.data.packs.length > 0,
+    read: () => ({ data: st.data })
   });
   if (!pick) return;
-  try { await runContentImport(pick.data, pick.lang); }
+  try { await runContentImport(pick.data); }
   catch (err) { console.error("twilight-sword | import content", err); ui.notifications.error(F("TWS.Import.failed", { error: err.message })); }
 }
 
 /** Fill (or refill) the world compendiums from a converted content file. */
-export async function runContentImport(data, lang = myLang()) {
-  const langs = [lang];
-  // importing a language makes it the world's content language
-  await setContentLang(lang);
+export async function runContentImport(data) {
+  const langs = CONTENT_LANGS.filter(l => data.packs.some(p => p.lang === l));
   const note = ui.notifications.info(L("TWS.Import.working"), { permanent: true });
   let packs = 0, docs = 0;
   try {
@@ -144,8 +138,8 @@ export async function runContentImport(data, lang = myLang()) {
     }
     await fillRuleTables(data.ruleTables, langs);
   } finally { note?.remove?.(); }
-  const text = data.textOnly?.[lang] ?? [];
-  return report("TWS.Import.rContent", "fa-book-atlas", [lang.toUpperCase()], { mode: "content", packs, docs, text });
+  const text = data.textOnly?.[langs.includes(myLang()) ? myLang() : langs[0]] ?? [];
+  return report("TWS.Import.rContent", "fa-book-atlas", [langs.map(l => l.toUpperCase()).join(" + ")], { mode: "content", packs, docs, text });
 }
 
 /**
@@ -153,7 +147,7 @@ export async function runContentImport(data, lang = myLang()) {
  * A slot the GM set to another table keeps it; the region list keeps the GM's own tables after the imported ones.
  */
 async function fillRuleTables(byLang, langs) {
-  const lang = langs[0];
+  const lang = langs.includes(myLang()) ? myLang() : langs[0];
   const rt = byLang?.[lang];
   if (!rt) return;
   const imported = u => /^Compendium.world.tws-(?:en|it)-tables./.test(String(u ?? ""));
