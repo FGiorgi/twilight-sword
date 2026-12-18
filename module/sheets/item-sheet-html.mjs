@@ -223,8 +223,7 @@ function body(k, item, ctx) {
     out.push(fx, desc);
     out.push(`<details class="tws-is-more"${ctx.moreOpen ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${T("more")}</summary>${k.rows(`
       <label>${L("TWS.Field.family")}</label>${k.sel("system.family", { "": "—", ...map(TWS.WEAPON_FAMILIES) }, s.family)}
-      <label>${L("TWS.Field.damageBonus")}</label>${k.num("system.damageBonus", s.damageBonus)}
-      <label>${L("TWS.Field.durability.max")}</label>${k.num("system.durability.max", s.durability.max, 'min="0" max="12" placeholder="–"')}`)}</details>`);
+      <label>${L("TWS.Field.damageBonus")}</label>${k.num("system.damageBonus", s.damageBonus)}`)}</details>`);
   } else if (t === "armor") {
     const note = { clothing: "clothingNote", light: "lightNote", medium: "mediumNote", heavy: "heavyNote" }[s.category];
     out.push(k.note(T(note), ["medium", "heavy"].includes(s.category) ? " tws-warnote" : ""));
