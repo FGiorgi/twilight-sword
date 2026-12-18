@@ -23,7 +23,7 @@ test("starting gear: counts and choices", () => {
     G.cleanRow({ id: "c", kind: "old", qty: 2 }),
     G.cleanRow({ id: "d", kind: "oneOf", items: [], qty: 1 })   // empty: ignored
   ];
-  assert.equal(G.itemCount({ kits: [kit] }), 4);
+  assert.equal(G.itemCount({ kits: [kit] }), 3);
   assert.deepEqual(G.kitChoices(kit).map(c => c.key), ["b", "c", "c#2"]);
   assert.equal(G.kitItems(kit, { b: "bow", c: "dagger" }), null);
   assert.deepEqual(G.kitItems(kit, { b: "bow", c: "dagger", "c#2": "spear" }),

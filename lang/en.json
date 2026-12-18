@@ -1604,7 +1604,6 @@
       "oneOf": "One of",
       "qty": "Qty",
       "dropItem": "Drop an item",
-      "dropOne": "drop another",
       "addOne": "Add “one of”",
       "addOld": "Add “old weapon of your choice”",
       "zinGreen": "Green Zin (dice)",

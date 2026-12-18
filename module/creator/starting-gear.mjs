@@ -94,7 +94,7 @@ export class StartingGearApp extends ApplicationV2 {
       else if (r.kind === "old") what = `<small>${L("TWS.Creator.oldPick")}</small>`;
       else what = `<small>${L("TWS.Creator.oneOf")}</small>` + r.items.map(u => `<span class="tws-sg-pill">${nameOf(u)}`
         + `<button type="button" class="tws-is-x" data-action="sgPill" data-kit="${k}" data-row="${r.id}" data-uuid="${esc(u)}" aria-label="${L("TWS.Creator.remove")}">${CI("fa-xmark")}</button></span>`).join("")
-        + `<span class="tws-sg-pdrop">${CI("fa-arrow-down")}${L("TWS.Creator.dropOne")}</span>`;
+        ;
       return `<div class="tws-sg-r" data-kit="${k}" data-row="${r.id}"${r.kind === "oneOf" ? ' data-sgdrop="row"' : ""}><span class="tws-mk-ico">${icon}</span><div class="tws-sg-what">${what}</div>`
         + `<label class="tws-sg-q">×<input type="number" min="1" max="99" value="${r.qty}" data-sgqty aria-label="${L("TWS.Creator.qty")}"></label>`
         + x("sgDel", `data-kit="${k}" data-row="${r.id}"`, game.i18n.localize("TWS.Creator.remove")) + `</div>`;
@@ -105,8 +105,8 @@ export class StartingGearApp extends ApplicationV2 {
     const kit = k => `<h3 class="tws-is-h">${L(k ? "TWS.Creator.kitB" : "TWS.Creator.kitA")}</h3>${(w.kits[k] ?? []).map(r => row(r, k)).join("")}${adds(k)}`;
     const two = w.kits.length > 1;
     const main = `<div class="tws-sg-main">${kit(0)}<label class="tws-is-tick"><input type="checkbox" data-sgtwo${two ? " checked" : ""}>${L("TWS.Creator.kit2")}</label>${two ? kit(1) : ""}`
-      + `<h3 class="tws-is-h">Zin</h3><div class="tws-sg-zin"><label class="tws-is-mini tws-is-sm"><span>${L("TWS.Creator.zinGreen")}</span><input type="text" data-sggreen value="${esc(w.green)}"></label>`
-      + `<label class="tws-is-mini tws-is-xs"><span>${L("TWS.Creator.zinBlue")}</span><input type="number" min="0" data-sgblue value="${w.blue}"></label></div></div>`;
+      + `<h3 class="tws-is-h">Zin</h3><div class="tws-sg-zin"><label class="tws-is-mini"><span>${L("TWS.Creator.zinGreen")}</span><input type="text" data-sggreen value="${esc(w.green)}"></label>`
+      + `<label class="tws-is-mini"><span>${L("TWS.Creator.zinBlue")}</span><input type="number" min="0" data-sgblue value="${w.blue}"></label></div></div>`;
     return `<div class="tws-sg">${ways}${main}</div>`;
   }
 

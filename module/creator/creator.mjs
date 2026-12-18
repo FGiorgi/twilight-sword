@@ -298,6 +298,7 @@ export class ChampionCreator extends ApplicationV2 {
   _replaceHTML(result, content) {
     const page = content.querySelector(".tws-mk-page"), top = page?.scrollTop ?? 0;
     const list = [...content.querySelectorAll(".tws-mk-list")].map(l => l.scrollTop);
+    this.#dropTooltip();
     content.innerHTML = result;
     const np = content.querySelector(".tws-mk-page");
     if (np && this.#samePage) np.scrollTop = top;
@@ -305,6 +306,12 @@ export class ChampionCreator extends ApplicationV2 {
     this.#samePage = true;
   }
   #samePage = true;
+
+  /** A hover card whose chip is about to go (redraw, close) would stay on screen: take it down. */
+  #dropTooltip() {
+    try { const t = game.tooltip?.element; if (t && this.element?.contains(t)) game.tooltip.deactivate(); } catch { /* no tooltip */ }
+  }
+  _onClose(options) { this.#dropTooltip(); return super._onClose?.(options); }
 
   #summary({ preview, gear }) {
     const d = this.#d, sc = this.#scores();

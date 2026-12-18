@@ -41,8 +41,8 @@ export function normalize(v = {}) {
 /** Rows that give something (an item row with its item, a oneOf with items, an old weapon). */
 export const rowReady = r => r.kind === "old" || r.items.length > 0;
 
-/** How many things a Way gives (for the Ways list): rows × quantity, both kits. */
-export const itemCount = w => (w?.kits ?? []).flat().filter(rowReady).reduce((n, r) => n + r.qty, 0);
+/** How many rows a Way gives (for the Ways list), both kits. */
+export const itemCount = w => (w?.kits ?? []).flat().filter(rowReady).length;
 
 /** Is a Way set at all? */
 export const hasGear = w => itemCount(w) > 0;
