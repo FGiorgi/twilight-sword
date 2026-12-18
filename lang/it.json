@@ -452,7 +452,8 @@
       "properties": "Proprietà",
       "family": "Famiglia",
       "rod": "Canna da pesca",
-      "noArmor": "Ignora l'Armatura"
+      "noArmor": "Ignora l'Armatura",
+      "onePerParty": "Uno per gruppo"
     },
     "Card": {
       "check": "Tiro",

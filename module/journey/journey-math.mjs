@@ -37,16 +37,13 @@ export function feltLevel(type, level, endure = {}) {
 }
 
 /**
- * Endure HOT / COLD from a Champion's sources (p. 129: they stack).
+ * Endure HOT / COLD from a Champion's sources (p. 129: they stack). A Kin's own endure comes from its kin feat's
+ * lines (2026-12-18, §12: nothing by Kin name).
  * @param {{hot?:number, cold?:number}[]} sources  worn armor, feat lines, food and potion effects
- * @param {string} kin  pengu: always COLD 1; toluna: always HOT 1 (unless a kin feat already gives it)
- * @param {{hot:boolean, cold:boolean}} kinFeat  a kin feat already carries that line
  */
-export function endureOf(sources = [], kin = "", kinFeat = { hot: false, cold: false }) {
+export function endureOf(sources = []) {
   const out = { hot: 0, cold: 0 };
   for (const s of sources) { out.hot += Math.max(0, int(s?.hot)); out.cold += Math.max(0, int(s?.cold)); }
-  if (kin === "pengu" && !kinFeat.cold) out.cold += 1;
-  if (kin === "toluna" && !kinFeat.hot) out.hot += 1;
   return out;
 }
 

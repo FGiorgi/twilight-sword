@@ -30,11 +30,10 @@ export function weatherOf(actor) {
   return { type: "", level: 0, party: null };
 }
 
-/** Endure HOT / COLD: worn armor, active feat and item lines, food and potion effects, pengu / toluna. */
+/** Endure HOT / COLD: worn armor, active feat and item lines (a kin feat's too), food and potion effects. */
 export function endureOf(actor) {
   if (!actor) return { hot: 0, cold: 0 };
   const sources = [];
-  const kinFeat = { hot: false, cold: false };
   for (const item of actor.items ?? []) {
     const s = item.system ?? {};
     if (item.type === "armor" && s.worn) sources.push({ hot: s.endure?.hot, cold: s.endure?.cold });
@@ -43,7 +42,6 @@ export function endureOf(actor) {
       if (line.kind !== "hot" && line.kind !== "cold") continue;
       if (!lineActive(plain, line)) continue;
       sources.push({ [line.kind]: num(line.amount) || 1 });
-      if (item.type === "feat" && s.source === "kin") kinFeat[line.kind] = true;
     }
   }
   for (const e of actor.effects ?? []) {
@@ -51,7 +49,7 @@ export function endureOf(actor) {
     const en = e.getFlag?.(SYSTEM_ID, "endure");
     if (en) sources.push(en);
   }
-  return J.endureOf(sources, actor.system?.kin ?? "", kinFeat);
+  return J.endureOf(sources);
 }
 
 /** What a Champion feels now: { type, level (after endure), raw, party }. */

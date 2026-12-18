@@ -57,6 +57,8 @@ function automate(item, entry, lang) {
   if (entry.mode) s.mode = entry.mode;
   if (entry.activation) s.activation = entry.activation[lang] ?? entry.activation.en ?? "";
   if (entry.uses) s.uses = { ...s.uses, ...entry.uses };
+  if (entry.kin) s.kin = entry.kin;               // kin feats: which Kin (creator, 2026-12-18)
+  if (entry.onePerParty) s.onePerParty = true;
 }
 /** Converted documents by English key, per language: items "key" → { uuid, name, pack }, tables "key" → uuid. */
 const itemsBy = { en: new Map(), it: new Map() }, tablesBy = { en: new Map(), it: new Map() };

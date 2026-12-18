@@ -452,7 +452,8 @@
       "properties": "Properties",
       "family": "Family",
       "rod": "Fishing rod",
-      "noArmor": "Ignores Armor"
+      "noArmor": "Ignores Armor",
+      "onePerParty": "One per party"
     },
     "Card": {
       "check": "Check",

@@ -29,9 +29,7 @@ test("felt level: weather minus endure; storm can't be endured", () => {
 
 test("endure stacks; pengu and toluna kin count once", () => {
   assert.deepEqual(J.endureOf([{ cold: 1 }, { cold: 1, hot: 1 }]), { hot: 1, cold: 2 });
-  assert.deepEqual(J.endureOf([], "pengu"), { hot: 0, cold: 1 });
-  assert.deepEqual(J.endureOf([{ cold: 1 }], "pengu", { hot: false, cold: true }), { hot: 0, cold: 1 });
-  assert.deepEqual(J.endureOf([], "toluna"), { hot: 1, cold: 0 });
+  assert.deepEqual(J.endureOf([]), { hot: 0, cold: 0 });   // no Kin-name fallback: the kin feat brings its lines
 });
 
 test("thunder: rolls per level, die shrinks, resets to D20 on a strike", () => {
