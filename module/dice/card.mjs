@@ -707,6 +707,22 @@ export function onRenderChatMessage(message, html) {
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.replaceChildren(...wrap.childNodes);
+    // a failed Stun roll (core p. 54): Pass the Turn, for the Champion's owners and the GM
+    const sp = message.system?.extra?.stunPass;
+    if (sp && !sp.done && ["failure", "fumble"].includes(message.system.outcome)) {
+      let mine = game.user.isGM;
+      try { mine ||= !!fromUuidSync(sp.uuid)?.isOwner; } catch { /* gone */ }
+      const body = mine ? html.querySelector(".tws-cb") : null;
+      if (body) {
+        body.insertAdjacentHTML("beforeend", `<div class="tws-cacts"><button type="button" class="tws-cbtn" data-tws-pass><i class="fa-solid fa-forward" inert></i>${esc(loc("TWS.TurnFx.pass"))}</button></div>`);
+        body.querySelector("[data-tws-pass]").addEventListener("click", async ev => {
+          ev.preventDefault();
+          ev.currentTarget.disabled = true;
+          try { const { passTurn } = await import("../monster/events.mjs"); await passTurn(message); }
+          catch (err) { console.error("twilight-sword | pass the Turn", err); }
+        });
+      }
+    }
     if (parts) wirePartsCard(message, html);
     if (message.system?.kind === "journey") wireJourneyCard(message, html);
     // notice buttons (GM): Apply a boss threshold, roll for the Champions… (2026-12-16)

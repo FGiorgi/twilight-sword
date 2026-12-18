@@ -77,7 +77,9 @@ async function rollSave(message, i) {
   const actor = rollerFor(save);
   if (!actor) return ui.notifications.warn(L(game.user.isGM ? "TWS.Events.selectChampion" : "TWS.Events.noChampion"));
   if ((btn.rolled ?? []).includes(actor.uuid)) return;
-  const msg = await actor.rollCheck(save.ab, { reason: save.feat });
+  // Stun (core p. 54): the roll card carries the Turn it was for, for its Pass the Turn button
+  const stun = save.skip?.combat ? { stunPass: { ...save.skip, uuid: actor.uuid } } : null;
+  const msg = await actor.rollCheck(save.ab, { reason: save.feat, ...(stun ? { extra: stun } : {}) });
   if (!msg) return;
   const ok = isSuccess(msg.system.outcome);
   let line;
@@ -110,27 +112,22 @@ onGM("noticeRolled", async ({ messageId, i, uuid, line }) => {
   const m = game.messages.get(messageId), n = m?.system?.extra?.notice;
   if (!n?.btns?.[i] || (n.btns[i].rolled ?? []).includes(uuid)) return;
   const btns = n.btns.map((b, k) => (k === i ? { ...b, rolled: [...(b.rolled ?? []), uuid], done: !!b.save?.only } : b));
-  // a failed Stun roll (core p. 54): a Pass the Turn button for the owner and the GM
-  const skip = n.btns[i].save?.skip;
-  if (line?.key === "TWS.TurnFx.skip" && skip?.combat) btns.push({ m: "passTurn", pub: true, icon: "fa-forward", key: "TWS.TurnFx.pass", data: {}, only: uuid, turnOf: skip });
   await m.update({ "system.extra.notice.btns": btns, "system.extra.notice.lines": [...(n.lines ?? []), line] });
 });
 onNotice("save", rollSave);
 
-/** Pass the Turn (owner or GM): only while that Turn is still the current one. */
-onNotice("passTurn", (message, i) => asGM("passTurn", { messageId: message.id, i }));
-onGM("passTurn", async ({ messageId, i }, userId) => {
-  const m = game.messages.get(messageId), n = m?.system?.extra?.notice, b = n?.btns?.[i];
-  if (!b || b.m !== "passTurn" || b.done) return;
+/** Pass the Turn from a failed Stun roll card (owner or GM): only while that Turn is still the current one. */
+export const passTurn = message => asGM("passTurn", { messageId: message.id });
+onGM("passTurn", async ({ messageId }, userId) => {
+  const m = game.messages.get(messageId), p = m?.system?.extra?.stunPass;
+  if (!p || p.done || isSuccess(m.system.outcome)) return;
   const user = game.users.get(userId);
   let owner = false;
-  try { owner = !!user?.isGM || !!fromUuidSync(b.only)?.testUserPermission?.(user, "OWNER"); } catch { owner = !!user?.isGM; }
+  try { owner = !!user?.isGM || !!fromUuidSync(p.uuid)?.testUserPermission?.(user, "OWNER"); } catch { owner = !!user?.isGM; }
   if (!owner) return;
-  const combat = game.combats.get(b.turnOf?.combat);
-  const now = combat && combat.round === b.turnOf.round && combat.turn === b.turnOf.turn && combat.combatant?.actor?.uuid === b.only;
-  if (now) await combat.nextTurn();
-  const btns = n.btns.map((x, k) => (k === i ? { ...x, done: true } : x));
-  await m.update({ "system.extra.notice.btns": btns });
+  const combat = game.combats.get(p.combat);
+  if (combat && combat.round === p.round && combat.turn === p.turn && combat.combatant?.actor?.uuid === p.uuid) await combat.nextTurn();
+  await m.update({ "system.extra.stunPass.done": true });
 });
 
 /* ------------------------------------------------------------------ defeat */
