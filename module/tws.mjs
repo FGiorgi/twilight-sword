@@ -33,6 +33,7 @@ import { registerParts } from "./parts/parts.mjs";
 import { registerFightHooks } from "./monster/fight.mjs";
 import { registerEventHooks } from "./monster/events.mjs";
 import { registerTurnStatus } from "./monster/turn-status.mjs";
+import { registerContentLang, initContentLang } from "./content-lang.mjs";
 import { registerBossHooks } from "./monster/bosses.mjs";
 import { registerJourney } from "./journey/journey.mjs";
 import { registerJourneyPanelSettings, registerJourneyPanel } from "./journey/journey-panel.mjs";
@@ -93,6 +94,9 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: false,
     onChange: () => ChampionSheet.refreshAll()
   });
+
+  // the world's content language: imports and compendium lookups use only it
+  registerContentLang();
 
   // Last HOPE (core p. 35): the day it was last used; one real day = one Session
   game.settings.register(SYSTEM_ID, "lastHope", { scope: "world", config: false, type: String, default: "" });
@@ -163,6 +167,7 @@ Hooks.once("ready", () => {
   registerCardFeatHooks();
   registerParts();
   registerJourneyPanel();
+  initContentLang();
   monster.migrateAllMonsterFeats().catch(err => console.error(`${SYSTEM_ID} | monster feats`, err));
   monster.fillMonsterStaminaMax().catch(err => console.error(`${SYSTEM_ID} | monster stamina`, err));
   console.log(`${SYSTEM_ID} | ready`);

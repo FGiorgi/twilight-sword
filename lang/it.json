@@ -259,6 +259,10 @@
         "x": "Pannello Viaggio: spostamento orizzontale",
         "y": "Pannello Viaggio: spostamento verticale",
         "hint": "Pixel di distanza dall'angolo (negativo: più vicino). Solo pannello ancorato."
+      },
+      "contentLang": {
+        "name": "Lingua dei contenuti",
+        "hint": "Importazioni, Avanzamento ed elenchi dei talenti usano solo i compendi in questa lingua."
       }
     },
     "Roll": {
@@ -1018,7 +1022,6 @@
       "choose": "Scegli file",
       "chooseMany": "Scegli file",
       "noFile": "Nessun file scelto",
-      "langs": "Lingue",
       "en": "English",
       "it": "Italiano",
       "import": "Importa",
@@ -1038,7 +1041,8 @@
       "badFile": "{name} non è un file di contenuti.",
       "noActors": "Nessun attore trovato in questi file.",
       "working": "Importazione…",
-      "failed": "Importazione non riuscita: {error}"
+      "failed": "Importazione non riuscita: {error}",
+      "lang": "Lingua"
     },
     "FxAct": {
       "secondAttack": "Secondo attacco",

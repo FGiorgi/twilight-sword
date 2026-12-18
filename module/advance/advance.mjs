@@ -9,6 +9,7 @@ import { popup } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import { DEFAULT_IMGS } from "../sheets/item-view.mjs";
 import * as A from "./advance-math.mjs";
+import { packInLang } from "../content-lang.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -24,7 +25,7 @@ const featRow = i => ({ uuid: i.uuid, name: i.name, img: i.img, way: i.system?.w
 async function allFeats() {
   const out = game.items.filter(i => i.type === "feat").map(featRow);
   for (const pack of game.packs) {
-    if (pack.documentName !== "Item" || !pack.visible) continue;
+    if (pack.documentName !== "Item" || !pack.visible || !packInLang(pack)) continue;
     try {
       const idx = await pack.getIndex({ fields: ["system.way", "system.mode", "system.description"] });
       for (const e of idx) if (e.type === "feat") out.push(featRow(e));

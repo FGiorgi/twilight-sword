@@ -259,6 +259,10 @@
         "x": "Journey panel: horizontal shift",
         "y": "Journey panel: vertical shift",
         "hint": "Pixels away from the corner (negative: closer). Docked panel only."
+      },
+      "contentLang": {
+        "name": "Content language",
+        "hint": "Imports, Advancement and feat lists use only this language's compendiums."
       }
     },
     "Roll": {
@@ -1018,7 +1022,6 @@
       "choose": "Choose file",
       "chooseMany": "Choose files",
       "noFile": "No file chosen",
-      "langs": "Languages",
       "en": "English",
       "it": "Italiano",
       "import": "Import",
@@ -1038,7 +1041,8 @@
       "badFile": "{name} is not a content file.",
       "noActors": "No actors found in these files.",
       "working": "Importing…",
-      "failed": "Import failed: {error}"
+      "failed": "Import failed: {error}",
+      "lang": "Language"
     },
     "FxAct": {
       "secondAttack": "Second attack",

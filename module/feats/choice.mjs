@@ -9,6 +9,7 @@ import { isLeadGM, byMe } from "../socket.mjs";
 import { popup } from "../party/party.mjs";
 import { lineNeedsChoice, altPending, needsChoice, regenAmount } from "../data/fx.mjs";
 import { DEFAULT_IMGS } from "../sheets/item-view.mjs";
+import { packInLang } from "../content-lang.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -29,7 +30,7 @@ async function allSpells(cat) {
   };
   for (const i of game.items) add(i, i.uuid);
   for (const pack of game.packs) {
-    if (pack.documentName !== "Item" || !pack.visible) continue;
+    if (pack.documentName !== "Item" || !pack.visible || !packInLang(pack)) continue;
     try {
       const idx = await pack.getIndex({ fields: ["system.category", "system.effect", "system.description"] });
       for (const e of idx) add(e, e.uuid);

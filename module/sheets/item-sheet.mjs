@@ -7,6 +7,7 @@ import { themeClasses } from "../theme.mjs";
 import { SMALLFL } from "./art.mjs";
 import { itemSheetHTML } from "./item-sheet-html.mjs";
 import { newLine } from "../data/fx.mjs";
+import { packInLang } from "../content-lang.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -16,7 +17,7 @@ async function spellChoices() {
   const out = {};
   try {
     for (const it of game.items?.filter(i => i.type === "spell") ?? []) out[it.uuid] = foundry.utils.escapeHTML(it.name);
-    for (const pack of game.packs?.filter(p => p.documentName === "Item") ?? []) {
+    for (const pack of game.packs?.filter(p => p.documentName === "Item" && packInLang(p)) ?? []) {
       const index = await pack.getIndex({ fields: ["type"] });
       for (const e of index) if (e.type === "spell") out[e.uuid] = `${foundry.utils.escapeHTML(e.name)} · ${foundry.utils.escapeHTML(pack.metadata.label)}`;
     }
