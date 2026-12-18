@@ -660,7 +660,7 @@ User: "yes to all" on these:
 8. **Origins:** the 5 names as chips + free text; no book descriptions, no suggested names.
 9. **"One per party" tick on kin feats** (Aura): the creator warns, never blocks.
 10. **New effect line kind "Endures HOT / COLD n"** (feats), read by Journey weather.
+11. Gear lands equipped where it fits (armor worn, weapons up to 3 equipped); current Hearts and Stamina start at max; HOPE 1.
 12. **v2 (user):** hovering a spell in a feat choice (Kin and Way pages) shows what it does (category, ability, range, duration, effect) in the system's `tws-tooltip`.
 13. **Kits (checked, core p. 21–33, IT manual, LoR 19–21):** every Way gives one kit + its Zin; no "Zin instead of the kit" option exists. Only the Way of Light has "this or that" (old staff + health potion, or old weapon + padded armor), so Kit B is optional and the creator shows the kit cards only when a Way has one.
 14. Book note (core p. 139): a new Champion joining an ongoing campaign may make all the Advancements the others made, based on current HOPE.
-11. Gear lands equipped where it fits (armor worn, weapons up to 3 equipped); current Hearts and Stamina start at max; HOPE 1.
