@@ -39,9 +39,14 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
 .tws-is-pic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#e9dcc0 55%,#2d4b7a 57%,#13254a 70%,#241204 72%);border:0}
 .tws-is-pic i{color:#13254a!important;font-size:22px}
+.band.dark .locked-tooltip.tws-tooltip{--tt-paper1:#1d2846;--tt-paper2:#111a31;--tt-ink:#f3e6c4;--tt-teal:#62dcd2;--tt-line:#3c4b70}
+.tws-cr-tipw{position:relative;display:inline-flex}
+.tws-cr-tip{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:20;width:260px}
+.tws-cr-tipw:hover>.tws-cr-tip,.tws-cr-tipw.tws-pin>.tws-cr-tip,.tws-cr-tipw:focus-within>.tws-cr-tip{display:block}
+.tws-cr-tipw:hover:not(.tws-pin)~.tws-pin>.tws-cr-tip{display:none}
 </style></head><body>
 <div class="bar">
-  <h1>Champion creator · mock-up v1</h1>
+  <h1>Champion creator · mock-up v2</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Page</span><div class="seg" data-k="pg"><button data-v="who">1 Who</button><button data-v="kin">2 Kin</button><button data-v="abil">3 Abilities</button><button data-v="way">4 Way</button><button data-v="gear">5 Gear</button><button data-v="done">6 Done</button><button data-v="extra">Other windows</button></div></div>
   <div class="grp"><span>Content</span><div class="seg" data-k="ct"><button data-v="yes">Imported</button><button data-v="no">Empty world</button></div></div>
@@ -55,8 +60,9 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <li><b>Rail:</b> six steps; done steps get a check, any visited step can be clicked. <b>Next</b> stays off until the page is complete (the reason sits next to it). Nothing is created until <b>Create Champion</b>; closing the window throws the draft away.</li>
     <li><b>Left column</b> = the Champion so far: Hearts (10 + VIT + feat bonuses), Stamina, Armor (worn armor), HOPE 1, abilities, feats, gear.</li>
     <li><b>Kin:</b> the system's 8 Kin + Other. Each card shows the kin feat found for it (feats with Source = Kin and the new <b>Kin</b> field), from the world and every compendium. Several feats for one Kin = a list. A kin feat with <b>One per party</b> ticked warns when a party member already has that Kin (never blocks).</li>
-    <li><b>Feat choices</b> (spells to learn, +1 ability, "Choose one of") appear under the picked feat, no pop-up. Next waits until they're made.</li>
+    <li><b>Feat choices</b> (spells to learn, +1 ability, "Choose one of") appear under the picked feat, no pop-up. Next waits until they're made. <b>Hovering a spell</b> shows what it does (category, ability, range, duration, effect), in the system's tooltip; one is shown open here.</li>
     <li><b>Abilities:</b> Set scores = click a score, then an ability (click a filled ability to take its score back). Points = − / + from 5 to 9, 56 in total, one 9 at most.</li>
+    <li><b>Kits:</b> the book gives every Way one kit plus its Zin. The Way of Light alone says "this <i>or</i> that", so only a Way with a second kit set shows the Kit A / Kit B cards; every other Way shows its single list.</li>
     <li><b>Gear</b> comes from the GM's <b>Starting gear</b> window (System settings), per Way. "One of" rows and "an old weapon of your choice" are picked here. Armor is worn, weapons equipped up to 3, the rest carried. More items can be dropped in.</li>
     <li><b>Create:</b> rolls the Zin, makes the actor with everything on it, Hearts and Stamina full, HOPE 1, and posts the public "joins" card. The Kin and the Way are set on the sheet.</li>
     <li><b>BOON:</b> "BOON at random" on the Party sheet (GM) rolls among the Champions in the party and gives it to one.</li>
@@ -123,6 +129,24 @@ const KINF = { huma: ["fa-star", "Quick Study"], kedi: ["fa-paw", "Soft Paws"], 
   toluna: ["fa-dumbbell", "Broad Back"], aura: ["fa-leaf", "Old Blood"], groda: ["fa-water", "Marsh Legs"], dero: ["fa-mountain", "Rock Skin"], other: null };
 const KIN_DESC = { strix: { en: "Learn 2 arcane spells. You see in the dark.", it: "Impari 2 magie arcane. Vedi al buio." } };
 const SPELLS = { en: ["Spark", "Mist Veil", "Frost Pin", "Echo Step", "Glimmer", "Tide Call"], it: ["Scintilla", "Velo di nebbia", "Spillo di gelo", "Passo d'eco", "Barlume", "Richiamo della marea"] };
+const SPELL_TIP = {
+  en: { arc: "Arcane", bl: "Blessing", near: "Near", close: "Close", far: "Far", inst: "Instant", r1: "1 Round", r3: "3 Rounds",
+    spells: [["KNO", "near", "inst", "A spark jumps to a Near enemy: 1D6 damage."], ["WIL", "close", "r3", "Mist wraps you: attacks against you have Disadvantage."],
+      ["KNO", "far", "inst", "A needle of ice hits a Far enemy: 1D4 damage and Freeze."], ["KNO", "near", "inst", "You blink to a spot you can see within Near."],
+      ["CHA", "close", "r3", "A soft light: you and Close allies see in the dark."], ["WIL", "far", "r1", "Water rises around a Far enemy: it is knocked Prone."]],
+    bless: [["WIL", "close", "inst", "A Close ally recovers 1D4 Hearts."], ["CHA", "near", "inst", "A Near ally loses Fear."], ["WIL", "close", "r3", "A Close ally gets +1 Armor."], ["CHA", "close", "inst", "Remove Poison from a Close ally."]] },
+  it: { arc: "Magia arcana", bl: "Benedizione", near: "Vicino", close: "A contatto", far: "Lontano", inst: "Istantanea", r1: "1 Round", r3: "3 Round",
+    spells: [["SAP", "near", "inst", "Una scintilla colpisce un nemico Vicino: 1D6 danni."], ["VOL", "close", "r3", "La nebbia ti avvolge: gli attacchi contro di te hanno Svantaggio."],
+      ["SAP", "far", "inst", "Un ago di ghiaccio colpisce un nemico Lontano: 1D4 danni e Congelamento."], ["SAP", "near", "inst", "Ti sposti in un punto che vedi entro Vicino."],
+      ["CAR", "close", "r3", "Una luce tenue: tu e gli alleati a contatto vedete al buio."], ["VOL", "far", "r1", "L'acqua si alza attorno a un nemico Lontano: cade Prono."]],
+    bless: [["VOL", "close", "inst", "Un alleato a contatto recupera 1D4 Cuori."], ["CAR", "near", "inst", "Un alleato Vicino perde la Paura."], ["VOL", "close", "r3", "Un alleato a contatto ottiene +1 Armatura."], ["CAR", "close", "inst", "Togli il Veleno a un alleato a contatto."]] }
+};
+/* a spell chip with its hover card (Foundry's tooltip with the system's tws-tooltip look) */
+const spellChip = (name, on, kind, i, pin) => {
+  const d = SPELL_TIP[S.lang], [ab, rg, du, tx] = d[kind][i];
+  const tip = `<div class="locked-tooltip tws-tooltip tws-cr-tip" role="tooltip"><div class="tws-tt">${name}</div><div class="tws-tm">${kind === "spells" ? d.arc : d.bl} · ${ab} · ${d[rg]} · ${d[du]}</div><div class="tws-td"><p>${tx}</p></div></div>`;
+  return `<span class="tws-cr-tipw${pin ? " tws-pin" : ""}">${chip(name, on)}${tip}</span>`;
+};
 const BLESS = { en: ["Warm Hands", "Calm Word", "Dawn Ward", "Small Mercy"], it: ["Mani calde", "Parola quieta", "Scudo dell'alba", "Piccola grazia"] };
 const WAYF = [["fa-sun", "Dawn Practice", "passive", { en: "Learn 1 blessing. +1 to CHA, WIL or VIT.", it: "Impari 1 benedizione. +1 a CAR, VOL o VIT." }],
   ["fa-hand-holding-heart", "Gentle Hands", "active", { en: "Learn 2 blessings. Healing restores 1 more Heart.", it: "Impari 2 benedizioni. Le cure ridanno 1 Cuore in più." }],
@@ -211,7 +235,7 @@ function pageKin(t) {
     const sp = SPELLS[S.lang];
     feat = `<div class="tws-cr-list">${featRow("fa-wand-sparkles", "Spark Born", "passive", KIN_DESC.strix[S.lang], true, t)}</div>
       <div class="tws-cr-choice"><div class="tws-cr-ask">${t.learn(2, t.arcane)}<small class="tws-cr-todo">${t.chosen(1, 2)}</small></div>
-      <div class="tws-cr-row">${sp.map((s, i) => chip(s, i === 0)).join("")}</div></div>`;
+      <div class="tws-cr-row">${sp.map((s, i) => spellChip(s, i === 0, "spells", i, i === 2)).join("")}</div></div>`;
   } else feat = `<div class="tws-cr-none">${t.noKinFeatFor("Strix")}</div><div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropKin}</div>`;
   const warn = `<div class="tws-cr-warn">${I("fa-triangle-exclamation")}${t.onePer("Aura", "Rin")}</div>`;
   return { html: `${h(t.kinT)}${cards}${h(t.kinFeat)}${feat}${S.ct === "yes" ? "" : ""}`, why: S.ct === "yes" ? t.why.kinChoice : "", warnDemo: warn };
@@ -237,7 +261,7 @@ function pageWay(t) {
   if (S.ct !== "yes") return { html: `${h(t.wayT)}${cards}${h(t.wayFeat)}<div class="tws-cr-none">${t.noWayFeat(t.ways.light)}</div><div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropFeat}</div>`, why: t.why.way };
   const list = `<div class="tws-cr-list">${WAYF.map((f, i) => featRow(f[0], f[1], f[2], f[3][S.lang], i === 0, t)).join("")}</div>`;
   const b = BLESS[S.lang];
-  const ch = `<div class="tws-cr-choice"><div class="tws-cr-ask">${t.learn(1, t.blessing1)}<small>${t.chosen(1, 1)}</small></div><div class="tws-cr-row">${b.map((s, i) => chip(s, i === 1)).join("")}</div>
+  const ch = `<div class="tws-cr-choice"><div class="tws-cr-ask">${t.learn(1, t.blessing1)}<small>${t.chosen(1, 1)}</small></div><div class="tws-cr-row">${b.map((s, i) => spellChip(s, i === 1, "bless", i, i === 2)).join("")}</div>
     <div class="tws-cr-ask">${t.plus1}<small>${t.chosen(1, 1)}</small></div><div class="tws-cr-row">${["cha", "wil", "vit"].map((k, i) => chip(t.abs[k][0], i === 0)).join("")}</div></div>`;
   return { html: `${h(t.wayT)}${cards}${h(t.wayFeat)}${list}${ch}<div class="tws-cr-drop">${I("fa-arrow-down")} ${t.dropFeat}</div>`, why: "" };
 }

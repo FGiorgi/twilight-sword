@@ -4,8 +4,8 @@
 .tws-cr { display: grid; grid-template-columns: 196px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px 14px; padding: 10px 12px 12px; min-height: 560px; }
 
 /* step rail */
-.tws-cr-rail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--t-paperLine); }
-.tws-app .tws-cr-step { display: flex; align-items: center; gap: 6px; min-height: 0; height: 32px; padding: 0 6px; border: 0; border-radius: 16px; background: none; box-shadow: none; cursor: pointer;
+.tws-cr-rail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--t-paperLine); }
+.tws-app .tws-cr-step { display: flex; align-items: center; gap: 6px; min-height: 0; height: 32px; padding: 0 8px 0 5px; border: 0; border-radius: 16px; background: none; box-shadow: none; cursor: pointer;
   font: 700 13px/1.1 var(--tws-f-head); color: var(--t-inkSoft); text-align: left; white-space: nowrap; overflow: hidden; }
 .tws-cr-step .tws-cr-n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--tws-f-title);
   box-shadow: inset 0 0 0 1.5px var(--t-inkSoft); color: var(--t-inkSoft); }
