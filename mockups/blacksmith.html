@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Blacksmith mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: blacksmith repair card, Build spell repairs, Hit hard button, fumbled Parry durability test, weapon durability ticks, in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/blacksmith.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:300px}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.sheetbox{position:relative;width:380px;display:block;padding:0}
+.sheetbox>.window-content{display:block;padding:10px 12px}
+.sheetbox .tws-row{cursor:default}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Blacksmith · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="smith">Blacksmith</button><button data-v="build">Build spell</button><button data-v="dura">Hit hard · Parry · ticks</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works</h3><ol>
+    <li><b>Blacksmith</b>: a GM button in the Journey panel posts this card for the party. One line per damaged weapon (durability below its starting value, not broken). <b>Repair · 50 Zin</b> for the weapon's owner and the GM: +1 durability, paid by the Champion, the rest from the party. Greyed when the two together can't pay.</li>
+    <li>A repaired weapon shows a check on its durability pill and can't be repaired again until it loses durability. Broken weapons are listed as "can't be repaired".</li>
+    <li><b>Build</b>: the cast card gets the same lines with a free <b>Repair</b> button (the caster's owner and the GM click).</li>
+    <li><b>Hit hard</b>: on a successful weapon attack, before damage is dealt, the attacker can reroll the damage; the weapon tests durability (Durability rule on).</li>
+    <li><b>Fumbled Parry</b>: the same Test durability button as a fumbled attack, for the parrying weapon.</li>
+    <li><b>Weapon sheet</b>: two new ticks next to Old weapon: Monster loot (−1) and Bought at a shop (+1), counted when durability is rolled.</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { smith: "Blacksmith", smithSub: "Repair: +1 durability · 50 Zin", party: z => `Party: <b>${z}</b> Zin`, zin: z => `${z} Zin`,
+    repair: "Repair", pay: "50 Zin", repaired: "Repaired", broken: "Broken: can't be repaired", short: "Not enough Zin",
+    paid: (a, b, c, p) => `<b>${a}</b> repaired: ${b} → <b>${c}</b> · ${p}`, payBoth: (x, y) => `${x} Zin + ${y} from the party`, payOwn: x => `${x} Zin`, free: "free",
+    build: "Build", cast: "Cast", common: "Common", buildSub: "Repair a weapon as a blacksmith",
+    attack: "Attack", rolled: (r, t) => `Rolled <b>${r}</b> vs <b>${t}</b>`, neutral: "Neutral", success: "SUCCESS", fumble: "FUMBLE", damage: "Damage",
+    hitHard: "Hit hard", hitHardS: "reroll damage", hardDone: (o, n) => `Hit hard: ${o} → <b>${n}</b>`, worn: n => `Durability tested: worn to <b>${n}</b>`,
+    gmOnly: "GM only", deal: "Deal damage", parry: "Parry", check: "Check", testDura: "Test durability", vs: "vs Bite",
+    durability: "Durability", current: "Current", old: "Old weapon", loot: "Monster loot", shop: "Bought at a shop", track: "Track durability", follow: "Follow the world setting",
+    notRolled: "Empty: rolled when the weapon goes to a Champion.",
+    cap: { smith: "Blacksmith card (GM posts it)", smithDone: "After two repairs", buildDone: "After one repair", build: "Build cast card", hit: "Successful attack: Hit hard", hitDone: "After Hit hard",
+      parry: "Fumbled Parry", sheet: "Weapon sheet: durability", row: "Champion sheet: repaired weapon" } },
+  it: { smith: "Fabbro", smithSub: "Riparare: +1 durabilità · 50 Zin", party: z => `Gruppo: <b>${z}</b> Zin`, zin: z => `${z} Zin`,
+    repair: "Ripara", pay: "50 Zin", repaired: "Riparata", broken: "Rotta: non si ripara", short: "Zin insufficienti",
+    paid: (a, b, c, p) => `<b>${a}</b> riparata: ${b} → <b>${c}</b> · ${p}`, payBoth: (x, y) => `${x} Zin + ${y} dal gruppo`, payOwn: x => `${x} Zin`, free: "gratis",
+    build: "Costruire", cast: "Lancio", common: "Comune", buildSub: "Ripara un'arma come un fabbro",
+    attack: "Attacco", rolled: (r, t) => `Tirato <b>${r}</b> contro <b>${t}</b>`, neutral: "Neutro", success: "SUCCESSO", fumble: "FALLIMENTO CRITICO", damage: "Danni",
+    hitHard: "Colpo potente", hitHardS: "ritira i danni", hardDone: (o, n) => `Colpo potente: ${o} → <b>${n}</b>`, worn: n => `Durabilità testata: scesa a <b>${n}</b>`,
+    gmOnly: "Solo GM", deal: "Infliggi danno", parry: "Para", check: "Tiro", testDura: "Testa durabilità", vs: "contro Bite",
+    durability: "Durabilità", current: "Attuale", old: "Arma vecchia", loot: "Bottino di un Mostro", shop: "Comprata in negozio", track: "Traccia durabilità", follow: "Segui l'impostazione del mondo",
+    notRolled: "Vuoto: si tira quando l'arma va a un Campione.",
+    cap: { smith: "Carta del Fabbro (la pubblica il GM)", smithDone: "Dopo due riparazioni", buildDone: "Dopo una riparazione", build: "Carta di lancio di Costruire", hit: "Attacco riuscito: Colpo potente", hitDone: "Dopo Colpo potente",
+      parry: "Para fallita in modo critico", sheet: "Scheda dell'arma: durabilità", row: "Scheda del Campione: arma riparata" } }
+};
+const S = { lang: "en", cs: "smith" };
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+const meta = name => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${name}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`;
+const head = (ic, title, sub) => `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</span></div>`;
+const card = (th, who, ic, title, sub, body) => `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${meta(who)}${head(ic, title, sub)}<div class="tws-cb">${body}</div></div></li>`;
+const roll = (t, r, tg) => `<div class="tws-rl"><div class="tws-dice">${die(r)}</div><div class="tws-vs">${t.rolled(r, tg)}<span class="tws-edge-t">${t.neutral}</span></div></div>`;
+const res = (t, ok, txt) => `<div class="tws-res ${ok ? "tws-ok" : "tws-fail"}">${txt}</div>`;
+const dmg = (t, n, detail) => `<div class="tws-dmg"><span class="tws-h">${t.damage}</span><b>${n}</b><span class="tws-grow">${detail}</span></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const chat = html => `<ul class="chat">${html}</ul>`;
+const gm = inner => `<div class="tws-cgm"><span class="tws-cnote">${T[S.lang].gmOnly}</span>${inner}</div>`;
+
+const who = (name, z) => `<div class="tws-bs-who">${I("fa-user")}${name}${z != null ? `<small>${z}</small>` : ""}</div>`;
+const row = (name, d, right, done = "") => `<div class="tws-bs-row"><span class="tws-bs-name">${I("fa-hammer")}<b>${name}</b><span class="tws-bs-d">${d}</span></span>${right}${done}</div>`;
+const btn = (label, small, off) => `<button type="button" class="tws-cbtn"${off ? " disabled" : ""}>${I("fa-hammer")}${label}${small ? ` <small>${small}</small>` : ""}</button>`;
+const tag = (text, bad) => `<span class="tws-bs-tag${bad ? " tws-bad" : ""}">${text}</span>`;
+const done = html => `<div class="tws-bs-done">${I("fa-check")}<span>${html}</span></div>`;
+
+function smith(t, th) {
+  const before = `<div class="tws-bs-party">${I("fa-coins")}<span>${t.party(40)}</span></div>`
+    + who("Bella", t.zin(80)) + row("Spear", "4 / 7", btn(t.repair, t.pay)) + row("Short Bow", "6 / 8", tag(t.repaired))
+    + who("Tom", t.zin(20)) + row("Hand Axe", "3 / 6", btn(t.repair, t.pay)) + row("Old Sword", "0", tag(t.broken, true))
+    + who("Mira", t.zin(0)) + row("Dagger", "2 / 5", btn(t.repair, t.short, true));
+  const after = `<div class="tws-bs-party">${I("fa-coins")}<span>${t.party(10)}</span></div>`
+    + who("Bella", t.zin(30)) + row("Spear", "5 / 7", tag(t.repaired), done(t.paid("Spear", 4, 5, t.payOwn(50)))) + row("Short Bow", "6 / 8", tag(t.repaired))
+    + who("Tom", t.zin(0)) + row("Hand Axe", "4 / 6", tag(t.repaired), done(t.paid("Hand Axe", 3, 4, t.payBoth(20, 30)))) + row("Old Sword", "0", tag(t.broken, true))
+    + who("Mira", t.zin(0)) + row("Dagger", "2 / 5", btn(t.repair, t.short, true));
+  return cap(t.cap.smith, chat(card(th, "Gamemaster", "fa-hammer", t.smith, t.smithSub, before)))
+    + cap(t.cap.smithDone, chat(card(th, "Gamemaster", "fa-hammer", t.smith, t.smithSub, after)));
+}
+function build(t, th) {
+  const body = `<div class="tws-bs-party">${I("fa-hammer")}<span>${t.buildSub}</span></div>`
+    + who("Bella") + row("Spear", "4 / 7", btn(t.repair, t.free)) + who("Tom") + row("Hand Axe", "3 / 6", btn(t.repair, t.free));
+  const after = `<div class="tws-bs-party">${I("fa-hammer")}<span>${t.buildSub}</span></div>`
+    + who("Bella") + row("Spear", "5 / 7", tag(t.repaired), done(t.paid("Spear", 4, 5, t.free))) + who("Tom") + row("Hand Axe", "3 / 6", tag(t.repaired), "");
+  return cap(t.cap.build, chat(card(th, "Mira", "fa-hammer", t.build, `${t.cast} · ${t.common}`, body)))
+    + cap(t.cap.buildDone, chat(card(th, "Mira", "fa-hammer", t.build, `${t.cast} · ${t.common}`, after.replace(row("Hand Axe", "3 / 6", tag(t.repaired), ""), row("Hand Axe", "3 / 6", btn(t.repair, t.free))))));
+}
+function dura(t, th) {
+  const hit = card(th, "Bella", "fa-hand-fist", "Spear", `${t.attack} · STR`, roll(t, 3, 8) + res(t, true, t.success) + dmg(t, 3, "1D8 (3)")
+    + `<div class="tws-cacts"><button type="button" class="tws-cbtn">${I("fa-burst")}${t.hitHard} <small>${t.hitHardS}</small></button></div>`
+    + gm(`<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.deal} · Brindle Toad</button>`));
+  const hitDone = card(th, "Bella", "fa-hand-fist", "Spear", `${t.attack} · STR`, roll(t, 3, 8) + res(t, true, t.success) + dmg(t, 7, "1D8 (7)")
+    + `<div class="tws-ctook">${I("fa-burst")}<span>${t.hardDone(3, 7)}</span></div><div class="tws-ctook tws-duradone">${I("fa-hammer")}<span>${t.worn(3)}</span></div>`
+    + gm(`<button type="button" class="tws-cbtn tws-take">${I("fa-heart-crack")}${t.deal} · Brindle Toad</button>`));
+  const parry = card(th, "Bella", "fa-shield-halved", t.parry, `${t.check} · STR · ${t.vs}`, roll(t, 12, 8) + res(t, false, t.fumble)
+    + `<button type="button" class="tws-cbtn tws-dura">${I("fa-hammer")}${t.testDura} · Spear</button>`);
+  const k = { tick: (on, l) => `<label class="tws-is-tick"><input type="checkbox"${on ? " checked" : ""}>${l}</label>` };
+  const sheet = `<div class="application tws-app tws-skin tws-look-hud tws-item-sheet themed theme-${th} sheetbox"><div class="window-content"><div class="tws-is"><section class="tws-is-sec"><h3 class="tws-is-h">${t.durability}</h3><div class="tws-is-rows">
+    <label>${t.current}</label><div class="tws-is-inline"><input type="number" value="" placeholder="–">${k.tick(false, t.old)}${k.tick(true, t.loot)}${k.tick(false, t.shop)}</div>
+    <label>${t.track}</label><select><option>${t.follow}</option></select></div><p class="tws-is-note">${t.notRolled}</p></section></div></div></div>`;
+  const rowH = (name, meta, val, rep) => `<div class="tws-row"><span class="tws-rtext"><span class="tws-rname">${name}</span><span class="tws-rmeta">${meta}</span></span><button type="button" class="tws-dura${rep ? " tws-repaired" : ""}">${I("fa-hammer")}${val}${rep ? `<i class="fa-solid fa-check tws-rep" inert></i>` : ""}</button></div>`;
+  const rows = `<div class="application tws-app tws-skin tws-look-hud themed theme-${th} sheetbox"><div class="window-content">${rowH("Spear", "Melee · Close · STR · 1D8", 5, true)}${rowH("Short Bow", "Ranged · Far · PER · 1D6", 6, false)}</div></div>`;
+  return cap(t.cap.hit, chat(hit)) + cap(t.cap.hitDone, chat(hitDone)) + cap(t.cap.parry, chat(parry)) + cap(t.cap.sheet, sheet) + cap(t.cap.row, rows);
+}
+function render() {
+  const t = T[S.lang];
+  for (const b of document.querySelectorAll(".band")) {
+    const th = b.dataset.th;
+    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + ({ smith, build, dura })[S.cs](t, th);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
