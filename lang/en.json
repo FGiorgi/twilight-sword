@@ -587,7 +587,8 @@
       "critFail": "On critical failure",
       "shortRest": "On Short Rest",
       "applied": "After it happens (threshold, body part)",
-      "until": "Until it happens"
+      "until": "Until it happens",
+      "rolled": "When it comes up"
     },
     "FxKind": {
       "heal": "Heal Hearts",
@@ -629,7 +630,8 @@
       "mRemind": "Monster: reminder when defeated",
       "mPart": "Monster: happens when a body part is defeated",
       "mThreat": "Monster: Threat +",
-      "mLose": "Monster: loses a feat"
+      "mLose": "Monster: loses a feat",
+      "check": "Roll (ability)"
     },
     "FxWho": {
       "self": "Yourself",
@@ -734,7 +736,10 @@
       "endsCrit": "Ends on a critical hit",
       "group": "Choose one of",
       "atHearts": "At",
-      "hearts": "Hearts"
+      "hearts": "Hearts",
+      "failStatus": "On failure",
+      "failDamage": "Damage",
+      "armorCounts": "Armor counts (an attack)"
     },
     "FxList": {
       "temporary": "Temporary",
@@ -1263,7 +1268,10 @@
       "failedFor1": "{name} failed: {st} for 1 Round",
       "failed2": "{name} failed: {st} + {st2}",
       "failedFor2": "{name} failed: {st} + {st2} for {n} Rounds",
-      "failedFor12": "{name} failed: {st} + {st2} for 1 Round"
+      "failedFor12": "{name} failed: {st} + {st2} for 1 Round",
+      "failedOnly": "{name} failed",
+      "failedHurt": "{name} failed: {st}, {n} damage",
+      "failedHurt2": "{name} failed: {st} and {st2}, {n} damage"
     },
     "Boss": {
       "apply": "Apply",
@@ -1399,7 +1407,8 @@
       "attacked": "Monsters attack the camp",
       "afterFight": "After the fight: set the requirements",
       "restAfter": "Rest after the fight",
-      "quiet": "Quiet night"
+      "quiet": "Quiet night",
+      "eventRoll": "{name} · Roll {ab}"
     },
     "RuleTables": {
       "title": "Rule tables",
@@ -1464,7 +1473,8 @@
       "skip": "{name} is paralyzed and skips the Turn",
       "roll": "{st} · Roll {ab}",
       "has": "{name} has {st}",
-      "twice": "{name} already has {st}: 1 damage instead"
+      "twice": "{name} already has {st}: 1 damage instead",
+      "pass": "Pass the Turn"
     },
     "LangSwitch": {
       "title": "Content language",

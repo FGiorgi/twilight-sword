@@ -32,6 +32,26 @@ const ELEMENT_WORDS = {
   thunder: ["thunder", "fulmine", "tuono"], water: ["water", "acqua"], light: ["light", "luce"], darkness: ["darkness", "oscurità", "tenebre", "buio"]
 };
 /** One element named alone ("Fire", "Fuoco") → its key; anything else → "none". */
+/**
+ * A travel event's roll (English text, 2026-12-18): "Anyone who fails a Vitality roll suffers Poison", "…suffer 1D10
+ * damage and falls prone", "avoid them with a Stealth roll". One "Roll (ability)" line: the first ability rolled, and on
+ * a failure the statuses and damage named after it (attacks count Armor). [] when the text asks for no roll.
+ */
+const TRAVEL_AB = { strength: "str", agility: "agl", vitality: "vit", perception: "per", will: "wil", knowledge: "kno", charisma: "cha", stealth: "ste" };
+const TRAVEL_ST = [[/\bpoison/i, "poison"], [/\bstun/i, "stun"], [/\bconfusion/i, "confusion"], [/\bwound/i, "wound"], [/\bfear\b/i, "fear"],
+  [/\bfreeze/i, "freeze"], [/\bblind/i, "blind"], [/\bsilence/i, "silence"], [/\bburn\b/i, "burn"], [/\bprone\b/i, "prone"]];
+export function travelCheckLines(text) {
+  const t = stripHTML(text);
+  const m = /\b(strength|agility|vitality|perception|will|knowledge|charisma|stealth)\s+rolls?\b/i.exec(t);
+  if (!m) return [];
+  const after = t.slice(m.index);
+  const fails = /\bfail/i.test(t);
+  const dmg = fails ? (/(\d*D\d+(?:\s*[+-]\s*\d+)?)\s+damage/i.exec(after)?.[1] ?? "").replace(/\s+/g, "").toUpperCase() : "";
+  const st = fails ? TRAVEL_ST.filter(([re]) => re.test(after)).map(([, k]) => k).slice(0, 2) : [];
+  return [fxLine({ when: "rolled", kind: "check", chosen: TRAVEL_AB[m[1].toLowerCase()], status: st[0] ?? "", status2: st[1] ?? "",
+    dmg, armor: /\battack/i.test(t) && !!dmg })];
+}
+
 /** "ignoring Armor" / "che ignorano l'Armatura" in an action's or spell's text. */
 export const ignoresArmor = text => /\bignor\w*\s+(?:the\s+|l['’]\s*)?arm(?:or|our|atura)\b/i.test(stripHTML(text));
 

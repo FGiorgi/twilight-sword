@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { itemFromCsb, actorFromCsb, fxLine, stableId, legacyKey, monsterFeatLines } from "../module/import/csb-map.mjs";
+import { itemFromCsb, actorFromCsb, fxLine, stableId, legacyKey, monsterFeatLines, travelCheckLines } from "../module/import/csb-map.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [srcPath, autoPath, outPath] = [
@@ -226,6 +226,13 @@ function resultOf(enT, t, j, lang, pick = null) {
   return { ...base, type: "text", name: "", description: String(r.text ?? ""), ...fx };
 }
 
+/** Adds the "Roll (ability)" lines of an English travel row to a row (either language). */
+function withChecks(row, enText) {
+  const lines = enText ? travelCheckLines(enText) : [];
+  if (lines.length) row.flags = { ...(row.flags ?? {}), "twilight-sword": { ...(row.flags?.["twilight-sword"] ?? {}), fx: lines } };
+  return row;
+}
+
 function convertTables(lang) {
   const docs = P[`${lang === "it" ? "it-" : ""}tables`]?.docs ?? [];
   const en = P.tables?.docs ?? [];
@@ -243,12 +250,15 @@ function convertTables(lang) {
         flags: { "twilight-sword": { key: sp.name.en } }, results: t.results.map((r, j) => resultOf(enT, t, j, lang, k)) }, sp.slot));
       return;
     }
-    add({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, ...common, flags: { "twilight-sword": { key } },
-      results: (t.results ?? []).map((r, j) => resultOf(enT, t, j, lang)) }, SLOT_OF[key]);
+    const results = (t.results ?? []).map((r, j) => resultOf(enT, t, j, lang));
+    // travel events that ask for a roll: "Roll (ability)" lines from the English text (2026-12-18)
+    if (SLOT_OF[key] === "travel") results.forEach((r, j) => withChecks(r, enT?.results?.[j]?.text));
+    add({ _id: stableId(`${lang}|tables|${i}|${t.name}`), name: t.name, ...common, flags: { "twilight-sword": { key } }, results }, SLOT_OF[key]);
   });
   for (const t of travel[lang] ?? []) {
+    const enT = (travel.en ?? []).find(x => x.key === t.key);
     const d = { _id: stableId(`${lang}|travel|${t.key}`), name: t.name, folder: null, formula: t.formula || "1d12", description: "",
-      flags: { "twilight-sword": { key: t.key } }, results: (t.results ?? []).map(r => ({ range: r.range, weight: weightOf(r.range), drawn: false, type: "text", name: "", description: r.text })) };
+      flags: { "twilight-sword": { key: t.key } }, results: (t.results ?? []).map((r, j) => withChecks({ range: r.range, weight: weightOf(r.range), drawn: false, type: "text", name: "", description: r.text }, enT?.results?.[j]?.text)) };
     add(d, null);
     ruleTables[lang].regions.push(uuidOf(lang, "tables", "RollTable", d._id));
   }

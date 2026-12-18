@@ -587,7 +587,8 @@
       "critFail": "Se fallisce in modo critico",
       "shortRest": "Durante un Riposo Breve",
       "applied": "Dopo che succede (soglia, parte del corpo)",
-      "until": "Finché non succede"
+      "until": "Finché non succede",
+      "rolled": "Quando esce"
     },
     "FxKind": {
       "heal": "Cura Cuori",
@@ -629,7 +630,8 @@
       "mRemind": "Mostro: promemoria alla sconfitta",
       "mPart": "Mostro: succede quando una parte del corpo è sconfitta",
       "mThreat": "Mostro: Minaccia +",
-      "mLose": "Mostro: perde un talento"
+      "mLose": "Mostro: perde un talento",
+      "check": "Tiro (caratteristica)"
     },
     "FxWho": {
       "self": "Te stesso",
@@ -734,7 +736,10 @@
       "endsCrit": "Finisce con un colpo critico",
       "group": "Uno a scelta",
       "atHearts": "A",
-      "hearts": "Cuori"
+      "hearts": "Cuori",
+      "failStatus": "Se fallisce",
+      "failDamage": "Danni",
+      "armorCounts": "Conta l'Armatura (un attacco)"
     },
     "FxList": {
       "temporary": "Temporanei",
@@ -1263,7 +1268,10 @@
       "failedFor1": "{name} ha fallito: {st} per 1 Round",
       "failed2": "{name} ha fallito: {st} + {st2}",
       "failedFor2": "{name} ha fallito: {st} + {st2} per {n} Round",
-      "failedFor12": "{name} ha fallito: {st} + {st2} per 1 Round"
+      "failedFor12": "{name} ha fallito: {st} + {st2} per 1 Round",
+      "failedOnly": "{name} ha fallito",
+      "failedHurt": "{name} ha fallito: {st}, danni: {n}",
+      "failedHurt2": "{name} ha fallito: {st} e {st2}, danni: {n}"
     },
     "Boss": {
       "apply": "Applica",
@@ -1399,7 +1407,8 @@
       "attacked": "I Mostri attaccano l'accampamento",
       "afterFight": "Dopo lo scontro: imposta i requisiti",
       "restAfter": "Riposo dopo lo scontro",
-      "quiet": "Notte tranquilla"
+      "quiet": "Notte tranquilla",
+      "eventRoll": "{name} · Tira {ab}"
     },
     "RuleTables": {
       "title": "Tabelle delle regole",
@@ -1464,7 +1473,8 @@
       "skip": "{name} è paralizzato e salta il Turno",
       "roll": "{st} · Tira {ab}",
       "has": "{name} ha {st}",
-      "twice": "{name} ha già {st}: 1 danno al suo posto"
+      "twice": "{name} ha già {st}: 1 danno al suo posto",
+      "pass": "Passa il Turno"
     },
     "LangSwitch": {
       "title": "Lingua dei contenuti",

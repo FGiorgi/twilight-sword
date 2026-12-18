@@ -361,8 +361,9 @@ function noticeHTML(x, open, head) {
     if (!b.pub) return game.user.isGM;
     // a player whose Champion already rolled doesn't see the button again
     if (!game.user.isGM && game.user.character && (b.rolled ?? []).includes(game.user.character.uuid)) return false;
-    if (!b.save?.only) return true;
-    try { return game.user.isGM || !!fromUuidSync(b.save.only)?.isOwner; } catch { return game.user.isGM; }
+    const only = b.only ?? b.save?.only;
+    if (!only) return true;
+    try { return game.user.isGM || !!fromUuidSync(only)?.isOwner; } catch { return game.user.isGM; }
   };
   const btns = (n.btns ?? []).map((b, i) => [b, i]).filter(([b]) => !b.done && mine(b)).map(([b, i]) => `<button type="button" class="tws-cbtn" data-tws-notice="${i}">${CI(b.icon || "fa-wand-magic-sparkles")}${esc(fmt(b.key, Object.fromEntries(Object.entries(b.data ?? {}).map(([k, v]) => [k, loc(v)]))))}</button>`).join("");
   return `${open}${head}<div class="tws-cb">${n.text ? `<div class="tws-desc">${n.text}</div>` : ""}${lines}${btns ? `<div class="tws-cacts">${btns}</div>` : ""}</div></div>`;
@@ -651,7 +652,11 @@ function boonRoller(message) {
   if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return null;
   if (x.forage || x.craft || x.gather) return null;   // what the roll found or made is already done (2026-12-14)
   if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return null;
+  // spent (2026-12-18): its damage was already dealt, or a Monster defended against it
+  if ((x.took ?? []).length || (x.mdef ?? []).length) return null;
   const actor = speakerActor(message);
+  // a Dodge / Parry whose Monster card already hurt this Champion
+  if (x.vsMsg && (game.messages.get(x.vsMsg)?.system?.extra?.took ?? []).some(t => t.uuid === actor?.uuid)) return null;
   if (actor?.type !== "champion" || !actor.isOwner) return null;
   if (!game.user.isGM && !message.isAuthor) return null;
   return actor;

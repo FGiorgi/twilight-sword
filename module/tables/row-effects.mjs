@@ -18,7 +18,13 @@ const L = k => esc(game.i18n.localize(k));
 /** The uuids of the tables whose rows can carry effects. */
 export function fxTableUuids() {
   const v = ruleTables();
-  return new Set([...R.FX_SLOTS.map(id => v[id]), ...v.propExtra.map(e => e.table)].filter(Boolean));
+  return new Set([...R.FX_SLOTS.map(id => v[id]), ...v.propExtra.map(e => e.table), ...travelUuids()].filter(Boolean));
+}
+
+/** The travel table and the region tables: their rows carry "Roll (ability)" lines (2026-12-18). */
+export function travelUuids() {
+  const v = ruleTables();
+  return new Set([v.travel, ...(v.regions ?? [])].filter(Boolean));
 }
 
 const canEdit = table => !!table && game.user.isGM && table.canUserModify?.(game.user, "update") !== false && !table.compendium?.locked;
@@ -77,8 +83,9 @@ export class RowEffectsApp extends ApplicationV2 {
     const table = this.table;
     const editable = canEdit(table);
     const k = kit(!editable);
+    const type = travelUuids().has(table?.uuid) ? "travel" : "consumable";
     const rows = sorted(table).map(r => {
-      const fake = { type: "consumable", system: { fx: linesOf(r) } };
+      const fake = { type, system: { fx: linesOf(r) } };
       // the item editor's lines, renamed for this row
       const html = fxEditor(k, fake, { editable, spells: {} })
         .replaceAll('name="system.fx.', `name="r.${r.id}.`)
@@ -117,7 +124,7 @@ export class RowEffectsApp extends ApplicationV2 {
 
   static async #onAddFx(event, target) {
     const r = this.table?.results.get(target.dataset.row);
-    if (r) await this.#saveRow(r.id, [...linesOf(r), newLine("consumable", { category: "food" })]);
+    if (r) await this.#saveRow(r.id, [...linesOf(r), travelUuids().has(this.table.uuid) ? newLine("travel") : newLine("consumable", { category: "food" })]);
   }
 
   static async #onDelFx(event, target) {

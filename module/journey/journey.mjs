@@ -41,8 +41,10 @@ async function travelRow(uuid, n) {
   const regions = ruleTables().regions;
   const t = uuid && regions.includes(uuid) ? (await regionTables()).find(x => x.uuid === uuid) ?? null : await tableFor("travel");
   if (!t) return { name: "", text: "" };
-  const rows = (t.results?.contents ?? []).map(x => ({ range: x.range, text: (String(x.description ?? "").replace(/<[^>]*>/g, "").trim() || String(x.name ?? "").trim()) }));
-  return { name: t.name, text: rowFor(rows, n)?.text ?? "" };
+  const rows = (t.results?.contents ?? []).map(x => ({ range: x.range, text: (String(x.description ?? "").replace(/<[^>]*>/g, "").trim() || String(x.name ?? "").trim()),
+    fx: x.getFlag?.(SYSTEM_ID, "fx") ?? [] }));
+  const row = rowFor(rows, n);
+  return { name: t.name, text: row?.text ?? "", fx: row?.fx ?? [] };
 }
 
 async function post(extra, { speaker = null, gm = false, rolls = [] } = {}) {
@@ -101,7 +103,23 @@ onGM("jyTravel", async ({ partyUuid }, userId) => {
     sub: [{ k: "TWS.Journey.daySub", d: { day: num(j.day) || 1, r, n: of } }],
     j: { t: "travel", die, n: roll.total, table: row.name, text: row.text }
   }, { speaker: speakerFor(party), rolls: [roll] });
+  await eventRolls(party, row);
 });
+
+/**
+ * A travel event that asks for a roll (Row effects "Roll (ability)", 2026-12-18): a card with a Roll button per line for
+ * every Champion; a failure gives the line's statuses and/or damage (no Armor unless the line says it is an attack).
+ */
+async function eventRolls(party, row) {
+  const lines = (row.fx ?? []).filter(l => l?.kind === "check" && l.chosen);
+  if (!lines.length) return;
+  const name = String(row.text ?? "").split(":")[0].trim().slice(0, 60) || row.name;
+  const btns = lines.map(l => ({
+    m: "save", pub: true, icon: "fa-dice-d20", key: "TWS.Journey.eventRoll", data: { name, ab: `TWS.Ability.${l.chosen}.abbr` }, rolled: [],
+    save: { ab: l.chosen, statuses: [l.status, l.status2].filter(Boolean), dur: "", durN: "", dmg: String(l.dmg ?? "").trim(), noArmor: !l.armor, feat: name }
+  }));
+  await postNotice({ title: name, icon: "fa-route", sub: ["TWS.Journey.travelRoll"], btns, gm: false, speaker: speakerFor(party) });
+}
 
 onGM("jyCamp", async ({ partyUuid }, userId) => {
   const party = await partyFrom(partyUuid);

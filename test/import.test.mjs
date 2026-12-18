@@ -162,3 +162,12 @@ test("card buttons: two identical weapons give one second-attack button", () => 
   const main = W("main", "Claw"), items = [main, W("c1", "Old Claw"), W("c2", "Old Claw"), feat];
   assert.deepEqual(fx.cardButtons(items, { kind: "attack", action: "attack", outcome: "success", weapon: main }, { stamina: 3 }).map(b => b.id), ["jab.c1"]);
 });
+
+test("travelCheckLines: the roll, and what a failure gives", async () => {
+  const { travelCheckLines } = await import("../module/import/csb-map.mjs");
+  const one = t => { const l = travelCheckLines(t)[0]; return l ? [l.chosen, l.status, l.status2, l.dmg, l.armor] : null; };
+  assert.deepEqual(one("Spores: Anyone who fails a Vitality roll suffers Poison"), ["vit", "poison", "", "", false]);
+  assert.deepEqual(one("Rocks: Goblins attack. Anyone who fails a Perception roll suffers 1d6 damage and falls prone"), ["per", "prone", "", "1D6", true]);
+  assert.deepEqual(one("Wolves: you can avoid them with a Stealth roll"), ["ste", "", "", "", false]);
+  assert.equal(one("Safe Travel: nothing happens"), null);
+});

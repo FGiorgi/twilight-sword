@@ -13,6 +13,8 @@ export function newLine(type, system = {}) {
   // Monster actions (batch E): a status on the target for 1 round
   if (type === "action") return { when: "used", kind: "giveStatus", who: "one", of: "enemies", within: "near", count: 2,
     amount: "", element: "none", on: "all", status: "prone", spell: "", dur: "rounds", durN: "1", text: "" };
+  // travel table rows: a roll for everyone (2026-12-18)
+  if (type === "travel") return { when: "rolled", kind: "check", chosen: "vit", status: "", status2: "", dmg: "", armor: false, text: "" };
   const when = fxTriggers(type, system)[0] ?? "used";
   const kind = { weapon: "extraDamage", armor: "armor", spell: "damage" }[type]
     ?? (type === "feat" && system.mode !== "active" ? "maxHearts"

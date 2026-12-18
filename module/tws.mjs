@@ -158,6 +158,13 @@ Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 Hooks.on("updateActor", (actor, changes) => {
   if (foundry.utils.hasProperty(changes, "system.boon")) refreshBoonCards(actor);
 });
+// a Monster card that hurt someone: its Dodge / Parry cards lose BOON / Last HOPE (spent, 2026-12-18)
+Hooks.on("updateChatMessage", (message, changes) => {
+  try {
+    if (!foundry.utils.hasProperty(changes, "system.extra.took") || !ui.chat?.rendered) return;
+    for (const m of game.messages.contents.slice(-60)) if (m.system?.extra?.vsMsg === message.id) ui.chat.updateMessage(m);
+  } catch (err) { console.error("twilight-sword | BOON cards", err); }
+});
 
 Hooks.once("ready", () => {
   registerSocket();

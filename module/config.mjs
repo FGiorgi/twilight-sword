@@ -48,7 +48,7 @@ export const INGREDIENT_PROPERTIES = labels("IngredientProperty", ["healthy", "i
 
 /* ---- Effect lines (items, spells, feats): when + what + target + details (item sheets, 2026-12-05) ---- */
 /** When a line happens. "Moment" triggers need a target and, for lasting effects, a duration. */
-export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail", "shortRest", "applied", "until"]);
+export const FX_WHEN = labels("FxWhen", ["equipped", "worn", "always", "hit", "used", "success", "failure", "critFail", "shortRest", "applied", "until", "rolled"]);
 export const FX_MOMENT = ["hit", "used", "success", "failure", "critFail"];
 /** What a line does, and which detail fields it uses. last = lasting (needs a duration after a moment); once = may last for the next roll only. */
 export const FX_KINDS = {
@@ -98,6 +98,8 @@ export const FX_KINDS = {
   mPart:        { f: ["partName"] },
   mThreat:      { f: ["plus"] },
   mLose:        { f: ["featName"] },
+  /* travel table rows (2026-12-18): everyone rolls an ability; a failure gives statuses and/or damage */
+  check:        { f: ["check"] },
   other:        { f: ["text"] }
 };
 /** Which weapons a weapon line is for (several = any of them; "meleeOneHanded" = both). "family" = the chosen family. */
@@ -139,6 +141,7 @@ export function fxTriggers(type, system = {}) {
     case "gear": return system.category === "ammunition" ? ["hit"] : ["used", "equipped"];
     case "consumable": return ["used"];
     case "action": return ["used"]; // Monster actions: applied by the GM from the card (batch E)
+    case "travel": return ["rolled"]; // travel table rows (2026-12-18): when the row comes up
     case "spell": return ["success", "failure", "critFail"];
     case "feat": return system.mode === "active" ? ["used", "always", "shortRest"] : ["always", "shortRest"];
     default: return [];

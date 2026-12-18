@@ -28,7 +28,7 @@ async function onTurn(combat) {
     if (actor.type === "monster") { lines.push({ icon: s === "stun" ? "fa-face-dizzy" : "fa-skull-crossbones", key: "TWS.TurnFx.has", data: { st: `TWS.Status.${s}`, name } }); continue; }
     btns.push({ m: "save", pub: true, icon: "fa-dice-d20", key: "TWS.TurnFx.roll", data: { st: `TWS.Status.${s}`, ab: "TWS.Ability.vit.abbr" },
       save: { ab: "vit", statuses: [], dur: "", durN: "", feat: game.i18n.localize(`TWS.Status.${s}`), only: actor.uuid,
-        ...(s === "poison" ? { dmg: "1d4", noArmor: true, lost: "TWS.Status.poison" } : { skip: true }) }, rolled: [] });
+        ...(s === "poison" ? { dmg: "1d4", noArmor: true, lost: "TWS.Status.poison" } : { skip: { combat: combat.id, round: combat.round, turn: combat.turn } }) }, rolled: [] });
   }
   await postNotice({ title: name, icon: "fa-hourglass-start", sub: ["TWS.TurnFx.title"], lines, btns, gm: actor.type === "monster",
     speaker: ChatMessage.getSpeaker({ actor, token: c.token }) });

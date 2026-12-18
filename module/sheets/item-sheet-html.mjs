@@ -54,7 +54,8 @@ export function fxEditor(k, item, ctx) {
   if (item.type === "feat") trig.push("applied", "until");
   if (!trig.length) return "";
   // Monster actions (batch E): only what the GM can apply from the card, plus "other"
-  const kindKeys = item.type === "action" ? ACTION_FX_KINDS : Object.keys(FX_KINDS).filter(x => !(x === "cast" && item.type === "spell"));
+  const kindKeys = item.type === "action" ? ACTION_FX_KINDS : item.type === "travel" ? ["check", "other"]
+    : Object.keys(FX_KINDS).filter(x => x !== "check" && !(x === "cast" && item.type === "spell"));
   const kinds = Object.fromEntries(kindKeys.map(x => [x, L(`TWS.FxKind.${x}`)]));
   const elements = { none: T("anyElement"), ...Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)])) };
   const statuses = Object.fromEntries(TWS.STATUS_KEYS.map(x => [x, L(`TWS.Status.${x}`)]));
@@ -125,6 +126,12 @@ export function fxEditor(k, item, ctx) {
         + mini(T("status2"), k.sel(`${p}status2`, { "": "—", ...statuses }, x.status2 ?? ""))
         + mini(T("orDamage"), k.txt(`${p}dmg`, x.dmg, 'placeholder="1D8"'), " tws-is-xs")
         + mini(T("for"), durPick(k, p, x, ["rounds", "fight"]), " tws-is-grow"),
+      // travel rows: the ability everyone rolls; a failure gives up to two statuses and/or damage (Armor only for attacks)
+      check: () => mini(T("roll"), k.sel(`${p}chosen`, Object.fromEntries(TWS.ABILITY_KEYS.map(a => [a, L(TWS.ABILITIES[a].label)])), x.chosen || "vit"), " tws-is-sm")
+        + mini(T("failStatus"), k.sel(`${p}status`, { "": "—", ...statuses }, x.status ?? ""))
+        + mini(T("status2"), k.sel(`${p}status2`, { "": "—", ...statuses }, x.status2 ?? ""))
+        + mini(T("failDamage"), k.txt(`${p}dmg`, x.dmg, 'placeholder="1D6"'), " tws-is-xs")
+        + `<div class="tws-is-inline">${k.tick(`${p}armor`, !!x.armor, T("armorCounts"))}</div>`,
       partName: () => mini(T("partName"), k.txt(`${p}text`, x.text, `placeholder="${T("partPh")}"`), " tws-is-grow"),
       featName: () => mini(T("featName"), k.txt(`${p}text`, x.text), " tws-is-grow"),
       cost: () => mini(T("cost"), k.num(`${p}amount`, x.amount, 'min="0" max="3" placeholder="0"'), " tws-is-xs"),
