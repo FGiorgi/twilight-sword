@@ -646,3 +646,18 @@ Audit: `docs/content-audit.md`. Every feature must work for a GM who never ran t
 4. **Builders write the import's shape.** A Monster creator, Champion wizard or any generator makes the same documents the importer makes: same types and `system` paths, effect lines in `system.fx`, Monster flags `loot` (uuids), `noParts`, `partOf`. Uuids, not keys: `flags.twilight-sword.key` is import bookkeeping only, no automation reads it.
 5. **No content → say so.** A missing table or item gives a short "no table" / "not found" line on the card, never an empty row or a silent skip.
 6. **Defaults are rules, never book text.** A blank table may carry the die and ranges; its rows stay empty for the GM.
+
+### 11.38 Roadmap step 3: the Champion creator (user, 2026-12-18) — decisions, mock-up next
+Rules: core p. 10 (steps), 11 (Origins), 12–17 (Kin), 18 (abilities), 19 (Hearts/Stamina), 20–21 (Ways), Way pages 23–33 (starting gear: every Way 3D6 Green Zin, Magic and Light + 1 Blue); LoR 15–17 (Aura, Dero, Groda; only one Aura per party), 19–21 (Hammer, Shield).
+User: "yes to all" on these:
+1. **Kin field on feats** (feat sheet, shown when Source = Kin, like Way). The converter fills it for the 8 kin feats. The Kin list stays the system's fixed 8 + Other.
+2. **Starting gear** = a GM settings window like Rule tables: per Way, kit A and an optional kit B; rows = one item / "one of" several items / "an old weapon of your choice" (any weapon with the Old tick), with a quantity; Zin = Green dice + a Blue number. The import fills it. An empty Way: "No starting gear set" + drop items in the creator.
+3. **One window, 6 pages with a step rail:** Who → Kin → Abilities → Way & feat → Gear → Done. Live Hearts / Stamina; feat choices inline (no choice pop-up), reusing `feats/choice.mjs` logic.
+4. **Nothing is made until Create**, in one go. Started from an empty Champion sheet, it fills that actor.
+5. **Start:** "New Champion" button on the Actors sidebar, "Creator" button on an empty Champion sheet. A player without Foundry's "Create actors" permission: the GM's client creates it (GM relay) and gives it to them.
+6. **Abilities:** the set scores (5 6 6 7 7 8 8 9) by default, a Points switch (56, 5–9, one 9 at most): click a score, then an ability; points with − / + and "left".
+7. **Zin** 3D6 rolled on Create, on one public "joins the party" card (Kin, Way, feat, Zin). **BOON:** "BOON at random" button on the Party sheet (one roll for the party).
+8. **Origins:** the 5 names as chips + free text; no book descriptions, no suggested names.
+9. **"One per party" tick on kin feats** (Aura): the creator warns, never blocks.
+10. **New effect line kind "Endures HOT / COLD n"** (feats), read by Journey weather.
+11. Gear lands equipped where it fits (armor worn, weapons up to 3 equipped); current Hearts and Stamina start at max; HOPE 1.
