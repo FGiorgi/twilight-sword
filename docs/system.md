@@ -606,6 +606,9 @@ User: one world, switch EN ↔ IT whenever (mid-session too); what's already on 
 
 - **Release 0.8.0 (2026-12-18):** §11.32–11.34 (rules gaps, full-session fixes, Ignores Armor, content language and the live switch). `system.json` 0.8.0, GitHub release `0.8.0` with `system.json` + `system.zip` (`/c/Windows/System32/tar.exe -a`, starts with "PK"; system.json, fonts, lang, module, styles, templates).
 
+### 11.35 Roadmap after 0.8.0 (user, 2026-12-18)
+In the system, in this order: (1) the small gaps (Stun skip, BOON/Last HOPE on spent cards, travel events that ask for a roll); (2) the blacksmith (repairs); (3) Champion creator; (4) Monster creator; (5) encounter creator; (6) GM generators (landmarks, traps, Kokkoros, NPCs, chests); (7) campaign layer (DESPAIR per region and Scourge, regions/map cards, developments, legend, quests & deeds, Patrons, Wanderer); (8) spell helpers (Ice Wall, Teleport…); (9) a UI rework (the user no longer likes the current look). In modules, after: (1) the HUD; (2) animations and sounds. **Solo rules: not wanted.**
+
 ## 12. Rules for future builders (content independence, 2026-12-17)
 Audit: `docs/content-audit.md`. Every feature must work for a GM who never ran the import.
 1. **Read only what a sheet or setting can write.** No automation may depend on a flag, field or row data that only the importer/converter writes. If the importer needs a new field, add it to a sheet (or the Row effects / Rule tables windows) in the same batch.
