@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Magic items mock-up</title>
+<meta name="claude:search" content="Design mock-up for a tabletop game system in Foundry VTT: spells inside scrolls, magic weapons and gear, attunement, item sheet Spells section, Champion sheet spell chips, cast card, in light and dark themes, English and Italian.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../mockups/magic-items.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif;letter-spacing:.04em}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#b9b0a0}
+.seg{display:inline-flex;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:9px 11px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.seg button:focus-visible{outline:2px solid #2fc4b9;outline-offset:-2px}
+.band{padding:16px 16px 24px;display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
+.band.light{background:#e8e1d2}.band.dark{background:#161a21}
+.band h2{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}
+.band.light h2,.band.light .cap{color:#3d362c}.band.dark h2,.band.dark .cap{color:#c9c1b2}
+.cap{font:600 12.5px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 6px;max-width:440px}
+.chat{width:300px;display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.sheetbox{position:relative;width:540px;display:block;padding:0}
+.sheetbox>.window-content{display:block;padding:10px 12px}
+.sheetbox .tws-row{cursor:default}
+.pic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:var(--t-tealInk);box-shadow:inset 0 0 0 3px var(--t-gold),0 0 0 2px var(--t-goldLine);flex:none}
+.notes{max-width:1000px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px}
+.note{background:#1b1f26;border:1px solid #3a404b;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style></head><body>
+<div class="bar">
+  <h1>Magic items · mock-up v1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="sheet">Item sheets</button><button data-v="champ">Champion sheet</button><button data-v="card">Cast card</button></div></div>
+</div>
+<section class="band light" data-th="light"></section>
+<section class="band dark" data-th="dark"></section>
+<div class="notes">
+  <section class="note"><h3>How it works (core p. 101)</h3><ol>
+    <li><b>Item sheet</b> (weapons, gear, consumables): a new <b>Spells</b> section. Drop a spell on the sheet to add it (it is a "Cast a spell" effect line underneath; those lines leave the Effects list). On a weapon the Magic trait ticks itself.</li>
+    <li><b>Magic weapons and gear</b>: each spell can be cast <b>once between Rests</b> (Ready / Used; Rest makes it Ready again). Only an <b>attuned</b> Champion can cast: the purple link button on the Champion sheet row (or the tick on the item sheet) is clicked by hand, never automatically. The GM can untick it.</li>
+    <li><b>Scrolls</b>: no attunement. Clicking the chip reads the scroll: the spell is cast and one scroll is gone.</li>
+    <li><b>Casting from an item</b>: the spell's own card, with no roll and no Stamina, and a line saying where it came from. The Champion's own copy of the spell is not Expended. Armor and shields don't stop it.</li>
+    <li>Equipped weapon cards in Combat get the same chips.</li>
+    <li><b>Next step (not in this one)</b>: Unidentified tick and Identify (Knowledge roll).</li>
+  </ol></section>
+</div>
+<script>
+{
+const T = {
+  en: { weapon: "Weapon", consumable: "Consumable", melee: "Melee", ranged: "Ranged", shield: "Shield", scroll: "Scroll", food: "Food", potion: "Potion", other: "Other",
+    homebrew: "Homebrew", damage: "Damage", ability: "Ability", slots: "Slots", price: "Price (Zin)", traits: "Traits", effects: "Effects", noFx: "No effects yet.", addFx: "Add effect",
+    tr: { arcane: "Arcane", magic: "Magic", versatile: "Versatile", thrown: "Thrown", small: "Small" },
+    spells: "Spells", perRest: "once each between Rests", oneUse: "read once", ready: "Ready", used: "Used", drop: "Drop a spell here", remove: "Remove",
+    attuned: "Attuned", attune: "Attune", notAttuned: "Not attuned", read: "Read",
+    arc: "Arcane", bless: "Blessing", far: "Far", near: "Near", close: "Close",
+    cast: "Cast", from: "from", noRoll: "no roll · no Stamina", dmg: "Damage", fireText: "A ball of fire explodes at a point you can see within Far: every creature within Close of it takes 3D6 damage.",
+    healText: "One creature you touch recovers 2D6 Hearts.", heal: "Hearts", gone: "Scroll of Heal: used up",
+    cap: { staff: "Weapon sheet: Old Staff with two spells (Fireball used)", scroll: "Consumable sheet: Scroll of Heal", rows: "Champion sheet · Inventory", eq: "Champion sheet · Combat: equipped weapon",
+      fire: "Cast from the Old Staff", heal: "Read from the scroll" } },
+  it: { weapon: "Arma", consumable: "Consumabile", melee: "Mischia", ranged: "A distanza", shield: "Scudo", scroll: "Pergamena", food: "Cibo", potion: "Pozione", other: "Altro",
+    homebrew: "Homebrew", damage: "Danni", ability: "Caratteristica", slots: "Spazi", price: "Prezzo (Zin)", traits: "Proprietà", effects: "Effetti", noFx: "Ancora nessun effetto.", addFx: "Aggiungi effetto",
+    tr: { arcane: "Arcano", magic: "Magico", versatile: "Versatile", thrown: "Da lancio", small: "Piccolo" },
+    spells: "Incantesimi", perRest: "una volta ciascuno per Riposo", oneUse: "si legge una volta", ready: "Pronto", used: "Usato", drop: "Trascina qui un incantesimo", remove: "Togli",
+    attuned: "In sintonia", attune: "Entra in sintonia", notAttuned: "Non in sintonia", read: "Leggi",
+    arc: "Arcano", bless: "Benedizione", far: "Lontano", near: "Vicino", close: "A contatto",
+    cast: "Lancio", from: "da", noRoll: "senza tiro · senza Vigore", dmg: "Danni", fireText: "Una sfera di fuoco esplode in un punto che vedi entro Lontano: ogni creatura A contatto con esso subisce 3D6 danni.",
+    healText: "Una creatura che tocchi recupera 2D6 Cuori.", heal: "Cuori", gone: "Pergamena di Cura: consumata",
+    cap: { staff: "Scheda dell'arma: Bastone Vecchio con due incantesimi (Palla di Fuoco usata)", scroll: "Scheda del consumabile: Pergamena di Cura", rows: "Scheda del Campione · Inventario", eq: "Scheda del Campione · Combattimento: arma impugnata",
+      fire: "Lanciato dal Bastone Vecchio", heal: "Letto dalla pergamena" } }
+};
+const N = { en: { staff: "Old Staff", embers: "Ember Blade", scrollN: "Scroll of Heal", fire: "Fireball", ice: "Ice Wall", heal: "Heal", rope: "Rope", mira: "Mira" },
+            it: { staff: "Old Staff", embers: "Ember Blade", scrollN: "Scroll of Heal", fire: "Fireball", ice: "Ice Wall", heal: "Heal", rope: "Rope", mira: "Mira" } };
+const S = { lang: "en", cs: "sheet" };
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const app = (th, extra, inner) => `<div class="application tws-app tws-skin tws-look-hud ${extra} themed theme-${th} sheetbox"><div class="window-content">${inner}</div></div>`;
+const cap = (text, html) => `<div><p class="cap">${text}</p>${html}</div>`;
+const chip = (label, on, icon) => `<button type="button" class="tws-is-chip" aria-pressed="${on}">${I(icon ?? (on ? "fa-check" : "fa-plus"))}${label}</button>`;
+const tick = (on, l) => `<label class="tws-is-tick"><input type="checkbox"${on ? " checked" : ""}>${l}</label>`;
+const seg = (opts, cur) => `<div class="tws-is-seg" role="group">${opts.map(([k, l]) => `<button type="button" aria-pressed="${k === cur}">${l}</button>`).join("")}</div>`;
+const sec = (h, body, small = "") => `<section class="tws-is-sec"><h3 class="tws-is-h">${h}${small ? `<small>${small}</small>` : ""}</h3>${body}</section>`;
+const head = (t, icon, name, type, segH) => `<div class="tws-is-head"><span class="pic">${I(icon)}</span><div class="tws-is-id"><input type="text" class="tws-is-name" value="${name}"><div class="tws-is-kind"><span class="tws-is-type">${type}</span>${segH}${tick(false, t.homebrew)}</div></div></div>`;
+const spRow = (t, name, meta, state) => `<div class="tws-mi-sp"><span class="tws-mi-ico">${I("fa-wand-sparkles")}</span><span class="tws-mi-txt"><b>${name}</b><small>${meta}</small></span>`
+  + `${state ? `<span class="tws-mi-state${state === "used" ? " tws-used" : ""}">${t[state]}</span>` : "<span></span>"}<button type="button" class="tws-is-x" aria-label="${t.remove}">${I("fa-xmark")}</button></div>`;
+
+function sheet(t, n, th) {
+  const tiles = `<div class="tws-is-tiles"><label class="tws-is-tile tws-gold-frame"><span>${t.damage}</span><input type="text" value="1d4"></label><label class="tws-is-tile tws-gold-frame"><span>${t.ability}</span><select><option>Auto · STR</option></select></label>`
+    + `<label class="tws-is-tile tws-gold-frame"><span>${t.slots}</span><input type="number" value="1"></label><label class="tws-is-tile tws-gold-frame"><span>${t.price}</span><input type="number" value="5"></label></div>`;
+  const traits = sec(t.traits, `<div class="tws-is-chips">${chip(t.tr.arcane, true)}${chip(t.tr.magic, true)}${chip(t.tr.small, false)}${chip(t.tr.thrown, false)}${chip(t.tr.versatile, true)}</div>`);
+  const spells = sec(t.spells, `<div class="tws-mi-list">${spRow(t, n.fire, `${t.arc} · KNO · ${t.far}`, "used")}${spRow(t, n.ice, `${t.arc} · KNO · ${t.near}`, "ready")}</div>`
+    + `<div class="tws-mi-drop">${I("fa-arrow-down")} ${t.drop}</div><div class="tws-is-inline tws-mi-attune">${tick(true, `${t.attuned} · ${n.mira}`)}</div>`, t.perRest);
+  const fx = sec(t.effects, `<p class="tws-is-note">${t.noFx}</p><button type="button" class="tws-is-add">${I("fa-plus")}${t.addFx}</button>`);
+  const staff = app(th, "tws-item-sheet", `<div class="tws-is">${head(t, "fa-khanda", n.staff, t.weapon, seg([["m", t.melee], ["r", t.ranged], ["s", t.shield]], "m"))}${tiles}${traits}${spells}${fx}</div>`);
+  const scroll = app(th, "tws-item-sheet", `<div class="tws-is">${head(t, "fa-scroll", n.scrollN, t.consumable, seg([["f", t.food], ["p", t.potion], ["s", t.scroll], ["o", t.other]], "s"))}`
+    + sec(t.spells, `<div class="tws-mi-list">${spRow(t, n.heal, `${t.bless} · WIL · ${t.close}`, "")}</div><div class="tws-mi-drop">${I("fa-arrow-down")} ${t.drop}</div>`, t.oneUse) + fx + `</div>`);
+  return cap(t.cap.staff, staff) + cap(t.cap.scroll, scroll);
+}
+
+function champ(t, n, th) {
+  const row = (icon, name, meta, right, chips = "") => `<div class="tws-row"><button type="button" class="tws-star">${I("fa-star")}</button><button type="button" class="tws-ricon tws-use"><span>${I(icon)}</span></button>`
+    + `<span class="tws-rtext"><span class="tws-rname">${name}</span><span class="tws-rmeta">${meta}</span></span>${right}`
+    + `<span class="tws-rtools"><button type="button" class="tws-tbtn">${I("fa-pen")}</button><button type="button" class="tws-tbtn tws-del">${I("fa-trash-can")}</button></span>`
+    + `<button type="button" class="tws-xbtn">${I("fa-chevron-down")}</button>${chips ? `<div class="tws-mi-chips">${chips}</div>` : ""}</div>`;
+  const att = on => `<button type="button" class="tws-eqmark tws-attune${on ? " tws-on" : " tws-off"}" aria-pressed="${on}" title="${on ? t.attuned : t.attune}">${I(on ? "fa-link" : "fa-link-slash")}</button>`;
+  const eq = on => `<button type="button" class="tws-eqmark${on ? "" : " tws-off"}">${I("fa-hand-fist")}</button>`;
+  const used = l => `<button type="button" class="tws-is-chip tws-used" aria-disabled="true">${I("fa-hourglass-end")}${l}</button>`;
+  const off = l => `<button type="button" class="tws-is-chip tws-used" aria-disabled="true" title="${t.notAttuned}">${I("fa-wand-sparkles")}${l}</button>`;
+  const rows = `<div class="tws-rows">`
+    + row("fa-khanda", n.staff, `${t.melee} · STR · 1D4`, `<button type="button" class="tws-dura">${I("fa-hammer")}5</button>${att(true)}${eq(true)}`, used(n.fire) + chip(n.ice, false, "fa-wand-sparkles"))
+    + row("fa-khanda", n.embers, `${t.melee} · STR · 1D8`, `<button type="button" class="tws-dura">${I("fa-hammer")}7</button>${att(false)}${eq(false)}`, off(n.fire))
+    + row("fa-scroll", n.scrollN, `2D6 · 1 ${t.slots.toLowerCase()}`, "", chip(`${t.read} · ${n.heal}`, false, "fa-scroll"))
+    + row("fa-toolbox", n.rope, `1 ${t.slots.toLowerCase()}`, "") + `</div>`;
+  return cap(t.cap.rows, app(th, "", rows));
+}
+
+function card(t, n, th) {
+  const head = (ic, title, sub) => `<div class="tws-cm"><span class="tws-who">${I("fa-user")} ${n.mira}</span><time class="message-timestamp">now</time><button type="button" class="tws-cdel">${I("fa-trash-can")}</button></div>`
+    + `<div class="tws-ch"><span class="tws-ico">${I(ic)}</span><span class="tws-tt"><b>${title}</b><span>${sub}</span></span></div>`;
+  const die = v => `<span class="tws-die"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11"></polygon></svg><span>${v}</span></span>`;
+  const fire = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${head("fa-wand-sparkles", n.fire, `${t.cast} · ${t.arc}`)}<div class="tws-cb">`
+    + `<div class="tws-mi-from">${I("fa-khanda")}<span>${t.from} <b>${n.staff}</b> · ${t.noRoll}</span></div><div class="tws-ctext">${t.fireText}</div>`
+    + `<div class="tws-dmg"><span class="tws-h">${t.dmg}</span><b>11</b><span class="tws-grow">3D6 (2, 4, 5)</span></div></div></div></li>`;
+  const heal = `<li class="tws-cmsg"><div class="tws-card tws-skin tws-look-hud themed theme-${th}">${head("fa-wand-sparkles", n.heal, `${t.cast} · ${t.bless}`)}<div class="tws-cb">`
+    + `<div class="tws-mi-from">${I("fa-scroll")}<span>${t.from} <b>${n.scrollN}</b> · ${t.noRoll}</span></div><div class="tws-ctext">${t.healText}</div>`
+    + `<div class="tws-dmg"><span class="tws-h">${t.heal}</span><b>8</b><span class="tws-grow">2D6 (3, 5)</span></div>`
+    + `<div class="tws-ctook">${I("fa-scroll")}<span>${t.gone}</span></div></div></div></li>`;
+  return cap(t.cap.fire, `<ul class="chat">${fire}</ul>`) + cap(t.cap.heal, `<ul class="chat">${heal}</ul>`);
+}
+
+function render() {
+  const t = T[S.lang], n = N[S.lang];
+  for (const b of document.querySelectorAll(".band")) {
+    const th = b.dataset.th;
+    b.innerHTML = `<h2>${th === "light" ? "Light" : "Dark"}</h2>` + ({ sheet, champ, card })[S.cs](t, n, th);
+  }
+  document.documentElement.lang = S.lang;
+  for (const seg of document.querySelectorAll(".seg")) for (const x of seg.children) x.setAttribute("aria-pressed", String(S[seg.dataset.k] === x.dataset.v));
+}
+document.querySelector(".bar").addEventListener("click", e => { const b = e.target.closest(".seg button"); if (!b) return; S[b.parentElement.dataset.k] = b.dataset.v; render(); });
+render();
+}
+</script>
+</body></html>
