@@ -90,8 +90,9 @@ test("spellFits: common spells count as arcane and blessings", async () => {
 
 test("spell cards: effects to apply on a success, and the heal dice", () => {
   const sp = [line({ when: "success", kind: "heal", amount: "2d8", who: "one" }), line({ when: "success", kind: "damage", amount: "1d8" }),
-    line({ when: "success", kind: "removeStatus", status: "fear" }), line({ when: "failure", kind: "giveStatus", status: "fear" }), line({ when: "success", kind: "other" })];
-  assert.deepEqual(fx.spellEffectLines(sp).map(l => l.kind), ["heal", "removeStatus"]);
+    line({ when: "success", kind: "removeStatus", status: "fear" }), line({ when: "failure", kind: "giveStatus", status: "fear" }), line({ when: "success", kind: "other" }),
+    line({ when: "success", kind: "hot", amount: "1" }), line({ when: "success", kind: "repair" })];
+  assert.deepEqual(fx.spellEffectLines(sp).map(l => l.kind), ["heal", "removeStatus", "hot"]);
   assert.equal(fx.spellHealDice(sp), "2d8");
   assert.equal(fx.spellHealDice([line({ when: "success", kind: "heal", amount: "3" })]), "");
 });

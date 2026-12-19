@@ -5,6 +5,7 @@
  */
 import { FX_KINDS, FX_MOMENT, fxTriggers } from "../config.mjs";
 import { parseTargets, edgeMatches } from "../dice/rules.mjs";
+import { LASTING } from "../craft/craft-math.mjs";
 
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -385,7 +386,9 @@ export function linePlan(line, rounds = null) {
  * A spell's effects that a card can apply on a success (user, 2026-12-19): heal, Stamina, give/remove a status,
  * Advantage/Disadvantage. Damage has its own Deal damage; repairs have the Blacksmith lines.
  */
-export const spellEffectLines = fx => (fx ?? []).filter(l => l.when === "success" && l.kind !== "damage" && linePlan(l));
+export const spellEffectLines = fx => (fx ?? []).filter(l => l.when === "success" && SPELL_APPLY.has(l.kind));
+/** What Apply effects can do: what a potion does when used (craft/consume.mjs applyUseLines). */
+const SPELL_APPLY = new Set(["heal", "tempHearts", "stamina", "removeStatus", ...LASTING]);
 
 /** The dice of a spell's heal on a success ("2d8"), or "" (rolled on the card, then applied as rolled). */
 export const spellHealDice = fx => String((fx ?? []).find(l => l.kind === "heal" && l.when === "success" && /d/i.test(String(l.amount)))?.amount ?? "");

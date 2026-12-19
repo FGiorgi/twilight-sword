@@ -25,7 +25,7 @@ export function fxLabel(line) {
   const icon = line.kind === "giveStatus" ? (FX_ICON[line.status] ?? "fa-circle-exclamation") : (FX_ICON[line.kind] ?? "fa-wand-magic-sparkles");
   let name;
   if (line.kind === "giveStatus") name = l(`TWS.Status.${line.status}`);
-  else if (line.kind === "removeStatus") name = `${l("TWS.FxKind.removeStatus")}: ${l(`TWS.Status.${line.status}`)}`;
+  else if (line.kind === "removeStatus") name = `${l("TWS.FxKind.removeStatus")}: ${l(["anyNotKo", "any", "allNotKo", "all"].includes(line.status) ? `TWS.FxStatus.${line.status}` : `TWS.Status.${line.status}`)}`;
   else if (line.kind === "adv" || line.kind === "dis") name = l(`TWS.FxKind.${line.kind}`) + (line.on && line.on !== "all" ? ` · ${l(TWS.FX_ON[line.on] ?? line.on)}` : "");
   else if (line.kind === "heal" || line.kind === "stamina") name = `${l(`TWS.FxKind.${line.kind}`)} ${line.amount || 1}`;
   else name = String(line.text || l("TWS.FxKind.other")).slice(0, 40);

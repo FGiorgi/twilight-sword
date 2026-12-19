@@ -301,26 +301,20 @@ export async function spellFxAsGM(message, tokens = [], userId = game.user.id) {
     const done = [...(x.sApplied ?? [])], had = new Set(done.map(d => d.uuid));
     const targets = [];
     for (const u of tokens) { try { const t = await fromUuid(u); if (t?.actor) targets.push(t.actor); } catch { /* gone */ } }
-    const source = String(x.title ?? "");
-    let healUsed = false;
-    for (const line of x.sfx) {
-      const actors = (line.who === "self" ? (caster ? [caster] : []) : targets).filter(a => !had.has(a.uuid));
-      let rounds = null;
-      if (line.dur === "rounds" && /d/i.test(String(line.durN))) {
-        try { rounds = (await new Roll(String(line.durN)).evaluate()).total; } catch { rounds = 1; }
-      }
-      let plan = linePlan(line, rounds);
+    // who gets each line: "Yourself" → the caster; "you and all allies" → the targets and the caster; else the targets
+    const { applyUseLines } = await import("../craft/consume.mjs");
+    const per = new Map();
+    const give = (a, l) => { if (!a || had.has(a.uuid)) return; if (!per.has(a.uuid)) per.set(a.uuid, { actor: a, lines: [] }); per.get(a.uuid).lines.push(l); };
+    for (const raw of x.sfx) {
       // the Hearts rolled on the card are the ones given
-      if (plan?.type === "heal" && x.heal && !healUsed) { plan = { ...plan, amount: String(x.heal.total) }; healUsed = true; }
-      for (const actor of actors) {
-        try { await applyPlan(actor, plan, { origin: caster?.uuid ?? null, source }); }
-        catch (err) { console.error("twilight-sword | spell effect", err); }
-      }
+      const line = raw.kind === "heal" && x.heal ? { ...raw, amount: String(x.heal.total) } : raw;
+      if (line.who === "self") give(caster, line);
+      else { for (const a of targets) give(a, line); if (line.who === "all" && line.of === "allies") give(caster, line); }
     }
-    for (const a of [...targets, ...(x.sfx.some(l => l.who === "self") && caster ? [caster] : [])]) {
-      if (had.has(a.uuid)) continue;
-      had.add(a.uuid);
-      done.push({ uuid: a.uuid, name: a.token?.name ?? a.name });
+    const src = { name: String(x.title ?? ""), img: x.img || "", uuid: caster?.uuid ?? null, food: false, event: null };
+    for (const { actor, lines } of per.values()) {
+      try { if (await applyUseLines(actor, lines, src)) { had.add(actor.uuid); done.push({ uuid: actor.uuid, name: actor.token?.name ?? actor.name }); } }
+      catch (err) { console.error("twilight-sword | spell effect", err); }
     }
     if (done.length !== (x.sApplied ?? []).length) await message.update({ "system.extra.sApplied": done });
   } finally { setTimeout(() => taking.delete(key), 3000); }
