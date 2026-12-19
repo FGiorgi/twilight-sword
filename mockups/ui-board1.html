@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · UI board 1 · Champion sheet and Creator</title>
+<meta name="claude:search" content="Board 1 of the Twilight Sword UI redesign: the real Champion sheet (all six tabs, an open row, edit mode, collapsed Favourites) and the Champion Creator (six steps) in the new light parchment and graphite-sage look, English and Italian.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap">
+<style>
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Bold.ttf") format("truetype");font-weight:700}
+/* ---------- board chrome (not part of the proposal) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#211f1e;border-bottom:1px solid #45403a}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.grp>span{font-size:13px;color:#c4baac}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #514a42;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:10px 11px;border:0;background:transparent;color:#ece6dc;cursor:pointer}
+.seg button+button{border-left:1px solid #514a42}
+.seg button[aria-pressed=true]{background:#00696b;color:#fff}
+.seg button:focus-visible{outline:2px solid #5cc0b9;outline-offset:-2px}
+.pair{display:flex;flex-wrap:wrap}
+.band{flex:1 1 760px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:22px 14px 34px}
+.band.light{background:#d9d3ca}.band.dark{background:#0c0c0d}
+.band>.cap{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light>.cap{color:#3b342c}.band.dark>.cap{color:#cfc8bd}
+.stage{position:relative}.stage.c{padding-right:40px}
+.notes{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note{background:#211f1e;border:1px solid #45403a;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style>
+<link rel="stylesheet" href="ui2-tex.css">
+<link rel="stylesheet" href="ui2-sheet.css">
+</head><body>
+<div class="bar">
+  <h1>UI redesign · board 1</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Champion sheet</span><div class="seg" data-k="view">
+    <button data-v="c:combat">Combat</button><button data-v="c:inventory">Inventory</button><button data-v="c:invOpen">Open row</button><button data-v="c:spells">Spells</button><button data-v="c:feats">Feats</button><button data-v="c:effects">Effects</button><button data-v="c:notes">Notes</button><button data-v="c:editCombat">Edit · Combat</button><button data-v="c:editInv">Edit · Inventory</button><button data-v="c:collapsed">Favourites closed</button></div></div>
+  <div class="grp"><span>Creator</span><div class="seg" data-k="view">
+    <button data-v="m:who">1 Who</button><button data-v="m:kin">2 Kin</button><button data-v="m:abil">3 Abilities</button><button data-v="m:way">4 Way</button><button data-v="m:gear">5 Gear</button><button data-v="m:done">6 Done</button></div></div>
+</div>
+
+<div class="pair" id="bands"></div>
+
+<div class="notes">
+  <section class="note"><h3>Board 1: what is on it</h3><ul>
+    <li>The real sheet and Creator, taken from tws-dev (an unsaved test Champion with made-up items). Every button, action and class is the same as today; only the style sheet is new.</li>
+    <li>Item names and feat text from the books are replaced with placeholders.</li>
+  </ul></section>
+  <section class="note"><h3>Layout changes from today</h3><ul>
+    <li>Window: no navy title bar, metal rim, filigree corners or studs. The title sits on the paper, a thin line runs inside the edge.</li>
+    <li>Portrait: the star medallion is gone; a plain round picture with a teal border, the name line runs into it. Reaction sits on the rim.</li>
+    <li>Hearts and Stamina: the metal socket above the box becomes a circle on the left, as tall as the box. Armor, Boon and Hope: light boxes; Boon and Hope labels no longer in capitals.</li>
+    <li>The header grows to fit its content instead of a fixed grid, so the section below starts a little higher.</li>
+    <li>Section banners (navy plaques) become titles set into the frame line; sub-heads get a diamond and a fading rule.</li>
+    <li>Item rows: flat round icons instead of gold rings, light alternating rows. Equipped cards: the ring breaks the card's left edge.</li>
+    <li>Short Rest used: a small check on the button instead of a "Used" tag.</li>
+    <li>Creator: same steps, columns and buttons; the current step is a teal pill.</li>
+  </ul></section>
+</div>
+
+<script src="ui-board1-data.js"></script>
+<script>
+{
+const KEY = "tws-board1-1";
+const st = Object.assign({ lang: "en", view: "c:combat" }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const T = {
+  en: { light: "Light", dark: "Dark · graphite and sage", used: "Used", desc: "A plain blade with a leather grip, kept sharp." },
+  it: { light: "Chiaro", dark: "Scuro · grafite e salvia", used: "Fatto", desc: "Una lama semplice con l'impugnatura in cuoio, sempre affilata." }
+};
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const pic = (sky, sun, h1, h2) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${sky}"/><circle cx="66" cy="38" r="11" fill="${sun}"/><path d="M0 70 Q25 52 50 64 T100 58 V100 H0Z" fill="${h1}"/><path d="M0 84 Q30 70 62 80 T100 76 V100 H0Z" fill="${h2}"/></svg>`);
+const PIC = { light: pic("#d5e4e0", "#e8c477", "#8bac72", "#58824f"), dark: pic("#2f3a40", "#b9a46b", "#44594d", "#2f4238") };
+
+function build(theme) {
+  const [kind, key] = st.view.split(":");
+  const D = window.TWS_BOARD1[st.lang];
+  const src = kind === "c" ? (key === "collapsed" ? D.champ.combat : D.champ[key]) : D.creator[key];
+  const host = document.createElement("div");
+  host.className = `stage ${kind}`;
+  host.innerHTML = src;
+  const app = host.firstElementChild;
+  app.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
+  app.style.width = kind === "c" ? "680px" : "780px";
+  if (kind === "c") app.style.height = "760px";
+  app.addEventListener("submit", e => e.preventDefault());
+  host.querySelector(".tws-disc img")?.setAttribute("src", PIC[theme]);
+  for (const img of host.querySelectorAll('img[src=""]')) { const i = document.createElement("i"); i.className = "fa-solid fa-medal"; img.replaceWith(i); }
+  if (kind === "c" && key === "combat") {
+    const sr = host.querySelector(".tws-p-srest");
+    if (sr) { const u = document.createElement("span"); u.className = "tws-rs-used"; u.textContent = T[st.lang].used; sr.append(u); }
+  }
+  if (key === "invOpen") for (const n of host.querySelectorAll(".tws-nodesc")) n.textContent = T[st.lang].desc;
+  if (key === "collapsed") {
+    host.querySelector(".tws-grid")?.classList.add("tws-collapsed");
+    host.querySelector(".tws-side")?.classList.add("tws-collapsed");
+    host.querySelector(".tws-shead .fa-angles-right")?.classList.replace("fa-angles-right", "fa-angles-left");
+  }
+  return host;
+}
+function render() {
+  document.documentElement.lang = st.lang;
+  for (const s of document.querySelectorAll(".seg")) for (const b of s.querySelectorAll("button")) b.setAttribute("aria-pressed", String(st[s.dataset.k] === b.dataset.v));
+  const bands = document.getElementById("bands");
+  bands.replaceChildren();
+  for (const theme of ["light", "dark"]) {
+    const band = document.createElement("section");
+    band.className = `band ${theme}`;
+    band.innerHTML = `<p class="cap">${T[st.lang][theme]}</p>`;
+    band.append(build(theme));
+    bands.append(band);
+  }
+  localStorage.setItem(KEY, JSON.stringify(st));
+}
+document.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest(".seg button"); if (!b) return;
+  st[b.closest(".seg").dataset.k] = b.dataset.v; render();
+});
+render();
+}
+</script>
+</body></html>
