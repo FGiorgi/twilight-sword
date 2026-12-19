@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · UI board 2 · Monster, NPC, Party and item sheets</title>
+<meta name="claude:search" content="Board 2 of the Twilight Sword UI redesign: the real Monster, NPC and Party sheets and every item sheet (weapon, armor, gear, consumable, ingredient, spell, feat, origin) in the new light parchment and graphite-sage look, English and Italian.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap">
+<style>
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Bold.ttf") format("truetype");font-weight:700}
+/* ---------- board chrome (not part of the proposal) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#211f1e;border-bottom:1px solid #45403a}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.grp>span{font-size:13px;color:#c4baac}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #514a42;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:10px 11px;border:0;background:transparent;color:#ece6dc;cursor:pointer}
+.seg button+button{border-left:1px solid #514a42}
+.seg button[aria-pressed=true]{background:#00696b;color:#fff}
+.seg button:focus-visible{outline:2px solid #5cc0b9;outline-offset:-2px}
+.pair{display:flex;flex-wrap:wrap}
+.band{flex:1 1 760px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:22px 14px 34px}
+.band.light{background:#d9d3ca}.band.dark{background:#0c0c0d}
+.band>.cap{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light>.cap{color:#3b342c}.band.dark>.cap{color:#cfc8bd}
+.stage{position:relative}.stage.c{padding-right:40px}
+.notes{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note{background:#211f1e;border:1px solid #45403a;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style>
+<link rel="stylesheet" href="ui2-tex.css">
+<link rel="stylesheet" href="ui2-sheet.css">
+</head><body>
+<div class="bar">
+  <h1>UI redesign · board 2</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Actors</span><div class="seg" data-k="view">
+    <button data-v="monster">Monster</button><button data-v="monsterFx">Monster · Effects</button><button data-v="monsterEdit">Monster · Edit</button><button data-v="npc">NPC</button><button data-v="npcFx">NPC · Effects</button><button data-v="npcEdit">NPC · Edit</button><button data-v="party">Party · Inventory</button><button data-v="party_journal">Party · Journal</button><button data-v="party_journey">Party · Journey</button></div></div>
+  <div class="grp"><span>Items</span><div class="seg" data-k="view">
+    <button data-v="item_weapon">Weapon</button><button data-v="item_armor">Armor</button><button data-v="item_gear">Gear</button><button data-v="item_consumable">Consumable</button><button data-v="item_ingredient">Ingredient</button><button data-v="item_spell">Spell</button><button data-v="item_feat">Feat</button><button data-v="item_origin">Origin</button></div></div>
+</div>
+
+<div class="pair" id="bands"></div>
+
+<div class="notes">
+  <section class="note"><h3>Board 2: what is on it</h3><ul>
+    <li>The real Monster, NPC and Party sheets and every item sheet, taken from tws-dev (unsaved test documents with made-up names, actions and text). Same buttons, actions and classes as today; only the style sheet is new.</li>
+    <li>The Party shows two test Champions from tws-dev.</li>
+  </ul></section>
+  <section class="note"><h3>Layout changes from today</h3><ul>
+    <li>Monster and NPC: the big medallion becomes a plain round picture with a teal border; Reaction sits on its rim like on the Champion sheet.</li>
+    <li>Number boxes (Hearts, Armor, Threat, Damage, Slots…) get their label set into the top line, like Armor, Boon and Hope on the Champion sheet.</li>
+    <li>Navy buttons become light buttons; the main one (Act) stays teal. Red and Blue actions are outlined tags instead of filled ones.</li>
+    <li>Monster actions, feats and edit rows use the same light alternating rows as the Champion sheet; the numbers are teal-ringed circles.</li>
+    <li>Party: the navy banner becomes the name on a teal line; members are light cards; Inventory, Journal and Journey become tabs on a line.</li>
+    <li>Item sheets: the name sits on a teal line, the type is a small outlined tag, the picture a teal-ringed circle.</li>
+  </ul></section>
+</div>
+
+<script src="ui-board2-data.js"></script>
+<script>
+{
+const KEY = "tws-board2-1";
+const st = Object.assign({ lang: "en", view: "monster" }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const T = {
+  en: { light: "Light", dark: "Dark · graphite and sage", used: "Used", desc: "A plain blade with a leather grip, kept sharp." },
+  it: { light: "Chiaro", dark: "Scuro · grafite e salvia", used: "Fatto", desc: "Una lama semplice con l'impugnatura in cuoio, sempre affilata." }
+};
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const pic = (sky, sun, h1, h2) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${sky}"/><circle cx="66" cy="38" r="11" fill="${sun}"/><path d="M0 70 Q25 52 50 64 T100 58 V100 H0Z" fill="${h1}"/><path d="M0 84 Q30 70 62 80 T100 76 V100 H0Z" fill="${h2}"/></svg>`);
+const PIC = { light: pic("#d5e4e0", "#e8c477", "#8bac72", "#58824f"), dark: pic("#2f3a40", "#b9a46b", "#44594d", "#2f4238") };
+
+const SIZE = { monster: [540, 780], npc: [560, 760], party: [680, 800], item: [540, 720] };
+function build(theme) {
+  const key = st.view;
+  const kind = key.startsWith("item_") ? "item" : key.startsWith("party") ? "party" : key.startsWith("npc") ? "npc" : "monster";
+  const host = document.createElement("div");
+  host.className = `stage ${kind === "monster" || kind === "npc" ? "c" : ""}`;
+  host.innerHTML = window.TWS_BOARD2[st.lang][key];
+  const app = host.firstElementChild;
+  app.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
+  [app.style.width, app.style.height] = SIZE[kind].map(n => n + "px");
+  app.addEventListener("submit", e => e.preventDefault());
+  host.querySelector(".tws-ms-img img")?.setAttribute("src", PIC[theme]);
+  for (const img of host.querySelectorAll('img[src=""]')) { const i = document.createElement("i"); i.className = "fa-solid fa-user"; img.replaceWith(i); }
+  return host;
+}
+function render() {
+  document.documentElement.lang = st.lang;
+  for (const s of document.querySelectorAll(".seg")) for (const b of s.querySelectorAll("button")) b.setAttribute("aria-pressed", String(st[s.dataset.k] === b.dataset.v));
+  const bands = document.getElementById("bands");
+  bands.replaceChildren();
+  for (const theme of ["light", "dark"]) {
+    const band = document.createElement("section");
+    band.className = `band ${theme}`;
+    band.innerHTML = `<p class="cap">${T[st.lang][theme]}</p>`;
+    band.append(build(theme));
+    bands.append(band);
+  }
+  localStorage.setItem(KEY, JSON.stringify(st));
+}
+document.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest(".seg button"); if (!b) return;
+  st[b.closest(".seg").dataset.k] = b.dataset.v; render();
+});
+render();
+}
+</script>
+</body></html>
