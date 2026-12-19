@@ -264,6 +264,10 @@
       "contentLang": {
         "name": "Lingua dei contenuti",
         "hint": "I contenuti importati su schede, segnalini ed elenchi usano questa lingua. Cambiarla cambia i contenuti del mondo."
+      },
+      "floatNumbers": {
+        "name": "Numeri fluttuanti sui token",
+        "hint": "Le variazioni di Cuori e Stamina appaiono sopra il token: rosso danno, verde cura, blu Stamina."
       }
     },
     "Roll": {

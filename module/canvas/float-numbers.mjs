@@ -9,6 +9,7 @@ const heartsOf = s => num(s?.hearts?.value) + num(s?.hearts?.temp);
 
 function float(actor, text, color) {
   if (!canvas?.ready || !canvas.interface) return;
+  if (game.settings.get("twilight-sword", "floatNumbers") === false) return;
   const tokens = actor.isToken ? [actor.token?.object] : actor.getActiveTokens(true);
   for (const t of tokens) {
     if (!t?.visible || !t.center) continue;

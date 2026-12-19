@@ -264,6 +264,10 @@
       "contentLang": {
         "name": "Content language",
         "hint": "Imported content on sheets, tokens and lists uses this language. Changing it switches the world's content."
+      },
+      "floatNumbers": {
+        "name": "Floating numbers on tokens",
+        "hint": "Hearts and Stamina changes float over the token: red damage, green healing, blue Stamina."
       }
     },
     "Roll": {

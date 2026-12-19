@@ -114,6 +114,12 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: Boolean, default: false
   });
 
+  // floating Hearts / Stamina numbers over tokens (user, 2026-12-19): the GM can turn them off for everyone
+  game.settings.register(SYSTEM_ID, "floatNumbers", {
+    name: "TWS.Settings.floatNumbers.name", hint: "TWS.Settings.floatNumbers.hint",
+    scope: "world", config: true, type: Boolean, default: true
+  });
+
   // Monster parts after a fight (2026-12-16): the book's way, or everyone takes a role (homebrew)
   game.settings.register(SYSTEM_ID, "partsMode", {
     name: "TWS.Settings.partsMode.name", hint: "TWS.Settings.partsMode.hint",

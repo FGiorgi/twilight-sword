@@ -721,7 +721,7 @@ Before: a spell card only had the GM's Deal damage, per token targeted when cast
 ### 11.43 Sheet extras (user, 2026-12-19; mock-up sheet-extras v1 approved)
 1. Equipped boxes: every box in the row is as tall as the tallest (spell chips), empty slots too.
 2. Section title: a solid band (`.tws-content::before`) under it on every tab; scrolling content passes under it.
-3. Floating numbers on tokens (`canvas/float-numbers.mjs`): Hearts (temporary included) lost red, gained green; Stamina lost or gained blue. The changing client puts the old values in the update options (`twsFloat`); every client shows them on the tokens it sees. Hooks never throw; no canvas → nothing.
+3. Floating numbers on tokens (`canvas/float-numbers.mjs`; world setting "Floating numbers on tokens", on by default, the GM can turn it off): Hearts (temporary included) lost red, gained green; Stamina lost or gained blue. The changing client puts the old values in the update options (`twsFloat`); every client shows them on the tokens it sees. Hooks never throw; no canvas → nothing.
 4. Endure HOT/COLD: chips at the right end of the Statuses row (all tabs), hidden at 0; tooltip lists the sources (`journey/weather.mjs` `endureSources`: worn armor, active hot/cold lines, effects with the endure flag).
 5. Right-click on any item (rows, equipped cards, favourites, effect rows from items): a menu with that item's pills (`sheets/item-menu.mjs`). Entries run the sheet's own actions, so rules and checks are the same as the pills. Right-click on a spell chip inside an item still opens that spell. Escape, a click outside or closing the sheet closes it.
 6. Short Rest and Rest at the bottom of Favourites on every tab (also still in Combat); icon-only when Favourites is collapsed.
