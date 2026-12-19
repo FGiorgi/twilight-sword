@@ -427,7 +427,8 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-item-sheet .window-content { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .tws-item-sheet .tws-is { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--t-goldLo) transparent; }
 .tws-is-pic > img { position: absolute; left: 50%; top: 50%; width: 45px; height: 45px; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; }
-.tws-is-desc prose-mirror { display: block; min-height: 90px; }
+.tws-is-desc prose-mirror { display: flex; flex-direction: column; min-height: 90px; }
+.tws-is-desc prose-mirror.active .editor-container { flex: 1 0 auto; min-height: 140px; }
 .tws-is { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; color: var(--t-ink); font-family: var(--tws-f-head); }
 
 /* header: picture in a ring, name, type tag + category pills */
@@ -2433,3 +2434,7 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-mk-tipped { text-decoration: underline dotted color-mix(in srgb, var(--t-ink) 45%, transparent); text-underline-offset: 3px; cursor: help; }
 .tws-mk-gname .tws-is-chip { height: 24px; padding: 0 8px; font-size: 13px; }
 .tws-is-kind .tws-is-tick { margin-left: auto; }
+
+/* native drop-down lists: opaque paper under the options, or dark-theme text sits on the OS white (user, 2026-12-19) */
+:is(.tws-skin, .tws-xpop, .tws-sheet, .tws-jp) select :is(option, optgroup) { background-color: var(--t-paper1); color: var(--t-ink); }
+.tws-mk-sub { margin: 4px 0 -2px; font: 700 10.5px/1.2 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); }

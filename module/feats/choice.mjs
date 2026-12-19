@@ -119,7 +119,8 @@ async function ask(actor, item, event) {
       const kn = known.has(sp.name.toLowerCase());
       return `<label class="tws-adv-feat${kn ? " tws-taken" : ""}">${kn ? "<span></span>" : `<input type="checkbox" class="tws-imp-tick" data-fc="${k}" value="${esc(sp.uuid)}">`}`
         + `<span class="tws-adv-ico">${sp.img && !DEFAULT_IMGS.has(sp.img) ? `<img src="${esc(sp.img)}" alt="">` : I("fa-wand-sparkles")}</span>`
-        + `<span class="tws-adv-txt"><span class="tws-adv-name">${esc(sp.name)}${kn ? `<span class="tws-adv-tag">${esc(L("TWS.Choice.known"))}</span>` : ""}</span>`
+        + `<span class="tws-adv-txt"><span class="tws-adv-name">${esc(sp.name)}${kn ? `<span class="tws-adv-tag">${esc(L("TWS.Choice.known"))}</span>` : ""}`
+        + `${sp.category === "common" && s.line.opts !== "common" ? `<span class="tws-adv-tag">${esc(L(TWS.SPELL_CATEGORIES.common))}</span>` : ""}</span>`
         + `${sp.desc ? `<span class="tws-adv-desc">${esc(sp.desc)}</span>` : ""}</span></label>`;
     }).join("");
     return `<div class="tws-adv-list">${rows || `<div class="tws-adv-none">${esc(L("TWS.Choice.noSpells"))}</div>`}</div><div class="tws-fc-count" data-fc-count="${k}"></div>`;

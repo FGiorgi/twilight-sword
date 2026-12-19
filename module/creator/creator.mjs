@@ -407,8 +407,13 @@ export class ChampionCreator extends ApplicationV2 {
       else {
         const have = v ?? [], need = sectionNeed(s, new Set((s.spells ?? []).filter(x => other.has(x.uuid)).map(x => x.name.toLowerCase())));
         count = `<small${have.length < need ? ' class="tws-mk-todo"' : ""}>${F("TWS.Creator.chosen", { a: have.length, b: need })}</small>`;
-        chips = (s.spells ?? []).length ? s.spells.map(sp => this.#chip(sp.name, have.includes(sp.uuid), data(k, sp.uuid), { tip: spellTip(sp), disabled: other.has(sp.uuid) })).join("")
-          : `<span class="tws-mk-or">${L("TWS.Choice.noSpells")}</span>`;
+        // common spells apart, under their own label (user, 2026-12-19)
+        const chipOf = sp => this.#chip(sp.name, have.includes(sp.uuid), data(k, sp.uuid), { tip: spellTip(sp), disabled: other.has(sp.uuid) });
+        const own = (s.spells ?? []).filter(sp => sp.category !== "common"), common = (s.spells ?? []).filter(sp => sp.category === "common");
+        const mixed = own.length && common.length && (s.line.opts || "any") !== "common";
+        chips = !(s.spells ?? []).length ? `<span class="tws-mk-or">${L("TWS.Choice.noSpells")}</span>`
+          : mixed ? `${own.map(chipOf).join("")}</div><div class="tws-mk-sub">${L("TWS.FxSpellCat.common")}</div><div class="tws-mk-row">${common.map(chipOf).join("")}`
+          : s.spells.map(chipOf).join("");
       }
       if (s.type !== "learn") count = `<small${v ? "" : ' class="tws-mk-todo"'}>${F("TWS.Creator.chosen", { a: v ? 1 : 0, b: 1 })}</small>`;
       const label = sectionLabel(s);
