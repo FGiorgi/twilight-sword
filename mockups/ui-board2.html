@@ -50,11 +50,13 @@ body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-se
     <li>The Party shows two test Champions from tws-dev.</li>
   </ul></section>
   <section class="note"><h3>Layout changes from today</h3><ul>
-    <li>Monster and NPC: the big medallion becomes a plain round picture with a teal border; Reaction sits on its rim like on the Champion sheet.</li>
+    <li>Monster and NPC: the big medallion becomes a plain round picture with a teal border. The NPC keeps Reaction on its rim; a Monster shows it only when one of its feats has a Parry or Dodge line.</li>
+    <li>Red and Blue actions: filled tags, a coloured bar and tint on the row, coloured number ring.</li>
+    <li>Party members sit in boxed cards with a shaded picture column.</li>
     <li>Number boxes (Hearts, Armor, Threat, Damage, Slots…) get their label set into the top line, like Armor, Boon and Hope on the Champion sheet.</li>
-    <li>Navy buttons become light buttons; the main one (Act) stays teal. Red and Blue actions are outlined tags instead of filled ones.</li>
+    <li>Navy buttons become light buttons; the main one (Act) stays teal.</li>
     <li>Monster actions, feats and edit rows use the same light alternating rows as the Champion sheet; the numbers are teal-ringed circles.</li>
-    <li>Party: the navy banner becomes the name on a teal line; members are light cards; Inventory, Journal and Journey become tabs on a line.</li>
+    <li>Party: the navy banner becomes the name on a teal line; Inventory, Journal and Journey become tabs on a line.</li>
     <li>Item sheets: the name sits on a teal line, the type is a small outlined tag, the picture a teal-ringed circle.</li>
   </ul></section>
 </div>
@@ -83,6 +85,7 @@ function build(theme) {
   app.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
   [app.style.width, app.style.height] = SIZE[kind].map(n => n + "px");
   app.addEventListener("submit", e => e.preventDefault());
+  if (kind === "monster") host.querySelector(".tws-reactw")?.remove();
   host.querySelector(".tws-ms-img img")?.setAttribute("src", PIC[theme]);
   for (const img of host.querySelectorAll('img[src=""]')) { const i = document.createElement("i"); i.className = "fa-solid fa-user"; img.replaceWith(i); }
   return host;

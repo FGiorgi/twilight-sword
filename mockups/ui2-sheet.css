@@ -791,3 +791,18 @@
 .tws-jy-pill i { font-size: 10px; color: var(--tws-acc); }
 .tws-jy-cd { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 4px; background: var(--tws-panel); }
 .tws-jy-die { display: inline-grid; place-items: center; min-width: 34px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--tws-rib); color: #fff; font-size: 11.5px; }
+
+/* board 2 review: Red/Blue actions stand out; party members in boxes */
+.tws-skin { --tws-redbg: #b8191f; --tws-bluebg: #2a5fa8; --tws-onkind: #fff; --tws-redrow: rgb(184 25 31 / .08); --tws-bluerow: rgb(42 95 168 / .08); }
+.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light) { --tws-redbg: #ef6a62; --tws-bluebg: #8fb8ef; --tws-onkind: #18181a; --tws-redrow: rgb(239 106 98 / .1); --tws-bluerow: rgb(143 184 239 / .1); }
+.tws-ms-kind.tws-red, .tws-ms-kind.tws-blue { padding: 0 7px; border: 0; font-weight: 600; color: var(--tws-onkind); }
+.tws-ms-kind.tws-red { background: var(--tws-redbg); } .tws-ms-kind.tws-blue { background: var(--tws-bluebg); }
+.tws-ms-act:has(.tws-ms-kind.tws-red), .tws-ms-act:has(.tws-ms-kind.tws-red):nth-child(even) { background: linear-gradient(var(--tws-redrow), var(--tws-redrow)), var(--tws-panel); box-shadow: inset 3px 0 0 var(--tws-redbg); }
+.tws-ms-act:has(.tws-ms-kind.tws-blue), .tws-ms-act:has(.tws-ms-kind.tws-blue):nth-child(even) { background: linear-gradient(var(--tws-bluerow), var(--tws-bluerow)), var(--tws-panel); box-shadow: inset 3px 0 0 var(--tws-bluebg); }
+.tws-app .tws-ms-act:has(.tws-ms-kind.tws-red) .tws-ms-num { box-shadow: 0 0 0 1.5px var(--tws-redbg); color: var(--tws-red); }
+.tws-app .tws-ms-act:has(.tws-ms-kind.tws-blue) .tws-ms-num { box-shadow: 0 0 0 1.5px var(--tws-bluebg); color: var(--tws-blue); }
+.tws-pt-members { gap: 8px; }
+.tws-pt-mem { grid-template-columns: 50px minmax(0, 1fr); padding: 8px 10px 8px 8px; border: 1px solid var(--tws-line2); border-radius: 7px;
+  position: relative; isolation: isolate; background: var(--tws-panel); box-shadow: 0 2px 6px var(--tws-shade); }
+.tws-pt-mem::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 64px; z-index: -1; border-right: 1px solid var(--tws-line2); border-radius: 6px 0 0 6px; background: var(--tws-tint); }
+.tws-pt-face { width: 46px; height: 46px; }
