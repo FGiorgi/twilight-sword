@@ -8,6 +8,7 @@ import { onUser, toUser } from "../socket.mjs";
 import { popup, membersOf } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import * as R from "./rest-math.mjs";
+import { rechargeSpells } from "../data/magic-item.mjs";
 import { forage } from "../craft/forage.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -152,7 +153,10 @@ async function removeStatus(actor, status) {
 async function refill(actor, kind) {
   const items = R.usesToRefill(actor.items.contents, kind);
   if (items.length) await actor.updateEmbeddedDocuments("Item", items.map(i => ({ _id: i.id, "system.uses.value": i.system.uses.max })));
-  return items.map(i => i.name);
+  // magic weapons and gear: each spell once between Rests (core p. 101)
+  const spells = kind === "rest" ? rechargeSpells(actor.items.contents) : [];
+  if (spells.length) await actor.updateEmbeddedDocuments("Item", spells.map(({ name, ...u }) => u));
+  return [...items.map(i => i.name), ...spells.map(u => u.name).filter(n => !items.some(i => i.name === n))];
 }
 
 async function postCard(actor, extra, rolls = []) {

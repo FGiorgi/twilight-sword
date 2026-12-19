@@ -8,6 +8,7 @@ import { SMALLFL } from "./art.mjs";
 import { itemSheetHTML } from "./item-sheet-html.mjs";
 import { newLine } from "../data/fx.mjs";
 import { packInLang } from "../content-lang.mjs";
+import { HOLDS_SPELLS, spellLines, castLine } from "../data/magic-item.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -38,7 +39,8 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addFx: TwsItemSheet.#onAddFx,
       delFx: TwsItemSheet.#onDelFx,
       chooseFx: TwsItemSheet.#onChooseFx,
-      duraStep: TwsItemSheet.#onDuraStep
+      duraStep: TwsItemSheet.#onDuraStep,
+      attuneTick: TwsItemSheet.#onAttuneTick
     }
   };
 
@@ -80,10 +82,19 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const descriptionHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description ?? "", {
       secrets: item.isOwner, relativeTo: item
     });
-    const needsSpells = (item.system.fx ?? []).some(l => l.kind === "cast");
+    const needsSpells = !HOLDS_SPELLS.includes(item.type) && (item.system.fx ?? []).some(l => l.kind === "cast");
+    // spells inside a weapon, gear or scroll: name and "Arcane · KNO · Far" (magic items, 2026-12-19)
+    const spellRows = [];
+    for (const { i, line } of spellLines(item)) {
+      let sp = null;
+      try { sp = await fromUuid(line.spell); } catch { sp = null; }
+      const ss = sp?.system ?? {};
+      const meta = sp ? [game.i18n.localize(`TWS.SpellCategory.${ss.category}`), ss.ability ? game.i18n.localize(`TWS.Ability.${ss.ability}.abbr`) : "", ss.range ?? ""].filter(Boolean).join(" · ") : "";
+      spellRows.push({ i, name: sp?.name ?? line.text ?? "?", meta, spent: !!line.spent });
+    }
     context.html = itemSheetHTML(item, {
       editable: this.isEditable, descriptionHTML, moreOpen: this.#moreOpen,
-      spells: needsSpells ? await spellChoices() : {}
+      spells: needsSpells ? await spellChoices() : {}, spellRows
     });
     return context;
   }
@@ -91,6 +102,34 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.element.querySelector(".tws-is-more")?.addEventListener("toggle", ev => { this.#moreOpen = ev.target.open; });
+  }
+
+  /** A spell dropped on a weapon, gear or consumable becomes a "cast" line (magic items, 2026-12-19). */
+  async _onDropDocument(event, document) {
+    if (document?.documentName !== "Item" || !HOLDS_SPELLS.includes(this.item.type)) return super._onDropDocument(event, document);
+    if (!this.isEditable) return null;
+    if (document.type !== "spell") { ui.notifications.warn("TWS.Magic.onlySpells", { localize: true }); return null; }
+    return this.#addSpell(document);
+  }
+
+  async #addSpell(spell) {
+    // a spell on an actor's sheet is a copy: point at the world or compendium spell it came from when known
+    const uuid = spell.parent ? (spell._stats?.compendiumSource || spell.uuid) : spell.uuid;
+    const fx = [...foundry.utils.deepClone(this.item._source.system.fx ?? []), { ...castLine(uuid), text: spell.name }];
+    const update = { "system.fx": fx };
+    // a weapon with a spell is a magic weapon (user, 2026-12-19)
+    if (this.item.type === "weapon" && !this.item.system.traits.has("magic")) update["system.traits"] = [...this.item.system.traits, "magic"];
+    return this.item.update(update);
+  }
+
+  /** Attuned tick (a Champion's weapon or gear): on by hand; only the GM takes it off. */
+  static async #onAttuneTick(event, target) {
+    const item = this.item, actor = item.parent;
+    if (!this.isEditable) return;
+    const to = item.system.attunedTo ?? "";
+    if (to && !game.user.isGM) { target.checked = true; return; }
+    if (!to && actor?.type !== "champion") { target.checked = false; return; }
+    await item.update({ "system.attunedTo": to ? "" : actor.uuid });
   }
 
   /**

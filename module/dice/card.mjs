@@ -450,6 +450,15 @@ export function cardHTML(s, o = {}) {
   const FROM_ICON = { second: "fa-khanda", counter: "fa-khanda", reroll: "fa-rotate" };
   const from = x.from?.k ? `<div class="tws-cfrom"><i class="fa-solid ${FROM_ICON[x.from.k] ?? "fa-medal"}" inert></i><span>${fmt(`TWS.CardFeat.from.${x.from.k}`, { name: `<b>${esc(x.from.name)}</b>` })}</span></div>` : "";
   const noRx = x.noRx ? `<div class="tws-cwarn"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc("TWS.Reaction.rolledAnyway"))}</span></div>` : "";
+  // cast from a magic item or a scroll (core p. 101): no roll; where it came from, the spell's text, its damage
+  if (x.noRoll) {
+    const fi = x.fromItem ?? {}, ic = fi.type === "consumable" ? "fa-scroll" : fi.type === "gear" ? "fa-toolbox" : "fa-khanda";
+    const fromL = `<div class="tws-mi-from"><i class="fa-solid ${ic}" inert></i><span>${fmt("TWS.Magic.from", { name: `<b>${esc(fi.name)}</b>` })}</span></div>`;
+    const gone = fi.gone ? `<div class="tws-ctook"><i class="fa-solid fa-scroll" inert></i><span>${esc(fmt("TWS.Magic.gone", { name: fi.name }))}</span></div>` : "";
+    const heal = x.heal ? `<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Sheet.hearts"))}</span><b>${esc(x.heal.total)}</b><span class="tws-grow">${esc(x.heal.formula)} (${esc((x.heal.dice ?? []).join(", "))})</span></div>` : "";
+    return `${open}${head}<div class="tws-cb">${fromL}${tgt}${x.description ? `<div class="tws-ctext">${x.description}</div>` : ""}${reasonsHTML(s, x)}${heal}`
+      + `${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${gone}${afterHTML(s, x, o.after)}</div></div>`;
+  }
   return `${open}${head}<div class="tws-cb">${from}${noRx}${tgt}`
     + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
     + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${x.forage ? forageHTML(x.forage, s) : ""}${x.craft ? craftHTML(x.craft) : ""}${x.gather ? gatherHTML(x.gather, s) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
@@ -708,7 +717,7 @@ function boonRoller(message) {
   const s = message?.system, x = s?.extra ?? {};
   if (message?.type !== "roll" || !s) return null;
   if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return null;
-  if (x.forage || x.craft || x.gather) return null;   // what the roll found or made is already done (2026-12-14)
+  if (x.forage || x.craft || x.gather || x.noRoll) return null;   // what the roll found or made is already done (2026-12-14); a magic item rolls nothing
   if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return null;
   // spent (2026-12-18): its damage was already dealt, or a Monster defended against it
   if ((x.took ?? []).length || (x.mdef ?? []).length) return null;

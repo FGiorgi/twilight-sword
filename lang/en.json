@@ -1608,6 +1608,26 @@
       "badDice": "Write dice like 3D6.",
       "official": "Official",
       "noOld": "No old weapons"
+    },
+    "Magic": {
+      "spells": "Spells",
+      "perRest": "once each between Rests",
+      "oneUse": "read once",
+      "ready": "Ready",
+      "used": "Used",
+      "drop": "Drop a spell here",
+      "attunedTick": "Attuned",
+      "attuned": "Attuned",
+      "attune": "Attune",
+      "notAttuned": "Not attuned",
+      "otherAttuned": "Attuned to another Champion",
+      "gmUntick": "Only the GM can undo an attunement",
+      "castTip": "Cast",
+      "onlySpells": "Only spells can be dropped here",
+      "noSpell": "The spell in this item can't be found",
+      "from": "from {name} · no roll · no Stamina",
+      "gone": "{name}: used up",
+      "usedTip": "Used until a Rest"
     }
   }
 }

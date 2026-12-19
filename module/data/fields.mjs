@@ -75,7 +75,9 @@ export const fxLines = () => new (f().ArrayField)(new (f().SchemaField)({
   /* Monster feats (2026-12-16) */
   dmg: str(""),        // Monster Parry/Dodge: damage dealt to the attacker when it works ("1d6")
   base: str(""),       // Monster Hearts per Champion: the base ("" = the card's Hearts)
-  status2: str("")     // Monster roll: a second status on a failure
+  status2: str(""),    // Monster roll: a second status on a failure
+  /* magic items (2026-12-19, core p. 101): a "cast" line on a weapon or gear was used since the last Rest */
+  spent: bool(false)
 }));
 
 /** Uses counter for items that do something when used (weapons, gear). */

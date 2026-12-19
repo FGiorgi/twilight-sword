@@ -2438,3 +2438,35 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 /* native drop-down lists: opaque paper under the options, or dark-theme text sits on the OS white (user, 2026-12-19) */
 :is(.tws-skin, .tws-xpop, .tws-sheet, .tws-jp) select :is(option, optgroup) { background-color: var(--t-paper1); color: var(--t-ink); }
 .tws-mk-sub { margin: 4px 0 -2px; font: 700 10.5px/1.2 var(--tws-f-title); letter-spacing: .06em; text-transform: uppercase; color: var(--t-inkSoft); }
+
+/* =================================================================== magic items (approved mock-up magic-items v1.2, 2026-12-19) */
+/* item sheet: the Spells section */
+.tws-app .tws-mi-list { display: grid; gap: 4px; }
+.tws-app .tws-mi-sp { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px;
+  background: color-mix(in srgb, var(--t-paper2) 55%, transparent); }
+.tws-app .tws-mi-sp .tws-mi-ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--t-tealInk); box-shadow: inset 0 0 0 1px var(--t-paperLine); }
+.tws-app .tws-mi-sp .tws-mi-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tws-app .tws-mi-sp b { font: 700 14px/1.2 var(--tws-f-head); color: var(--t-ink); }
+.tws-app .tws-mi-sp small { font: 700 10.5px/1.1 var(--tws-f-title); letter-spacing: .04em; color: var(--t-tealInk); }
+.tws-app .tws-mi-state { font: 700 10px/18px var(--tws-f-title); letter-spacing: .05em; text-transform: uppercase; padding: 0 7px; border-radius: 9px; white-space: nowrap;
+  color: var(--t-tealInk); box-shadow: inset 0 0 0 1px var(--t-tealInk); }
+.tws-app .tws-mi-state.tws-used { color: var(--t-inkSoft); box-shadow: inset 0 0 0 1px var(--t-inkSoft); }
+.tws-app .tws-mi-sp .tws-is-x { width: 22px; height: 22px; min-height: 0; font-size: 10px; }
+.tws-app .tws-mi-drop { margin-top: 6px; padding: 8px; border: 1.5px dashed var(--t-paperLine); border-radius: 8px; text-align: center;
+  font: italic 400 13px/1.2 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-app .tws-mi-attune { margin-top: 6px; }
+/* Champion sheet: spell chips under a magic item's row (and on its equipped card), the attune switch next to Equip.
+   Usable: a filled teal button; not usable (used, not attuned): flat, dashed, soft italic text, an hourglass or lock. */
+.tws-app .tws-mi-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0 0 4px 60px; }
+.tws-app .tws-mi-chips .tws-is-chip { height: 24px; padding: 0 9px; font-size: 12.5px; border-color: var(--t-tealInk); color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-tealInk) 22%, transparent); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.tws-app .tws-mi-chips .tws-is-chip > i { color: var(--t-tealInk); }
+.tws-app .tws-mi-chips .tws-is-chip.tws-used { background: transparent; border-style: dashed; border-color: var(--t-inkSoft); color: var(--t-inkSoft);
+  font-style: italic; box-shadow: none; cursor: not-allowed; }
+.tws-app .tws-mi-chips .tws-is-chip.tws-used > i { color: var(--t-inkSoft); }
+.tws-app .tws-eqc .tws-mi-chips { padding: 2px 0 0; gap: 3px; }
+.tws-app .tws-eqc .tws-mi-chips .tws-is-chip { height: 20px; padding: 0 6px; font-size: 11.5px; }
+.tws-app .tws-attune.tws-on { background: linear-gradient(135deg, #8a63c9, #4b2f86); color: #fff; box-shadow: 0 0 0 1.2px var(--t-gold); }
+/* the cast card: where it came from */
+.tws-card .tws-mi-from { display: flex; align-items: center; gap: 6px; font: 400 13px/1.3 var(--tws-f-head); color: var(--t-inkSoft); }
+.tws-card .tws-mi-from b { color: var(--t-ink); }

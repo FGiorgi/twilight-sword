@@ -55,6 +55,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       }),
       /** Uses ammunition: which one is picked on the Champion sheet (itemId, kept out of the item sheet). */
       ammo: new fields.SchemaField({ uses: bool(false), itemId: str("") }),
+      /** magic item (core p. 101): the uuid of the one Champion attuned to it ("" = nobody yet) */
+      attunedTo: str(""),
       slots: nonNeg(1),
       zin: nonNeg(0),
       equipped: bool(false),
@@ -157,6 +159,8 @@ export class GearData extends foundry.abstract.TypeDataModel {
       zin: nonNeg(0),
       equipped: bool(false),
       rod: bool(false),   // a fishing rod: Forage choices that need one (2026-12-17)
+      /** magic item (core p. 101): the uuid of the one Champion attuned to it ("" = nobody yet) */
+      attunedTo: str(""),
       fx: fxLines(),
       uses: usesField()
     };

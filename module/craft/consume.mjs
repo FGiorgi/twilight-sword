@@ -190,6 +190,16 @@ async function postUseCard(actor, extra) {
 export async function useConsumable(actor, item, { event = null } = {}) {
   if (!actor?.isOwner || item?.type !== "consumable") return null;
   if (num(item.system.quantity) < 1) return ui.notifications.warn(game.i18n.format("TWS.Use.none", { name: item.name }));
+  // a scroll (core p. 101): reading it casts its spells (no roll), then it is used up
+  const { spellLines } = await import("../data/magic-item.mjs");
+  const casts = spellLines(item);
+  if (casts.length) {
+    const { castFromItem } = await import("../dice/roll.mjs");
+    let any = false;
+    for (const [k, c] of casts.entries()) if (await castFromItem(actor, item, c.i, { gone: k === casts.length - 1 })) any = true;
+    if (any) await useOne(item);
+    return any;
+  }
   const lines = (item.system.fx ?? []).filter(l => l.when === "used");
   const food = isFood(item);
   const rows = await applyUseLines(actor, lines, { name: item.name, img: item.img, uuid: item.uuid, food, event });

@@ -393,6 +393,45 @@ function spellSpec(actor, item, extra = {}) {
   };
 }
 
+/**
+ * Cast a spell from a magic item or a scroll (core p. 101; mock-up magic-items v1.2): no roll, no Stamina, never the
+ * Champion's own copy (not Expended), armor doesn't stop it. Damage is rolled as on a success. A weapon/gear line is
+ * spent until a Rest; a scroll is used up (the caller takes one away). Returns the message.
+ */
+export async function castFromItem(actor, item, index, { gone = false } = {}) {
+  const { canCastLine } = await import("../data/magic-item.mjs");
+  const line = item?.system.fx?.[index];
+  if (!actor || !line || !canCastLine(item, line, actor.uuid)) return null;
+  if (actor.statuses?.has("silence")) return ui.notifications.warn("TWS.Roll.silenced", { localize: true });
+  let spell = null;
+  try { spell = await fromUuid(line.spell); } catch { spell = null; }
+  if (spell?.type !== "spell") return ui.notifications.warn("TWS.Magic.noSpell", { localize: true });
+  const spec = spellSpec(actor, spell);
+  let rolls = [], damageParts = [], damage = { total: 0, formula: "", element: "", doubled: false };
+  if (spec.damage?.formula) ({ rolls, damageParts, damage } = await rollDamage(spec.damage, "success", "spell"));
+  // a healing spell: its Hearts are rolled too, as on a success (mock-up magic-items v1.2)
+  const healF = (spell.system.fx ?? []).find(l => l.kind === "heal" && l.when === "success" && /d/i.test(String(l.amount)))?.amount;
+  let heal = null;
+  if (healF) { const hr = await new Roll(String(healF)).evaluate(); rolls.push(hr); heal = { formula: String(healF).toUpperCase(), total: hr.total, dice: hr.dice.flatMap(d => d.results.map(r => r.result)) }; }
+  const { spellSmith } = await import("../party/smith.mjs");
+  const smith = spellSmith(actor, spell);
+  const targets = [...game.user.targets];
+  const s = spell.system;
+  const system = {
+    kind: "spell", ability: s.ability || "", itemUuid: item.uuid, outcome: "success", damage, targets: targets.map(t => t.document.uuid),
+    extra: { action: "cast", title: spell.name, sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`], icon: "fa-wand-sparkles", img: spell.img,
+      noRoll: true, fromItem: { name: item.name, type: item.type, gone }, spellUuid: spell.uuid, ...(heal ? { heal } : {}),
+      description: s.effect ? `<p>${foundry.utils.escapeHTML(s.effect)}</p>` : (s.description ?? ""),
+      damageParts, targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, ...(s.noArmor ? { noArmor: true } : {}), ...(smith ? { smith } : {}) }
+  };
+  const msg = await postCard(actor, system, rolls);
+  if (msg && item.type !== "consumable") {
+    const fx = foundry.utils.deepClone(item._source.system.fx ?? []);
+    if (fx[index]) { fx[index].spent = true; await item.update({ "system.fx": fx }); }
+  }
+  return msg;
+}
+
 /** Roll a failed spell again (a feat's reroll, phase 0.4 batch 2): no new cost; a 1 keeps it ready. */
 export async function recastSpell(actor, item, { from = null } = {}) {
   if (!item || item.type !== "spell" || !item.system.ability) return null;

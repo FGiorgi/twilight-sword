@@ -1608,6 +1608,26 @@
       "badDice": "Scrivi i dadi come 3D6.",
       "official": "Ufficiale",
       "noOld": "Nessuna arma vecchia"
+    },
+    "Magic": {
+      "spells": "Incantesimi",
+      "perRest": "una volta ciascuno per Riposo",
+      "oneUse": "si legge una volta",
+      "ready": "Pronto",
+      "used": "Usato",
+      "drop": "Trascina qui un incantesimo",
+      "attunedTick": "In sintonia",
+      "attuned": "In sintonia",
+      "attune": "Entra in sintonia",
+      "notAttuned": "Non in sintonia",
+      "otherAttuned": "In sintonia con un altro Campione",
+      "gmUntick": "Solo il GM può annullare la sintonia",
+      "castTip": "Lancia",
+      "onlySpells": "Qui si possono trascinare solo incantesimi",
+      "noSpell": "L'incantesimo di questo oggetto non si trova",
+      "from": "da {name} · senza tiro · senza Stamina",
+      "gone": "{name}: consumata",
+      "usedTip": "Usato fino al Riposo"
     }
   }
 }

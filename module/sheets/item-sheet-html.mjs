@@ -8,6 +8,7 @@ import { ringSVG } from "./art.mjs";
 import { TYPE_ICON, DEFAULT_IMGS } from "./item-view.mjs";
 import { ACTION_FX_KINDS, needsChoice } from "../data/fx.mjs";
 import { properties } from "../tables/rule-tables.mjs";
+import { HOLDS_SPELLS, ATTUNES } from "../data/magic-item.mjs";
 
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
 const L = k => esc(game.i18n.localize(k));
@@ -55,14 +56,17 @@ export function fxEditor(k, item, ctx) {
   if (!trig.length) return "";
   // Monster actions (batch E): only what the GM can apply from the card, plus "other"
   const kindKeys = item.type === "action" ? ACTION_FX_KINDS : item.type === "travel" ? ["check", "other"]
-    : Object.keys(FX_KINDS).filter(x => x !== "check" && !(x === "cast" && item.type === "spell") && (x !== "repair" || item.type === "spell"));
+    : Object.keys(FX_KINDS).filter(x => x !== "check" && !(x === "cast" && (item.type === "spell" || HOLDS_SPELLS.includes(item.type))) && (x !== "repair" || item.type === "spell"));
   const kinds = Object.fromEntries(kindKeys.map(x => [x, L(`TWS.FxKind.${x}`)]));
   const elements = { none: T("anyElement"), ...Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e => e !== "none").map(e => [e, L(`TWS.Element.${e}`)])) };
   const statuses = Object.fromEntries(TWS.STATUS_KEYS.map(x => [x, L(`TWS.Status.${x}`)]));
   // "remove a status" lines: also any one / all of them (with or without K.O.; food and potions, 2026-12-14)
   const removable = { ...Object.fromEntries(["anyNotKo", "any", "allNotKo", "all"].map(x => [x, L(`TWS.FxStatus.${x}`)])), ...statuses };
   const mini = (label, inner, cls = "") => `<label class="tws-is-mini${cls}"><span>${label}</span>${inner}</label>`;
+  // spells in weapons, gear and scrolls have their own section (magic items, 2026-12-19)
+  const inSpells = x => HOLDS_SPELLS.includes(item.type) && x.kind === "cast";
   const lines = (s.fx ?? []).map((x, i) => {
+    if (inSpells(x)) return "";
     const p = `system.fx.${i}.`, K = FX_KINDS[x.kind] ?? FX_KINDS.other;
     const when = trig.includes(x.when) ? x.when : trig[0];
     const kindsHere = when === "shortRest" ? Object.fromEntries(["heal", "stamina", "other"].map(y => [y, L(`TWS.FxKind.${y}`)])) : kinds;
@@ -164,7 +168,7 @@ export function fxEditor(k, item, ctx) {
     const del = ctx.editable ? `<button type="button" class="tws-is-x" data-action="delFx" data-index="${i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark"></i></button>` : "<span></span>";
     return `<div class="tws-is-fxc"><div class="tws-is-fxtop">${whenEl}${k.sel(`${p}kind`, kindsHere, x.kind)}${del}</div><div class="tws-is-fxd">${det}</div></div>`;
   }).join("");
-  const fx = s.fx ?? [];
+  const fx = (s.fx ?? []).filter(x => !inSpells(x));
   const add = ctx.editable ? `<button type="button" class="tws-is-add" data-action="addFx"><i class="fa-solid fa-plus"></i>${T("addEffect")}</button>` : "";
   let uses = "";
   if (["weapon", "gear"].includes(item.type) && fx.some(x => x.when === "used")) {
@@ -175,6 +179,31 @@ export function fxEditor(k, item, ctx) {
     ? `<button type="button" class="tws-is-add" data-action="chooseFx"><i class="fa-solid fa-hand-sparkles"></i>${L("TWS.Choice.choose")}</button>` : "";
   const hint = fx.some(x => x.kind === "cast") ? k.note(Object.keys(ctx.spells ?? {}).length ? T("spellsHint") : T("noSpells")) : "";
   return k.sec(T("effects"), (fx.length ? lines : k.note(T("noFx"))) + choose + add + uses + hint + (fx.length ? k.note(T("fxNote")) : ""));
+}
+
+/**
+ * Spells inside a weapon, gear or scroll (approved mock-up magic-items v1.2): one row per "cast" line (Ready / Used on
+ * weapons and gear), a drop zone, and on a Champion's item the Attuned tick. ctx.spellRows: [{ i, name, meta, spent }].
+ */
+export function spellsSection(k, item, ctx) {
+  const s = item.system, rows = ctx.spellRows ?? [], scroll = item.type === "consumable";
+  const show = rows.length || (scroll && s.category === "scroll") || (item.type === "weapon" && s.traits?.has?.("magic")) || s.attunedTo;
+  if (!HOLDS_SPELLS.includes(item.type) || !show) return "";
+  const M = key => L(`TWS.Magic.${key}`);
+  const list = rows.map(r => `<div class="tws-mi-sp"><span class="tws-mi-ico"><i class="fa-solid fa-wand-sparkles" inert></i></span><span class="tws-mi-txt"><b>${esc(r.name)}</b>${r.meta ? `<small>${esc(r.meta)}</small>` : ""}</span>`
+    + (scroll ? "<span></span>" : `<span class="tws-mi-state${r.spent ? " tws-used" : ""}">${M(r.spent ? "used" : "ready")}</span>`)
+    + (ctx.editable ? `<button type="button" class="tws-is-x" data-action="delFx" data-index="${r.i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark"></i></button>` : "<span></span>") + `</div>`).join("");
+  const drop = ctx.editable ? `<div class="tws-mi-drop"><i class="fa-solid fa-arrow-down" inert></i> ${M("drop")}</div>` : "";
+  let att = "";
+  if (ATTUNES.includes(item.type) && (item.parent?.type === "champion" || s.attunedTo)) {
+    const to = s.attunedTo, mine = item.parent?.type === "champion" && to === item.parent.uuid;
+    let name = item.parent?.name ?? "";
+    if (to && !mine) { try { name = fromUuidSync(to, { strict: false })?.name ?? "?"; } catch { name = "?"; } }
+    const lock = !ctx.editable || (to && !game.user.isGM) || (!to && item.parent?.type !== "champion");
+    att = `<div class="tws-is-inline tws-mi-attune"><label class="tws-is-tick"><input type="checkbox" data-action="attuneTick"${to ? " checked" : ""}${lock ? " disabled" : ""}>${M("attunedTick")} · ${esc(name)}</label></div>`;
+  }
+  return `<section class="tws-is-sec"><h3 class="tws-is-h">${M("spells")}<small>${M(scroll ? "oneUse" : "perRest")}</small></h3>`
+    + `${rows.length ? `<div class="tws-mi-list">${list}</div>` : ""}${drop}${att}</section>`;
 }
 
 /** Header: picture in a ring, name, type tag, category (feats: source) as pills, spell Ready/Expended. */
@@ -213,6 +242,7 @@ function body(k, item, ctx) {
     const ab = { "": `${T("auto")} · ${abbr(auto)}`, ...Object.fromEntries(TWS.WEAPON_ABILITIES.map(a => [a, abbr(a)])) };
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.damage"), k.txt("system.damage", s.damage))}${k.tile(L("TWS.Field.ability"), k.sel("system.ability", ab, s.ability))}
       ${ranged ? k.tile(L("TWS.Field.range"), k.sel("system.range", map(TWS.RANGES), s.range)) : ""}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
+    const spells = spellsSection(k, item, ctx);
     out.push(k.sec(L("TWS.Field.traits"), k.chips("system.traits", map(TWS.WEAPON_TRAITS), s.traits)
       + (s.traits.has("elemental") ? k.note(`${L("TWS.Field.element")}:`) + k.chips("system.element", noElement(), s.element, { single: true }) : "")
       + (ranged ? `<div class="tws-is-inline">${k.tick("system.ammo.uses", s.ammo.uses, L("TWS.Field.ammo.uses"))}</div>` : "")));
@@ -222,7 +252,7 @@ function body(k, item, ctx) {
       <label>${T("max")}</label><div class="tws-is-inline tws-is-dura">${k.num("system.durability.max", s.durability.max, 'min="0" max="12" placeholder="–"')}</div>
       <label>${T("origin")}</label><div class="tws-is-inline">${k.tick("system.durability.old", s.durability.old, L("TWS.Field.durability.old"))}${k.tick("system.durability.loot", s.durability.loot, L("TWS.Field.durability.loot"))}${k.tick("system.durability.shop", s.durability.shop, L("TWS.Field.durability.shop"))}</div>
       <label>${L("TWS.Field.durability.track")}</label>${k.sel("system.durability.track", map(TWS.DURA_TRACK), s.durability.track)}`) + k.note(T("notRolled"))));
-    out.push(fx, desc);
+    out.push(spells, fx, desc);
     out.push(`<details class="tws-is-more"${ctx.moreOpen ? " open" : ""}><summary><i class="fa-solid fa-chevron-right"></i>${T("more")}</summary>${k.rows(`
       <label>${L("TWS.Field.family")}</label>${k.sel("system.family", { "": "—", ...map(TWS.WEAPON_FAMILIES) }, s.family)}
       <label>${L("TWS.Field.damageBonus")}</label>${k.num("system.damageBonus", s.damageBonus)}`)}</details>`);
@@ -237,11 +267,10 @@ function body(k, item, ctx) {
     if (s.category === "ammunition") out.push(k.note(T("ammoNote")));
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.stack"), k.num("system.stack", s.stack, 'min="1"'))}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
     out.push(`<div class="tws-is-inline">${k.tick("system.rod", s.rod, L("TWS.Field.rod"))}</div>`);
-    out.push(fx, desc);
+    out.push(spellsSection(k, item, ctx), fx, desc);
   } else if (t === "consumable") {
-    if (s.category === "scroll") out.push(k.note(T("scrollNote")));
     out.push(`<div class="tws-is-tiles">${usesTile(k, s)}${k.tile(L("TWS.Field.stack"), k.num("system.stack", s.stack, 'min="1"'))}${k.tile(L("TWS.Field.slots"), k.num("system.slots", s.slots, 'min="0"'))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);
-    out.push(fx, desc);
+    out.push(spellsSection(k, item, ctx), fx, desc);
   } else if (t === "ingredient") {
     out.push(k.note(L("TWS.Sheet.noSlots")));
     out.push(`<div class="tws-is-tiles">${k.tile(L("TWS.Field.die"), k.sel("system.die", map(TWS.INGREDIENT_DICE), s.die))}${k.tile(L("TWS.Field.zin"), k.num("system.zin", s.zin, 'min="0"'))}</div>`);

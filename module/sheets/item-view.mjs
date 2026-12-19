@@ -8,6 +8,12 @@ import { itemSlots } from "../data/derive.mjs";
 import { hasUseLines, firstAmount } from "../data/fx.mjs";
 import { canEatRaw } from "../craft/craft-math.mjs";
 import { propertyName } from "../tables/rule-tables.mjs";
+import { spellLines, attunement, canCastLine, ATTUNES } from "../data/magic-item.mjs";
+
+/** A spell line's name: the spell (world or compendium index), else what was stored. */
+export function lineSpellName(line) {
+  try { return fromUuidSync(line.spell, { strict: false })?.name ?? line.text ?? "?"; } catch { return line.text || "?"; }
+}
 
 /** Fallback icon per type when the item still has Foundry's default image. */
 export const TYPE_ICON = {
@@ -144,6 +150,19 @@ export async function itemView(item, { open, dura, enrich }) {
       const am = ammoOf(item), n = am ? Number(am.system.quantity) || 0 : 0;
       const tip = am ? `${am.name} ×${n}` : L("TWS.Ammo.label");
       v.ammo = { out: !am || n <= 0, label: tip, short: am ? String(n) : "?", tip };
+    }
+  }
+  // magic items (approved mock-up magic-items v1.2): spell chips and the attune switch, on a Champion's weapons and gear
+  if (ATTUNES.includes(item.type) && item.parent?.type === "champion") {
+    const lines = spellLines(item), who = item.parent.uuid;
+    if (lines.length) {
+      const att = attunement(item, who);
+      v.attune = { on: att === "self", other: att === "other", tip: L(att === "self" ? "TWS.Magic.attuned" : att === "other" ? "TWS.Magic.otherAttuned" : "TWS.Magic.attune") };
+      v.spells = lines.map(({ i, line }) => {
+        const ok = canCastLine(item, line, who);
+        return { i, name: lineSpellName(line), ok, icon: ok ? "fa-wand-sparkles" : att !== "self" ? "fa-lock" : "fa-hourglass-end",
+          tip: L(ok ? "TWS.Magic.castTip" : att !== "self" ? "TWS.Magic.notAttuned" : "TWS.Magic.usedTip") };
+      });
     }
   }
   // no hover tooltips on the sheet (user, 2026-12-04): the description opens with the row's arrow

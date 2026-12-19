@@ -64,6 +64,8 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       collapseFavourites: ChampionSheet.#onCollapseFavourites,
       favourite: ChampionSheet.#onFavourite,
       useItem: ChampionSheet.#onUseItem,
+      attune: ChampionSheet.#onAttune,
+      castItemSpell: ChampionSheet.#onCastItemSpell,
       unequip: ChampionSheet.#onUnequip,
       equip: ChampionSheet.#onEquip,
       durability: ChampionSheet.#onDurability,
@@ -632,6 +634,26 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.#itemFrom(target);
     if (!item) return;
     return item.use({ dialog: event.shiftKey, event });
+  }
+
+  /**
+   * Attune to a magic weapon or gear (core p. 101): by hand only, one Champion per item. Once on, only the GM can
+   * take it off or move it to another Champion.
+   */
+  static async #onAttune(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    const to = item.system.attunedTo ?? "", me = this.actor.uuid;
+    if (to && !game.user.isGM) return ui.notifications.warn(to === me ? "TWS.Magic.gmUntick" : "TWS.Magic.otherAttuned", { localize: true });
+    return item.update({ "system.attunedTo": to === me ? "" : me });
+  }
+
+  /** A spell chip under a magic item: cast it (no roll, no Stamina), once until a Rest. */
+  static async #onCastItemSpell(event, target) {
+    const item = this.#itemFrom(target);
+    if (!item || !this.isEditable) return;
+    const { castFromItem } = await import("../dice/roll.mjs");
+    return castFromItem(this.actor, item, Number(target.dataset.index));
   }
 
   static async #onUnequip(event, target) {
