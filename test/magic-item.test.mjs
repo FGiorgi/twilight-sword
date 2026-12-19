@@ -38,3 +38,9 @@ test("Rest: only weapons and gear with a spent spell, every spent line ready aga
   assert.equal(out[0]._id, "w1");
   assert.deepEqual(out[0]["system.fx"].map(l => l.spent ?? null), [false, null, false]);
 });
+
+test("a line with only the item's own copy of the spell still counts", () => {
+  const it = { type: "gear", system: { attunedTo: "A.m", fx: [{ kind: "cast", spell: "", data: { name: "Glow", type: "spell" } }] } };
+  assert.deepEqual(spellLines(it).map(x => x.i), [0]);
+  assert.equal(canCastLine(it, it.system.fx[0], "A.m"), true);
+});

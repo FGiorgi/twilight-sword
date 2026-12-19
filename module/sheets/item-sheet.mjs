@@ -9,6 +9,7 @@ import { itemSheetHTML } from "./item-sheet-html.mjs";
 import { newLine } from "../data/fx.mjs";
 import { packInLang } from "../content-lang.mjs";
 import { HOLDS_SPELLS, spellLines, castLine } from "../data/magic-item.mjs";
+import { lineSpell, openLineSpell, spellCopy } from "../data/item-spell.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -40,7 +41,8 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       delFx: TwsItemSheet.#onDelFx,
       chooseFx: TwsItemSheet.#onChooseFx,
       duraStep: TwsItemSheet.#onDuraStep,
-      attuneTick: TwsItemSheet.#onAttuneTick
+      attuneTick: TwsItemSheet.#onAttuneTick,
+      openSpell: TwsItemSheet.#onOpenSpell
     }
   };
 
@@ -86,8 +88,7 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // spells inside a weapon, gear or scroll: name and "Arcane · KNO · Far" (magic items, 2026-12-19)
     const spellRows = [];
     for (const { i, line } of spellLines(item)) {
-      let sp = null;
-      try { sp = await fromUuid(line.spell); } catch { sp = null; }
+      const sp = await lineSpell(item, i);
       const ss = sp?.system ?? {};
       const meta = sp ? [game.i18n.localize(`TWS.SpellCategory.${ss.category}`), ss.ability ? game.i18n.localize(`TWS.Ability.${ss.ability}.abbr`) : "", ss.range ?? ""].filter(Boolean).join(" · ") : "";
       spellRows.push({ i, name: sp?.name ?? line.text ?? "?", meta, spent: !!line.spent });
@@ -115,11 +116,17 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   async #addSpell(spell) {
     // a spell on an actor's sheet is a copy: point at the world or compendium spell it came from when known
     const uuid = spell.parent ? (spell._stats?.compendiumSource || spell.uuid) : spell.uuid;
-    const fx = [...foundry.utils.deepClone(this.item._source.system.fx ?? []), { ...castLine(uuid), text: spell.name }];
+    // the item keeps its own copy, changed from here without touching the spell (user, 2026-12-19)
+    const fx = [...foundry.utils.deepClone(this.item._source.system.fx ?? []), { ...castLine(uuid), text: spell.name, data: spellCopy(spell) }];
     const update = { "system.fx": fx };
     // a weapon with a spell is a magic weapon (user, 2026-12-19)
     if (this.item.type === "weapon" && !this.item.system.traits.has("magic")) update["system.traits"] = [...this.item.system.traits, "magic"];
     return this.item.update(update);
+  }
+
+  /** A spell row's name: open the item's copy of the spell. */
+  static async #onOpenSpell(event, target) {
+    return openLineSpell(this.item, Number(target.dataset.index));
   }
 
   /** Attuned tick (a Champion's weapon or gear): on by hand; only the GM takes it off. */

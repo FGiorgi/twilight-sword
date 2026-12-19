@@ -416,8 +416,8 @@ export async function castFromItem(actor, item, index, { gone = false } = {}) {
   const line = item?.system.fx?.[index];
   if (!actor || !line || !canCastLine(item, line, actor.uuid)) return null;
   if (actor.statuses?.has("silence")) return ui.notifications.warn("TWS.Roll.silenced", { localize: true });
-  let spell = null;
-  try { spell = await fromUuid(line.spell); } catch { spell = null; }
+  const { lineSpell } = await import("../data/item-spell.mjs");
+  const spell = await lineSpell(item, index);   // the item's own copy (user, 2026-12-19)
   if (spell?.type !== "spell") return ui.notifications.warn("TWS.Magic.noSpell", { localize: true });
   const spec = spellSpec(actor, spell);
   let rolls = [], damageParts = [], damage = { total: 0, formula: "", element: "", doubled: false };

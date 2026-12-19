@@ -13,7 +13,7 @@ export const ATTUNES = ["weapon", "gear"];
 /** The spell lines of an item: [{ i (index in fx), line }]. */
 export function spellLines(item) {
   if (!HOLDS_SPELLS.includes(item?.type)) return [];
-  return (item.system?.fx ?? []).map((line, i) => ({ i, line })).filter(x => x.line.kind === "cast" && x.line.spell);
+  return (item.system?.fx ?? []).map((line, i) => ({ i, line })).filter(x => x.line.kind === "cast" && (x.line.spell || x.line.data));
 }
 
 /** Attunement of a weapon/gear for an actor: "none" (nobody yet), "self", "other". Others never need it. */
@@ -25,7 +25,7 @@ export function attunement(item, actorUuid) {
 
 /** Can this line be cast now by this actor? */
 export function canCastLine(item, line, actorUuid) {
-  if (!line || line.kind !== "cast" || !line.spell) return false;
+  if (!line || line.kind !== "cast" || !(line.spell || line.data)) return false;
   if (item.type === "consumable") return true;
   return attunement(item, actorUuid) === "self" && !line.spent;
 }

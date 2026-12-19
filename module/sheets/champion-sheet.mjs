@@ -296,6 +296,19 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /* ---------------------------------------- render */
 
+  /** Right-click a magic item's spell chip: open the item's copy of the spell (left-click casts; user, 2026-12-19). */
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.element.addEventListener("contextmenu", ev => {
+      const chip = ev.target.closest?.(".tws-mi-chips .tws-is-chip[data-index]");
+      const item = chip ? this.#itemFrom(chip) : null;
+      if (!item) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      import("../data/item-spell.mjs").then(m => m.openLineSpell(item, Number(chip.dataset.index))).catch(err => console.error("twilight-sword | open spell", err));
+    });
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
     this.#shownSection = this.section;

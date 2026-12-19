@@ -1625,12 +1625,13 @@
       "notAttuned": "Not attuned",
       "otherAttuned": "Attuned to another Champion",
       "gmUntick": "Only the GM can undo an attunement",
-      "castTip": "Cast",
+      "castTip": "Cast · right-click to open",
       "onlySpells": "Only spells can be dropped here",
       "noSpell": "The spell in this item can't be found",
       "from": "from {name} · no roll · no Stamina",
       "gone": "{name}: used up",
-      "usedTip": "Used until a Rest"
+      "usedTip": "Used until a Rest",
+      "open": "Open the spell"
     }
   }
 }

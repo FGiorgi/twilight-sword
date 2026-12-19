@@ -1625,12 +1625,13 @@
       "notAttuned": "Non in sintonia",
       "otherAttuned": "In sintonia con un altro Campione",
       "gmUntick": "Solo il GM può annullare la sintonia",
-      "castTip": "Lancia",
+      "castTip": "Lancia · tasto destro per aprire",
       "onlySpells": "Qui si possono trascinare solo incantesimi",
       "noSpell": "L'incantesimo di questo oggetto non si trova",
       "from": "da {name} · senza tiro · senza Stamina",
       "gone": "{name}: consumata",
-      "usedTip": "Usato fino al Riposo"
+      "usedTip": "Usato fino al Riposo",
+      "open": "Apri l'incantesimo"
     }
   }
 }

@@ -9,11 +9,7 @@ import { hasUseLines, firstAmount } from "../data/fx.mjs";
 import { canEatRaw } from "../craft/craft-math.mjs";
 import { propertyName } from "../tables/rule-tables.mjs";
 import { spellLines, attunement, canCastLine, ATTUNES } from "../data/magic-item.mjs";
-
-/** A spell line's name: the spell (world or compendium index), else what was stored. */
-export function lineSpellName(line) {
-  try { return fromUuidSync(line.spell, { strict: false })?.name ?? line.text ?? "?"; } catch { return line.text || "?"; }
-}
+import { lineSpellName } from "../data/item-spell.mjs";
 
 /** Fallback icon per type when the item still has Foundry's default image. */
 export const TYPE_ICON = {

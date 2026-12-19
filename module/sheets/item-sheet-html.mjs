@@ -190,7 +190,7 @@ export function spellsSection(k, item, ctx) {
   const show = rows.length || (scroll && s.category === "scroll") || (item.type === "weapon" && s.traits?.has?.("magic")) || s.attunedTo;
   if (!HOLDS_SPELLS.includes(item.type) || !show) return "";
   const M = key => L(`TWS.Magic.${key}`);
-  const list = rows.map(r => `<div class="tws-mi-sp"><span class="tws-mi-ico"><i class="fa-solid fa-wand-sparkles" inert></i></span><span class="tws-mi-txt"><b>${esc(r.name)}</b>${r.meta ? `<small>${esc(r.meta)}</small>` : ""}</span>`
+  const list = rows.map(r => `<div class="tws-mi-sp"><span class="tws-mi-ico"><i class="fa-solid fa-wand-sparkles" inert></i></span><button type="button" class="tws-mi-txt tws-mi-open" data-action="openSpell" data-index="${r.i}" data-tooltip="${M("open")}"><b>${esc(r.name)}</b>${r.meta ? `<small>${esc(r.meta)}</small>` : ""}</button>`
     + (scroll ? "<span></span>" : `<span class="tws-mi-state${r.spent ? " tws-used" : ""}">${M(r.spent ? "used" : "ready")}</span>`)
     + (ctx.editable ? `<button type="button" class="tws-is-x" data-action="delFx" data-index="${r.i}" aria-label="${T("remove")}"><i class="fa-solid fa-xmark"></i></button>` : "<span></span>") + `</div>`).join("");
   const drop = ctx.editable ? `<div class="tws-mi-drop"><i class="fa-solid fa-arrow-down" inert></i> ${M("drop")}</div>` : "";

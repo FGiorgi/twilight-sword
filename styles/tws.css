@@ -2473,3 +2473,6 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 /* an equipped magic item: its spell chips on a full-width row under the name; the card grows (user, 2026-12-19) */
 .tws-p-eqarea > .tws-eqc.tws-eq-sp { height: auto; min-height: 81px; flex-wrap: wrap; align-content: center; row-gap: 3px; }
 .tws-app .tws-eqc.tws-eq-sp > .tws-mi-chips { flex-basis: 100%; padding: 0 0 2px; }
+.tws-app .tws-mi-sp .tws-mi-open { all: unset; display: flex; flex-direction: column; gap: 1px; min-width: 0; cursor: pointer; }
+.tws-app .tws-mi-sp .tws-mi-open:hover b, .tws-app .tws-mi-sp .tws-mi-open:focus-visible b { text-decoration: underline; }
+.tws-app .tws-mi-sp .tws-mi-open:focus-visible { outline: 2px solid var(--t-tealInk); outline-offset: 2px; border-radius: 4px; }
