@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · UI style board</title>
+<meta name="claude:search" content="Style board for a fantasy tabletop game system in Foundry VTT: a light, book-inspired character sheet on soft parchment, with a large framed portrait, a reaction badge on its rim, resource plates with medallion icons, abilities as rings strung on a line, open sections framed by flourished titles, ribbon tabs, equipped cards and favourites, plus a chat roll card, a pop-up with a teal ribbon title and a context menu, in light and graphite dark with accent colour options. English and Italian.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap">
+<style>
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Bold.ttf") format("truetype");font-weight:700}
+
+/* ---------- board chrome (not part of the proposal) ---------- */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#211f1e;border-bottom:1px solid #45403a}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:13px;color:#c4baac}
+.seg{display:inline-flex;border:1px solid #514a42;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:10px 12px;border:0;background:transparent;color:#ece6dc;cursor:pointer}
+.seg button+button{border-left:1px solid #514a42}
+.seg button[aria-pressed=true]{background:#00696b;color:#fff}
+.seg button:focus-visible{outline:2px solid #5cc0b9;outline-offset:-2px}
+.kit{display:flex;flex-wrap:wrap;gap:14px 36px;padding:14px 16px;max-width:1900px;margin:0 auto}
+.kit small{display:block;color:#c4baac;font-size:12px;margin-bottom:4px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw div{width:88px;font-size:11.5px;line-height:1.3;color:#d8cfc2}
+.sw b{display:block;height:28px;border-radius:5px;border:1px solid #ffffff22;margin-bottom:3px}
+.sw code{font:11.5px ui-monospace,Consolas,monospace;color:#f0e8dc}
+.pair{display:flex;flex-wrap:wrap}
+.band{flex:1 1 1150px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:26px 14px 30px}
+.band.light{background:#d9d3ca}.band.dark{background:#0c0c0d}
+.band>.cap{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light>.cap{color:#3b342c}.band.dark>.cap{color:#cfc8bd}
+.notes{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note{background:#211f1e;border:1px solid #45403a;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+
+/* ---------- tokens ---------- */
+.sp{--hf:"TWS Alegreya SC",Georgia,serif;--bf:"Noto Serif",Georgia,serif;
+  font-family:var(--bf);font-stretch:87.5%;font-size:12.5px;line-height:1.35;color:var(--ink);display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start;justify-content:center}
+.light{--frame:#e3d5c2;--wbg:#f6efe4;--panel:#fffaf2;--ink:#282828;--mut:#62564b;--line:#e3d5c2;--line2:#c6ae90;--acc:#006e70;--accl:#008688;--red:#b8191f;--heart:#d61d24;--tint:#e8f0ef;--chip:#f3ebdf;--hov:#efe6d9;
+  --good:#2b6519;--bad:#9c431c;--rib:#006e70;--ribin:#fffaf2;--ribink:#ffffff;--onacc:#ffffff;--vig:rgb(150 112 71 / .10);--shade:#0002;--wash:rgb(0 134 136 / .09);--hwash:rgb(214 29 36 / .17);--swash:rgb(0 134 136 / .17);
+  --sky:#d5e4e0;--sun:#e8c477;--hill:#8bac72;--hill2:#58824f;--parch:var(--parch-l)}
+.dark{--frame:#434347;--wbg:#18181a;--panel:#202022;--ink:#ececea;--mut:#adadaa;--line:#2e2e31;--line2:#4a4a4e;--chip:#29292c;--hov:#28282b;--good:#8fcf73;--bad:#ef8a63;--heart:#ef5a52;--red:#ef6a62;
+  --ribin:#ececea;--ribink:#ffffff;--vig:rgb(0 0 0 / .35);--shade:#0008;--hwash:rgb(239 90 82 / .17);--sky:#2f3a40;--sun:#b9a46b;--hill:#44594d;--hill2:#2f4238;--parch:var(--parch-d)}
+/* dark accent options (graphite base) */
+.dark.a-teal{--acc:#62c7bf;--accl:#3f9f99;--rib:#1f7a75;--onacc:#0d1f1e;--tint:#1f2a2a;--wash:rgb(98 199 191 / .08);--swash:rgb(98 199 191 / .15)}
+.dark.a-gold{--acc:#e2bd6a;--accl:#b8933f;--rib:#7f6020;--onacc:#1f1606;--tint:#29251c;--wash:rgb(226 189 106 / .08);--swash:rgb(226 189 106 / .15)}
+.dark.a-oldgold{--acc:#d3bb86;--accl:#a48c58;--rib:#6f5a2c;--onacc:#1d170a;--tint:#28251f;--wash:rgb(211 187 134 / .08);--swash:rgb(211 187 134 / .15)}
+.dark.a-blue{--acc:#86bfee;--accl:#4f8fc4;--rib:#2b6396;--onacc:#0c1824;--tint:#1e2630;--wash:rgb(134 191 238 / .08);--swash:rgb(134 191 238 / .15)}
+.dark.a-sage{--acc:#bcdcae;--accl:#88b47b;--rib:#4b7a44;--onacc:#132010;--tint:#232b22;--wash:rgb(188 220 174 / .09);--swash:rgb(188 220 174 / .15)}
+
+/* ---------- ornaments ---------- */
+.dia{display:inline-block;width:6px;height:6px;background:var(--accl);transform:rotate(45deg);flex:none}
+.div{display:flex;align-items:center;gap:8px;height:10px}
+.div::before,.div::after{content:"";flex:1;height:1px}
+.div::before{background:linear-gradient(90deg,transparent,var(--line2))}
+.div::after{background:linear-gradient(90deg,var(--line2),transparent)}
+.ribt{display:inline-block;padding:1px 0;background:var(--rib);clip-path:polygon(0 0,100% 0,calc(100% - 11px) 50%,100% 100%,0 100%,11px 50%);filter:drop-shadow(0 1px 1px var(--shade))}
+.ribt>span{display:flex;padding:1px 0;background:var(--ribin);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%)}
+.ribt>span>span{display:flex;align-items:center;gap:8px;padding:4px 28px;width:100%;justify-content:center;background:var(--rib);color:var(--ribink);font:400 15px/1.1 var(--hf);letter-spacing:.04em;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%)}
+.ribt .dia{width:5px;height:5px;background:var(--ribin)}
+
+/* ---------- window ---------- */
+.sp button{font:inherit;color:inherit;cursor:pointer}
+.sp i.fa-solid,.sp i.fa-regular{font-size:.86em}
+.wrap{position:relative;padding-right:42px;isolation:isolate}
+.win{position:relative;width:680px;background:var(--parch),var(--wbg);background-size:420px 420px,auto;border:0;border-radius:6px;
+  box-shadow:0 6px 24px var(--shade)}
+/* the thin line inside the edge: its own element, so the paper shows on both sides of it */
+.win::before{content:"";position:absolute;inset:4px;border:1px solid var(--frame);border-radius:3px;pointer-events:none;z-index:2}
+.wh{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:30px;padding:0 14px;font:400 14px/1 var(--hf);color:var(--ink)}
+.wh .l{position:absolute;left:18px;color:var(--mut)}
+.wh .x{position:absolute;right:18px;display:flex;gap:14px;color:var(--mut)}
+.wh+.div{margin:-6px 180px 0}
+.sheet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 152px;padding:0 8px 9px}
+.main{padding:0 8px 4px 4px;display:grid;gap:8px;align-content:start}
+
+/* header: portrait medallion, the name on a line that starts at its rim, plates beside it */
+.hd{position:relative;display:grid;grid-template-columns:184px minmax(0,1fr);gap:14px;align-items:start}
+.pw{position:relative;z-index:1;width:184px;height:184px;margin-top:2px}
+.por{position:absolute;left:5.5px;top:5.5px;width:173px;height:173px;border-radius:50%;background:var(--panel);box-shadow:0 0 0 2.5px var(--accl),0 3px 12px var(--shade)}
+.por svg{display:block;width:100%;height:100%;border-radius:50%}
+.por::before{display:none;content:"";position:absolute;left:50%;top:-16px;width:9px;height:9px;margin-left:-4.5px;background:var(--accl);transform:rotate(45deg)}
+/* Reaction: a small medallion on the rim, as on today's sheet */
+.react{position:absolute;left:154px;top:154px;transform:translate(-50%,-17px);display:grid;justify-items:center;gap:1px}
+.react button{position:relative;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--panel);box-shadow:0 0 0 1.5px var(--accl),0 2px 6px var(--shade);color:var(--acc);font-size:13.5px}
+.react .pp{position:absolute;right:-3px;bottom:-1px;width:10px;height:10px;transform:rotate(45deg);border:1.5px solid var(--panel);background:var(--accl)}
+.react .lg{font:700 11px/1 var(--hf);color:var(--mut);background:none}
+.id{display:grid;gap:11px;padding-top:8px}
+.nmrow{position:relative}
+.nm{font:400 24px/1.05 var(--hf);color:var(--ink)}
+/* the hairline under the name runs from the portrait rim to the right and ends in a diamond */
+.nmline{position:relative;z-index:0;display:flex;align-items:center;height:2.5px;margin:4px 0 5px -100px}
+.nmline::before{content:"";flex:1;height:2.5px;background:linear-gradient(90deg,var(--accl) 35%,var(--accl) 45%,transparent)}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px}
+.facts em{font:700 11.5px/1 var(--hf);color:var(--mut);margin-right:5px;font-style:normal}
+.facts b{font-weight:600}
+.res2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;padding-left:16px}
+.res3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.plate{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:6px 6px 2px;border:1px solid var(--line2);border-radius:5px;background:var(--panel)}
+.plate .lg{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:0 6px;border:1px solid var(--line2);border-radius:3px;background:var(--panel);font:700 11px/13px var(--hf);color:var(--mut);white-space:nowrap}
+/* Hearts and Stamina: a medallion icon breaking the left edge, label to the left */
+.plate.big{padding-left:22px;justify-content:center;gap:6px}
+.plate.big .lg{left:20px;transform:none}
+.plate .med{position:absolute;left:-16px;top:-1px;height:calc(100% + 2px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line2);font-size:12.5px}
+.plate.hearts{background:linear-gradient(90deg,var(--hwash),transparent 85%),var(--panel)}
+.plate.hearts .med{background:linear-gradient(var(--hwash),var(--hwash)),var(--panel)}
+.plate.stam .med{background:linear-gradient(var(--swash),var(--swash)),var(--panel)}
+.plate.stam{background:linear-gradient(90deg,var(--swash),transparent 85%),var(--panel)}
+.plate .v{font-size:16px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.plate .v small{font-size:12.5px;font-weight:400;color:var(--mut)}
+.plate.big .v{font-size:18px}
+.plate .pm.l{margin-right:auto}.plate .pm.r{margin-left:auto}
+.pm{width:20px;height:20px;padding:0;border:1px solid transparent;border-radius:4px;background:none;color:var(--mut);line-height:1}
+.pm:hover{border-color:var(--line2);color:var(--ink)}
+.heart{color:var(--heart)}
+.ac{color:var(--acc)}
+.dpips{display:flex;gap:6px}
+.dpips i{width:10px;height:10px;transform:rotate(45deg);border:1.5px solid var(--accl);border-radius:1px}
+.dpips i.on{background:var(--accl)}
+.upips{display:flex;gap:3px}
+.upips i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--accl)}
+.upips i.on{background:var(--accl)}
+
+/* abilities: rings strung on one line */
+.abil{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:0}
+.ab{position:relative;display:grid;justify-items:center;gap:0;cursor:pointer;padding:4px 0 2px;border:1px solid var(--frame);border-radius:5px;background:var(--panel)}
+.ab::before{content:"";position:absolute;top:-1px;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--accl);border-bottom:0}
+.ab:hover{border-color:var(--accl)}
+.ab span{font:700 11px/1.2 var(--hf);color:var(--mut)}
+.ab b{font-size:16px;line-height:1.15;font-weight:600;font-variant-numeric:lining-nums}
+.sts{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px}
+.sts>.lb{font:700 11.5px/1 var(--hf);color:var(--mut);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border:1px solid var(--line2);border-radius:11px;background:var(--panel);font-size:11.5px;white-space:nowrap}
+.chip.good{color:var(--good)}.chip.bad{color:var(--bad)}
+.chip.add{border-style:dashed;color:var(--mut);background:none}
+.chip.end{background:var(--chip);border-color:transparent}
+
+/* section: open frame, lines only; the title sits in the top line, which curves down into the sides */
+.secw{position:relative;margin-top:2px}
+.sect{display:flex;align-items:flex-start;gap:12px;height:24px}
+.sect::before,.sect::after{content:"";flex:1;height:8px;margin-top:11px;border-top:1px solid var(--line2)}
+.sect::before{border-left:1px solid var(--line2);border-top-left-radius:6px}
+.sect::after{border-right:1px solid var(--line2);border-top-right-radius:6px}
+.sect h3{display:flex;align-items:center;gap:8px;margin:0;font:400 16px/24px var(--hf);color:var(--acc);position:relative}
+.sect h3::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top:6px solid var(--accl);border-bottom:0}
+.sec{position:relative;display:grid;gap:6px;padding:15px 9px 11px;border:1px solid var(--line2);border-top:0;border-radius:0 0 6px 6px;margin-top:-10px}
+.sec::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;margin-left:-3.5px;background:var(--wbg);border:1px solid var(--line2);transform:rotate(45deg)}
+.gh{display:flex;align-items:center;gap:7px;margin-top:2px;font:700 12px/1.2 var(--hf);color:var(--acc)}
+.gh::before{content:"";width:6px;height:6px;background:var(--accl);transform:rotate(45deg)}
+.gh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accl),var(--line2) 30%,transparent)}
+.gh em{order:2;font:400 11.5px var(--bf);color:var(--mut)}
+.rows{display:grid;gap:2px}
+.row{display:flex;align-items:center;gap:7px;min-height:27px;padding:1px 6px;border-radius:4px;background:var(--panel)}
+.row:nth-child(even){background:var(--tint)}
+.row:hover{background:var(--hov)}
+.star{width:20px;height:20px;padding:0;border:0;background:none;color:var(--line2)}
+.star.on{color:var(--acc)}
+.ic{width:23px;height:23px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--chip);box-shadow:0 0 0 1px var(--line2);color:var(--mut);font-size:11px}
+.rt{flex:1;display:grid;line-height:1.25}
+.rn{font-weight:600}
+.rm{font-size:11.5px;color:var(--mut)}
+.mk{font-size:12px;padding:0 7px;border-radius:9px;background:var(--chip);color:var(--mut);white-space:nowrap}
+.mk.warn{color:var(--bad)}
+.qty{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ammo{display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--acc);border:1px solid var(--line2);border-radius:9px;padding:0 6px;margin-left:6px}
+.dura{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;border:1px solid var(--line2);border-radius:11px;background:var(--panel);font-size:12px;color:var(--mut)}
+.tb{width:22px;height:22px;padding:0;border:1px solid transparent;border-radius:4px;background:none;color:var(--mut)}
+.tb:hover{border-color:var(--line2);color:var(--ink)}
+.tb.on{color:var(--acc)}
+.tb.del:hover{color:var(--red)}
+.tools{display:flex;gap:1px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line2);border-radius:5px;background:var(--panel);font-size:12.5px;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--accl);color:var(--acc)}
+.btn i{color:var(--acc)}
+.btn.pri{background:var(--rib);border-color:var(--rib);color:#fff}
+.btn.pri i{color:#fff}
+.btn small{font-size:11.5px;color:var(--bad);margin-left:-2px}
+.acts .btn{padding:0 4px;gap:5px}
+/* equipped cards: three to a row; the ring breaks the card's left edge */
+.eqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;padding-left:8px}
+.eqc{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:60px;padding:6px 8px 6px 40px;border:1px solid var(--frame);border-radius:6px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--frame)}
+.ring{position:absolute;left:-7px;top:50%;margin-top:-19px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:0;background:var(--panel);box-shadow:0 0 0 1px var(--line2),0 0 0 3px var(--panel),0 0 0 4px var(--accl),0 2px 6px var(--shade);color:var(--acc);font-size:16px;padding:0}
+.ring:hover{background:var(--tint)}
+.eqc .cat{font:700 11px/1.3 var(--hf);color:var(--acc)}
+.eqc .tr{font-style:italic;font-size:11.5px;color:var(--mut)}
+.eqline{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-top:2px}
+.eqc.empty{align-items:center;text-align:center;padding:9px;border-style:dashed;box-shadow:none;color:var(--mut);font-size:12px;background:none}
+
+/* favourites: a soft column with a curved top */
+.fav{display:flex;flex-direction:column;gap:6px;margin-top:2px;padding:7px 7px 7px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(180deg,var(--wash),transparent 40%)}
+.fh{display:flex;align-items:center;justify-content:center;gap:6px;font:400 15px/1.2 var(--hf);color:var(--acc);position:relative;padding-top:2px}
+.fh .tb{position:absolute;right:0;width:20px;height:20px}
+.fv{display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:5px;background:var(--panel);cursor:pointer}
+.fv:hover{background:var(--hov)}
+.fv .rn{font-size:12px}
+.fv .upips{margin-left:auto}
+.drop{border:1px dashed var(--line2);border-radius:5px;color:var(--mut);font-size:12px;text-align:center;padding:8px 4px}
+.fres{margin-top:auto;display:grid;gap:5px}
+
+/* side tabs */
+.ribs{position:absolute;right:0;top:110px;display:flex;flex-direction:column;gap:6px;z-index:-1}
+.tab{position:relative;width:54px;height:32px;padding:0 0 0 10px;border:0;background:var(--line2);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%);display:grid;place-items:center;color:var(--acc);font-size:13px;transform:translateX(-12px);transition:transform .15s}
+.tab::before{content:"";position:absolute;inset:1px 1px 1px 0;background:var(--panel);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}
+.tab i{position:relative}
+.tab:hover{transform:translateX(-8px)}
+.tab.on{transform:translateX(-4px);background:var(--rib)}
+.tab.on::before{inset:2px 2px 2px 0;background:var(--rib);box-shadow:inset 0 0 0 1px var(--ribin)}
+.tab.on i{color:var(--ribink)}
+@media (prefers-reduced-motion:reduce){.tab{transition:none}}
+
+/* chat card */
+.side{width:280px;display:grid;gap:22px;padding-top:12px}
+.card{position:relative;background:var(--parch),var(--panel);background-size:420px 420px,auto;border:1px solid var(--frame);border-radius:6px;box-shadow:0 2px 10px var(--shade)}
+.card>.ribw{position:absolute;left:50%;top:-12px;transform:translateX(-50%);max-width:92%}
+.ch{display:flex;gap:8px;align-items:center;padding:15px 10px 0}
+.ch .por{position:relative;left:auto;top:auto;width:28px;height:28px;flex:none;box-shadow:0 0 0 1.5px var(--accl)}
+.ch .por::before{display:none}
+.ch b{font:400 14px/1.1 var(--hf);color:var(--ink)}
+.ch small{display:block;font-size:11.5px;color:var(--mut)}
+.ch .res{margin-left:auto;text-align:right}
+.cb{padding:6px 10px 9px;display:grid;gap:5px}
+.dice{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mut)}
+.die{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;font:600 14px/1 var(--bf);color:var(--ink);font-variant-numeric:lining-nums;background:var(--panel);box-shadow:0 0 0 1px var(--accl)}
+.die.drop{box-shadow:0 0 0 1px var(--line2);color:var(--mut);text-decoration:line-through}
+.dice .tg{margin-left:auto}
+.dice .tg b{color:var(--ink);font-size:13px}
+.verdict{display:flex;align-items:center;gap:10px;font:700 15px/1.1 var(--hf);letter-spacing:.04em;color:var(--acc);padding:1px 0}
+.verdict.fail{color:var(--red)}
+.verdict.fail::before{background:linear-gradient(90deg,transparent,var(--red))!important}.verdict.fail::after{background:linear-gradient(90deg,var(--red),transparent)!important}
+.verdict::before,.verdict::after{content:"";flex:1;height:1px}
+.verdict::before{background:linear-gradient(90deg,transparent,var(--accl))}
+.verdict::after{background:linear-gradient(90deg,var(--accl),transparent)}
+.dmg{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;padding:2px 9px;border-radius:5px;background:linear-gradient(90deg,var(--hwash),transparent),var(--panel)}
+.dmg b{font-size:15px;color:var(--red)}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cbtns .btn{padding:0 6px;font-size:12.5px}
+/* pop-up */
+.pop{position:relative;width:300px;background:var(--parch),var(--panel);background-size:420px 420px,auto;border:1px solid var(--frame);border-radius:6px;box-shadow:0 8px 22px var(--shade);padding:22px 12px 11px;display:grid;gap:9px}
+.pop>.ribw{position:absolute;left:50%;top:-13px;transform:translateX(-50%)}
+.pop .grid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.pop .chip{cursor:pointer}
+.pop .chip:hover{border-color:var(--accl)}
+.pop .rnd{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--mut)}
+.pop .rnd b{display:inline-grid;place-items:center;min-width:44px;height:24px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);background:var(--panel)}
+/* menu */
+.menu{position:relative;width:216px;background:var(--panel);border:1px solid var(--frame);border-radius:6px;box-shadow:0 6px 18px var(--shade);padding:7px 6px 6px;font-size:13px}
+.menu div{display:flex;gap:9px;align-items:center;height:27px;padding:0 10px;border-radius:4px;cursor:pointer}
+.menu div i{width:14px;text-align:center;color:var(--mut)}
+.menu div:hover,.menu div.hl{background:var(--hov)}
+.menu hr{border:0;height:1px;margin:3px 10px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.menu .del,.menu .del i{color:var(--red)}
+</style></head><body>
+<div class="bar">
+  <h1>UI redesign · style board v8</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Dark accent</span><div class="seg" data-k="acc"><button data-v="teal">Teal</button><button data-v="gold">Gold</button><button data-v="oldgold">Old gold</button><button data-v="blue">Sky blue</button><button data-v="sage">Sage</button></div></div>
+  <div class="grp"><span>Tab</span><div class="seg" data-k="tab"><button data-v="0">Combat</button><button data-v="1">Inventory</button></div></div>
+</div>
+
+<section class="kit" aria-label="Palette and type">
+  <div><small>Light</small><div class="sw" id="swl"></div></div>
+  <div><small id="swdcap">Dark</small><div class="sw" id="swd"></div></div>
+  <div><small>Type: Alegreya SC (titles, labels) · Noto Serif semi-condensed (text)</small>
+    <div style="font:400 26px/1.2 'TWS Alegreya SC',serif">Travel the World</div>
+    <div style="font:400 15px/1.4 'Noto Serif',serif;font-stretch:87.5%">Longsword · Melee · Close · 1D10 — 14 / 18 Hearts</div></div>
+</section>
+
+<div class="pair" id="bands"></div>
+
+<div class="notes">
+  <section class="note"><h3>v8: what changed</h3><ul>
+    <li>Sheet edge: the outer edge is the sheet's own colour; only one thin line shows, inset, with the same paper on both sides.</li>
+    <li>Double lines only on the sheet edge and the equipped cards. Single lines everywhere else.</li>
+    <li>Portrait: a plain round picture with a teal border; the line under the name runs into it. No diamond at the end.</li>
+    <li>Light paper: sand tone only, with darker and lighter patches, like the graphite.</li>
+    <li>Hearts and Stamina: the circle is as tall as its box and shares its lines.</li>
+    <li>Side tabs: stick out less.</li>
+    <li>Chat cards: more compact, with Hit, Success and Failure examples.</li>
+  </ul></section>
+</div>
+
+<script>
+{
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const parch = (r,g,b,a,ra,seed) => `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420"><filter id="a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="4" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${a} ${ra}"/></filter><filter id="b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${a*.5} ${ra*.55}"/></filter><rect width="420" height="420" filter="url(#a)"/><rect width="420" height="420" filter="url(#b)"/></svg>`;
+const parchL = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420"><filter id="d" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.78 0 0 0 0 0.68 0 0 0 0 0.53 0 0 0 1.5 -.6"/></filter><filter id="l" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".007" numOctaves="4" seed="19" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 0.99 0 0 0 0 0.97 0 0 0 2.2 -.85"/></filter><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.62 0 0 0 0 0.47 0 0 0 0 0.28 0 0 0 .2 -.09"/></filter><rect width="420" height="420" filter="url(#d)"/><rect width="420" height="420" filter="url(#l)"/><rect width="420" height="420" filter="url(#g)"/></svg>`;
+document.documentElement.style.setProperty("--parch-l", svgUrl(parchL));
+document.documentElement.style.setProperty("--parch-d", svgUrl(parch(.8,.8,.82,.22,-.1,7)));
+
+const BEZ = (()=>{
+  // after the original medallion: a star of faceted spikes behind the picture (warm on the day side, teal on the night side),
+  // a thin ticked ring and four studs; drawn flat and light, no metal, no outlines
+  const C=120, P=(r,d)=>[C+r*Math.sin(d*Math.PI/180), C-r*Math.cos(d*Math.PI/180)], f=q=>q.map(v=>v.toFixed(2)).join(" ");
+  const sp=[...[0,90,180,270].map(a=>[a,126,19]),...[45,135,225,315].map(a=>[a,114,14]),...[22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5].map(a=>[a,102,8])].sort((a,b)=>b[1]-a[1]);
+  let st="";
+  for(const [a,ln,hw] of sp){
+    const tip=P(ln,a), mid=P(88,a), b1=P(88,a-hw*.62), b2=P(88,a+hw*.62);
+    const night=a>180&&a<360, day=a>0&&a<180;
+    const [l,r]= a===0||a===180 ? (a===0?[["night1"],["day1"]]:[["day1"],["night1"]]) : night?[["night1"],["night2"]]:[["day1"],["day2"]];
+    const L = a===0?"var(--night2)":a===180?"var(--day2)":`var(--${l[0]})`, R = a===0?"var(--day2)":a===180?"var(--night2)":`var(--${r[0]})`;
+    st+=`<polygon points="${f(tip)} ${f(b1)} ${f(mid)}" fill="${a===0||a===180?`var(--${l[0]})`:L}"/><polygon points="${f(tip)} ${f(b2)} ${f(mid)}" fill="${a===0||a===180?R:R}"/>`;
+  }
+  let ticks="";
+  for(let k=0;k<60;k++){ if(k%15===7||k%15===8) continue; const p=P(89.3,k*6), q=P(92.3,k*6); ticks+=`<line x1="${p[0].toFixed(2)}" y1="${p[1].toFixed(2)}" x2="${q[0].toFixed(2)}" y2="${q[1].toFixed(2)}"/>`; }
+  let studs=""; for(const a of [45,135,225,315]){ const [x,y]=P(90.8,a); studs+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="3.6" fill="var(--panel)" stroke="var(--accl)" stroke-width="1.2"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.4" fill="var(--accl)"/>`; }
+  return `<svg class="bez" viewBox="0 0 240 240" aria-hidden="true"><g class="st">${st}</g><circle cx="${C}" cy="${C}" r="90.8" fill="none" stroke="var(--panel)" stroke-width="7.6"/><g stroke="var(--line2)" stroke-width=".9" stroke-opacity=".8">${ticks}</g><circle cx="${C}" cy="${C}" r="94.6" fill="none" stroke="var(--accl)" stroke-width="1.2"/><circle cx="${C}" cy="${C}" r="87" fill="none" stroke="var(--frame)" stroke-width="1"/>${studs}</svg>`;
+})();
+const DIV = `<div class="div"><span class="dia"></span></div>`;
+const RIB = t => `<span class="ribt"><span><span><i class="dia"></i>${t}<i class="dia"></i></span></span></span>`;
+const T = {
+  en:{kin:"Kin",ways:"Ways",origin:"Origin",hearts:"Hearts",stamina:"Stamina",armor:"Armor",boon:"Boon",hope:"Hope",reaction:"Reaction",statuses:"Statuses",add:"Add status",endure:"Endure",
+      secs:["Combat","Inventory","Spells","Feats","Effects","Notes"],weapons:"Weapons",gear:"Gear",slots:"Slots",equipped:"Equipped",worn:"Armor worn",empty:"Empty slot",drag:"Drag a weapon here",
+      fav:"Favourites",short:"Short Rest",rest:"Rest",forage:"Forage",craft:"Craft",unarmed:"Unarmed",used:"used",dropHere:"Drag items here to pin them",init:"Initiative",dodge:"Dodge",parry:"Parry",
+      melee:"Melee · Close · 1D10",ranged:"Ranged · Far · 1D8",shield:"Shield · 1D4",potion:"Consumable · 1D6 Hearts",rope:"Gear",mail:"Medium · Armor 2",dis:"DIS STE",
+      versatile:"Versatile",defensive:"Defensive",blessed:"Blessed",poisoned:"Poison",cold:"Cold",target:"Target",hit:"HIT",damage:"Damage",deal:"Deal damage",apply:"Apply effects",adv:"Advantage: keep the lowest",
+      favOff:"Remove from favourites",unequip:"Unequip",desc:"Show description",edit:"Edit",del:"Delete",light:"Light",dark:"Dark · Graphite",rolls:"rolls Strength",success:"SUCCESS",failure:"FAILURE",ablAgl:"Agility",ablWil:"Will",rollsAgl:"rolls Agility",rollsWil:"rolls Will",
+      st:["Poison","Stun","Confusion","Burn","Freeze","Blind","Silence","Prone"],rounds:"Rounds",accs:{teal:"Teal",gold:"Gold",oldgold:"Old gold",blue:"Sky blue",sage:"Sage"}},
+  it:{kin:"Kin",ways:"Vie",origin:"Origine",hearts:"Cuori",stamina:"Stamina",armor:"Armatura",boon:"Favore",hope:"Speranza",reaction:"Reazione",statuses:"Status",add:"Aggiungi status",endure:"Sopporta",
+      secs:["Combattimento","Inventario","Incantesimi","Tratti","Effetti","Note"],weapons:"Armi",gear:"Equipaggiamento",slots:"Slot",equipped:"Equipaggiato",worn:"Armatura indossata",empty:"Slot vuoto",drag:"Trascina qui un'arma",
+      fav:"Preferiti",short:"Riposo Breve",rest:"Riposo",forage:"Cerca",craft:"Crea",unarmed:"A mani nude",used:"fatto",dropHere:"Trascina qui gli oggetti per fissarli",init:"Iniziativa",dodge:"Schiva",parry:"Para",
+      melee:"Mischia · Vicino · 1D10",ranged:"A distanza · Lontano · 1D8",shield:"Scudo · 1D4",potion:"Consumabile · 1D6 Cuori",rope:"Equipaggiamento",mail:"Media · Armatura 2",dis:"SVA FUR",
+      versatile:"Versatile",defensive:"Difensivo",blessed:"Benedetto",poisoned:"Veleno",cold:"Freddo",target:"Bersaglio",hit:"COLPITO",damage:"Danno",deal:"Infliggi danno",apply:"Applica effetti",adv:"Vantaggio: tieni il più basso",
+      favOff:"Togli dai preferiti",unequip:"Togli",desc:"Mostra descrizione",edit:"Modifica",del:"Elimina",light:"Chiaro",dark:"Scuro · Grafite",rolls:"tira Forza",success:"SUCCESSO",failure:"FALLIMENTO",ablAgl:"Agilità",ablWil:"Volontà",rollsAgl:"tira Agilità",rollsWil:"tira Volontà",
+      st:["Veleno","Stordimento","Confusione","Ustione","Gelo","Cecità","Silenzio","Prono"],rounds:"Round",accs:{teal:"Verde acqua",gold:"Oro",oldgold:"Oro antico",blue:"Azzurro",sage:"Salvia"}}
+};
+const AB = {en:["STR","AGL","VIT","PER","WIL","KNO","CHA","STE"],it:["FOR","AGL","VIT","PER","VOL","SAP","CAR","FUR"]};
+const VALS = [8,6,7,5,4,5,6,7];
+const TABS = ["fa-khanda","fa-sack-xmark","fa-wand-sparkles","fa-medal","fa-hand-sparkles","fa-feather-pointed"];
+const STI = ["fa-skull-crossbones","fa-star-half-stroke","fa-spiral","fa-fire","fa-snowflake","fa-eye-slash","fa-comment-slash","fa-person-falling"];
+const SWL = [["#fffaf2","Panel"],["#f6efe4","Paper"],["#282828","Ink"],["#62564b","Muted"],["#006e70","Teal"],["#008688","Teal line"],["#b8191f","Red"],["#e3d5c2","Frame"],["#c6ae90","Box line"]];
+const SWD0 = [["#202022","Panel"],["#18181a","Paper"],["#ececea","Ink"],["#adadaa","Muted"],["#4a4a4e","Frame"],["#ef6a62","Red"]];
+const SWA = {teal:[["#62c7bf","Accent"],["#1f7a75","Ribbon"]],gold:[["#e2bd6a","Accent"],["#7f6020","Ribbon"]],oldgold:[["#d3bb86","Accent"],["#6f5a2c","Ribbon"]],blue:[["#86bfee","Accent"],["#2b6396","Ribbon"]],sage:[["#bcdcae","Accent"],["#4b7a44","Ribbon"]]};
+const por = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="var(--sky)"/><circle cx="45" cy="21" r="8" fill="var(--sun)"/><path d="M0 44Q16 28 32 40T64 36V64H0Z" fill="var(--hill)"/><path d="M0 53Q20 43 40 51T64 49V64H0Z" fill="var(--hill2)"/></svg>`;
+const sw = a => a.map(([c,n])=>`<div><b style="background:${c}"></b>${n}<br><code>${c}</code></div>`).join("");
+
+function specimen(L, ab, tab){
+  const pips = (n,on,cls="dpips") => `<span class="${cls}">${Array.from({length:n},(_,i)=>`<i class="${i<on?"on":""}"></i>`).join("")}</span>`;
+  const row = (o) => `<div class="row">
+    <button class="star ${o.fav?"on":""}" aria-label="${L.fav}"><i class="fa-${o.fav?"solid":"regular"} fa-star"></i></button>
+    <span class="ic"><i class="fa-solid ${o.ic}"></i></span>
+    <span class="rt"><span class="rn">${o.n}${o.ammo?`<span class="ammo"><i class="fa-solid fa-bullseye"></i>12</span>`:""}</span><span class="rm">${o.m}</span></span>
+    ${o.mk?`<span class="mk warn">${o.mk}</span>`:""}
+    ${o.qty?`<span class="qty">×${o.qty}</span>`:""}
+    ${o.dura?`<button class="dura"><i class="fa-solid fa-hammer"></i>${o.dura}</button>`:""}
+    ${o.eq!==undefined?`<button class="tb ${o.eq?"on":""}" aria-label="${L.unequip}"><i class="fa-solid ${o.eqi||"fa-hand-fist"}"></i></button>`:""}
+    <span class="tools"><button class="tb" aria-label="${L.edit}"><i class="fa-solid fa-pen"></i></button><button class="tb del" aria-label="${L.del}"><i class="fa-solid fa-trash-can"></i></button></span>
+    <button class="tb" aria-label="${L.desc}"><i class="fa-solid fa-chevron-down"></i></button></div>`;
+  const gh = (t, em="") => `<div class="gh">${t}${em?`<em>${em}</em>`:""}</div>`;
+  const eqc = (n,ic,cat,tr,d) => `<div class="eqc"><button class="ring" aria-label="${n}"><i class="fa-solid ${ic}"></i></button><span class="rn">${n}</span><span class="cat">${cat}</span><span class="eqline"><span class="tr">${tr}</span><button class="dura"><i class="fa-solid fa-hammer"></i>${d}</button></span></div>`;
+  const combat = `
+      <div class="acts">
+        <button class="btn pri"><i class="fa-solid fa-hourglass-half"></i>${L.init}</button><button class="btn"><i class="fa-solid fa-hand-fist"></i>${L.unarmed}</button><button class="btn"><i class="fa-solid fa-person-running"></i>${L.dodge}</button><button class="btn"><i class="fa-solid fa-shield-halved"></i>${L.parry}</button>
+        <button class="btn"><i class="fa-solid fa-mug-hot"></i>${L.short}<small title="${L.used}" aria-label="${L.used}"><i class="fa-solid fa-check"></i></small></button><button class="btn"><i class="fa-solid fa-campground"></i>${L.rest}</button><button class="btn"><i class="fa-solid fa-seedling"></i>${L.forage}</button><button class="btn"><i class="fa-solid fa-mortar-pestle"></i>${L.craft}</button>
+      </div>
+      ${gh(L.equipped, "2 / 3")}
+      <div class="eqs">
+        ${eqc("Longsword","fa-khanda",L.melee,L.versatile,7)}
+        ${eqc("Round Shield","fa-shield",L.shield,L.defensive,5)}
+        <div class="eqc empty"><span><i class="fa-solid fa-plus"></i><br>${L.empty}<br>${L.drag}</span></div>
+      </div>
+      ${gh(L.worn)}
+      <div class="rows">${row({n:"Chainmail",m:L.mail,ic:"fa-shirt",mk:L.dis,eq:1,eqi:"fa-shirt"})}</div>`;
+  const inv = `
+      ${gh(L.weapons, `${L.slots} 9 / 12`)}
+      <div class="rows">
+        ${row({n:"Longsword",m:L.melee,ic:"fa-khanda",fav:1,dura:7,eq:1})}
+        ${row({n:"Short bow",m:L.ranged,ic:"fa-bullseye",ammo:1,dura:4,eq:0})}
+        ${row({n:"Round Shield",m:L.shield,ic:"fa-shield",dura:5,eq:1})}
+      </div>
+      ${gh(L.gear)}
+      <div class="rows">
+        ${row({n:"Healing draught",m:L.potion,ic:"fa-flask",fav:1,qty:2})}
+        ${row({n:"Rope, 10 m",m:L.rope,ic:"fa-box-open",qty:1})}
+      </div>`;
+  const sheet = `<div class="wrap"><nav class="ribs" role="tablist">${TABS.map((ic,i)=>`<button class="tab ${i===tab?"on":""}" data-tab="${i}" role="tab" aria-selected="${i===tab}" aria-label="${L.secs[i]}" title="${L.secs[i]}"><i class="fa-solid ${ic}"></i></button>`).join("")}</nav>
+   <div class="win">
+   <div class="wh"><i class="fa-solid fa-user l"></i>Mira Thornfield<span class="x"><i class="fa-solid fa-lock-open"></i><i class="fa-solid fa-ellipsis-vertical"></i><i class="fa-solid fa-xmark"></i></span></div>
+   ${DIV}
+   <div class="sheet"><div class="main">
+    <div class="hd">
+     <div class="pw"><div class="por">${por}</div>
+      <div class="react"><button aria-label="${L.reaction}"><i class="fa-solid fa-rotate-left"></i><span class="pp"></span></button><span class="lg">${L.reaction}</span></div></div>
+     <div class="id">
+      <div class="nmrow"><div class="nm">Mira Thornfield</div><div class="nmline"></div>
+      <div class="facts"><span><em>${L.kin}</em><b>Hillfolk</b></span><span><em>${L.ways}</em><b>Blade · Wild</b></span><span><em>${L.origin}</em><b>Westmere</b></span></div></div>
+      <div class="res2">
+        <span class="plate big hearts"><span class="lg">${L.hearts}</span><span class="med heart"><i class="fa-solid fa-heart"></i></span><button class="pm l">−</button><span class="v">14<small> / 18</small></span><button class="pm r">+</button></span>
+        <span class="plate big stam"><span class="lg">${L.stamina} 3/5</span><span class="med ac"><i class="fa-solid fa-bolt"></i></span><button class="pm l">−</button>${pips(5,3)}<button class="pm r">+</button></span>
+      </div>
+      <div class="res3">
+        <span class="plate"><span class="lg">${L.armor}</span><i class="fa-solid fa-shield-halved ac"></i><span class="v">2</span></span>
+        <span class="plate"><span class="lg">${L.boon}</span><i class="fa-solid fa-clover ac"></i><span class="v">1</span></span>
+        <span class="plate"><span class="lg">${L.hope}</span><button class="pm">−</button><i class="fa-solid fa-sun ac"></i><span class="v">3</span><button class="pm">+</button></span>
+      </div>
+     </div></div>
+    <div class="abil">${ab.map((a,i)=>`<button class="ab"><span>${a}</span><b>${VALS[i]}</b></button>`).join("")}</div>
+    <div class="sts"><span class="lb">${L.statuses}</span><span class="chip good"><i class="fa-solid fa-hand-sparkles"></i>${L.blessed}</span><span class="chip bad"><i class="fa-solid fa-skull-crossbones"></i>${L.poisoned} <small>· 2</small></span><span class="chip add"><i class="fa-solid fa-plus"></i>${L.add}</span>
+      <span class="lb" style="margin-left:8px">${L.endure}</span><span class="chip end"><i class="fa-solid fa-snowflake"></i>${L.cold} <b>1</b></span></div>
+    <div class="secw"><div class="sect"><h3><i class="dia"></i>${L.secs[tab]}<i class="dia"></i></h3></div>
+    <section class="sec">${tab===0?combat:inv}</section></div>
+   </div>
+   <aside class="fav"><div class="fh">${L.fav}<button class="tb" aria-label="»"><i class="fa-solid fa-angles-right"></i></button></div>
+     ${DIV}
+     <div class="fv"><span class="ic"><i class="fa-solid fa-khanda"></i></span><span class="rt"><span class="rn">Longsword</span><span class="rm">1D10</span></span></div>
+     <div class="fv"><span class="ic"><i class="fa-solid fa-flask"></i></span><span class="rt"><span class="rn">Healing draught</span><span class="rm">×2</span></span></div>
+     <div class="fv"><span class="ic"><i class="fa-solid fa-wind"></i></span><span class="rt"><span class="rn">Second Wind</span></span>${pips(2,1,"upips")}</div>
+     <div class="drop"><i class="fa-solid fa-thumbtack"></i><br>${L.dropHere}</div>
+     <div class="fres"><button class="btn"><i class="fa-solid fa-mug-hot"></i>${L.short}</button><button class="btn"><i class="fa-solid fa-campground"></i>${L.rest}</button></div>
+   </aside></div></div></div>`;
+  const chead = (t,who) => `<div class="ribw">${RIB(t)}</div><div class="ch"><span class="por">${por}</span><span><b>Mira Thornfield</b><small>${who}</small></span></div>`;
+  const card = `<div class="card">${chead("Longsword",L.rolls)}
+    <div class="cb"><div class="dice"><span class="die">4</span><span class="die drop">9</span><span>${L.adv}</span><span class="tg">≤ <b>8</b></span></div>
+      <div class="verdict">${L.hit}</div>
+      <div class="dmg"><span>${L.damage} · 1D10</span><b>7</b></div>
+      <div class="cbtns"><button class="btn pri"><i class="fa-solid fa-burst"></i>${L.deal}</button><button class="btn"><i class="fa-solid fa-wand-magic-sparkles"></i>${L.apply}</button></div></div></div>`;
+  const cardOk = `<div class="card">${chead(L.ablAgl,L.rollsAgl)}
+    <div class="cb"><div class="dice"><span class="die">5</span><span>d12</span><span class="tg">≤ <b>6</b></span></div>
+      <div class="verdict">${L.success}</div></div></div>`;
+  const cardKo = `<div class="card">${chead(L.ablWil,L.rollsWil)}
+    <div class="cb"><div class="dice"><span class="die">9</span><span>d12</span><span class="tg">≤ <b>4</b></span></div>
+      <div class="verdict fail">${L.failure}</div></div></div>`;
+  const pop = `<div class="pop"><div class="ribw">${RIB(L.add)}</div><div class="grid">${L.st.map((s,i)=>`<span class="chip bad"><i class="fa-solid ${STI[i]}"></i>${s}</span>`).join("")}</div>
+    <div class="rnd">${L.rounds} <b>—</b></div></div>`;
+  const menu = `<div class="menu" role="menu"><div><i class="fa-solid fa-star"></i>${L.favOff}</div><div class="hl"><i class="fa-solid fa-hand-fist"></i>${L.unequip}</div><div><i class="fa-solid fa-align-left"></i>${L.desc}</div><hr><div><i class="fa-solid fa-pen"></i>${L.edit}</div><div class="del"><i class="fa-solid fa-trash-can"></i>${L.del}</div></div>`;
+  return sheet + `<div class="side">${card}${cardOk}${cardKo}${pop}${menu}</div>`;
+}
+
+const state = {lang:"en", acc:"sage", tab:"0"};
+try { Object.assign(state, JSON.parse(localStorage.getItem("tws-style-board-8")||"{}")); } catch {}
+function draw(){
+  const L = T[state.lang], ab = AB[state.lang], tab = +state.tab;
+  document.documentElement.lang = state.lang;
+  document.getElementById("swl").innerHTML = sw(SWL);
+  document.getElementById("swd").innerHTML = sw(SWD0.concat(SWA[state.acc]));
+  document.getElementById("swdcap").textContent = `${L.dark} · ${L.accs[state.acc]}`;
+  document.getElementById("bands").innerHTML =
+    `<div class="band light"><p class="cap">${L.light}</p><div class="sp light">${specimen(L,ab,tab)}</div></div>` +
+    `<div class="band dark"><p class="cap">${L.dark} · ${L.accs[state.acc]}</p><div class="sp dark a-${state.acc}">${specimen(L,ab,tab)}</div></div>`;
+  document.querySelectorAll(".seg").forEach(s => s.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(state[s.dataset.k] === b.dataset.v))));
+  try { localStorage.setItem("tws-style-board-8", JSON.stringify(state)); } catch {}
+}
+document.querySelectorAll(".seg").forEach(s => s.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state[s.dataset.k] = b.dataset.v; draw(); }));
+document.getElementById("bands").addEventListener("click", e => { const t = e.target.closest(".tab"); if (!t || +t.dataset.tab > 1) return; state.tab = t.dataset.tab; draw(); });
+draw();
+}
+</script>
+</body></html>
