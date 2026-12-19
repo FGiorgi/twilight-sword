@@ -2476,3 +2476,9 @@ body.theme-dark #tooltip.tws-tooltip, body.theme-dark .locked-tooltip.tws-toolti
 .tws-app .tws-mi-sp .tws-mi-open { all: unset; display: flex; flex-direction: column; gap: 1px; min-width: 0; cursor: pointer; }
 .tws-app .tws-mi-sp .tws-mi-open:hover b, .tws-app .tws-mi-sp .tws-mi-open:focus-visible b { text-decoration: underline; }
 .tws-app .tws-mi-sp .tws-mi-open:focus-visible { outline: 2px solid var(--t-tealInk); outline-offset: 2px; border-radius: 4px; }
+/* every equipped box in a row as tall as the tallest one, empty ones too (user, 2026-12-19) */
+.tws-tab-combat.tws-eqgrow .tws-p-eqarea { align-items: stretch; }
+.tws-p-eqarea > .tws-eqc { height: auto; min-height: 81px; }
+/* the section title always sits on the frame's blue: a scrolling tab passes under it (user, 2026-12-19) */
+.tws-content::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 33px; border-radius: 7px 7px 0 0; pointer-events: none;
+  background: linear-gradient(180deg, var(--t-paper1), color-mix(in srgb, var(--t-paper1) 91%, var(--t-paper2))); }

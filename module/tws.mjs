@@ -26,6 +26,7 @@ import * as rules from "./dice/rules.mjs";
 import { registerEdgeChangeTypes } from "./data/effects.mjs";
 import { registerRest } from "./rest/rest.mjs";
 import { registerDefeat } from "./defeat/defeat.mjs";
+import { registerFloatNumbers } from "./canvas/float-numbers.mjs";
 import { registerPopupDrag } from "./apps/drag.mjs";
 import { registerAdvance } from "./advance/advance.mjs";
 import { registerFeatHooks } from "./feats/choice.mjs";
@@ -178,6 +179,7 @@ Hooks.once("ready", () => {
   registerSocket();
   registerRest();
   registerDefeat();
+  registerFloatNumbers();
   registerPopupDrag();
   registerDragSource();
   registerSmithHooks();
