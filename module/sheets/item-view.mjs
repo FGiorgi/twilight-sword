@@ -32,7 +32,7 @@ export function ammoOf(item) {
 }
 
 /** What clicking the icon does: "attack" | "cast" | "use" | "eat" | null. */
-function actionOf(item) {
+export function actionOf(item) {
   const s = item.system;
   switch (item.type) {
     case "weapon": return "attack";

@@ -1632,6 +1632,21 @@
       "gone": "{name}: used up",
       "usedTip": "Used until a Rest",
       "open": "Open the spell"
+    },
+    "Endure": {
+      "label": "Endure",
+      "hot": "HOT",
+      "cold": "COLD"
+    },
+    "Ctx": {
+      "favOn": "Add to favourites",
+      "favOff": "Remove from favourites",
+      "equip": "Equip",
+      "unequip": "Unequip",
+      "wear": "Wear",
+      "takeOff": "Take off",
+      "desc": "Show description",
+      "hideDesc": "Hide description"
     }
   }
 }

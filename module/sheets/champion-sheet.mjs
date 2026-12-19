@@ -19,6 +19,8 @@ import { craft } from "../craft/craft.mjs";
 import { advance } from "../advance/advance.mjs";
 import { openCreator, isBlankChampion } from "../creator/creator.mjs";
 import { takeLootQty } from "../parts/parts.mjs";
+import { endureSources } from "../journey/weather.mjs";
+import { openItemMenu, closeItemMenu } from "./item-menu.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -216,6 +218,18 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         rounds: rounds ? i18n.format("TWS.Sheet.rounds", { n: rounds }) : "" });
     }
 
+    // Endure HOT / COLD at the end of the Statuses row (approved mock-up sheet-extras v1, 2026-12-19)
+    const endure = [];
+    {
+      const src = endureSources(actor);
+      for (const k of ["hot", "cold"]) {
+        const from = src.filter(s => (Number(s[k]) || 0) > 0);
+        const n = from.reduce((t, s) => t + (Number(s[k]) || 0), 0);
+        if (n > 0) endure.push({ k, n, icon: k === "hot" ? "fa-fire" : "fa-snowflake", label: i18n.localize(`TWS.Endure.${k}`),
+          tip: from.map(s => `${s.name} ${s[k]}`).join(" · ") });
+      }
+    }
+
     const enrich = html => foundry.applications.ux.TextEditor.implementation.enrichHTML(html ?? "", { secrets: actor.isOwner, relativeTo: actor });
     const slotsPct = sys.slots.max ? Math.min(100, Math.round(100 * sys.slots.used / sys.slots.max)) : 0;
     const stamina = Array.from({ length: sys.stamina.max }, (_, i) => ({ on: i < sys.stamina.value }));
@@ -271,7 +285,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       boonLabel: i18n.format("TWS.Boon.open", { n: Number(sys.boon?.value) || 0 }),
       medal: MEDAL, corner: CORNER, flourish: FLOURISH,
       corners: ["tl", "tr", "bl", "br"],
-      sys, abilities, statuses, stamina,
+      sys, abilities, statuses, stamina, endure,
       kinLabel: i18n.localize(KINS[sys.kin] ?? ""),
       waysLabel: [sys.ways.primary, sys.ways.secondary].filter(Boolean).map(w => i18n.localize(WAYS[w])).join(" · "),
       kinOptions: Object.fromEntries(Object.entries(KINS).map(([k, v]) => [k, i18n.localize(v)])),
@@ -302,11 +316,34 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.element.addEventListener("contextmenu", ev => {
       const chip = ev.target.closest?.(".tws-mi-chips .tws-is-chip[data-index]");
       const item = chip ? this.#itemFrom(chip) : null;
+      if (item) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        import("../data/item-spell.mjs").then(m => m.openLineSpell(item, Number(chip.dataset.index))).catch(err => console.error("twilight-sword | open spell", err));
+        return;
+      }
+      this.#itemMenu(ev);
+    });
+  }
+
+  /** Right-click any item (row, equipped card, favourite): its pills as a menu (approved mock-up sheet-extras v1). */
+  #itemMenu(ev) {
+    try {
+      if (ev.target.closest?.("input, textarea, select, a, .tws-rdesc")) return;
+      const holder = ev.target.closest?.("[data-item-id]");
+      const item = holder ? this.#itemFrom(holder) : null;
       if (!item) return;
       ev.preventDefault();
       ev.stopPropagation();
-      import("../data/item-spell.mjs").then(m => m.openLineSpell(item, Number(chip.dataset.index))).catch(err => console.error("twilight-sword | open spell", err));
-    });
+      openItemMenu(item, { x: ev.clientX, y: ev.clientY }, {
+        owner: this.isEditable, open: this.open.has(item.id),
+        run: (action, click) => {
+          const a = this.options.actions?.[action];
+          const fn = typeof a === "function" ? a : a?.handler;
+          return fn?.call(this, click, holder);
+        }
+      });
+    } catch (err) { console.error("twilight-sword | item menu", err); }
   }
 
   async _onRender(context, options) {
@@ -405,6 +442,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   #closeBoon() {
     this.#boonOpen = false;
+    closeItemMenu();
     this.element?.querySelector(".tws-boonbtn")?.setAttribute("aria-expanded", "false");
     this.#drawBoon();
   }
@@ -473,6 +511,7 @@ export class ChampionSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   _onClose(options) {
     this.#boonOpen = false;
+    closeItemMenu();
     this.#unbindBoon();
     super._onClose(options);
   }

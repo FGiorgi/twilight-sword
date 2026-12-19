@@ -107,6 +107,7 @@
         <button type="button" class="tws-chip tws-gold-frame {{#if good}}tws-good{{else}}tws-bad{{/if}}" data-action="removeStatus" {{#if effectId}}data-effect="{{effectId}}"{{else}}data-status="{{id}}"{{/if}} {{#unless @root.owner}}disabled{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid {{icon}}" inert></i>{{/if}}{{label}}{{#if rounds}} <small>· {{rounds}}</small>{{/if}}</button>
       {{/each}}
       {{#if owner}}<span class="tws-add-wrap"><button type="button" class="tws-chip tws-add" data-action="addStatus" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i>{{localize "TWS.Sheet.addStatus"}}</button></span>{{/if}}
+      {{#if endure.length}}<span class="tws-endure"><span class="tws-lbl">{{localize "TWS.Endure.label"}}</span>{{#each endure}}<span class="tws-chip tws-end tws-end-{{k}}" data-tooltip="{{tip}}"><i class="fa-solid {{icon}}" inert></i>{{label}} <b>{{n}}</b></span>{{/each}}</span>{{/if}}
     </div></div>
 
     {{!-- ================= section frame ================= --}}
@@ -195,6 +196,10 @@
           {{#if pips}}<span class="tws-upips">{{#each pips}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>{{/if}}
         </div>{{/each}}
         <div class="tws-drop"><i class="fa-solid fa-thumbtack" inert></i><br>{{localize "TWS.Sheet.dropHere"}}</div>
+      </div>
+      <div class="tws-fav-rest">
+        <button type="button" class="tws-abtn" data-action="combat" data-kind="shortRest"{{#unless owner}} disabled{{/unless}} aria-label="{{localize "TWS.Sheet.shortRest"}}"{{#if collapsed}} data-tooltip="{{localize "TWS.Sheet.shortRest"}}"{{/if}}><i class="fa-solid fa-mug-hot" inert></i><span>{{localize "TWS.Sheet.shortRest"}}</span></button>
+        <button type="button" class="tws-abtn" data-action="combat" data-kind="rest"{{#unless owner}} disabled{{/unless}} aria-label="{{localize "TWS.Sheet.rest"}}"{{#if collapsed}} data-tooltip="{{localize "TWS.Sheet.rest"}}"{{/if}}><i class="fa-solid fa-campground" inert></i><span>{{localize "TWS.Sheet.rest"}}</span></button>
       </div>
     </div></aside>
   </div>

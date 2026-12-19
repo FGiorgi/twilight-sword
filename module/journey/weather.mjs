@@ -32,24 +32,29 @@ export function weatherOf(actor) {
 
 /** Endure HOT / COLD: worn armor, active feat and item lines (a kin feat's too), food and potion effects. */
 export function endureOf(actor) {
-  if (!actor) return { hot: 0, cold: 0 };
+  return J.endureOf(endureSources(actor));
+}
+
+/** Where a Champion's endure comes from: [{ name, hot, cold }] (sheet tooltip, 2026-12-19). */
+export function endureSources(actor) {
+  if (!actor) return [];
   const sources = [];
   for (const item of actor.items ?? []) {
     const s = item.system ?? {};
-    if (item.type === "armor" && s.worn) sources.push({ hot: s.endure?.hot, cold: s.endure?.cold });
+    if (item.type === "armor" && s.worn) sources.push({ name: item.name, hot: num(s.endure?.hot), cold: num(s.endure?.cold) });
     const plain = { type: item.type, system: s, broken: false };
     for (const line of s.fx ?? []) {
       if (line.kind !== "hot" && line.kind !== "cold") continue;
       if (!lineActive(plain, line)) continue;
-      sources.push({ [line.kind]: num(line.amount) || 1 });
+      sources.push({ name: item.name, [line.kind]: num(line.amount) || 1 });
     }
   }
   for (const e of actor.effects ?? []) {
     if (e.disabled) continue;
     const en = e.getFlag?.(SYSTEM_ID, "endure");
-    if (en) sources.push(en);
+    if (en) sources.push({ name: e.name, hot: num(en.hot), cold: num(en.cold) });
   }
-  return J.endureOf(sources);
+  return sources;
 }
 
 /** What a Champion feels now: { type, level (after endure), raw, party }. */

@@ -1632,6 +1632,21 @@
       "gone": "{name}: consumata",
       "usedTip": "Usato fino al Riposo",
       "open": "Apri l'incantesimo"
+    },
+    "Endure": {
+      "label": "Sopporta",
+      "hot": "CALDO",
+      "cold": "FREDDO"
+    },
+    "Ctx": {
+      "favOn": "Aggiungi ai preferiti",
+      "favOff": "Togli dai preferiti",
+      "equip": "Equipaggia",
+      "unequip": "Togli",
+      "wear": "Indossa",
+      "takeOff": "Togli di dosso",
+      "desc": "Mostra descrizione",
+      "hideDesc": "Nascondi descrizione"
     }
   }
 }
