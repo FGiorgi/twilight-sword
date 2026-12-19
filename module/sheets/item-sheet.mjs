@@ -53,6 +53,7 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _initializeApplicationOptions(options) {
     const o = super._initializeApplicationOptions(options);
     o.classes = themeClasses(o.classes);
+    if (o.document?.type === "origin") o.position = { ...o.position, height: 420 };   // a name and a text
     return o;
   }
 

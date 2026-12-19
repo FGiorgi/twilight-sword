@@ -7,7 +7,7 @@
 import { SYSTEM_ID, TWS } from "../config.mjs";
 import { themeClasses } from "../theme.mjs";
 import { SMALLFL } from "../sheets/art.mjs";
-import { DEFAULT_IMGS } from "../sheets/item-view.mjs";
+import { DEFAULT_IMGS, metaOf, traitsOf } from "../sheets/item-view.mjs";
 import * as G from "./gear-math.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -30,9 +30,19 @@ export async function itemInfo(uuid) {
   try {
     const d = uuid ? await fromUuid(uuid) : null;
     if (!d || d.documentName !== "Item") return null;
-    return { uuid, name: d.name, img: d.img && !DEFAULT_IMGS.has(d.img) ? d.img : "", type: d.type,
-      heavy: !!d.system?.traits?.has?.("heavy"), old: !!d.system?.durability?.old };
+    return { uuid, name: d.name, img: d.img && !DEFAULT_IMGS.has(d.img) ? d.img : "", type: d.type, homebrew: !!d.system?.homebrew,
+      heavy: !!d.system?.traits?.has?.("heavy"), old: !!d.system?.durability?.old, tip: itemTip(d) };
   } catch { return null; }
+}
+
+/** The hover card of an item (creator kit rows; user, 2026-12-19): name, the sheet's stat line, weapon traits, effect or description. */
+function itemTip(d) {
+  let meta = "", traits = "";
+  try { meta = metaOf(d); if (d.type === "weapon") traits = traitsOf(d); } catch { /* an odd item: name only */ }
+  const s = d.system ?? {}, dura = d.type === "weapon" && s.durability?.old ? game.i18n.localize("TWS.Field.durability.old") : "";
+  const text = s.effect || s.description || "";
+  return `<div class="tws-tt">${esc(d.name)}</div>${meta ? `<div class="tws-tm">${esc(meta)}</div>` : ""}`
+    + `${traits || dura ? `<div class="tws-tm">${[esc(traits), esc(dura)].filter(Boolean).join(" · ")}</div>` : ""}${text ? `<div class="tws-td">${text}</div>` : ""}`;
 }
 
 /** An item's icon: its picture, or the type's icon. */

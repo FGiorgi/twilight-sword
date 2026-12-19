@@ -4,12 +4,14 @@
  *   (await import("/systems/twilight-sword/tools/seed-test-world.mjs")).seed()
  * It deletes every actor, item, combat, test folder and every token on the scenes, then creates:
  * 3 Champions, 1 NPC, 2 Monsters (with tokens on the active scene); 32 feats (8 for each of 4 Ways), weapons, armor, spells, consumables, gear,
- * ingredients and components, in folders. Not part of the release zip.
+ * ingredients and components, in folders, all ticked Homebrew. Not part of the release zip.
  */
 
 const fx = (kind, o = {}) => ({ when: "always", kind, who: "self", whose: "self", of: "enemies", within: "near", count: 2, amount: "", element: "none",
   on: "all", status: "poison", spell: "", dur: "rounds", durN: "", text: "", ...o });
 const p = t => `<p>${t}</p>`;
+/** every made-up item is Homebrew (user, 2026-12-19): the Champion creator can hide it */
+const hb = d => ({ ...d, system: { ...d.system, homebrew: true } });
 
 /* ---------------------------------------------------------------- feats: 8 per Way, for 4 Ways */
 const FEATS = {
@@ -180,13 +182,13 @@ export async function seed() {
   const featsByName = {};
   for (const [way, list] of Object.entries(FEATS)) {
     const id = await folder(`Way of the ${WAY_NAMES[way]}`, "Item", fFeats);
-    for (const it of await Item.createDocuments(list.map(f => ({ ...featData(way, f), folder: id })))) featsByName[it.name] = it;
+    for (const it of await Item.createDocuments(list.map(f => hb({ ...featData(way, f), folder: id })))) featsByName[it.name] = it;
   }
   const groups = [["Test Weapons", WEAPONS], ["Test Armor", ARMOR], ["Test Spells", SPELLS], ["Test Consumables", CONSUMABLES], ["Test Gear", GEAR], ["Test Ingredients & Components", INGREDIENTS]];
   const byName = {};
   for (const [name, list] of groups) {
     const id = await folder(name);
-    for (const it of await Item.createDocuments(list.map(i => ({ ...i, folder: id })))) byName[`${it.type}:${it.name}`] = it;
+    for (const it of await Item.createDocuments(list.map(i => hb({ ...i, folder: id })))) byName[`${it.type}:${it.name}`] = it;
   }
 
   // actors
@@ -213,7 +215,7 @@ export async function seed() {
   for (const m of MONSTERS) {
     const a = await Actor.create({ ...m, type: "monster", folder: fMo, prototypeToken: { actorLink: false, disposition: -1 } });
     if (m.name === "Ash Wraith") await a.createEmbeddedDocuments("Item", [{ name: "Incorporeal", type: "feat",
-      system: { source: "other", mode: "passive", description: p("Champions have Disadvantage on attacks against it."), fx: [fx("dis", { whose: "vsThis", on: "attack" })] } }]);
+      system: { homebrew: true, source: "other", mode: "passive", description: p("Champions have Disadvantage on attacks against it."), fx: [fx("dis", { whose: "vsThis", on: "attack" })] } }]);
   }
   // tokens on the active (or first) scene
   const sc = game.scenes.active ?? game.scenes.contents[0];

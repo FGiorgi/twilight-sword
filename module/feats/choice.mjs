@@ -7,7 +7,7 @@
 import { SYSTEM_ID, TWS, ABILITY_KEYS } from "../config.mjs";
 import { isLeadGM, byMe } from "../socket.mjs";
 import { popup } from "../party/party.mjs";
-import { lineNeedsChoice, altPending, needsChoice, regenAmount } from "../data/fx.mjs";
+import { lineNeedsChoice, altPending, needsChoice, regenAmount, spellFits } from "../data/fx.mjs";
 import { DEFAULT_IMGS } from "../sheets/item-view.mjs";
 import { packInLang } from "../content-lang.mjs";
 
@@ -19,22 +19,23 @@ const plain = html => { const d = document.createElement("div"); d.innerHTML = S
 const isFamilyLine = l => ["weaponDamage", "critRange", "critMult"].includes(l.kind) && String(l.weapon ?? "").split(/\s+/).includes("family");
 const n0 = v => Math.trunc(Number(v) || 0);
 
-/** Spells in the world and in every Item compendium, of a category ("any" = all). One per name. */
+/** Spells in the world and in every Item compendium, of a category ("any" = all). One per name.
+ *  Common spells count as both arcane and blessings (core p. 98; user, 2026-12-19). */
 export async function allSpells(cat) {
   const out = new Map();
   const add = (s, uuid) => {
     if (s.type !== "spell") return;
-    if (cat && cat !== "any" && s.system?.category !== cat) return;
+    if (!spellFits(s.system?.category, cat)) return;
     const k = s.name.toLowerCase();
     const y = s.system ?? {};
     if (!out.has(k)) out.set(k, { uuid, name: s.name, img: s.img, desc: plain(y.effect || y.description),
-      category: y.category ?? "", ability: y.ability ?? "", range: y.range ?? "", dur: y.dur ?? "", durN: y.durN ?? "", effect: y.effect || y.description || "" });
+      category: y.category ?? "", homebrew: !!y.homebrew, ability: y.ability ?? "", range: y.range ?? "", dur: y.dur ?? "", durN: y.durN ?? "", effect: y.effect || y.description || "" });
   };
   for (const i of game.items) add(i, i.uuid);
   for (const pack of game.packs) {
     if (pack.documentName !== "Item" || !pack.visible || !packInLang(pack)) continue;
     try {
-      const idx = await pack.getIndex({ fields: ["system.category", "system.effect", "system.description", "system.ability", "system.range", "system.dur", "system.durN"] });
+      const idx = await pack.getIndex({ fields: ["system.category", "system.effect", "system.description", "system.ability", "system.range", "system.dur", "system.durN", "system.homebrew"] });
       for (const e of idx) add(e, e.uuid);
     } catch (err) { console.warn("twilight-sword | choice: could not read", pack.collection, err); }
   }

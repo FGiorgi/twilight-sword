@@ -37,7 +37,9 @@ export const zin = () => new (f().SchemaField)({ green: nonNeg(), blue: nonNeg()
 export const itemBase = () => ({
   description: html(),
   favorite: bool(false),
-  favoriteSort: int(0)
+  favoriteSort: int(0),
+  /** the GM's own creation (user, 2026-12-19): the Champion creator can show official, homebrew or both */
+  homebrew: bool(false)
 });
 
 /** Effect lines (see module/data/fx.mjs). Amounts and dice stay text ("3", "1D6"); the spell is a document UUID. */

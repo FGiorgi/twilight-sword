@@ -12,7 +12,7 @@ import { propertyName } from "../tables/rule-tables.mjs";
 /** Fallback icon per type when the item still has Foundry's default image. */
 export const TYPE_ICON = {
   weapon: "fa-khanda", armor: "fa-shirt", spell: "fa-wand-sparkles", feat: "fa-medal",
-  gear: "fa-toolbox", consumable: "fa-flask", ingredient: "fa-seedling"
+  gear: "fa-toolbox", consumable: "fa-flask", ingredient: "fa-seedling", origin: "fa-compass"
 };
 export const DEFAULT_IMGS = new Set(["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", ""]);
 
@@ -44,7 +44,7 @@ function actionOf(item) {
 }
 
 /** One short line under the name. */
-function metaOf(item) {
+export function metaOf(item) {
   const s = item.system, parts = [];
   switch (item.type) {
     case "weapon":
@@ -82,7 +82,7 @@ function metaOf(item) {
 }
 
 /** Weapon traits as a short hint for equipped cards (Heavy has its own mark there). */
-function traitsOf(item) {
+export function traitsOf(item) {
   return [...(item.system.traits ?? [])].filter(t => t !== "heavy" && t !== "versatile").map(t => L(`TWS.WeaponTrait.${t}`)).join(", ");
 }
 

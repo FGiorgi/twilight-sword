@@ -104,6 +104,12 @@ export class SpellData extends foundry.abstract.TypeDataModel {
   get damageFormula() { return firstAmount(this.fx, ["damage"], "success"); }
 }
 
+/** Origin (Champion creator, user 2026-12-19): a name and a description; the creator copies the name to the Champion. */
+export class OriginData extends foundry.abstract.TypeDataModel {
+  static LOCALIZATION_PREFIXES = ["TWS.Origin"];
+  static defineSchema() { return { ...itemBase() }; }
+}
+
 export class FeatData extends foundry.abstract.TypeDataModel {
   static LOCALIZATION_PREFIXES = ["TWS.Feat"];
 

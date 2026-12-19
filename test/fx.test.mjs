@@ -81,3 +81,9 @@ test("a Versatile weapon in both hands counts as two-handed", () => {
   assert.equal(fx.weaponMatches({ weapon: "meleeOneHanded" }, w(true)), false);
   assert.equal(fx.weaponMatches({ weapon: "twoHanded" }, w(true)), true);
 });
+
+test("spellFits: common spells count as arcane and blessings", async () => {
+  const { spellFits } = await import("../module/data/fx.mjs");
+  assert.ok(spellFits("common", "arcane") && spellFits("common", "blessing") && spellFits("arcane", "any"));
+  assert.ok(!spellFits("arcane", "blessing") && !spellFits("blessing", "common"));
+});

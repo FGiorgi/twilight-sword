@@ -13,7 +13,8 @@
       "gear": "Equipaggiamento",
       "armor": "Armatura",
       "consumable": "Consumabile",
-      "ingredient": "Ingrediente / Componente"
+      "ingredient": "Ingrediente / Componente",
+      "origin": "Origine"
     },
     "ChatMessage": {
       "roll": "Tiro"
@@ -453,7 +454,8 @@
       "family": "Famiglia",
       "rod": "Canna da pesca",
       "noArmor": "Ignora l'Armatura",
-      "onePerParty": "Uno per gruppo"
+      "onePerParty": "Uno per gruppo",
+      "homebrew": "Fatto in casa"
     },
     "Card": {
       "check": "Tiro",
@@ -1533,13 +1535,6 @@
       "noName": "Ancora senza nome",
       "name": "Nome",
       "origin": "Origine",
-      "origins": {
-        "awakened": "Risvegliato",
-        "stranger": "Straniero",
-        "chosen": "Prescelto",
-        "heir": "Erede",
-        "unknown": "Sconosciuto"
-      },
       "orOwn": "oppure scrivi la tua",
       "player": "Giocatore",
       "gmOnly": "Solo GM",
@@ -1610,7 +1605,9 @@
       "zinBlue": "Zin blu",
       "nItems": "{n} oggetti",
       "none": "nessuno",
-      "badDice": "Scrivi i dadi come 3D6."
+      "badDice": "Scrivi i dadi come 3D6.",
+      "official": "Ufficiale",
+      "noOld": "Nessuna arma vecchia"
     }
   }
 }

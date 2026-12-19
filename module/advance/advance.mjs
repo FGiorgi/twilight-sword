@@ -20,7 +20,7 @@ const plain = html => { const d = document.createElement("div"); d.innerHTML = S
 const pic = img => (img && !DEFAULT_IMGS.has(img) ? `<img src="${esc(img)}" alt="">` : I("fa-medal"));
 
 const featRow = i => ({ uuid: i.uuid, name: i.name, img: i.img, way: i.system?.way ?? "", mode: i.system?.mode ?? "passive", desc: plain(i.system?.description),
-  source: i.system?.source ?? "way", kin: i.system?.kin ?? "", onePerParty: !!i.system?.onePerParty });
+  source: i.system?.source ?? "way", kin: i.system?.kin ?? "", onePerParty: !!i.system?.onePerParty, homebrew: !!i.system?.homebrew });
 
 /** Feats in the world, then in every Item compendium this user can see (also the Champion creator's lists). */
 export async function allFeats() {
@@ -28,7 +28,7 @@ export async function allFeats() {
   for (const pack of game.packs) {
     if (pack.documentName !== "Item" || !pack.visible || !packInLang(pack)) continue;
     try {
-      const idx = await pack.getIndex({ fields: ["system.way", "system.mode", "system.description", "system.source", "system.kin", "system.onePerParty"] });
+      const idx = await pack.getIndex({ fields: ["system.way", "system.mode", "system.description", "system.source", "system.kin", "system.onePerParty", "system.homebrew"] });
       for (const e of idx) if (e.type === "feat") out.push(featRow(e));
     } catch (err) { console.warn("twilight-sword | Advancement: could not read", pack.collection, err); }
   }

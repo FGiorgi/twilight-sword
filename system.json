@@ -28,7 +28,8 @@
       "gear": { "htmlFields": ["description"] },
       "armor": { "htmlFields": ["description"] },
       "consumable": { "htmlFields": ["description"] },
-      "ingredient": { "htmlFields": ["description"] }
+      "ingredient": { "htmlFields": ["description"] },
+      "origin": { "htmlFields": ["description"] }
     },
     "ChatMessage": {
       "roll": {}

@@ -383,3 +383,6 @@ export function linePlan(line, rounds = null) {
 
 /** Does a line apply to the Monster itself (who = Yourself) rather than its targets? */
 export const lineOnSelf = line => line?.who === "self";
+
+/** A spell of category `has` fits a "learn <want>" choice: common spells count as both arcane and blessings (core p. 98). */
+export const spellFits = (has, want) => !want || want === "any" || has === want || has === "common";

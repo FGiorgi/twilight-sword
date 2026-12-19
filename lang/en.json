@@ -13,7 +13,8 @@
       "gear": "Gear",
       "armor": "Armor",
       "consumable": "Consumable",
-      "ingredient": "Ingredient / Component"
+      "ingredient": "Ingredient / Component",
+      "origin": "Origin"
     },
     "ChatMessage": {
       "roll": "Roll"
@@ -453,7 +454,8 @@
       "family": "Family",
       "rod": "Fishing rod",
       "noArmor": "Ignores Armor",
-      "onePerParty": "One per party"
+      "onePerParty": "One per party",
+      "homebrew": "Homebrew"
     },
     "Card": {
       "check": "Check",
@@ -1533,13 +1535,6 @@
       "noName": "No name yet",
       "name": "Name",
       "origin": "Origin",
-      "origins": {
-        "awakened": "Awakened",
-        "stranger": "Stranger",
-        "chosen": "Chosen",
-        "heir": "Heir",
-        "unknown": "Unknown"
-      },
       "orOwn": "or write your own",
       "player": "Player",
       "gmOnly": "GM only",
@@ -1610,7 +1605,9 @@
       "zinBlue": "Blue Zin",
       "nItems": "{n} items",
       "none": "none",
-      "badDice": "Write dice like 3D6."
+      "badDice": "Write dice like 3D6.",
+      "official": "Official",
+      "noOld": "No old weapons"
     }
   }
 }

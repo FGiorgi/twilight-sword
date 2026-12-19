@@ -14,6 +14,11 @@ function postDurability(item) {
 export class TwsItem extends Item {
   async _preCreate(data, options, user) {
     if ((await super._preCreate(data, options, user)) === false) return false;
+    // an Origin never sits on an actor: dropped on a Champion it becomes its Origin text (user, 2026-12-19)
+    if (this.type === "origin" && this.parent) {
+      if (this.parent.type === "champion" && this.parent.isOwner) this.parent.update({ "system.origin": this.name });
+      return false;
+    }
     if (!foundry.utils.getProperty(data, "flags.twilight-sword.key")) {
       this.updateSource({ "flags.twilight-sword.key": data.name ?? this.name });
     }

@@ -34,7 +34,8 @@ if (src.format !== "twilight-sword-content") throw new Error(`${srcPath}: not a 
 const clone = o => JSON.parse(JSON.stringify(o));
 const packName = (lang, id) => `tws-${lang}-${id}`;
 const textOnly = { en: [], it: [] };
-const LABELS = { gear: { en: "Gear & Consumables", it: "Equipaggiamento e Consumabili" }, ingredients: { en: "Ingredients & Components", it: "Ingredienti e Componenti" } };
+const LABELS = { gear: { en: "Gear & Consumables", it: "Equipaggiamento e Consumabili" }, ingredients: { en: "Ingredients & Components", it: "Ingredienti e Componenti" },
+  origins: { en: "Origins", it: "Origini" } };
 
 /* ---------------------------------------- automation */
 
@@ -288,6 +289,13 @@ for (const lang of ["en", "it"]) {
   push("ingredients", "Item", LABELS.ingredients[lang], ingredients);
   push("spells", "Item", L("spells"), spells);
   push("feats", "Item", L("feats"), feats);
+  // Origins (core p. 11; user, 2026-12-19): private/origins.json, same order in both languages = twins by the English name
+  const orPath = path.join(root, "private/origins.json");
+  if (fs.existsSync(orPath)) {
+    const or = JSON.parse(fs.readFileSync(orPath, "utf8"));
+    push("origins", "Item", LABELS.origins[lang], (or[lang] ?? []).map((o, i) => ({ _id: stableId(`${lang}|origins|${i}`), name: o.name, type: "origin",
+      img: "icons/svg/item-bag.svg", system: { description: `<p>${o.text}</p>`, homebrew: false }, flags: { "twilight-sword": { key: or.en[i]?.name ?? o.name } } })));
+  }
   push("monsters", "Actor", L("monsters"), convertActors("monsters", lang));
   push("npcs", "Actor", L("npcs"), convertActors("npcs", lang));
   push("tables", "RollTable", L("tables"), tables);

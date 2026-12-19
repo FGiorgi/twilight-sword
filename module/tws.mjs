@@ -6,7 +6,7 @@ import { registerDragSource } from "./data/weapon-origin.mjs";
 import { TWS, SYSTEM_ID, STATUS_KEYS, HELPER_STATUS_KEYS } from "./config.mjs";
 import { ChampionData, NpcData, MonsterData, PartyData } from "./data/actor-models.mjs";
 import {
-  WeaponData, SpellData, FeatData, GearData, ArmorData, ConsumableData, IngredientData
+  WeaponData, SpellData, FeatData, GearData, ArmorData, ConsumableData, IngredientData, OriginData
 } from "./data/item-models.mjs";
 import { RollMessageData } from "./data/chat-roll.mjs";
 import { TwsActor } from "./documents/actor.mjs";
@@ -64,7 +64,7 @@ Hooks.once("init", () => {
   });
   Object.assign(CONFIG.Item.dataModels, {
     weapon: WeaponData, spell: SpellData, feat: FeatData, gear: GearData, armor: ArmorData,
-    consumable: ConsumableData, ingredient: IngredientData
+    consumable: ConsumableData, ingredient: IngredientData, origin: OriginData
   });
   CONFIG.ChatMessage.dataModels.roll = RollMessageData;
 

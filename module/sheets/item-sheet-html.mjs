@@ -190,7 +190,7 @@ function head(k, item, ctx) {
     : `<span class="tws-is-pic">${ring}${pic}</span>`;
   const state = t === "spell" ? `<button type="button" class="tws-is-state${s.expended ? " tws-used" : ""}" data-action="toggleExpended"${k.dis}><i class="fa-solid ${s.expended ? "fa-hourglass-end" : "fa-circle-check"}"></i>${L(s.expended ? "TWS.Sheet.expended" : "TWS.Sheet.ready")}</button>` : "";
   return `<div class="tws-is-head">${picBtn}<div class="tws-is-id">${k.txt("name", item.name, `class="tws-is-name" aria-label="${L("TWS.Sheet.name")}"`)}
-    <div class="tws-is-kind"><span class="tws-is-type">${L(`TYPES.Item.${t}`)}</span>${k.seg(`system.${catField}`, map(catMaps[t]), s[catField])}${state}</div></div></div>`;
+    <div class="tws-is-kind"><span class="tws-is-type">${L(`TYPES.Item.${t}`)}</span>${catMaps[t] ? k.seg(`system.${catField}`, map(catMaps[t]), s[catField]) : ""}${state}${k.tick("system.homebrew", s.homebrew, L("TWS.Field.homebrew"))}</div></div></div>`;
 }
 
 /** The description: Foundry's editor behind its toggle button. */
@@ -204,7 +204,9 @@ const noElement = () => Object.fromEntries(Object.keys(TWS.ELEMENTS).filter(e =>
 
 function body(k, item, ctx) {
   const s = item.system, t = item.type, out = [];
-  const desc = description(item, ctx), fx = fxEditor(k, item, ctx);
+  const desc = description(item, ctx);
+  if (t === "origin") return desc;   // an Origin is a name and a text (core p. 11)
+  const fx = fxEditor(k, item, ctx);
   if (t === "weapon") {
     const ranged = s.category === "ranged" || s.traits.has("thrown");
     const auto = s.category === "ranged" ? "per" : s.traits.has("finesse") ? "agl" : "str";

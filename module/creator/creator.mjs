@@ -31,19 +31,24 @@ const kinName = k => (TWS.KINS[k] ? loc(TWS.KINS[k]) : "");
 const n0 = v => Math.trunc(Number(v) || 0);
 const plain = html => { const d = document.createElement("div"); d.innerHTML = String(html ?? ""); return (d.textContent ?? "").replace(/\s+/g, " ").trim(); };
 const pic = (img, icon) => (img && !DEFAULT_IMGS.has(img) ? `<img src="${esc(img)}" alt="">` : CI(icon));
-const ORIGINS = ["awakened", "stranger", "chosen", "heir", "unknown"];
+/** Pages with content that may be homebrew (user, 2026-12-19): each has its own Official / Homebrew switches. */
+const SHOW_PAGES = ["who", "kin", "way", "gear"];
 
-/** Old weapons in the world and every Item compendium (one per name): the "old weapon of your choice" list. */
-async function oldWeapons() {
+/** Items of a kind in the world and every Item compendium (one per name, world first), with the index fields asked. */
+async function allOf(test, fields) {
   const out = new Map();
-  const add = (e, uuid) => { if (e.type === "weapon" && foundry.utils.getProperty(e, "system.durability.old") && !out.has(e.name.toLowerCase())) out.set(e.name.toLowerCase(), { uuid, name: e.name }); };
+  const add = (e, uuid) => { if (test(e) && !out.has(e.name.toLowerCase())) out.set(e.name.toLowerCase(), { uuid, name: e.name, homebrew: !!foundry.utils.getProperty(e, "system.homebrew"), desc: foundry.utils.getProperty(e, "system.description") ?? "" }); };
   for (const i of game.items) add(i, i.uuid);
   for (const pack of game.packs) {
     if (pack.documentName !== "Item" || !pack.visible || !packInLang(pack)) continue;
-    try { for (const e of await pack.getIndex({ fields: ["system.durability.old"] })) add(e, e.uuid); } catch (err) { console.warn("twilight-sword | creator: could not read", pack.collection, err); }
+    try { for (const e of await pack.getIndex({ fields: ["system.homebrew", ...fields] })) add(e, e.uuid); } catch (err) { console.warn("twilight-sword | creator: could not read", pack.collection, err); }
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
 }
+/** The "old weapon of your choice" list. */
+const oldWeapons = () => allOf(e => e.type === "weapon" && foundry.utils.getProperty(e, "system.durability.old"), ["system.durability.old"]);
+/** Origins (items of type Origin, core p. 11). */
+const allOrigins = () => allOf(e => e.type === "origin", ["system.description"]);
 
 /** The spell hover card (Foundry's tooltip with the system's tws-tooltip look). */
 function spellTip(sp) {
@@ -61,7 +66,8 @@ export class ChampionCreator extends ApplicationV2 {
       mkStep: ChampionCreator.#onStep, mkBack: ChampionCreator.#onBack, mkNext: ChampionCreator.#onNext,
       mkOrigin: ChampionCreator.#onOrigin, mkKin: ChampionCreator.#onKin, mkWay: ChampionCreator.#onWay,
       mkChoose: ChampionCreator.#onChoose, mkMode: ChampionCreator.#onMode, mkScore: ChampionCreator.#onScore,
-      mkAbil: ChampionCreator.#onAbil, mkPts: ChampionCreator.#onPts, mkKit: ChampionCreator.#onKit, mkUndrop: ChampionCreator.#onUndrop
+      mkAbil: ChampionCreator.#onAbil, mkPts: ChampionCreator.#onPts, mkKit: ChampionCreator.#onKit, mkUndrop: ChampionCreator.#onUndrop,
+      mkPick: ChampionCreator.#onPick, mkShow: ChampionCreator.#onShow
     }
   };
 
@@ -76,14 +82,15 @@ export class ChampionCreator extends ApplicationV2 {
       kin: "", kinFeat: "", kinVals: [], kinDrop: null,
       abMode: "set", assign: {}, pick: null, pts: C.defaultPoints(),
       way: "", wayFeat: "", wayVals: [], wayDrop: null,
-      kit: 0, picks: {}, extra: []
+      kit: 0, picks: {}, extra: [],
+      show: showSetting()
     };
   }
 
   /** the draft */
   #d;
   /** loaded lists and documents */
-  #feats = null; #olds = null; #docs = new Map(); #secs = new Map(); #info = new Map();
+  #feats = null; #olds = null; #origins = null; #docs = new Map(); #secs = new Map(); #info = new Map();
   #busy = false;
 
   _initializeApplicationOptions(options) {
@@ -121,12 +128,19 @@ export class ChampionCreator extends ApplicationV2 {
   }
   async #infoOf(uuid) { if (!this.#info.has(uuid)) this.#info.set(uuid, await itemInfo(uuid)); return this.#info.get(uuid); }
 
+  /** Is an item shown on a page (its Official / Homebrew switches)? */
+  #ok(page, homebrew) { const s = this.#d.show[page] ?? { off: true, hb: true }; return homebrew ? s.hb : s.off; }
+  /** A feat's choice sections with only the spells the page shows. */
+  #secsView(which) {
+    return (this.#secs.get(this.#d[`${which}Feat`]) ?? []).map(s => (s.type === "learn" ? { ...s, spells: (s.spells ?? []).filter(sp => this.#ok(which, sp.homebrew)) } : s));
+  }
+
   /** Kin feats of a Kin (one per name; world first). */
   #kinFeats(kin) {
     if (!kin || !this.#feats) return [];
     const seen = new Set(), out = [];
     for (const f of this.#feats) {
-      if (f.source !== "kin" || f.kin !== kin || seen.has(f.name.toLowerCase())) continue;
+      if (f.source !== "kin" || f.kin !== kin || !this.#ok("kin", f.homebrew) || seen.has(f.name.toLowerCase())) continue;
       seen.add(f.name.toLowerCase()); out.push(f);
     }
     const d = this.#d.kinDrop;
@@ -135,7 +149,7 @@ export class ChampionCreator extends ApplicationV2 {
   }
   #wayFeats(way) {
     if (!way || !this.#feats) return [];
-    const out = featChoices(this.#feats.filter(f => f.source === "way"), [way], []);
+    const out = featChoices(this.#feats.filter(f => f.source === "way" && this.#ok("way", f.homebrew)), [way], []);
     const d = this.#d.wayDrop;
     if (d && !out.some(f => f.uuid === d.uuid)) out.unshift(d);
     return out;
@@ -154,7 +168,7 @@ export class ChampionCreator extends ApplicationV2 {
 
   /** Are a feat's choices all made? */
   #choicesLeft(which) {
-    const uuid = this.#d[`${which}Feat`], secs = this.#secs.get(uuid) ?? [];
+    const secs = this.#secsView(which);
     const vals = this.#d[`${which}Vals`], other = this.#otherSpells(which);
     for (const [k, s] of secs.entries()) {
       if (s.type === "learn") {
@@ -268,13 +282,15 @@ export class ChampionCreator extends ApplicationV2 {
   }
 
   async _prepareContext() {
-    if (!this.#feats) [this.#feats, this.#olds] = await Promise.all([allFeats(), oldWeapons()]);
+    if (!this.#feats) [this.#feats, this.#olds, this.#origins] = await Promise.all([allFeats(), oldWeapons(), allOrigins()]);
     const d = this.#d;
     // the kin feat: the first one of the Kin, unless one is picked
     const kf = this.#kinFeats(d.kin);
     if (d.kin && !kf.some(f => f.uuid === d.kinFeat)) { d.kinFeat = kf[0]?.uuid ?? ""; d.kinVals = []; }
     for (const w of ["kin", "way"]) await this.#sections(d[`${w}Feat`]);
     for (const u of [...this.#kitRows().flatMap(r => r.items), ...d.extra]) await this.#infoOf(u);
+    // old weapons' hover cards, when the kit has an "old weapon of your choice"
+    if (["gear", "done"].includes(d.page) && this.#kitRows().some(r => r.kind === "old")) for (const o of this.#olds) await this.#infoOf(o.uuid);
     return { preview: await this.#preview(), gear: d.page === "gear" || d.page === "done" ? await this.#gearList() : null };
   }
 
@@ -336,6 +352,16 @@ export class ChampionCreator extends ApplicationV2 {
   }
 
   #h(t, small = "") { return `<h3 class="tws-is-h">${esc(t)}${small ? `<small>${esc(small)}</small>` : ""}</h3>`; }
+  /** The page's Official / Homebrew switches. */
+  #showBar(page) {
+    const s = this.#d.show[page];
+    const b = (k, key) => `<button type="button" class="tws-is-chip" data-action="mkShow" data-p="${page}" data-k="${k}" aria-pressed="${!!s[k]}">${CI(s[k] ? "fa-check" : "fa-plus")}${L(key)}</button>`;
+    return `<div class="tws-mk-show">${b("off", "TWS.Creator.official")}${b("hb", "TWS.Field.homebrew")}</div>`;
+  }
+  /** An item's name with its hover card. */
+  #named(info, fallback = "") {
+    return info?.tip ? `<span class="tws-mk-tipped" data-tooltip-html="${esc(info.tip)}" data-tooltip-class="tws-tooltip" data-tooltip-direction="UP">${esc(info.name)}</span>` : esc(info?.name ?? fallback);
+  }
   #chip(label, on, data, { tip = "", disabled = false, html = false } = {}) {
     return `<button type="button" class="tws-is-chip" aria-pressed="${!!on}" ${data}${tip ? ` data-tooltip-html="${esc(tip)}" data-tooltip-class="tws-tooltip" data-tooltip-direction="UP"` : ""}${disabled ? " disabled" : ""}>`
       + `${CI(on ? "fa-check" : "fa-plus")}${html ? label : esc(label)}</button>`;
@@ -343,8 +369,10 @@ export class ChampionCreator extends ApplicationV2 {
 
   #pageWho() {
     const d = this.#d;
-    const names = ORIGINS.map(o => loc(`TWS.Creator.origins.${o}`));
-    const origins = `<div class="tws-mk-row">${names.map(n => this.#chip(n, d.origin === n, `data-action="mkOrigin" data-v="${esc(n)}"`)).join("")}</div>`;
+    const list = (this.#origins ?? []).filter(o => this.#ok("who", o.homebrew));
+    const origins = list.length ? `<div class="tws-mk-row">${list.map(o => this.#chip(o.name, d.origin === o.name, `data-action="mkOrigin" data-v="${esc(o.name)}"`)).join("")}</div>` : "";
+    const picked = list.find(o => o.name === d.origin);
+    const desc = picked?.desc ? `<div class="tws-mk-odesc">${picked.desc}</div>` : "";
     let player = "";
     if (game.user.isGM) {
       const users = game.users.filter(u => !u.isGM);
@@ -352,8 +380,8 @@ export class ChampionCreator extends ApplicationV2 {
         + `<div class="tws-mk-own"><select data-mk="player" aria-label="${L("TWS.Creator.player")}"><option value="">${L("TWS.Creator.noPlayer")}</option>`
         + users.map(u => `<option value="${u.id}"${u.id === d.player ? " selected" : ""}>${esc(u.name)}</option>`).join("") + `</select></div>`;
     }
-    return `<label class="tws-is-mini tws-is-grow tws-mk-name"><span>${L("TWS.Creator.name")}</span><input type="text" data-mk="name" value="${esc(d.name)}"></label>`
-      + this.#h(loc("TWS.Creator.origin")) + origins
+    return this.#showBar("who") + `<label class="tws-is-mini tws-is-grow tws-mk-name"><span>${L("TWS.Creator.name")}</span><input type="text" data-mk="name" value="${esc(d.name)}"></label>`
+      + this.#h(loc("TWS.Creator.origin")) + origins + desc
       + `<div class="tws-mk-own"><input type="text" data-mk="origin" placeholder="${L("TWS.Creator.orOwn")}" value="${esc(d.origin)}" aria-label="${L("TWS.Creator.origin")}"></div>` + player;
   }
 
@@ -366,7 +394,7 @@ export class ChampionCreator extends ApplicationV2 {
 
   /** The picked feat's choices, inline. */
   #choicesHTML(which) {
-    const d = this.#d, uuid = d[`${which}Feat`], secs = this.#secs.get(uuid) ?? [], doc = this.#docs.get(uuid);
+    const d = this.#d, uuid = d[`${which}Feat`], secs = this.#secsView(which), doc = this.#docs.get(uuid);
     if (!secs.length || !doc) return "";
     const vals = d[`${which}Vals`], other = this.#otherSpells(which), fx = doc.system.fx ?? [];
     const data = (k, v) => `data-action="mkChoose" data-f="${which}" data-k="${k}" data-v="${esc(v)}"`;
@@ -404,7 +432,7 @@ export class ChampionCreator extends ApplicationV2 {
           : `<div class="tws-mk-none">${F("TWS.Creator.noKinFeatFor", { k: kinName(d.kin) })}</div>`)
         + `<div class="tws-mk-drop" data-mkdrop="kin">${CI("fa-arrow-down")} ${L("TWS.Creator.dropKin")}</div>`;
     }
-    return this.#h(loc("TWS.Sheet.kin")) + cards + feat;
+    return this.#showBar("kin") + this.#h(loc("TWS.Sheet.kin")) + cards + feat;
   }
 
   #onePerPartyWarn() {
@@ -449,7 +477,7 @@ export class ChampionCreator extends ApplicationV2 {
         + (list.length ? this.#featRows(list, "way") + this.#choicesHTML("way") : `<div class="tws-mk-none">${F("TWS.Creator.noWayFeat", { w: wayName(d.way) })}</div>`)
         + `<div class="tws-mk-drop" data-mkdrop="way">${CI("fa-arrow-down")} ${L("TWS.Creator.dropFeat")}</div>`;
     }
-    return this.#h(loc("TWS.Sheet.way")) + cards + feat;
+    return this.#showBar("way") + this.#h(loc("TWS.Sheet.way")) + cards + feat;
   }
 
   #pageGear(units) {
@@ -460,7 +488,7 @@ export class ChampionCreator extends ApplicationV2 {
       + `${w.green ? `<small>${L("TWS.Creator.zinRoll")}</small>` : ""}</div>`;
     const drop = `<div class="tws-mk-drop" data-mkdrop="gear">${CI("fa-arrow-down")} ${L("TWS.Creator.dropGear")}</div>`;
     const sub = game.i18n.format("TWS.Adv.ofWay", { way: wayName(d.way) });
-    if (!G.hasGear(w)) return this.#h(loc("TWS.Creator.gearT"), sub) + `<div class="tws-mk-none">${F("TWS.Creator.noGear", { w: wayName(d.way) })}</div>${this.#extraRows(units)}${drop}${w.green || w.blue ? zin : ""}`;
+    if (!G.hasGear(w)) return this.#showBar("gear") + this.#h(loc("TWS.Creator.gearT"), sub) + `<div class="tws-mk-none">${F("TWS.Creator.noGear", { w: wayName(d.way) })}</div>${this.#extraRows(units)}${drop}${w.green || w.blue ? zin : ""}`;
     const nameOf = u => this.#info.get(u)?.name ?? "";
     const kitText = kit => kit.filter(G.rowReady).map(r => (r.kind === "old" ? loc("TWS.Creator.oldPick") : r.kind === "oneOf" ? r.items.map(nameOf).join(" / ") : nameOf(r.items[0]))
       + (r.qty > 1 ? ` ×${r.qty}` : "")).join(", ");
@@ -471,28 +499,34 @@ export class ChampionCreator extends ApplicationV2 {
     const where = p => `<span class="tws-mk-where ${p === "carried" ? "tws-carry" : "tws-eq"}">${L(`TWS.Creator.place.${p}`)}</span>`;
     const row = (icon, name, qty, place) => `<div class="tws-mk-g"><span class="tws-mk-ico">${icon}</span><span class="tws-mk-gname">${name}</span><span class="tws-mk-q">${qty > 1 ? `×${qty}` : ""}</span>${where(place)}</div>`;
     const rows = [];
+    // a choice = chips with hover cards (user, 2026-12-19: weapon stats on hover)
+    const pickChips = (key, uuids, p) => uuids.map(u => {
+      const info = this.#info.get(u);
+      return this.#chip(info?.name ?? nameOf(u), u === p, `data-action="mkPick" data-k="${esc(key)}" data-v="${esc(u)}"`, { tip: info?.tip ?? "" });
+    }).join("");
+    const olds = (this.#olds ?? []).filter(o => this.#ok("gear", o.homebrew)).map(o => o.uuid);
     for (const r of this.#kitRows().filter(G.rowReady)) {
-      if (r.kind === "item") { const info = this.#info.get(r.items[0]); rows.push(row(itemIcon(info), esc(info?.name ?? loc("TWS.Creator.lost")), r.qty, placeOf(r.items[0]))); continue; }
+      if (r.kind === "item") { const info = this.#info.get(r.items[0]); rows.push(row(itemIcon(info), this.#named(info, loc("TWS.Creator.lost")), r.qty, placeOf(r.items[0]))); continue; }
       if (r.kind === "oneOf") {
         const p = r.items.length === 1 ? r.items[0] : d.picks[r.id];
-        const sel = r.items.length === 1 ? esc(nameOf(r.items[0])) : `<span class="tws-mk-pickof">${L("TWS.Creator.oneOf")}</span><select data-mkpick="${r.id}" aria-label="${L("TWS.Creator.oneOf")}"><option value=""></option>${r.items.map(u => `<option value="${esc(u)}"${u === p ? " selected" : ""}>${esc(nameOf(u))}</option>`).join("")}</select>`;
+        const sel = r.items.length === 1 ? this.#named(this.#info.get(r.items[0]), nameOf(r.items[0])) : `<span class="tws-mk-pickof">${L("TWS.Creator.oneOf")}</span>${pickChips(r.id, r.items, p)}`;
         rows.push(row(p ? itemIcon(this.#info.get(p)) : CI("fa-arrows-split-up-and-left"), sel, r.qty, p ? placeOf(p) : "carried"));
         continue;
       }
       for (let k = 1; k <= r.qty; k++) {
         const key = k === 1 ? r.id : `${r.id}#${k}`, p = d.picks[key];
-        const sel = `${L("TWS.Creator.oldPick")}: <select data-mkpick="${key}" aria-label="${L("TWS.Creator.oldPick")}"><option value=""></option>${(this.#olds ?? []).map(o => `<option value="${esc(o.uuid)}"${o.uuid === p ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`;
-        rows.push(row(CI("fa-khanda"), sel, 1, p ? placeOf(p) : "equipped"));
+        const sel = `<span class="tws-mk-pickof">${L("TWS.Creator.oldPick")}</span>${olds.length ? pickChips(key, olds, p) : `<span class="tws-mk-or">${L("TWS.Creator.noOld")}</span>`}`;
+        rows.push(row(p ? itemIcon(this.#info.get(p)) : CI("fa-khanda"), sel, 1, p ? placeOf(p) : "equipped"));
       }
     }
-    return this.#h(loc("TWS.Creator.gearT"), sub) + kits + `<div class="tws-mk-gear">${rows.join("")}${this.#extraRows(units, true)}</div>${drop}${zin}`;
+    return this.#showBar("gear") + this.#h(loc("TWS.Creator.gearT"), sub) + kits + `<div class="tws-mk-gear">${rows.join("")}${this.#extraRows(units, true)}</div>${drop}${zin}`;
   }
   #extraRows(units, inside = false) {
     const d = this.#d;
     if (!d.extra.length) return "";
     const html = d.extra.map((u, i) => {
       const info = this.#info.get(u), place = (units ?? []).filter(x => x.uuid === u).at(-1)?.place ?? "carried";
-      return `<div class="tws-mk-g"><span class="tws-mk-ico">${itemIcon(info)}</span><span class="tws-mk-gname">${esc(info?.name ?? "")}</span>`
+      return `<div class="tws-mk-g"><span class="tws-mk-ico">${itemIcon(info)}</span><span class="tws-mk-gname">${this.#named(info)}</span>`
         + `<button type="button" class="tws-is-x" data-action="mkUndrop" data-i="${i}" aria-label="${L("TWS.Creator.remove")}" data-tooltip="${L("TWS.Creator.remove")}">${CI("fa-xmark")}</button>`
         + `<span class="tws-mk-where ${place === "carried" ? "tws-carry" : "tws-eq"}">${L(`TWS.Creator.place.${place}`)}</span></div>`;
     }).join("");
@@ -540,7 +574,7 @@ export class ChampionCreator extends ApplicationV2 {
       d[`${w}Feat`] = ev.currentTarget.value; d[`${w}Vals`] = [];
       this.render();
     }));
-    el.querySelectorAll("[data-mkpick]").forEach(s => s.addEventListener("change", ev => { d.picks[ev.currentTarget.dataset.mkpick] = ev.currentTarget.value; this.render(); }));
+
     el.querySelectorAll("[data-mkdrop]").forEach(z => {
       z.addEventListener("dragover", ev => { ev.preventDefault(); z.classList.add("tws-over"); });
       z.addEventListener("dragleave", () => z.classList.remove("tws-over"));
@@ -629,6 +663,19 @@ export class ChampionCreator extends ApplicationV2 {
     this.render();
   }
   static #onKit(ev, el) { this.#d.kit = Number(el.dataset.v) || 0; this.#d.picks = {}; this.render(); }
+  static #onPick(ev, el) { const p = this.#d.picks, k = el.dataset.k; p[k] = p[k] === el.dataset.v ? "" : el.dataset.v; this.render(); }
+  /** Official / Homebrew: never both off; remembered for this user. A spell no longer shown stops being chosen. */
+  static #onShow(ev, el) {
+    const s = this.#d.show[el.dataset.p], k = el.dataset.k, other = k === "off" ? "hb" : "off";
+    if (s[k] && !s[other]) return;
+    s[k] = !s[k];
+    game.settings.set(SYSTEM_ID, "creatorShow", foundry.utils.deepClone(this.#d.show)).catch(() => {});
+    for (const which of ["kin", "way"]) {
+      const shown = new Set(this.#secsView(which).flatMap(x => (x.spells ?? []).map(sp => sp.uuid)));
+      this.#d[`${which}Vals`] = this.#d[`${which}Vals`].map(v => (Array.isArray(v) ? v.filter(u => shown.has(u)) : v));
+    }
+    this.render();
+  }
   static #onUndrop(ev, el) { this.#d.extra.splice(Number(el.dataset.i), 1); this.render(); }
 
   /* ---------------------------------------------------------------- Create */
@@ -734,8 +781,20 @@ export function registerCreator() {
   onUser("creatorDone", ({ key, uuid }) => waiting.get(key)?.(uuid));
 }
 
+/** The creator's Official / Homebrew switches per page, as this user left them (both on at first). */
+function showSetting() {
+  let v = {};
+  try { v = game.settings.get(SYSTEM_ID, "creatorShow") ?? {}; } catch { /* not registered */ }
+  return Object.fromEntries(SHOW_PAGES.map(p => {
+    const s = { off: v[p]?.off !== false, hb: v[p]?.hb !== false };
+    if (!s.off && !s.hb) s.off = s.hb = true;
+    return [p, s];
+  }));
+}
+
 /** Actors sidebar: "New Champion" next to "Create Actor" (every user: players go through the GM). */
 export function registerCreatorButton() {
+  game.settings.register(SYSTEM_ID, "creatorShow", { scope: "client", config: false, type: Object, default: {} });
   Hooks.on("renderActorDirectory", (app, html) => {
     try {
       const root = html instanceof HTMLElement ? html : html?.[0];
