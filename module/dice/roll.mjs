@@ -10,7 +10,7 @@ import { cardHTML } from "./card.mjs";
 import { collectEdges, consumeOnce, effectMods, effectDamage } from "../data/effects.mjs";
 import { ammoOf } from "../sheets/item-view.mjs";
 import { isBroken } from "../data/durability.mjs";
-import { lineEdges, lineMods, weaponLines } from "../data/fx.mjs";
+import { lineEdges, lineMods, weaponLines, spellEffectLines, spellHealDice } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
 import { spendableStamina } from "../journey/weather.mjs";
 import { onGM } from "../socket.mjs";
@@ -144,6 +144,10 @@ export async function rollFor(actor, spec, o = {}) {
     damage = { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: spec.damage.element ?? "", doubled: mult > 1 };
   }
 
+  // a healing spell's Hearts, rolled once on a success; Apply effects gives them as rolled (user, 2026-12-19)
+  const heal = spec.heal && R.isSuccess(outcome) ? await rollHeal(spec.heal) : null;
+  if (heal) rolls.push(heal.roll);
+
   // effects marked "once" are used up by the roll they applied to
   if (sources.once?.length || eff.once.length) await consumeOnce([...(sources.once ?? []), ...eff.once]);
 
@@ -157,10 +161,16 @@ export async function rollFor(actor, spec, o = {}) {
       dice, mods, damageParts, ko, cancelled: adv.length > 0 && dis.length > 0,
       targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, critMult: spec.critMult ?? 2,
       // attacks once Initiative is rolled can't be sneak attacks (core p. 43; user, 2026-12-18)
-      ...(spec.kind === "attack" && inFight(actor) ? { inFight: true } : {}), ...(spec.extra ?? {})
+      ...(spec.kind === "attack" && inFight(actor) ? { inFight: true } : {}), ...(heal ? { heal: heal.view } : {}), ...(spec.extra ?? {})
     }
   };
   return postCard(actor, system, rolls);
+}
+
+/** Roll a heal's dice: { roll, view: { formula, total, dice } }. */
+async function rollHeal(formula) {
+  const roll = await new Roll(String(formula)).evaluate();
+  return { roll, view: { formula: String(formula).toUpperCase(), total: roll.total, dice: roll.dice.flatMap(d => d.results.map(r => r.result)) } };
 }
 
 /** Roll the damage of a spec for an outcome: { damage, damageParts, rolls }. */
@@ -386,10 +396,13 @@ function spellSpec(actor, item, extra = {}) {
   const s = item.system;
   const ones = actor.system.rules?.has?.("spellOnes");
   const formula = s.damageFormula ? (ones ? R.rerollOnes(s.damageFormula) : s.damageFormula) : "";
+  // the spell's effects travel with the card, so Apply effects works whatever happens to the item (user, 2026-12-19)
+  const sfx = spellEffectLines(s.fx);
   return {
     kind: "spell", action: "cast", ability: s.ability, item, title: item.name,
     sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`, abbr(s.ability)], img: item.img, icon: "fa-wand-sparkles",
-    damage: formula ? { formula } : null, extra: { ...(s.noArmor ? { noArmor: true } : {}), ...extra }
+    damage: formula ? { formula } : null, heal: spellHealDice(s.fx) || null,
+    extra: { ...(s.noArmor ? { noArmor: true } : {}), ...(sfx.length ? { sfx } : {}), ...extra }
   };
 }
 
@@ -410,9 +423,8 @@ export async function castFromItem(actor, item, index, { gone = false } = {}) {
   let rolls = [], damageParts = [], damage = { total: 0, formula: "", element: "", doubled: false };
   if (spec.damage?.formula) ({ rolls, damageParts, damage } = await rollDamage(spec.damage, "success", "spell"));
   // a healing spell: its Hearts are rolled too, as on a success (mock-up magic-items v1.2)
-  const healF = (spell.system.fx ?? []).find(l => l.kind === "heal" && l.when === "success" && /d/i.test(String(l.amount)))?.amount;
   let heal = null;
-  if (healF) { const hr = await new Roll(String(healF)).evaluate(); rolls.push(hr); heal = { formula: String(healF).toUpperCase(), total: hr.total, dice: hr.dice.flatMap(d => d.results.map(r => r.result)) }; }
+  if (spec.heal) { const h = await rollHeal(spec.heal); rolls.push(h.roll); heal = h.view; }
   const { spellSmith } = await import("../party/smith.mjs");
   const smith = spellSmith(actor, spell);
   const targets = [...game.user.targets];
@@ -422,7 +434,8 @@ export async function castFromItem(actor, item, index, { gone = false } = {}) {
     extra: { action: "cast", title: spell.name, sub: ["TWS.Card.cast", `TWS.SpellCategory.${s.category}`], icon: "fa-wand-sparkles", img: spell.img,
       noRoll: true, fromItem: { name: item.name, type: item.type, gone }, spellUuid: spell.uuid, ...(heal ? { heal } : {}),
       description: s.effect ? `<p>${foundry.utils.escapeHTML(s.effect)}</p>` : (s.description ?? ""),
-      damageParts, targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, ...(s.noArmor ? { noArmor: true } : {}), ...(smith ? { smith } : {}) }
+      damageParts, targetNames: targets.map(t => t.name), dmgSpec: spec.damage ?? null, ...(s.noArmor ? { noArmor: true } : {}), ...(smith ? { smith } : {}),
+      ...(spec.extra?.sfx ? { sfx: spec.extra.sfx } : {}) }
   };
   const msg = await postCard(actor, system, rolls);
   if (msg && item.type !== "consumable") {
@@ -430,6 +443,26 @@ export async function castFromItem(actor, item, index, { gone = false } = {}) {
     if (fx[index]) { fx[index].spent = true; await item.update({ "system.fx": fx }); }
   }
   return msg;
+}
+
+/**
+ * A consumable's damage lines ("Scroll of Sparks", user 2026-12-19): no roll to hit; the damage is rolled on a card like
+ * a spell's, and the GM deals it to the targets. Ignores Armor when a line says so (noArmor on the item is not a field).
+ */
+export async function itemDamage(actor, item, lines) {
+  const first = lines[0];
+  const formula = lines.map(l => String(l.amount).trim()).join(" + ");
+  const el = first.element && first.element !== "none" ? first.element : "";
+  const dmg = { formula, ...(el ? { element: el } : {}) };
+  const { rolls, damageParts, damage } = await rollDamage(dmg, "success", "spell");
+  const targets = [...game.user.targets];
+  const system = {
+    kind: "spell", ability: "", itemUuid: item.uuid, outcome: "success", damage, targets: targets.map(t => t.document.uuid),
+    extra: { action: "use", title: item.name, sub: ["TWS.Sheet.act.use"], icon: "fa-burst", img: item.img, noRoll: true,
+      fromItem: { name: item.name, type: item.type, gone: true },
+      description: item.system.description ?? "", damageParts, targetNames: targets.map(t => t.name), dmgSpec: dmg }
+  };
+  return postCard(actor, system, rolls);
 }
 
 /** Roll a failed spell again (a feat's reroll, phase 0.4 batch 2): no new cost; a 1 keeps it ready. */

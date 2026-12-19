@@ -455,14 +455,16 @@ export function cardHTML(s, o = {}) {
     const fi = x.fromItem ?? {}, ic = fi.type === "consumable" ? "fa-scroll" : fi.type === "gear" ? "fa-toolbox" : "fa-khanda";
     const fromL = `<div class="tws-mi-from"><i class="fa-solid ${ic}" inert></i><span>${fmt("TWS.Magic.from", { name: `<b>${esc(fi.name)}</b>` })}</span></div>`;
     const gone = fi.gone ? `<div class="tws-ctook"><i class="fa-solid fa-scroll" inert></i><span>${esc(fmt("TWS.Magic.gone", { name: fi.name }))}</span></div>` : "";
-    const heal = x.heal ? `<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Sheet.hearts"))}</span><b>${esc(x.heal.total)}</b><span class="tws-grow">${esc(x.heal.formula)} (${esc((x.heal.dice ?? []).join(", "))})</span></div>` : "";
-    return `${open}${head}<div class="tws-cb">${fromL}${tgt}${x.description ? `<div class="tws-ctext">${x.description}</div>` : ""}${reasonsHTML(s, x)}${heal}`
+    return `${open}${head}<div class="tws-cb">${fromL}${tgt}${x.description ? `<div class="tws-ctext">${x.description}</div>` : ""}${reasonsHTML(s, x)}${healHTML(x)}`
       + `${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${gone}${afterHTML(s, x, o.after)}</div></div>`;
   }
   return `${open}${head}<div class="tws-cb">${from}${noRx}${tgt}`
     + `<div class="tws-rl"${rp.test.length ? ' data-tws-rd="test"' : ""}><div class="tws-dice">${dice}</div><div class="tws-vs">${rolled}${x.action === "durability" ? "" : `<span class="tws-edge-t">${esc(edgeText(s, x))}</span>`}</div></div>`
-    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${x.forage ? forageHTML(x.forage, s) : ""}${x.craft ? craftHTML(x.craft) : ""}${x.gather ? gatherHTML(x.gather, s) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
+    + `${detailHTML(rp.test, { id: o.id, part: "test" })}${reasonsHTML(s, x)}${res}${x.defeat ? defeatLines(x.defeat, s) + saveButtons(o) : ""}${x.forage ? forageHTML(x.forage, s) : ""}${x.craft ? craftHTML(x.craft) : ""}${x.gather ? gatherHTML(x.gather, s) : ""}${damageHTML(s, x, rp.dmg.length > 0)}${detailHTML(rp.dmg, { id: o.id, part: "dmg", extra: dmgExtra(s) })}${healHTML(x)}${o.feats ?? ""}${afterHTML(s, x, o.after)}</div></div>`;
 }
+
+/** A healing spell's Hearts, rolled on a success (given by Apply effects). */
+const healHTML = x => x.heal ? `<div class="tws-dmg"><span class="tws-h">${esc(loc("TWS.Sheet.hearts"))}</span><b>${esc(x.heal.total)}</b><span class="tws-grow">${esc(x.heal.formula)} (${esc((x.heal.dice ?? []).join(", "))})</span></div>` : "";
 
 /** "X took N (D − Armor A)". */
 function tookHTML(t) {
@@ -498,13 +500,23 @@ function afterHTML(s, x, o = {}) {
   else if (o.hard) parts.unshift(`<div class="tws-cacts"><button type="button" class="tws-cbtn" data-tws-m="hard"><i class="fa-solid fa-burst" inert></i>${esc(loc("TWS.Card.hitHard"))} <small>${esc(loc("TWS.Card.hitHardS"))}</small></button></div>`);
   for (const m of x.mdef ?? []) parts.push(mdefHTML(m));
   for (const t of x.took ?? []) parts.push(tookHTML(t));
+  // a spell's effects (user, 2026-12-19): applied to the clicker's targets; the caster's player or the GM
+  const sfx = x.sfx ?? [];
+  if (sfx.length && (x.sApplied ?? []).length) {
+    const fxNames = sfx.map(l => fxLabel(l).name).join(", ");
+    parts.push(`<div class="tws-ctook tws-fxdone"><i class="fa-solid fa-wand-magic-sparkles" inert></i><span>${fmt("TWS.Card.applied", { fx: `<b>${esc(fxNames)}</b>`, names: esc(x.sApplied.map(a => a.name).join(", ")) })}</span></div>`);
+  }
+  if (o.sfx) parts.push(`<div class="tws-cfx">${sfx.map(l => fxChip(l, { detail: false })).join("")}</div>`
+    + `<div class="tws-cacts"><button type="button" class="tws-cbtn tws-apply" data-tws-m="sfx"><i class="fa-solid fa-wand-magic-sparkles" inert></i>${esc(loc("TWS.Card.applyTargeted"))}</button></div>`);
   // the Monster's Parry/Dodge (automation v2, 2026-12-16): before Deal damage, or "no reaction left"
   const def = (o.defend ?? []).map(d => d.btns.length
     ? `<div class="tws-cacts">${d.btns.map(b => `<button type="button" class="tws-cbtn" data-tws-m="mdef" data-token="${esc(d.uuid)}" data-feat="${esc(b.feat)}" data-how="${b.how}"><i class="fa-solid ${b.how === "dodge" ? "fa-person-running" : "fa-shield-halved"}" inert></i>${esc(loc(`TWS.Sheet.${b.how}`))} ${esc(b.target)}${b.cost === "stamina" ? ` · 1 ${esc(loc("TWS.Sheet.stamina"))}` : ""} · ${esc(d.name)}</button>`).join("")}</div>`
     : `<div class="tws-ctook"><i class="fa-solid fa-ban" inert></i><span>${fmt("TWS.Card.noReactionLeft", { name: esc(d.name) })}</span></div>`).join("");
   const deal = (o.deal ?? []).map(t => `<button type="button" class="tws-cbtn tws-take" data-tws-m="deal" data-token="${esc(t.uuid)}"><i class="fa-solid fa-heart-crack" inert></i>${esc(loc("TWS.Card.deal"))} · ${esc(t.name)}</button>`).join("")
     + (o.sneakBtn ? `<button type="button" class="tws-cbtn" data-tws-m="sneak"><i class="fa-solid fa-user-ninja" inert></i>${esc(loc("TWS.Card.sneak"))}`
-      + `${o.sneakBy ? ` <small>· ${esc(o.sneakBy.name)}</small>${o.sneakBy.cost ? `<span class="tws-cost"><i class="fa-solid fa-bolt" inert></i>${o.sneakBy.cost}</span>` : ""}` : ""}</button>` : "");
+      + `${o.sneakBy ? ` <small>· ${esc(o.sneakBy.name)}</small>${o.sneakBy.cost ? `<span class="tws-cost"><i class="fa-solid fa-bolt" inert></i>${o.sneakBy.cost}</span>` : ""}` : ""}</button>` : "")
+    // always there on a hit: the GM targets anyone and deals the damage (user, 2026-12-19)
+    + (o.dealT ? `<button type="button" class="tws-cbtn tws-take" data-tws-m="dealT"><i class="fa-solid fa-crosshairs" inert></i>${esc(loc("TWS.Card.dealTargeted"))}</button>` : "");
   if (deal || def) parts.push(gmBox(def + deal));
   return parts.join("");
 }
@@ -556,6 +568,9 @@ function afterViewer(message) {
     const item = on ? fromUuidSync(s.itemUuid) : null;
     out.dura = !!item && item.type === "weapon" && (gm || item.isOwner);
   }
+  const hit = s.outcome === "success" || s.outcome === "critical";
+  if (s.kind === "spell" && hit && (x.sfx ?? []).length) out.sfx = gm || !!speakerActor(message)?.isOwner;
+  out.dealT = gm && hit && (Number(s.damage?.total) || 0) > 0;
   if (gm && (s.outcome === "success" || s.outcome === "critical") && (Number(s.damage?.total) || 0) > 0) {
     const took = new Set((x.took ?? []).map(t => t.token ?? t.uuid));
     const tried = new Map((x.mdef ?? []).map(m => [m.token, m.ok]));
@@ -861,6 +876,8 @@ export function onRenderChatMessage(message, html) {
         if (how === "rotation") return await T.startRotationFrom(message);
         if (how === "apply") return await T.applyEffects(message);
         if (how === "deal") return await T.dealDamage(message, btn.dataset.token);
+        if (how === "dealT") return await T.dealTargeted(message);
+        if (how === "sfx") return await T.applySpellEffects(message);
         if (how === "sneak") {
           if (!game.user.isGM) return;
           const x = message.system.extra ?? {};

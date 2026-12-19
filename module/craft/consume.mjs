@@ -200,12 +200,18 @@ export async function useConsumable(actor, item, { event = null } = {}) {
     if (any) await useOne(item);
     return any;
   }
-  const lines = (item.system.fx ?? []).filter(l => l.when === "used");
+  const all = (item.system.fx ?? []).filter(l => l.when === "used");
+  // damage ("Scroll of Sparks", user 2026-12-19): rolled on a card of its own, dealt by the GM to the targets
+  const dmg = all.filter(l => l.kind === "damage" && String(l.amount ?? "").trim());
+  const lines = all.filter(l => !dmg.includes(l));
   const food = isFood(item);
-  const rows = await applyUseLines(actor, lines, { name: item.name, img: item.img, uuid: item.uuid, food, event });
+  const rows = lines.length || !dmg.length ? await applyUseLines(actor, lines, { name: item.name, img: item.img, uuid: item.uuid, food, event }) : [];
   if (!rows) return null;
   const name = item.name, img = item.img, cat = item.system.category;
+  let msg = null;
+  if (dmg.length) { const { itemDamage } = await import("../dice/roll.mjs"); msg = await itemDamage(actor, item, dmg); }
   await useOne(item);
+  if (dmg.length && !lines.length) return msg;
   return postUseCard(actor, { action: "consume", title: name, img, icon: cat === "potion" ? "fa-flask" : "fa-utensils",
     sub: [cat === "potion" ? "TWS.Use.drinks" : cat === "food" ? "TWS.Use.eats" : "TWS.Sheet.act.use"], rows });
 }

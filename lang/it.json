@@ -525,7 +525,10 @@
       "noArmor": "Ignora l'Armatura",
       "hitHard": "Colpo potente",
       "hitHardS": "ritira i danni",
-      "hardDone": "Colpo potente: {from} → {to}"
+      "hardDone": "Colpo potente: {from} → {to}",
+      "applyTargeted": "Applica gli effetti ai bersagli",
+      "dealTargeted": "Infliggi danno ai bersagli",
+      "targetFirst": "Prima seleziona un bersaglio"
     },
     "Boon": {
       "title": "FAVORE",

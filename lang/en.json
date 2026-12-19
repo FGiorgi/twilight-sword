@@ -525,7 +525,10 @@
       "noArmor": "Ignores Armor",
       "hitHard": "Hit hard",
       "hitHardS": "reroll damage",
-      "hardDone": "Hit hard: {from} → {to}"
+      "hardDone": "Hit hard: {from} → {to}",
+      "applyTargeted": "Apply effects to targets",
+      "dealTargeted": "Deal damage to targets",
+      "targetFirst": "Target a token first"
     },
     "Boon": {
       "title": "BOON",

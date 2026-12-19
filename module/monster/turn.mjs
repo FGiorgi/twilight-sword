@@ -259,6 +259,73 @@ export async function dealDamage(message, tokenUuid) {
   try { await applyTaken(message, actor, tokenUuid); } finally { setTimeout(() => taking.delete(key), 3000); }
 }
 
+/** GM: Deal damage to the tokens the GM targets now (user, 2026-12-19: the button is always there on a hit). */
+export async function dealTargeted(message) {
+  if (!game.user.isGM) return;
+  const tokens = [...(game.user.targets ?? [])].map(t => t.document).filter(t => t?.actor);
+  if (!tokens.length) return ui.notifications.warn("TWS.Card.targetFirst", { localize: true });
+  for (const t of tokens) await dealDamage(message, t.uuid);
+}
+
+/**
+ * A spell card's effects (heal, Stamina, statuses, Advantage; user, 2026-12-19): to the clicker's current targets,
+ * else the card's targets; "Yourself" lines to the caster. The caster's player or the GM; the GM applies them.
+ * Nobody gets them twice from one card.
+ */
+export async function applySpellEffects(message) {
+  const s = message.system, x = s?.extra ?? {};
+  if (s?.kind !== "spell" || !R.isSuccess(s.outcome) || !(x.sfx ?? []).length) return;
+  const now = [...(game.user.targets ?? [])].map(t => t.document?.uuid).filter(Boolean);
+  const tokens = now.length ? now : [...(s.targets ?? [])];
+  const self = x.sfx.some(l => l.who === "self");
+  if (!tokens.length && !x.sfx.every(l => l.who === "self")) return ui.notifications.warn("TWS.Card.targetFirst", { localize: true });
+  if (!tokens.length && !self) return;
+  return asGM("spellFx", { messageId: message.id, tokens });
+}
+
+onGM("spellFx", ({ messageId, tokens = [] }, userId) => spellFxAsGM(game.messages.get(messageId), tokens, userId));
+
+/** GM side of Apply effects (exported for tests). */
+export async function spellFxAsGM(message, tokens = [], userId = game.user.id) {
+  const messageId = message?.id;
+  const s = message?.system, x = s?.extra ?? {};
+  if (!message || s?.kind !== "spell" || !R.isSuccess(s.outcome) || !(x.sfx ?? []).length) return;
+  const { speakerActor } = await import("../dice/card.mjs");
+  const caster = speakerActor(message);
+  const user = game.users.get(userId);
+  if (!user?.isGM && !caster?.testUserPermission?.(user, "OWNER")) return;
+  const key = `${messageId}|sfx`;
+  if (taking.has(key)) return;
+  taking.add(key);
+  try {
+    const done = [...(x.sApplied ?? [])], had = new Set(done.map(d => d.uuid));
+    const targets = [];
+    for (const u of tokens) { try { const t = await fromUuid(u); if (t?.actor) targets.push(t.actor); } catch { /* gone */ } }
+    const source = String(x.title ?? "");
+    let healUsed = false;
+    for (const line of x.sfx) {
+      const actors = (line.who === "self" ? (caster ? [caster] : []) : targets).filter(a => !had.has(a.uuid));
+      let rounds = null;
+      if (line.dur === "rounds" && /d/i.test(String(line.durN))) {
+        try { rounds = (await new Roll(String(line.durN)).evaluate()).total; } catch { rounds = 1; }
+      }
+      let plan = linePlan(line, rounds);
+      // the Hearts rolled on the card are the ones given
+      if (plan?.type === "heal" && x.heal && !healUsed) { plan = { ...plan, amount: String(x.heal.total) }; healUsed = true; }
+      for (const actor of actors) {
+        try { await applyPlan(actor, plan, { origin: caster?.uuid ?? null, source }); }
+        catch (err) { console.error("twilight-sword | spell effect", err); }
+      }
+    }
+    for (const a of [...targets, ...(x.sfx.some(l => l.who === "self") && caster ? [caster] : [])]) {
+      if (had.has(a.uuid)) continue;
+      had.add(a.uuid);
+      done.push({ uuid: a.uuid, name: a.token?.name ?? a.name });
+    }
+    if (done.length !== (x.sApplied ?? []).length) await message.update({ "system.extra.sApplied": done });
+  } finally { setTimeout(() => taking.delete(key), 3000); }
+}
+
 /** Weapon owner or GM: test the weapon's durability after a fumble (optional rule, p. 73); the card records it. */
 export async function testCardDurability(message, weaponUuid = "") {
   const s = message.system, x = s.extra ?? {};

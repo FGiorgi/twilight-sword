@@ -381,6 +381,15 @@ export function linePlan(line, rounds = null) {
   }
 }
 
+/**
+ * A spell's effects that a card can apply on a success (user, 2026-12-19): heal, Stamina, give/remove a status,
+ * Advantage/Disadvantage. Damage has its own Deal damage; repairs have the Blacksmith lines.
+ */
+export const spellEffectLines = fx => (fx ?? []).filter(l => l.when === "success" && l.kind !== "damage" && linePlan(l));
+
+/** The dice of a spell's heal on a success ("2d8"), or "" (rolled on the card, then applied as rolled). */
+export const spellHealDice = fx => String((fx ?? []).find(l => l.kind === "heal" && l.when === "success" && /d/i.test(String(l.amount)))?.amount ?? "");
+
 /** Does a line apply to the Monster itself (who = Yourself) rather than its targets? */
 export const lineOnSelf = line => line?.who === "self";
 
