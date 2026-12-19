@@ -33,7 +33,7 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
 .note ol{margin:0;padding-left:20px}.note li{margin:3px 0}
 </style></head><body>
 <div class="bar">
-  <h1>Magic items · mock-up v1</h1>
+  <h1>Magic items · mock-up v1.1</h1>
   <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
   <div class="grp"><span>Case</span><div class="seg" data-k="cs"><button data-v="sheet">Item sheets</button><button data-v="champ">Champion sheet</button><button data-v="card">Cast card</button></div></div>
 </div>
@@ -43,7 +43,8 @@ body{background:#22262d;color:#e9e4d8;font:15px/1.5 "Segoe UI",system-ui,sans-se
   <section class="note"><h3>How it works (core p. 101)</h3><ol>
     <li><b>Item sheet</b> (weapons, gear, consumables): a new <b>Spells</b> section. Drop a spell on the sheet to add it (it is a "Cast a spell" effect line underneath; those lines leave the Effects list). On a weapon the Magic trait ticks itself.</li>
     <li><b>Magic weapons and gear</b>: each spell can be cast <b>once between Rests</b> (Ready / Used; Rest makes it Ready again). Only an <b>attuned</b> Champion can cast: the purple link button on the Champion sheet row (or the tick on the item sheet) is clicked by hand, never automatically. The GM can untick it.</li>
-    <li><b>Scrolls</b>: no attunement. Clicking the chip reads the scroll: the spell is cast and one scroll is gone.</li>
+    <li><b>Scrolls</b>: no attunement. The <b>Read · Heal</b> chip reads the scroll: Heal is cast (its card, no roll) and the scroll is used up (one fewer, or the row goes).</li>
+    <li><b>Chips</b>: a spell you can cast is a filled teal button. One you can't is flat, dashed and greyed, with an hourglass (<b>Used</b> until a Rest) or a lock (<b>Not attuned</b>) and the reason written after its name.</li>
     <li><b>Casting from an item</b>: the spell's own card, with no roll and no Stamina, and a line saying where it came from. The Champion's own copy of the spell is not Expended. Armor and shields don't stop it.</li>
     <li>Equipped weapon cards in Combat get the same chips.</li>
     <li><b>Next step (not in this one)</b>: Unidentified tick and Identify (Knowledge roll).</li>
@@ -107,8 +108,8 @@ function champ(t, n, th) {
     + `<button type="button" class="tws-xbtn">${I("fa-chevron-down")}</button>${chips ? `<div class="tws-mi-chips">${chips}</div>` : ""}</div>`;
   const att = on => `<button type="button" class="tws-eqmark tws-attune${on ? " tws-on" : " tws-off"}" aria-pressed="${on}" title="${on ? t.attuned : t.attune}">${I(on ? "fa-link" : "fa-link-slash")}</button>`;
   const eq = on => `<button type="button" class="tws-eqmark${on ? "" : " tws-off"}">${I("fa-hand-fist")}</button>`;
-  const used = l => `<button type="button" class="tws-is-chip tws-used" aria-disabled="true">${I("fa-hourglass-end")}${l}</button>`;
-  const off = l => `<button type="button" class="tws-is-chip tws-used" aria-disabled="true" title="${t.notAttuned}">${I("fa-wand-sparkles")}${l}</button>`;
+  const used = l => `<button type="button" class="tws-is-chip tws-used" aria-disabled="true">${I("fa-hourglass-end")}${l}<small>· ${t.used}</small></button>`;
+  const off = l => `<button type="button" class="tws-is-chip tws-used" aria-disabled="true" title="${t.notAttuned}">${I("fa-lock")}${l}<small>· ${t.notAttuned}</small></button>`;
   const rows = `<div class="tws-rows">`
     + row("fa-khanda", n.staff, `${t.melee} · STR · 1D4`, `<button type="button" class="tws-dura">${I("fa-hammer")}5</button>${att(true)}${eq(true)}`, used(n.fire) + chip(n.ice, false, "fa-wand-sparkles"))
     + row("fa-khanda", n.embers, `${t.melee} · STR · 1D8`, `<button type="button" class="tws-dura">${I("fa-hammer")}7</button>${att(false)}${eq(false)}`, off(n.fire))
