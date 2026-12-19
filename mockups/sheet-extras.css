@@ -1,0 +1,31 @@
+/* Mock-up: endure HOT/COLD on the main area, right-click item menu, Rest buttons in Favourites (2026-12-19). */
+
+/* 1. Endure: right end of the Statuses row, only when the Champion endures something */
+.tws-sts .tws-endure { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.tws-app .tws-chip.tws-end { cursor: default; border: 2px solid transparent; }
+.tws-app .tws-chip.tws-end-hot { background: linear-gradient(180deg, #fff1e4, #fbdcc0) padding-box, var(--metal) border-box; color: #8a3204; }
+.tws-app .tws-chip.tws-end-cold { background: linear-gradient(180deg, #eaf4ff, #cfe3fb) padding-box, var(--metal) border-box; color: #1d4f8c; }
+:is(.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light)) .tws-chip.tws-end-hot { background: linear-gradient(180deg, #4a2412, #33180b) padding-box, var(--metal) border-box; color: #ffb27a; }
+:is(.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light)) .tws-chip.tws-end-cold { background: linear-gradient(180deg, #16305a, #0e2242) padding-box, var(--metal) border-box; color: #9cc8ff; }
+.tws-app .tws-chip.tws-end b { font-weight: 800; }
+
+/* 2. Right-click menu on any item: the status menu's look, with the item's name on top */
+.tws-ctxmenu { position: absolute; z-index: 30; width: 228px; padding: 4px; border-radius: 8px; display: flex; flex-direction: column;
+  border: 2px solid transparent; background: var(--tex) padding-box, var(--paper) padding-box, var(--metal) border-box;
+  box-shadow: 0 0 0 1px var(--t-goldLine), 0 10px 24px rgb(0 0 0 / .45); }
+.tws-ctxmenu .tws-cx-head { padding: 5px 8px 6px; margin-bottom: 3px; border-bottom: 1px solid var(--t-paperLine); font: 700 14px/1.2 var(--tws-f-head); color: var(--t-inkSoft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tws-app .tws-ctxmenu button { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; min-height: 0; padding: 0 8px; border: 0; border-radius: 5px; background: none; box-shadow: none;
+  font: 700 14px/1 var(--tws-f-head); color: var(--t-ink); text-align: left; cursor: pointer; }
+.tws-app .tws-ctxmenu button i { width: 16px; text-align: center; color: var(--t-tealInk); }
+.tws-app .tws-ctxmenu button.tws-on i { color: #7b3fc4; }
+:is(.tws-skin.theme-dark, body.theme-dark .tws-skin:not(.theme-light)) .tws-ctxmenu button.tws-on i { color: #c9a2ff; }
+.tws-app .tws-ctxmenu button.tws-del, .tws-app .tws-ctxmenu button.tws-del i { color: var(--t-dis); }
+.tws-app .tws-ctxmenu button:hover, .tws-app .tws-ctxmenu button.tws-hov { background: rgb(208 162 77 / .25); }
+.tws-ctxmenu hr { width: 100%; margin: 3px 0; border: 0; border-top: 1px solid var(--t-paperLine); }
+
+/* 3. Short Rest and Rest at the bottom of Favourites, on every tab */
+.tws-fav-rest { flex: none; display: grid; grid-template-columns: 1fr; gap: 4px; padding: 5px; border-radius: 0 0 7px 7px; background: var(--surf); border-top: 2px solid var(--t-gold); }
+.tws-app .tws-fav-rest .tws-abtn { height: 30px; font-size: 13px; gap: 5px; padding: 0 4px; }
+.tws-side .tws-favs { border-radius: 0; }
+.tws-side.tws-collapsed .tws-fav-rest { grid-template-columns: 1fr; }
+.tws-side.tws-collapsed .tws-fav-rest .tws-abtn span { display: none; }
