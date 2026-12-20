@@ -1,0 +1,228 @@
+/* UI redesign · board 3: pop-ups (roll, BOON, the shared pop-up, item menu) in the approved v8 style.
+   Only classes the code already uses. Draft for the build of styles/tws.css. */
+
+/* =================================================================== shared frame: paper card, teal ribbon title */
+.tws-boonpop, .tws-popup { width: 300px; color: var(--tws-ink); font: 400 12.5px/1.35 var(--tws-bf); font-stretch: 87.5%; color-scheme: light; text-align: left; }
+.tws-skin.theme-dark:is(.tws-boonpop, .tws-popup, .tws-ctxpop) { color-scheme: dark; }
+.tws-boonpop *, .tws-popup *, .tws-ctxpop * { box-sizing: border-box; }
+:is(.tws-boonpop, .tws-popup) button { font: inherit; color: inherit; margin: 0; cursor: pointer; }
+:is(.tws-boonpop, .tws-popup) button:disabled { cursor: not-allowed; }
+:is(.tws-boonpop, .tws-popup, .tws-ctxpop) :focus-visible { outline: 2px solid var(--tws-accl); outline-offset: 1px; }
+.tws-boonpop.tws-xpop { width: 300px; }
+.tws-xpop.tws-adv, .tws-xpop.tws-fc, .tws-xpop.tws-craft { width: 340px; }
+.tws-boonpop .tws-bp, .tws-popup .tws-rp-panel { position: relative; margin-top: 13px; padding: 22px 14px 12px; display: grid; gap: 8px; justify-items: stretch;
+  border: 1px solid var(--tws-line2); border-radius: 6px; background: var(--tws-parch), var(--tws-bg); background-size: 420px 420px, auto; box-shadow: 0 6px 22px var(--tws-shade); }
+.tws-boonpop .tws-bp-ribw, .tws-popup .tws-ribw { position: absolute; left: 50%; top: -13px; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 20px); }
+.tws-boonpop .tws-bp-rib, .tws-popup .tws-rib { background: var(--tws-rib); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); }
+.tws-boonpop .tws-bp-rib span, .tws-popup .tws-rib span { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 400 15px/18px var(--tws-hf); color: #fff; }
+.tws-boonpop .tws-bp-rib i { font-size: 11px; }
+:is(.tws-boonpop, .tws-popup) hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--tws-line2); }
+.tws-xpop [hidden] { display: none !important; }
+
+/* text rows */
+.tws-xpop .tws-xp-what { text-align: center; font-size: 13px; }
+.tws-xpop .tws-xp-what b { font-weight: 600; }
+.tws-xpop .tws-xp-what small { font-size: 12px; color: var(--tws-mut); }
+.tws-xpop .tws-xp-cost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; color: var(--tws-mut); }
+.tws-xpop .tws-xp-pill { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 8px; border: 1px solid var(--tws-line2); border-radius: 11px; background: var(--tws-panel); font-weight: 600; color: var(--tws-ink); }
+.tws-xpop .tws-xp-pill i { font-size: 10px; color: var(--tws-acc); }
+.tws-xpop .tws-xp-none { color: var(--tws-bad); font-weight: 600; }
+:is(.tws-xpop .tws-rs-hint, .tws-boonpop .tws-bp-who, .tws-xpop .tws-fc-count) { text-align: center; font-size: 11.5px; font-style: italic; color: var(--tws-mut); }
+.tws-xpop .tws-fc-count { font-style: normal; }
+.tws-xpop .tws-rs-sep { height: 1px; background: var(--tws-line2); }
+
+/* buttons: the main one filled teal, Cancel light */
+.tws-xpop .tws-xp-btns { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 2px; }
+.tws-boonpop .tws-bp-use { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--tws-rib); border-radius: 5px;
+  background: var(--tws-rib); color: #fff; text-align: center; }
+.tws-boonpop .tws-bp-use b { font-weight: 600; }
+.tws-boonpop .tws-bp-use i { font-size: 11px; }
+.tws-boonpop .tws-bp-use:hover:not(:disabled) { filter: brightness(1.12); }
+.tws-boonpop .tws-bp-use:disabled { background: var(--tws-chip); border-color: var(--tws-line2); color: var(--tws-mut); }
+.tws-xpop .tws-xp-cancel { min-height: 30px; padding: 0 12px; border: 1px solid var(--tws-line2); border-radius: 5px; background: var(--tws-panel); }
+.tws-xpop .tws-xp-cancel:hover { border-color: var(--tws-accl); color: var(--tws-acc); }
+/* round − / + */
+:is(.tws-boonpop, .tws-popup) .tws-rnd { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--tws-line2); border-radius: 50%; display: grid; place-items: center;
+  background: var(--tws-panel); color: var(--tws-acc); font: 400 15px/1 var(--tws-bf); }
+:is(.tws-boonpop, .tws-popup) .tws-rnd:hover:not(:disabled) { border-color: var(--tws-accl); }
+:is(.tws-boonpop, .tws-popup) .tws-rnd:disabled { color: var(--tws-mut); opacity: .55; }
+/* selects and inputs */
+.tws-xpop :is(select, input[type=text]) { height: 26px; padding: 0 6px; border: 1px solid var(--tws-line2); border-radius: 4px; background: var(--tws-panel); color: var(--tws-ink);
+  font: 400 12.5px/1 var(--tws-bf); font-stretch: 87.5%; }
+.tws-xpop select option { background: var(--tws-panel); color: var(--tws-ink); }
+.tws-xpop :is(select, input):focus { outline: none; border-color: var(--tws-accl); }
+:is(.tws-xpop .tws-rs-pick, .tws-xpop .tws-pt-to, .tws-xpop .tws-adv-way, .tws-xpop .tws-cr-name) { display: flex; align-items: center; gap: 8px; color: var(--tws-mut); }
+:is(.tws-xpop .tws-rs-pick, .tws-xpop .tws-pt-to, .tws-xpop .tws-adv-way, .tws-xpop .tws-cr-name) :is(select, input) { flex: 1; min-width: 0; }
+
+/* radio rows (Short Rest, Rest, Forage, Advancement) */
+.tws-xpop .tws-rs-opts { display: grid; gap: 3px; }
+.tws-xpop .tws-rs-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 5px 8px; border: 1px solid var(--tws-line); border-radius: 5px; background: var(--tws-panel); cursor: pointer; }
+.tws-xpop .tws-rs-opt:hover { border-color: var(--tws-line2); }
+.tws-xpop .tws-rs-opt.tws-on { border-color: var(--tws-accl); background: linear-gradient(var(--tws-wash), var(--tws-wash)), var(--tws-panel); }
+.tws-xpop .tws-rs-opt.tws-off { cursor: default; color: var(--tws-mut); }
+.tws-xpop .tws-rs-opt.tws-off > span:first-of-type { text-decoration: line-through; }
+.tws-xpop .tws-rs-opt.tws-rs-forage { margin-top: 3px; }
+.tws-xpop :is(.tws-rs-opt input[type=radio], .tws-adv-feat input[type=radio]) { appearance: none; flex: none; width: 15px; height: 15px; margin: 0; padding: 0; border: 1.5px solid var(--tws-accl); border-radius: 50%;
+  background: var(--tws-panel); display: grid; place-items: center; cursor: pointer; }
+.tws-xpop :is(.tws-rs-opt, .tws-adv-feat) input[type=radio]:checked::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tws-accl); }
+.tws-xpop .tws-rs-opt input:disabled { opacity: .5; }
+.tws-xpop .tws-rs-opt b { font-weight: 600; }
+.tws-xpop .tws-rs-opt i { font-size: 11px; color: var(--tws-acc); }
+.tws-xpop .tws-rs-opt .fa-heart { color: var(--tws-heart); }
+.tws-xpop .tws-rs-opt small { color: var(--tws-mut); font-size: 11.5px; }
+.tws-xpop .tws-fg-opt > span:first-of-type { flex: 1; display: flex; align-items: center; gap: 6px; }
+.tws-xpop .tws-fg-opt small { margin-left: auto; white-space: nowrap; }
+:is(.tws-xpop .tws-fg-where, .tws-xpop .tws-fg-need) { flex-basis: 100%; padding-left: 23px; font-size: 11.5px; font-style: italic; color: var(--tws-mut); }
+.tws-xpop .tws-fg-need { color: var(--tws-bad); }
+.tws-xpop .tws-rs-who { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; }
+.tws-xpop .tws-rs-who b { font-weight: 600; }
+.tws-xpop .tws-rs-who span:nth-child(even) { color: var(--tws-mut); text-align: right; }
+.tws-xpop .tws-rs-sum { display: grid; grid-template-columns: 16px 1fr; gap: 3px 7px; align-items: center; }
+.tws-xpop .tws-rs-sum > i { justify-self: center; font-size: 11px; color: var(--tws-acc); }
+.tws-xpop .tws-rs-sum > i.fa-heart { color: var(--tws-heart); }
+.tws-xpop .tws-rs-sum b { font-weight: 600; }
+.tws-xpop .tws-rs-sum small { color: var(--tws-mut); font-size: 11.5px; }
+
+/* tick (Cast without Stamina, import lists, spells to learn) */
+.tws-xpop .tws-xp-free { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--tws-line); border-radius: 5px; background: var(--tws-panel); cursor: pointer; }
+.tws-xpop :is(.tws-xp-free input, .tws-imp-tick) { appearance: none; flex: none; width: 15px; height: 15px; margin: 0; padding: 0; border: 1.5px solid var(--tws-accl); border-radius: 3px; background: var(--tws-panel);
+  display: grid; place-items: center; cursor: pointer; }
+.tws-xpop :is(.tws-xp-free input, .tws-imp-tick):checked { background: var(--tws-rib); border-color: var(--tws-rib); }
+.tws-xpop :is(.tws-xp-free input, .tws-imp-tick):checked::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* =================================================================== BOON */
+.tws-boonpop:not(.tws-xpop) { width: 270px; }
+.tws-boonpop .tws-bp-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tws-boonpop .tws-bp-val { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 88px; height: 30px; padding: 0 12px; border: 1px solid var(--tws-line2); border-radius: 15px;
+  background: var(--tws-panel); font-size: 17px; font-weight: 600; }
+.tws-boonpop .tws-bp-val i { font-size: 12px; color: var(--tws-acc); }
+.tws-boonpop .tws-bp-val small { font-size: 12px; font-weight: 400; color: var(--tws-mut); }
+.tws-boonpop .tws-bp-hint { display: flex; gap: 7px; margin: 0; font-size: 11.5px; font-style: italic; color: var(--tws-mut); }
+.tws-boonpop .tws-bp-hint > i { margin-top: 2px; color: var(--tws-acc); }
+.tws-boonpop .tws-bp-hint b { font-style: normal; color: var(--tws-acc); }
+
+/* =================================================================== roll pop-up: a flat round die on top */
+.tws-popup { width: 320px; }
+.tws-popup .tws-rp { position: relative; padding-top: 112px; }
+.tws-popup .tws-rp-medal { position: absolute; left: 50%; top: 0; z-index: 4; width: 140px; height: 140px; margin-left: -70px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.tws-popup .tws-rp-medal svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 8px var(--tws-shade)); }
+.tws-popup .tws-rp-medal:hover svg { filter: drop-shadow(0 0 6px var(--tws-accl)); }
+.tws-popup .tws-rp-panel { margin-top: 0; padding-top: 38px; justify-items: center; gap: 9px; }
+.tws-popup .tws-ribw { position: static; transform: none; max-width: 100%; }
+.tws-popup .tws-modr { display: flex; align-items: center; gap: 8px; }
+.tws-popup .tws-lb { margin-right: 4px; font: 400 14px/1 var(--tws-hf); color: var(--tws-mut); }
+.tws-popup .tws-modv { display: grid; place-items: center; width: 60px; height: 28px; border: 1px solid var(--tws-line2); border-radius: 14px; background: var(--tws-panel); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tws-popup .tws-edge { justify-self: stretch; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--tws-line2); border-radius: 5px; overflow: hidden; background: var(--tws-panel); }
+.tws-popup .tws-edge button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px; border: 0; background: none; }
+.tws-popup .tws-edge button + button { border-left: 1px solid var(--tws-line2); }
+.tws-popup .tws-edge .tws-ck { display: none; font-size: 10px; }
+.tws-popup .tws-edge button[aria-pressed=true] { font-weight: 600; color: var(--tws-onkind); }
+.tws-popup .tws-edge button[aria-pressed=true] .tws-ck { display: inline; }
+.tws-popup .tws-edge .tws-d[aria-pressed=true] { background: var(--tws-redbg); }
+.tws-popup .tws-edge .tws-a[aria-pressed=true] { background: var(--tws-bluebg); }
+.tws-popup .tws-from { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tws-mut); text-align: center; }
+.tws-popup .tws-from > i { color: var(--tws-acc); }
+.tws-popup .tws-stam { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border: 1px solid var(--tws-line2); border-radius: 5px; background: var(--tws-panel); }
+.tws-popup .tws-stam i { font-size: 11px; color: var(--tws-acc); }
+.tws-popup .tws-stam b { font-weight: 600; }
+.tws-popup .tws-stam span { color: var(--tws-mut); }
+.tws-popup .tws-stam[aria-pressed=true] { border-color: var(--tws-accl); background: linear-gradient(var(--tws-wash), var(--tws-wash)), var(--tws-panel); }
+.tws-popup .tws-hint { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-style: italic; color: var(--tws-mut); }
+.tws-popup .tws-hint i { color: var(--tws-acc); font-style: normal; }
+/* the die (drawn in the build by art.mjs: ring + D12 face + target number) */
+.tws-rp-die .tws-die-bg { fill: var(--tws-panel); stroke: var(--tws-accl); stroke-width: 3; }
+.tws-rp-die .tws-die-face { fill: var(--tws-tint); stroke: var(--tws-acc); stroke-width: 1.5; stroke-linejoin: round; }
+.tws-rp-die .tws-die-edge { fill: none; stroke: var(--tws-line2); stroke-width: 1; }
+.tws-rp-die .tws-die-n { fill: var(--tws-ink); font: 400 38px var(--tws-hf); text-anchor: middle; dominant-baseline: central; }
+
+/* =================================================================== party: how many, take multiple, take Zin */
+.tws-pt-q { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tws-xpop .tws-pt-q input { width: 2.4em; height: 26px; padding: 0; border: 0; border-bottom: 1.5px dotted var(--tws-accl); border-radius: 0; background: none; text-align: center;
+  font: 600 17px/1 var(--tws-bf); color: var(--tws-ink); -moz-appearance: textfield; }
+.tws-xpop .tws-pt-q input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.tws-pt-q small { color: var(--tws-mut); }
+.tws-pt-allrow { display: flex; align-items: center; justify-content: space-between; color: var(--tws-mut); }
+.tws-xpop .tws-pt-all { padding: 0; border: 0; background: none; font-weight: 600; color: var(--tws-acc); text-decoration: underline; text-underline-offset: 2px; }
+.tws-pt-list { display: grid; gap: 3px; max-height: 240px; overflow: auto; }
+.tws-pt-li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid var(--tws-line); border-radius: 5px; background: var(--tws-panel); }
+.tws-pt-li.tws-pt-on { border-color: var(--tws-accl); }
+.tws-pt-li small { color: var(--tws-mut); font-size: 11.5px; }
+.tws-pt-lic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--tws-chip); box-shadow: 0 0 0 1px var(--tws-line2); color: var(--tws-mut); font-size: 10px; }
+.tws-pt-lic > img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.tws-pt-li .tws-pt-q { gap: 3px; }
+.tws-xpop .tws-pt-li .tws-pt-q input, .tws-xpop .tws-pt-zin3 .tws-pt-q input { width: 1.8em; height: 22px; font-size: 14px; }
+:is(.tws-pt-li, .tws-pt-zin3) .tws-rnd { width: 20px; height: 20px; font-size: 13px; }
+.tws-pt-zin3 { display: grid; gap: 4px; }
+.tws-pt-zin3 > div { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px; padding: 3px 6px; border: 1px solid var(--tws-line); border-radius: 5px; background: var(--tws-panel); }
+.tws-pt-zin3 .tws-coin { width: 13px; height: 13px; }
+.tws-pt-zin3 small { color: var(--tws-mut); font-size: 11.5px; }
+
+/* =================================================================== Advancement, feat choice */
+.tws-xpop .tws-adv-way { padding-left: 31px; }
+.tws-xpop .tws-adv-list { display: grid; gap: 2px; max-height: 236px; overflow-y: auto; padding: 3px; border: 1px solid var(--tws-line2); border-radius: 5px; background: var(--tws-panel); scrollbar-width: thin; }
+.tws-xpop .tws-adv-feat { display: grid; grid-template-columns: 15px 26px minmax(0, 1fr); align-items: center; gap: 2px 8px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+.tws-xpop .tws-adv-feat:nth-child(even) { background: var(--tws-tint); }
+.tws-xpop .tws-adv-feat:hover { background: var(--tws-hov); }
+.tws-xpop .tws-adv-feat:has(input:checked) { box-shadow: inset 2px 0 0 var(--tws-accl); }
+.tws-xpop .tws-adv-ico { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--tws-chip); box-shadow: 0 0 0 1px var(--tws-line2); color: var(--tws-mut); font-size: 11px; }
+.tws-xpop .tws-adv-ico img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.tws-xpop .tws-adv-txt { display: grid; min-width: 0; }
+.tws-xpop .tws-adv-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.tws-xpop .tws-adv-tag { padding: 0 6px; border: 1px solid var(--tws-line2); border-radius: 8px; font: 400 10.5px/14px var(--tws-bf); color: var(--tws-mut); }
+.tws-xpop .tws-adv-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--tws-mut); }
+.tws-xpop .tws-adv-feat.tws-taken { cursor: default; }
+.tws-xpop .tws-adv-feat.tws-taken .tws-adv-name { color: var(--tws-mut); }
+.tws-xpop .tws-adv-drop { padding: 7px; border: 1px dashed var(--tws-line2); border-radius: 5px; text-align: center; font-size: 11.5px; font-style: italic; color: var(--tws-mut); }
+.tws-xpop .tws-fc-abils { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.tws-xpop .tws-adv-chip { height: 24px; padding: 0 9px; border: 1px solid var(--tws-line2); border-radius: 12px; background: var(--tws-panel); font: 700 11.5px/22px var(--tws-hf); color: var(--tws-mut); }
+.tws-xpop .tws-adv-chip:hover { border-color: var(--tws-accl); }
+.tws-xpop .tws-adv-chip[aria-pressed=true] { background: var(--tws-rib); border-color: var(--tws-rib); color: #fff; }
+
+/* =================================================================== Craft */
+.tws-xpop .tws-seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--tws-line2); border-radius: 5px; overflow: hidden; background: var(--tws-panel); }
+.tws-xpop .tws-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; background: none; }
+.tws-xpop .tws-seg button + button { border-left: 1px solid var(--tws-line2); }
+.tws-xpop .tws-seg button i { font-size: 11px; color: var(--tws-acc); }
+.tws-xpop .tws-seg button[aria-pressed=true] { background: var(--tws-rib); color: #fff; font-weight: 600; }
+.tws-xpop .tws-seg button[aria-pressed=true] i { color: #fff; }
+.tws-xpop .tws-cr-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.tws-xpop .tws-cr-h { display: flex; align-items: center; gap: 6px; margin-top: 2px; font: 700 12px/1.2 var(--tws-hf); color: var(--tws-acc); }
+.tws-xpop .tws-cr-h::before { content: ""; width: 5px; height: 5px; background: var(--tws-accl); transform: rotate(45deg); }
+.tws-xpop .tws-cr-h em { margin-left: auto; font: 400 11.5px var(--tws-bf); color: var(--tws-mut); }
+.tws-xpop .tws-cr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; }
+.tws-xpop .tws-cr-props { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 12px; color: var(--tws-mut); }
+.tws-xpop .tws-cr-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+.tws-xpop .tws-cr-side { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.tws-xpop .tws-cr-side > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tws-xpop .tws-cr-side small { font-size: 11.5px; color: var(--tws-mut); }
+.tws-xpop .tws-step { display: inline-flex; align-items: center; height: 24px; border: 1px solid var(--tws-line2); border-radius: 5px; background: var(--tws-panel); }
+.tws-xpop .tws-step button { width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--tws-acc); font-size: 9px; }
+.tws-xpop .tws-step button:disabled { color: var(--tws-mut); opacity: .55; }
+.tws-xpop .tws-step b { min-width: 18px; text-align: center; font-weight: 600; }
+.tws-xpop .tws-cr-pool { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--tws-line2); border-radius: 5px; background: var(--tws-panel); color: var(--tws-mut); }
+.tws-xpop .tws-cr-pool b { font: 400 16px/1 var(--tws-hf); color: var(--tws-ink); }
+.tws-xpop .tws-cr-pool .tws-cr-tag { margin-left: auto; }
+.tws-cr-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1px solid currentColor; border-radius: 9px; font: 400 11px/16px var(--tws-bf); white-space: nowrap; background: var(--tws-panel); }
+.tws-cr-tag.tws-healthy { color: var(--tws-red); }
+.tws-cr-tag.tws-invigorating { color: var(--tws-good); }
+.tws-cr-tag.tws-spicy { color: var(--tws-bad); }
+.tws-cr-tag.tws-refreshing { color: var(--tws-blue); }
+
+/* =================================================================== import: a file row */
+.tws-xpop .tws-imp-file { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border: 1px dashed var(--tws-line2); border-radius: 5px; background: var(--tws-panel); color: var(--tws-mut); font-style: italic; }
+.tws-xpop .tws-imp-file > i { color: var(--tws-acc); font-style: normal; }
+.tws-xpop .tws-imp-file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tws-xpop .tws-imp-file button { flex: none; height: 24px; padding: 0 10px; border: 1px solid var(--tws-line2); border-radius: 4px; background: var(--tws-panel); font-style: normal; color: var(--tws-ink); }
+.tws-xpop .tws-imp-file input[type=file] { display: none; }
+
+/* =================================================================== item right-click menu */
+.tws-ctxpop { width: 220px; }
+.tws-ctxpop::after { inset: 3px; }
+.tws-ctxmenu { position: relative; z-index: 1; display: flex; flex-direction: column; margin: 4px; padding: 4px; border-radius: 4px; background: var(--tws-panel); }
+.tws-ctxmenu .tws-cx-head { padding: 3px 8px 5px; margin-bottom: 3px; border-bottom: 1px solid var(--tws-line2); font: 400 14px/1.2 var(--tws-hf); color: var(--tws-acc); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tws-app .tws-ctxmenu button { display: flex; align-items: center; gap: 8px; width: 100%; height: 26px; padding: 0 8px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 12.5px; }
+.tws-app .tws-ctxmenu button i { width: 15px; text-align: center; font-size: 11px; color: var(--tws-acc); }
+.tws-app .tws-ctxmenu button:hover { background: var(--tws-hov); }
+.tws-app .tws-ctxmenu button.tws-del, .tws-app .tws-ctxmenu button.tws-del i { color: var(--tws-red); }
+.tws-ctxmenu hr { width: 100%; margin: 3px 0; border: 0; border-top: 1px solid var(--tws-line2); }

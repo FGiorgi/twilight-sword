@@ -49,6 +49,6 @@ window.__contrast = (ROOTS) => {
       out.push({ text: t.textContent.trim().slice(0, 30), cls: el.className?.toString?.().slice(0, 30), ratio: +worst.toFixed(2) });
     }
   }
-  const seen = new Set(); const uniq = out.filter(o => { const k = o.text + o.cls; if (seen.has(k)) return false; seen.add(k); return true; });
+  const seen = new Set(); const uniq = out.filter(o => { const k = o.text + o.cls + o.ratio; if (seen.has(k)) return false; seen.add(k); return true; });
   return { checked: uniq.length, min: Math.min(...uniq.map(u => u.ratio)), low: uniq.filter(o => o.ratio < 4.5) };
 };

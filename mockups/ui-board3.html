@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · UI board 3 · Pop-ups and the item menu</title>
+<meta name="claude:search" content="Board 3 of the Twilight Sword UI redesign: every pop-up (roll, BOON, Short Rest, Rest, Forage, Craft, Advancement, feat choice, spell expended, party take, Zin, weapon origin, language switch, import) and the item right-click menu, in the new light parchment and graphite-sage look, English and Italian.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap">
+<style>
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Bold.ttf") format("truetype");font-weight:700}
+/* ---------- board chrome (not part of the proposal) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#211f1e;border-bottom:1px solid #45403a}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.grp>span{font-size:13px;color:#c4baac}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #514a42;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:10px 11px;border:0;background:transparent;color:#ece6dc;cursor:pointer}
+.seg button+button{border-left:1px solid #514a42}
+.seg button[aria-pressed=true]{background:#00696b;color:#fff}
+.seg button:focus-visible{outline:2px solid #5cc0b9;outline-offset:-2px}
+.pair{display:flex;flex-wrap:wrap}
+.band{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:22px 14px 34px}
+.band.light{background:#d9d3ca}.band.dark{background:#0c0c0d}
+.band>.cap{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light>.cap{color:#3b342c}.band.dark>.cap{color:#cfc8bd}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}.stage>.lbl{font:600 12px/1.2 "Segoe UI",system-ui,sans-serif}.band.light .lbl{color:#3b342c}.band.dark .lbl{color:#cfc8bd}
+.notes{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note{background:#211f1e;border:1px solid #45403a;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style>
+<link rel="stylesheet" href="ui2-tex.css">
+<link rel="stylesheet" href="ui2-sheet.css">
+<link rel="stylesheet" href="ui2-pop.css">
+</head><body>
+<div class="bar">
+  <h1>UI redesign · board 3</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Pop-ups</span><div class="seg" data-k="view">
+    <button data-v="roll">Roll · BOON · menu</button><button data-v="rest">Rest · Forage</button><button data-v="craft">Craft · Advancement</button><button data-v="party">Party · Origin</button><button data-v="gm">Language · Import</button></div></div>
+</div>
+
+<div class="pair" id="bands"></div>
+
+<div class="notes">
+  <section class="note"><h3>Board 3: what is on it</h3><ul>
+    <li>Every pop-up and the item right-click menu, opened for real in tws-dev on unsaved test documents and captured. Same buttons, inputs and classes as today; only the style sheet is new. Feat and spell texts are placeholders.</li>
+    <li>Long lists (Advancement, spells to learn) are cut to 5 rows here; in the game they scroll.</li>
+  </ul></section>
+  <section class="note"><h3>Layout changes from today</h3><ul>
+    <li>Every pop-up is a paper card like the sheets, with a flat teal ribbon for the title instead of the metal one.</li>
+    <li>Roll pop-up: the gold star medallion becomes a smaller flat circle with a teal ring and a D12 face showing the target number. Click it to roll, as today.</li>
+    <li>Main button filled teal, Cancel light. Round − / + buttons are light with a teal sign.</li>
+    <li>Choices (Short Rest, Rest, Forage, Advancement) are light rows; the chosen one gets a teal border and tint.</li>
+    <li>Disadvantage / Advantage turn red / blue when on, as today, in the flat colours of board 2.</li>
+    <li>Property tags in Craft (Healthy, Spicy…) are outlined instead of filled.</li>
+  </ul></section>
+</div>
+
+<script src="ui-board3-data.js"></script>
+<script>
+{
+const KEY = "tws-board3-1";
+const st = Object.assign({ lang: "en", view: "roll" }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const T = {
+  en: { light: "Light", dark: "Dark · graphite and sage", used: "Used", desc: "A plain blade with a leather grip, kept sharp." },
+  it: { light: "Chiaro", dark: "Scuro · grafite e salvia", used: "Fatto", desc: "Una lama semplice con l'impugnatura in cuoio, sempre affilata." }
+};
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const pic = (sky, sun, h1, h2) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${sky}"/><circle cx="66" cy="38" r="11" fill="${sun}"/><path d="M0 70 Q25 52 50 64 T100 58 V100 H0Z" fill="${h1}"/><path d="M0 84 Q30 70 62 80 T100 76 V100 H0Z" fill="${h2}"/></svg>`);
+const PIC = { light: pic("#d5e4e0", "#e8c477", "#8bac72", "#58824f"), dark: pic("#2f3a40", "#b9a46b", "#44594d", "#2f4238") };
+
+const GROUPS = {
+  roll: [["roll", "Roll (Shift-click)", "Tiro (Maiusc-clic)"], ["boon", "BOON", "FAVORE"], ["expended", "Spell expended", "Incantesimo consumato"], ["itemMenu", "Item right-click menu", "Menu col tasto destro"]],
+  rest: [["shortRest", "Short Rest", "Riposo Breve"], ["rest", "Rest", "Riposo"], ["forage", "Forage", "Cerca"], ["partyRest", "Party Short Rest", "Riposo Breve per il gruppo"]],
+  craft: [["craft", "Craft", "Crea"], ["advance", "Advancement", "Avanzamento"], ["featChoice", "Feat choice", "Scelta del tratto"]],
+  party: [["takeItem", "Take (how many)", "Prendi (quanti)"], ["takeMulti", "Take multiple", "Prendi più oggetti"], ["takeZin", "Take Zin", "Prendi Zin"], ["origin", "Weapon origin", "Origine dell’arma"]],
+  gm: [["langSwitch", "Content language", "Lingua dei contenuti"], ["import", "Import content", "Importa contenuti"], ["importActors", "Import actors", "Importa attori"]]
+};
+// the roll die: a flat teal ring with a D12 face (the build draws it in art.mjs)
+function dieSVG(n) {
+  const P = (r, a) => [70 + r * Math.cos(a * Math.PI / 180), 70 + r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(",");
+  const inner = [-90, -18, 54, 126, 198].map(a => P(30, a));
+  const outer = Array.from({ length: 10 }, (_, k) => P(56, -90 + k * 36));
+  const spokes = inner.map((p, k) => `M${p}L${outer[k * 2]}`).join("");
+  return `<svg class="tws-rp-die" viewBox="0 0 140 140" aria-hidden="true"><circle class="tws-die-bg" cx="70" cy="70" r="67"/>`
+    + `<polygon class="tws-die-edge" points="${outer.join(" ")}"/><path class="tws-die-edge" d="${spokes}"/>`
+    + `<polygon class="tws-die-face" points="${inner.join(" ")}"/><text class="tws-die-n" x="70" y="72">${n}</text></svg>`;
+}
+function build(theme) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;width:100%";
+  for (const [key, en, itl] of GROUPS[st.view]) {
+    const label = st.lang === "it" ? itl : en;
+    const host = document.createElement("div");
+    host.className = "stage";
+    host.innerHTML = `<span class="lbl">${label}</span>` + window.TWS_BOARD3[st.lang][key];
+    const pop = host.children[1];
+    pop.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
+    pop.removeAttribute("hidden");
+    for (const r of pop.querySelectorAll("input[type=radio]")) r.name += "-" + theme;
+    const medal = pop.querySelector(".tws-rp-medal");
+    if (medal) { const n = medal.querySelector(".tws-die-n")?.textContent ?? ""; medal.innerHTML = dieSVG(n); }
+    for (const img of host.querySelectorAll('img[src=""]')) { const i = document.createElement("i"); i.className = "fa-solid fa-medal"; img.replaceWith(i); }
+    host.addEventListener("click", e => { if (e.target.closest("button")) e.preventDefault(); });
+    wrap.append(host);
+  }
+  return wrap;
+}
+function render() {
+  document.documentElement.lang = st.lang;
+  for (const s of document.querySelectorAll(".seg")) for (const b of s.querySelectorAll("button")) b.setAttribute("aria-pressed", String(st[s.dataset.k] === b.dataset.v));
+  const bands = document.getElementById("bands");
+  bands.replaceChildren();
+  for (const theme of ["light", "dark"]) {
+    const band = document.createElement("section");
+    band.className = `band ${theme}`;
+    band.innerHTML = `<p class="cap">${T[st.lang][theme]}</p>`;
+    band.append(build(theme));
+    bands.append(band);
+  }
+  localStorage.setItem(KEY, JSON.stringify(st));
+}
+document.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest(".seg button"); if (!b) return;
+  st[b.closest(".seg").dataset.k] = b.dataset.v; render();
+});
+render();
+}
+</script>
+</body></html>
