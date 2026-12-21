@@ -1416,6 +1416,7 @@
 .tws-jp .tws-jp-end-btn, .tws-jp .tws-ms-btn, .tws-jp-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; padding: 2px 8px; border: 1px solid var(--tws-line2); border-radius: 5px; background: var(--tws-panel); color: var(--tws-ink); }
 .tws-jp .tws-jp-end-btn:hover, .tws-jp .tws-ms-btn:hover { border-color: var(--tws-accl); background: var(--tws-tint); }
 .tws-jp .tws-jp-end-btn i, .tws-jp .tws-ms-btn i { color: var(--tws-acc); font-size: 11px; }
+#tws-journey-panel.tws-jp-is-mini { width: max-content !important; min-width: 0; min-height: 0; height: auto !important; overflow: visible; padding: 0; border: 0; background: none !important; box-shadow: none; }
 .tws-jp-mini { position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid var(--tws-accl); border-radius: 50%; display: grid; place-items: center; background: var(--tws-panel); color: var(--tws-acc); font-size: 16px; box-shadow: 0 2px 8px var(--tws-shade); cursor: pointer; }
 .tws-jp-mini b { position: absolute; right: -3px; bottom: -3px; min-width: 17px; height: 17px; border-radius: 9px; display: grid; place-items: center; background: var(--tws-rib); color: #fff; font: 600 11px/1 var(--tws-bf); }
 /* in its own window the panel has no frame of its own */
