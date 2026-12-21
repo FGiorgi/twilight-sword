@@ -9,7 +9,7 @@
   },
   "authors": [{ "name": "FGiorgi", "url": "https://github.com/FGiorgi" }],
   "esmodules": ["module/tws.mjs"],
-  "styles": ["styles/tws.css"],
+  "styles": ["styles/tws.css", "styles/tws-ui.css"],
   "languages": [
     { "lang": "en", "name": "English", "path": "lang/en.json" },
     { "lang": "it", "name": "Italiano", "path": "lang/it.json" }
