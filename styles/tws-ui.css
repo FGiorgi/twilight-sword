@@ -1050,10 +1050,10 @@
    Only classes the code already draws (module/dice/card.mjs and friends). Draft for the build of styles/tws.css. */
 
 /* =================================================================== the card: paper, one thin frame */
-.tws-cmsg { list-style: none; margin: 0; padding: 0; width: 100%; background: none; border: 0; box-shadow: none; }
-.tws-card { --c-pad: 8px; position: relative; overflow: hidden; border: 1px solid var(--tws-line2); border-radius: 6px; color: var(--tws-ink); text-align: left;
-  font: 400 12.5px/1.35 var(--tws-bf); font-stretch: 87.5%; background: var(--tws-bg); box-shadow: 0 1px 4px var(--tws-shade); }
-.tws-skin.theme-dark.tws-card { background: var(--tws-bg); }
+.tws-cmsg { list-style: none; margin: 0 0 9px; padding: 0; width: 100%; background: none; border: 0; box-shadow: none; }
+.tws-card { --c-pad: 8px; position: relative; overflow: hidden; border: 1px solid var(--tws-line2); border-left: 5px solid var(--u, var(--tws-acc)); border-radius: 6px; color: var(--tws-ink); text-align: left;
+  font: 400 12.5px/1.35 var(--tws-bf); font-stretch: 87.5%; background: var(--tws-panel); box-shadow: 0 2px 6px var(--tws-shade); }
+.tws-skin.theme-dark.tws-card { background: var(--tws-panel); }
 .tws-card, .tws-card * { box-sizing: border-box; }
 .tws-card button { font: inherit; color: inherit; margin: 0; cursor: pointer; }
 .tws-card button:disabled { cursor: not-allowed; }

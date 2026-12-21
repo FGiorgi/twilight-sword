@@ -788,6 +788,7 @@ export function onRenderChatMessage(message, html) {
     wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), lastHope: canUseLastHope(message), monster, after, feats, rolls: message.rolls, id: message.id, parts, ...defeat });
     if (band) wrap.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
+    html.style.setProperty("--u", message.author?.color?.css ?? "");
     html.replaceChildren(...wrap.childNodes);
     // repairs (blacksmith card, Build cast card; p. 73)
     if (message.system?.extra?.smith) {
@@ -972,6 +973,7 @@ function messageCard(message, html) {
       card.append(body);
     }
     html.classList.add("tws-cmsg");
+    html.style.setProperty("--u", message.author?.color?.css ?? "");
     html.replaceChildren(card);
   } catch (err) { console.error("twilight-sword | message card", err); }
 }
