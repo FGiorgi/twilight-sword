@@ -1457,3 +1457,15 @@
 .tws-rt-st.tws-bad { color: var(--tws-redbg); }
 .tws-skin.theme-dark .tws-rt-st.tws-bad, body.theme-dark .tws-skin:not(.theme-light) .tws-rt-st.tws-bad { color: #f58a80; }
 
+
+/* ====== Fixes: old tws.css rules leaking into the skin ====== */
+/* Equipped card with many spell chips: wrap inside the card */
+.tws-app .tws-eqc.tws-eq-sp { flex-wrap: nowrap; align-content: normal; row-gap: 1px; }
+.tws-app .tws-eqc .tws-mi-chips, .tws-app .tws-eqc.tws-eq-sp > .tws-mi-chips { flex: none; flex-basis: auto; display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; max-width: 100%; padding: 2px 0 0; }
+.tws-app .tws-eqc .tws-mi-chips .tws-is-chip { height: 20px; min-width: 0; max-width: 100%; padding: 0 7px; overflow: hidden; text-overflow: ellipsis; border: 1px solid var(--tws-line2); background: var(--tws-panel); box-shadow: none; color: var(--tws-acc); font-size: 11.5px; }
+.tws-app .tws-eqc .tws-mi-chips .tws-is-chip.tws-used { border-style: dashed; color: var(--tws-mut); }
+/* Inventory: slots + zin stay visible while the list scrolls */
+.tws-tab-inventory > .tws-p-slots, .tws-tab-inventory > .tws-p-zin { position: sticky; top: -6px; z-index: 3; padding: 6px 0 4px; background: var(--tws-bg); }
+/* Favourites rest buttons: plain, no framed box */
+.tws-app .tws-fav-rest { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; gap: 5px; }
+.tws-app .tws-fav-rest .tws-abtn { height: 24px; font-size: inherit; padding: 0 8px; }
