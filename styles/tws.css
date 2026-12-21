@@ -9,6 +9,9 @@
 @font-face { font-family: "TWS Alegreya"; src: url("../fonts/Alegreya-Italic-wght.ttf") format("truetype"); font-weight: 400 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "TWS Alegreya SC"; src: url("../fonts/AlegreyaSC-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "TWS Alegreya SC"; src: url("../fonts/AlegreyaSC-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../fonts/NotoSerif-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../fonts/NotoSerif-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../fonts/NotoSerif-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
 
 
 /* Legacy token names used by the kept blocks below, mapped to the new palette (tws-ui.css). */
