@@ -30,6 +30,10 @@ window.__contrast = (ROOTS) => {
     while (n && n.nodeType === 1) {
       const { soft: s, base } = layersOf(getComputedStyle(n));
       soft.push(...s);
+      if (!base && n.classList?.contains("tws-app")) {   // sheet paper lives in the root ::before
+        const pc = parse(getComputedStyle(n, "::before").backgroundColor);
+        if (pc && pc.a >= .9) return [pc].map(b => soft.reduceRight((acc, l) => blend(l, acc), { ...b, a: 1 }));
+      }
       if (base) return base.map(b => soft.reduceRight((acc, l) => blend(l, acc), { ...b, a: 1 }));
       n = n.parentElement;
     }
