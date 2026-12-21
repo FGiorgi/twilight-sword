@@ -280,7 +280,7 @@
       "fromSheet": "From the sheet:",
       "spendStamina": "Spend Stamina",
       "staminaLeft": "{n} left",
-      "hint": "Click the die to roll · click outside to close",
+      "hint": "Click outside to close",
       "noStamina": "You have no Stamina to spend.",
       "silenced": "You can't cast spells while Silenced.",
       "armorNoCast": "You can't cast spells while wearing {armor}.",

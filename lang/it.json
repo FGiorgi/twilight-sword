@@ -280,7 +280,7 @@
       "fromSheet": "Dalla scheda:",
       "spendStamina": "Spendi Stamina",
       "staminaLeft": "{n} rimaste",
-      "hint": "Clicca il dado per tirare · clicca fuori per chiudere",
+      "hint": "Clicca fuori per chiudere",
       "noStamina": "Non hai Stamina da spendere.",
       "silenced": "Non puoi lanciare incantesimi sotto Silenzio.",
       "armorNoCast": "Non puoi lanciare incantesimi indossando {armor}.",

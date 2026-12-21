@@ -62,8 +62,6 @@
 .tws-app .tws-plaque.tws-plaque-pm { gap: 0; padding: 0 13px; }
 .tws-app .tws-plaque.tws-plaque-pm .tws-pm { width: 11px; }
 .tws-app .tws-plaque.tws-plaque-pm .tws-pv { gap: 3px; }
-/* roll pop-up: no Foundry focus ring (red) on the medallion; keyboard focus keeps the teal glow */
-.tws-popup .tws-rp-medal:focus { outline: none; box-shadow: none; }
 /* weapon qualities as tags at the top of the expanded row */
 .tws-rdesc .tws-rtraits { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 

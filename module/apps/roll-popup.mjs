@@ -1,11 +1,8 @@
 /**
- * Roll pop-up (Shift-click), approved mock-up v5: a star medallion with a D12 face showing the target number,
- * a ribbon title, Modifier, Disadvantage / Advantage toggles (Neutral by default), what the sheet already counts,
- * Spend Stamina. Click the die to roll; click outside or press Esc to close.
+ * Roll pop-up (Shift-click): a ribbon title, Modifier, Disadvantage / Advantage toggles (Neutral by default), what the sheet already counts,
+ * Spend Stamina. Click Roll; click outside or press Esc to close.
  */
-import { capMod } from "../dice/rules.mjs";
 import { themeClasses } from "../theme.mjs";
-import { medalSVG, dieFaceSVG } from "../sheets/art.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -63,14 +60,12 @@ export class RollPopup extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext() {
     const d = this.data ?? {};
-    const target = (d.base ?? 0) + capMod((d.sheetMod ?? 0) + this.choice.mod);
     const groups = [];
     if (d.sources?.adv?.length) groups.push(`<span class="tws-a">${esc(loc("TWS.Roll.advantage"))}</span> (${d.sources.adv.map(s => esc(loc(s))).join(", ")})`);
     if (d.sources?.dis?.length) groups.push(`<span class="tws-d">${esc(loc("TWS.Roll.disadvantage"))}</span> (${d.sources.dis.map(s => esc(loc(s))).join(", ")})`);
     for (const m of d.mods ?? []) groups.push(`${esc(loc(m.label))} ${m.value > 0 ? "+" : "−"}${Math.abs(m.value)}`);
     const m = this.choice.mod;
     return {
-      medal: medalSVG(dieFaceSVG(target), { popup: true }),
       title: d.title ?? "",
       modLabel: (m > 0 ? "+" : m < 0 ? "−" : "") + Math.abs(m),
       disOn: this.choice.edge < 0, advOn: this.choice.edge > 0,
@@ -89,7 +84,7 @@ export class RollPopup extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#keys = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); this.close(); } };
       setTimeout(() => document.addEventListener("pointerdown", this.#outside, true), 0);
       document.addEventListener("keydown", this.#keys, true);
-      this.element.querySelector(".tws-rp-medal")?.focus();
+      this.element.querySelector(".tws-rp-go")?.focus();
     }
   }
 

@@ -6,6 +6,7 @@
  */
 import { TWS, ACTION_ELEMENTS } from "../config.mjs";
 import { ringSVG } from "./art.mjs";
+import { defendLines } from "../monster/mdef-math.mjs";
 
 const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
 const L = k => esc(game.i18n.localize(k));
@@ -141,11 +142,14 @@ export function reactionHTML(actor, owner) {
     + `<i class="fa-solid fa-rotate-left" inert></i><span class="tws-react-p">${Array.from({ length: max }, (_, k) => `<i${k < left ? ' class="on"' : ""}></i>`).join("")}</span></button></span>`;
 }
 
+/** Monsters take no reactions unless a feat gives Parry/Dodge (user, 2026-12); NPCs always do. */
+const hasReaction = actor => actor.type !== "monster" || defendLines((actor.items?.contents ?? []).map(i => ({ type: i.type, system: i.system }))).length > 0;
+
 /** The big picture (NPC and Monster, batch G): bigger than its block and cut at the window's left edge, like the Champion's. */
 export function bigPicture(actor, ctx) {
   RING ??= ringSVG("night");
   return `<div class="tws-picw"><button type="button" class="tws-ms-pic"${ctx.owner ? ` data-action="editImage" data-edit="img"` : ""} aria-label="${T("picture")}">${RING}`
-    + `<span class="tws-ms-img"><img src="${esc(actor.img)}" alt=""></span></button>${reactionHTML(actor, ctx.owner)}</div>`;
+    + `<span class="tws-ms-img"><img src="${esc(actor.img)}" alt=""></span></button>${hasReaction(actor) ? reactionHTML(actor, ctx.owner) : ""}</div>`;
 }
 
 /**
