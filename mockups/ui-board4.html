@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · UI board 4 · Chat cards</title>
+<meta name="claude:search" content="Board 4 of the Twilight Sword UI redesign: every chat card (ability checks, attacks, spells, Monster actions, Rests, potions, party, defeat, advancement, journey, plain messages) in the new light parchment and graphite-sage look, English and Italian.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap">
+<style>
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Bold.ttf") format("truetype");font-weight:700}
+/* ---------- board chrome (not part of the proposal) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#211f1e;border-bottom:1px solid #45403a}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.grp>span{font-size:13px;color:#c4baac}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #514a42;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:10px 11px;border:0;background:transparent;color:#ece6dc;cursor:pointer}
+.seg button+button{border-left:1px solid #514a42}
+.seg button[aria-pressed=true]{background:#00696b;color:#fff}
+.seg button:focus-visible{outline:2px solid #5cc0b9;outline-offset:-2px}
+.pair{display:flex;flex-wrap:wrap}
+.band{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:22px 14px 34px}
+.band.light{background:#d9d3ca}.band.dark{background:#0c0c0d}
+.band>.cap{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light>.cap{color:#3b342c}.band.dark>.cap{color:#cfc8bd}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}.stage>.lbl{font:600 12px/1.2 "Segoe UI",system-ui,sans-serif}.band.light .lbl{color:#3b342c}.band.dark .lbl{color:#cfc8bd}
+.notes{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note{background:#211f1e;border:1px solid #45403a;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style>
+<link rel="stylesheet" href="ui2-tex.css">
+<link rel="stylesheet" href="ui2-sheet.css">
+<link rel="stylesheet" href="ui2-chat.css">
+</head><body>
+<div class="bar">
+  <h1>UI redesign · board 4</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Cards</span><div class="seg" data-k="view">
+    <button data-v="roll">Checks · initiative</button><button data-v="atk">Attacks · spells</button><button data-v="mon">Monster</button><button data-v="rest">Rest · use · party</button><button data-v="gm">Defeat · GM · tools</button><button data-v="jy">Journey</button><button data-v="msg">Messages</button></div></div>
+</div>
+
+<div class="pair" id="bands"></div>
+
+<div class="notes">
+  <section class="note"><h3>Board 4: what is on it</h3><ul>
+    <li>Every chat card the system draws, rendered by the real card code in tws-dev on unsaved test messages (the Italian ones too), and captured. Same buttons, dice, details and classes as today; only the style sheet is new.</li>
+    <li>Feat, spell and rule texts are placeholders; item names are "Sample". The portrait is a drawn stand-in. Not shown: the hidden-roll card and the cards of other modules.</li>
+  </ul></section>
+  <section class="note"><h3>Layout changes from today</h3><ul>
+    <li>Paper card with one thin line, like the sheets. No dark header band, no gold frame.</li>
+    <li>Header: round picture with a teal ring, the title in the heading font, the sub line muted. The BOON clover is a small round outlined button.</li>
+    <li>The result is one centred word between two fading rules: teal for success, red for failure. A critical is a filled teal tag, a fumble a filled red tag.</li>
+    <li>Dice are thin outlined hexagons; a dropped die is struck through.</li>
+    <li>Damage is a light strip with the number in Hearts red. Red / Blue Monster actions get a filled tag, as on the sheet.</li>
+    <li>Buttons are light, the main one (Deal damage…) is filled teal. GM-only parts sit under a dashed line.</li>
+  </ul></section>
+</div>
+<script src="ui-board4-data.js"></script>
+<script>
+{
+const KEY = "tws-board4-1";
+const st = Object.assign({ lang: "en", view: "roll" }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const T = {
+  en: { light: "Light", dark: "Dark · graphite and sage", used: "Used", desc: "A plain blade with a leather grip, kept sharp." },
+  it: { light: "Chiaro", dark: "Scuro · grafite e salvia", used: "Fatto", desc: "Una lama semplice con l'impugnatura in cuoio, sempre affilata." }
+};
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const pic = (sky, sun, h1, h2) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${sky}"/><circle cx="66" cy="38" r="11" fill="${sun}"/><path d="M0 70 Q25 52 50 64 T100 58 V100 H0Z" fill="${h1}"/><path d="M0 84 Q30 70 62 80 T100 76 V100 H0Z" fill="${h2}"/></svg>`);
+const PIC = { light: pic("#d5e4e0", "#e8c477", "#8bac72", "#58824f"), dark: pic("#2f3a40", "#b9a46b", "#44594d", "#2f4238") };
+
+const GROUPS = {
+  roll: [["check_ok", "Check · success", "Prova · successo"], ["check_fail", "Check · failure", "Prova · fallimento"], ["check_crit", "Critical success", "Successo critico"], ["check_fumble", "Fumble", "Fallimento critico"], ["dodge", "Dodge", "Schivata"], ["parry", "Parry (failed)", "Parata (fallita)"], ["init", "Initiative", "Iniziativa"], ["dura", "Durability test", "Prova di durabilità"]],
+  atk: [["atk_hit", "Attack · hit", "Attacco · colpito"], ["atk_miss", "Attack · miss", "Attacco · mancato"], ["atk_crit", "Critical hit", "Colpo critico"], ["atk_fumble", "Fumble", "Fallimento critico"], ["spell_ok", "Spell · success", "Incantesimo · successo"], ["spell_fail", "Spell · failure", "Incantesimo · fallimento"], ["spell_noroll", "Spell without a roll", "Incantesimo senza tiro"], ["feat", "Feat shown in chat", "Tratto mostrato in chat"]],
+  mon: [["mon_hit", "Monster · hit", "Mostro · colpito"], ["mon_miss", "Monster · miss", "Mostro · mancato"], ["mon_red", "Red action", "Azione rossa"], ["mon_blue", "Blue action", "Azione blu"], ["mon_special", "Special action", "Azione speciale"]],
+  rest: [["rest_hs", "Short Rest", "Riposo Breve"], ["rest_s4", "Short Rest · Stamina", "Riposo Breve · Stamina"], ["rest_long", "Rest", "Riposo"], ["rest_forage", "Forage instead", "Cerca invece"], ["consume", "Potion", "Pozione"], ["advance", "Advancement", "Avanzamento"], ["party_take", "Party · take", "Gruppo · prendi"], ["party_take1", "Party · take one", "Gruppo · prendi uno"], ["party_zin", "Party · Zin", "Gruppo · Zin"], ["party_split", "Party · split Zin", "Gruppo · dividi Zin"], ["join", "Joins the party", "Entra nel gruppo"], ["boon", "BOON at random", "FAVORE a caso"]],
+  gm: [["def_auto", "Defeat · auto K.O.", "Sconfitta · K.O. automatico"], ["def_drop", "Defeat · drops", "Sconfitta · cade"], ["def_turn", "Defeat · turn", "Sconfitta · turno"], ["def_npc", "Defeat · NPC", "Sconfitta · PNG"], ["def_lost", "Fight lost", "Scontro perso"], ["forage", "Forage check", "Prova di ricerca"], ["craft", "Craft check", "Prova di creazione"], ["parts", "Monster parts", "Parti di mostro"], ["parts_done", "Monster parts · gathered", "Parti di mostro · raccolte"], ["notice", "Notice", "Avviso"], ["imp_content", "Import report", "Resoconto importazione"], ["imp_actors", "Import actors report", "Resoconto attori"]],
+  jy: [["jy_travel", "Travel roll", "Tiro di viaggio"], ["jy_camp", "Camp · choosing", "Accampamento · scelta"], ["jy_camp_end", "Camp · done", "Accampamento · fatto"], ["jy_thunder", "Thunder", "Tuono"], ["jy_cd", "Countdowns", "Conti alla rovescia"]],
+  msg: [["msg_ic", "In character", "In gioco"], ["msg_ooc", "Out of character", "Fuori gioco"], ["msg_emote", "Emote", "Emote"], ["msg_whisper", "Whisper", "Sussurro"], ["msg_roll", "Roll (/r)", "Tiro (/r)"], ["msg_roll2", "Roll with dice kept", "Tiro con dadi tenuti"]]
+};
+function build(theme) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:22px 24px;justify-content:center;align-items:flex-start;width:100%";
+  for (const [key, en, itl] of GROUPS[st.view]) {
+    const label = st.lang === "it" ? itl : en;
+    const host = document.createElement("div");
+    host.className = "stage";
+    host.style.width = "300px";
+    host.innerHTML = `<span class="lbl">${label}</span>` + window.TWS_BOARD4[st.lang][key].replace(/ src="icons\/svg\//g, ' data-x="').replace(/ src=""/g, ' data-x=""');
+    const card = host.querySelector(".tws-card");
+    card.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
+    for (const img of host.querySelectorAll(".tws-who img")) img.src = PIC[theme];
+    for (const img of host.querySelectorAll("img:not(.tws-who img)")) { const i = document.createElement("i"); i.className = "fa-solid " + (/sword/.test((img.getAttribute("data-x") || "")) ? "fa-khanda" : /book/.test((img.getAttribute("data-x") || "")) ? "fa-book" : /upgrade/.test((img.getAttribute("data-x") || "")) ? "fa-sun" : /^(fa-dragon)$/.test("") ? "" : card.querySelector(".fa-dragon") ? "fa-dragon" : "fa-medal"); img.replaceWith(i); }
+    host.addEventListener("click", e => { if (e.target.closest("button")) e.preventDefault(); });
+    wrap.append(host);
+  }
+  return wrap;
+}
+function render() {
+  document.documentElement.lang = st.lang;
+  for (const s of document.querySelectorAll(".seg")) for (const b of s.querySelectorAll("button")) b.setAttribute("aria-pressed", String(st[s.dataset.k] === b.dataset.v));
+  const bands = document.getElementById("bands");
+  bands.replaceChildren();
+  for (const theme of ["light", "dark"]) {
+    const band = document.createElement("section");
+    band.className = `band ${theme}`;
+    band.innerHTML = `<p class="cap">${T[st.lang][theme]}</p>`;
+    band.append(build(theme));
+    bands.append(band);
+  }
+  localStorage.setItem(KEY, JSON.stringify(st));
+}
+document.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest(".seg button"); if (!b) return;
+  st[b.closest(".seg").dataset.k] = b.dataset.v; render();
+});
+render();
+}
+</script>
+</body></html>
