@@ -1281,6 +1281,7 @@
 
 /* =================================================================== plain messages */
 .tws-card .tws-mb { padding: 6px 9px 8px; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; }
+.tws-card .tws-mb.tws-hidden { color: var(--tws-ink); }
 .tws-card .tws-mb p { margin: 0 0 .35em; } .tws-card .tws-mb p:last-child { margin-bottom: 0; }
 .tws-card.tws-ic .tws-mb { position: relative; padding-left: 24px; }
 .tws-card.tws-ic .tws-mb::before { content: "\201C"; position: absolute; left: 8px; top: 1px; font: 400 26px/1 var(--tws-hf); color: var(--tws-accl); }
