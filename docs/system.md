@@ -726,3 +726,11 @@ Before: a spell card only had the GM's Deal damage, per token targeted when cast
 5. Right-click on any item (rows, equipped cards, favourites, effect rows from items): a menu with that item's pills (`sheets/item-menu.mjs`). Entries run the sheet's own actions, so rules and checks are the same as the pills. Right-click on a spell chip inside an item still opens that spell. Escape, a click outside or closing the sheet closes it.
 6. Short Rest and Rest at the bottom of Favourites on every tab (also still in Combat); icon-only when Favourites is collapsed.
 - Tested as Player2 (own tab, unsaved Champion): menus on card, favourite, rows (weapon, gear, scroll, armor); Favourite, Show description, Take off run; spell chip still opens the spell; Endure HOT 1 / COLD 2 with sources; EN + IT; contrast light 5.13, dark 6.37. Floating numbers checked by firing the hook on a scene token. Not tested: another client seeing the numbers live.
+
+### UI redesign (2026-12-21, local, not released)
+- New skin in `styles/tws-ui.css` (loaded after `tws.css` via `system.json`): paper/teal/sage tokens on `.tws-skin`, light + dark, Alegreya / Alegreya SC shipped in `fonts/`; Noto Serif falls back to Georgia (not shipped).
+- `tws.css` pruned to fonts, compat tokens and surfaces the skin does not cover. Sheet paper is the root `::before`; windows/content stay transparent. Never `position: relative` on the window.
+- All data-actions, classes and settings kept. Behaviour changes approved by the user: roll pop-up is a plain panel (dice cut, Roll is a normal button, hint "Click outside to close"); Monsters show Reaction only when a feat gives Parry/Dodge (NPCs always); Party gets a box around all Champions.
+- Contrast checker `mockups/_contrast.js` reads the paper from the root `::before`; its light-mode failures on Monster were artifacts (manual check ≥ 6.4).
+- Pitfall: body-appended pop-ups lack the compat tokens (`--tex`, `--surf`, `--paper`, `--metal` leftovers in tws.css).
+- Verified live: roll pop-up, Monster/NPC reaction, `npm test` 153/153. Still to check live: Creator and item sheets, chat cards, tool windows, combat marks, IT.
