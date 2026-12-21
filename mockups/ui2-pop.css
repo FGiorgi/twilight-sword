@@ -103,8 +103,12 @@
 .tws-boonpop .tws-bp-hint b { font-style: normal; color: var(--tws-acc); }
 
 /* ===== roll pop-up: a normal card, Roll is a normal button */
-.tws-popup { width: 320px; }
-.tws-popup .tws-rp-panel { padding-top: 22px; justify-items: center; gap: 9px; }
+.tws-popup { width: 300px; }
+.tws-popup .tws-rp-panel { padding: 20px 12px 8px; justify-items: center; gap: 6px; }
+.tws-popup .tws-rp-row { justify-self: stretch; display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: stretch; }
+.tws-popup .tws-rp-row .tws-stam { height: auto; min-height: 30px; justify-content: center; }
+.tws-popup .tws-rp-row .tws-bp-use { padding: 4px 22px; }
+.tws-popup .tws-hint { font-size: 11px; }
 .tws-popup .tws-bp-use { align-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 4px 12px; border: 1px solid var(--tws-rib); border-radius: 5px; background: var(--tws-rib); color: #fff; }
 .tws-popup .tws-bp-use:hover { filter: brightness(1.12); }
 .tws-popup .tws-ribw { position: static; transform: none; max-width: 100%; }

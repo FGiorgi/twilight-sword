@@ -50,7 +50,7 @@ body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-se
   </ul></section>
   <section class="note"><h3>Layout changes from today</h3><ul>
     <li>Every pop-up is a paper card like the sheets, with a flat teal ribbon for the title instead of the metal one.</li>
-    <li>Roll pop-up: no die. A normal pop-up like the others, with a teal Roll button at the bottom. The hint becomes "Click outside to close".</li>
+    <li>Roll pop-up: no die, and tighter. A normal pop-up with Modifier, Disadvantage / Advantage, then Spend Stamina and a teal Roll button on one row. The hint becomes "Click outside to close".</li>
     <li>Main button filled teal, Cancel light. Round − / + buttons are light with a teal sign.</li>
     <li>Choices (Short Rest, Rest, Forage, Advancement) are light rows; the chosen one gets a teal border and tint.</li>
     <li>Disadvantage / Advantage turn red / blue when on, as today, in the flat colours of board 2.</li>
@@ -94,7 +94,8 @@ function build(theme) {
     if (medal) { // no die: Roll is a normal button at the bottom
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "tws-bp-use tws-rp-go"; btn.dataset.action = "roll";
       btn.textContent = st.lang === "it" ? "Tira" : "Roll"; medal.remove();
-      const hint = pop.querySelector(".tws-hint"); hint.before(btn);
+      const hint = pop.querySelector(".tws-hint"); const row = document.createElement("div"); row.className = "tws-rp-row";
+      const stam = pop.querySelector(".tws-stam"); pop.querySelector(".tws-rp-panel hr")?.remove(); stam.before(row); row.append(stam, btn);
       hint.lastChild.textContent = st.lang === "it" ? "Clicca fuori per chiudere" : "Click outside to close";
     }
     for (const img of host.querySelectorAll('img[src=""]')) { const i = document.createElement("i"); i.className = "fa-solid fa-medal"; img.replaceWith(i); }
