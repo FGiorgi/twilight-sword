@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · UI board 5 · Tools and combat</title>
+<meta name="claude:search" content="Board 5 of the Twilight Sword UI redesign: the tool windows (Rule tables, Starting gear, effect editors), the Journey panel, combat tracker marks and floating numbers in the new light parchment and graphite-sage look, English and Italian.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap">
+<style>
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TWS Alegreya SC";src:url("../fonts/AlegreyaSC-Bold.ttf") format("truetype");font-weight:700}
+/* ---------- board chrome (not part of the proposal) ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2928;color:#ece6dc;font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:#211f1e;border-bottom:1px solid #45403a}
+.bar h1{margin:0 8px 0 0;font:700 17px/1.2 "TWS Alegreya SC",Georgia,serif}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.grp>span{font-size:13px;color:#c4baac}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #514a42;border-radius:8px;overflow:hidden}
+.seg button{font:600 13px/1 "Segoe UI",system-ui,sans-serif;padding:10px 11px;border:0;background:transparent;color:#ece6dc;cursor:pointer}
+.seg button+button{border-left:1px solid #514a42}
+.seg button[aria-pressed=true]{background:#00696b;color:#fff}
+.seg button:focus-visible{outline:2px solid #5cc0b9;outline-offset:-2px}
+.pair{display:flex;flex-wrap:wrap}
+.band{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:22px 14px 34px}
+.band.light{background:#d9d3ca}.band.dark{background:#0c0c0d}
+.band>.cap{flex-basis:100%;margin:0;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;text-align:center}
+.band.light>.cap{color:#3b342c}.band.dark>.cap{color:#cfc8bd}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}.stage>.lbl{font:600 12px/1.2 "Segoe UI",system-ui,sans-serif}.band.light .lbl{color:#3b342c}.band.dark .lbl{color:#cfc8bd}
+.notes{max-width:1100px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note{background:#211f1e;border:1px solid #45403a;border-radius:10px;padding:12px 16px}
+.note h3{margin:0 0 6px;font:700 15px/1.3 "Segoe UI",system-ui,sans-serif}
+.note ul{margin:0;padding-left:20px}.note li{margin:3px 0}
+</style>
+<link rel="stylesheet" href="ui2-tex.css">
+<link rel="stylesheet" href="ui2-sheet.css">
+<link rel="stylesheet" href="ui2-pop.css">
+<link rel="stylesheet" href="ui2-tools.css">
+</head><body>
+<div class="bar">
+  <h1>UI redesign · board 5</h1>
+  <div class="grp"><span>Language</span><div class="seg" data-k="lang"><button data-v="en">EN</button><button data-v="it">IT</button></div></div>
+  <div class="grp"><span>Tools</span><div class="seg" data-k="view">
+    <button data-v="tables">Rule tables · Starting gear</button><button data-v="editors">Effect editors</button><button data-v="journey">Journey</button><button data-v="combat">Combat</button></div></div>
+</div>
+
+<div class="pair" id="bands"></div>
+
+<div class="notes">
+  <section class="note"><h3>Board 5: what is on it</h3><ul>
+    <li>The tool windows opened for real in tws-dev (test world, made-up content) and captured: Rule tables, the editors of a foraging table and a property, Row effects, Starting gear, the Monster action effects editor, the Journey panel (docked and as a window) and its small button, and the combat tracker marks. Same buttons, fields and classes as today; only the style sheet is new.</li>
+    <li>Table names, event texts and item names are placeholders. Rule tables is a long list in the game (it scrolls); here it is shown in full. The Row effects window shows 4 of the 12 rows.</li>
+    <li>Not shown: Foundry's own windows (combat tracker frame, scene controls, settings) and the other module windows; the Creator, pop-ups and cards are on boards 1, 3 and 4.</li>
+  </ul></section>
+  <section class="note"><h3>Layout changes from today</h3><ul>
+    <li>All tool windows use the same paper window as the sheets: thin frame, title with a small diamond, teal section headings with a rule.</li>
+    <li>Rule tables: each row is the table name in the heading font, a light slot with the chosen table, and a green "N rows" check; chips are light outlined pills.</li>
+    <li>Starting gear: the Way list on the left, the chosen Way is a filled teal row. Kits are light rows, quantity is a small underlined field.</li>
+    <li>Row effects and Monster action effects: the same effect cards as on the item sheets (tinted teal, "When used" in teal). Row numbers are small filled teal tags.</li>
+    <li>Journey panel: a small paper card; weather and die choices are light segments, the chosen one filled teal. The floating window has the same content in a sheet window. The small button is a round light button with the weather icon and level.</li>
+    <li>Combat tracker: only our two marks change: the Reaction diamonds (teal ◆ ready, ◇ used) and the "—" for fixed turn order. The rest of the tracker stays Foundry's.</li>
+    <li>Floating numbers over tokens keep their colours (red Hearts lost, green gained, blue Stamina) and their black outline, so they read on any map.</li>
+  </ul></section>
+</div>
+<script src="ui-board5-data.js"></script>
+<script>
+{
+const KEY = "tws-board5-1";
+const st = Object.assign({ lang: "en", view: "tables" }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const T = {
+  en: { light: "Light", dark: "Dark · graphite and sage", used: "Used", desc: "A plain blade with a leather grip, kept sharp." },
+  it: { light: "Chiaro", dark: "Scuro · grafite e salvia", used: "Fatto", desc: "Una lama semplice con l'impugnatura in cuoio, sempre affilata." }
+};
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const pic = (sky, sun, h1, h2) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${sky}"/><circle cx="66" cy="38" r="11" fill="${sun}"/><path d="M0 70 Q25 52 50 64 T100 58 V100 H0Z" fill="${h1}"/><path d="M0 84 Q30 70 62 80 T100 76 V100 H0Z" fill="${h2}"/></svg>`);
+const PIC = { light: pic("#d5e4e0", "#e8c477", "#8bac72", "#58824f"), dark: pic("#2f3a40", "#b9a46b", "#44594d", "#2f4238") };
+
+const GROUPS = {
+  tables: [["rt", "Rule tables", "Tabelle delle regole", 600], ["sg", "Starting gear", "Equipaggiamento iniziale", 640]],
+  editors: [["ed_forage", "Foraging table", "Tabella di ricerca", 380], ["ed_prop", "Property", "Proprietà", 380], ["re", "Row effects", "Effetti delle righe", 540], ["afx", "Monster action effects", "Effetti dell’azione del mostro", 520]],
+  journey: [["jp", "Journey panel (docked)", "Pannello viaggio (ancorato)", 236], ["jw", "Journey window (floating)", "Finestra viaggio (mobile)", 262], ["jmini", "Journey panel (small)", "Pannello viaggio (piccolo)", 0]],
+  combat: [["trk", "Combat tracker marks", "Segni nel tracker di combattimento", 300], ["float", "Floating numbers", "Numeri sopra i segnalini", 300]]
+};
+const FLOAT = { en: ["Hearts lost", "Hearts gained", "Stamina"], it: ["Cuori persi", "Cuori guadagnati", "Stamina"] };
+function build(theme) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:22px 24px;justify-content:center;align-items:flex-start;width:100%";
+  for (const [key, en, itl, w] of GROUPS[st.view]) {
+    const label = st.lang === "it" ? itl : en;
+    const host = document.createElement("div");
+    host.className = "stage";
+    const D = window.TWS_BOARD5[st.lang];
+    let html;
+    if (key === "jmini") html = '<button type="button" class="tws-jp-mini tws-skin"><i class="fa-solid fa-snowflake" inert></i><b>2</b></button>';
+    else if (key === "float") html = '<div class="tws-fl-demo"><span class="tws-fl-tok"><i class="fa-solid fa-user"></i></span><span class="tws-fl-n tws-hurt">−3</span><span class="tws-fl-n tws-heal">+2</span><span class="tws-fl-n tws-sta">−1</span></div>'
+      + '<div class="tws-fl-key">' + FLOAT[st.lang].map((t, i) => '<span class="tws-fl-n ' + ["tws-hurt", "tws-heal", "tws-sta"][i] + '">' + ["−3", "+2", "−1"][i] + '</span> ' + t).join("<br>") + '</div>';
+    else if (key === "trk") html = '<section class="tws-trk tws-skin">' + (D.trk.match(/<li[^>]*data-combatant-id[\s\S]*?<\/li>/g) || []).join("") + '</section>';
+    else html = D[key].replace(/(class="tws-cr-tag" )style="background:([^";]+)"/g, '$1style="--tag:$2"');
+    host.innerHTML = `<span class="lbl">${label}</span>` + html;
+    const el = host.children[1];
+    el.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
+    if (w) el.style.width = w + "px";
+    if (el.matches(".tws-app")) el.style.height = "auto";
+    el.addEventListener("submit", e => e.preventDefault());
+    for (const img of host.querySelectorAll("img")) { const i = document.createElement("i"); i.className = "fa-solid fa-medal"; img.replaceWith(i); }
+    host.addEventListener("click", e => { if (e.target.closest("button, a")) e.preventDefault(); });
+    wrap.append(host);
+  }
+  return wrap;
+}
+function render() {
+  document.documentElement.lang = st.lang;
+  for (const s of document.querySelectorAll(".seg")) for (const b of s.querySelectorAll("button")) b.setAttribute("aria-pressed", String(st[s.dataset.k] === b.dataset.v));
+  const bands = document.getElementById("bands");
+  bands.replaceChildren();
+  for (const theme of ["light", "dark"]) {
+    const band = document.createElement("section");
+    band.className = `band ${theme}`;
+    band.innerHTML = `<p class="cap">${T[st.lang][theme]}</p>`;
+    band.append(build(theme));
+    bands.append(band);
+  }
+  localStorage.setItem(KEY, JSON.stringify(st));
+}
+document.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest(".seg button"); if (!b) return;
+  st[b.closest(".seg").dataset.k] = b.dataset.v; render();
+});
+render();
+}
+</script>
+</body></html>
