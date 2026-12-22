@@ -13,7 +13,7 @@ import { ActionFxEditor } from "../sheets/action-fx.mjs";
 import { newLine } from "../data/fx.mjs";
 import { packInLang } from "../content-lang.mjs";
 import { lootChips } from "../parts/parts.mjs";
-import { cleanCopy, computeVariant, blockedReason, isThreatX, perChampion, VARIANT_COLORS } from "./monster-math.mjs";
+import { cleanCopy, computeVariant, blockedReason, isThreatX, perChampion, heartsBase, VARIANT_COLORS } from "./monster-math.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -249,7 +249,7 @@ export class MonsterCreator extends ApplicationV2 {
   #stats(data) {
     if (!data) return null;
     const x = isThreatX(data);
-    return { threat: x ? "X" : n0(data.system.threat), hearts: n0(data.system.hearts?.max), armor: n0(data.system.armor?.value), stamina: n0(data.system.stamina?.max),
+    return { threat: x ? "X" : n0(data.system.threat), hearts: x ? heartsBase(data) : n0(data.system.hearts?.max), armor: n0(data.system.armor?.value), stamina: n0(data.system.stamina?.max),
       die: String(data.system.actionMode ?? "d4"), element: data.system.affinity || "none", per: perChampion(data) };
   }
 

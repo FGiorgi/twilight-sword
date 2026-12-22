@@ -63,6 +63,29 @@ test("Black keeps the higher Parry or Dodge it already has", () => {
   }
 });
 
+test("durations and counts are not damage", () => {
+  const dice = M.bumpAction(act({ damage: "1D6", effect: "Deal 1D6 damage. Poison for 1D6 Rounds." }), 1);
+  assert.deepEqual([dice.action.effect, dice.check], ["Deal 1D6+1 damage. Poison for 1D6 Rounds.", false]);
+  const flat = M.bumpAction(act({ damage: "2", effect: "Deals 2 Ice damage to 2 Close PCs, Stun for 2 Rounds." }), 2);
+  assert.equal(flat.action.effect, "Deals 4 Ice damage to 2 Close PCs, Stun for 2 Rounds.");
+  assert.equal(M.bumpAction(act({ damage: "2", effect: "Infliggi 2 danni per 2 Turni." }), 1).action.effect, "Infliggi 3 danni per 2 Turni.");
+});
+
+test("Black leaves an unlimited or conditional defence as it is, and renames the one it raises", () => {
+  for (const extra of [{ opts: "many" }, { when: "until" }]) {
+    const r = M.computeVariant(mon({}, [feat([{ kind: "mDefend", act: "dodge", amount: "4", ...extra }])]), { color: "black", defend: "dodge" });
+    assert.equal(r.data.items[0].system.fx[0].amount, "4");
+    assert.equal(r.marks.added, 1);
+  }
+  const named = { ...feat([{ kind: "mDefend", act: "dodge", amount: "4" }]), name: "DODGE [4]" };
+  assert.equal(M.computeVariant(mon({}, [named]), { color: "black", defend: "dodge" }).data.items[0].name, "DODGE [8]");
+});
+
+test("the Hearts before the per-Champion part", () => {
+  assert.equal(M.heartsBase(mon({}, [feat([{ kind: "mHearts", amount: "10", base: "0" }])])), 0);
+  assert.equal(M.heartsBase(mon({}, [feat([{ kind: "mHearts", amount: "5", base: "" }])])), 4);
+});
+
 test("Threat X: Blue and Red extra Hearts are per Champion, Black doubles; Threat stays", () => {
   const withLine = () => mon({ threat: 1, hearts: { value: 24, max: 24 } }, [feat([{ kind: "mThreatX" }, { kind: "mHearts", amount: "6", base: "20" }])]);
   const blue = M.computeVariant(withLine(), { color: "blue" }).data;

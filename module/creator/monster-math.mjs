@@ -22,6 +22,11 @@ const featLines = (data, kind) => (data.items ?? []).filter(i => i.type === "fea
 export const isThreatX = data => featLines(data, "mThreatX").length > 0;
 /** Hearts per Champion, or 0. */
 export const perChampion = data => featLines(data, "mHearts").map(x => num(x.line.amount)).filter(Boolean).at(-1) ?? 0;
+/** The fixed part of the fight's Hearts: the per-Champion line's own base if it has one, else the card's (heartsFor). */
+export function heartsBase(data) {
+  const own = featLines(data, "mHearts").map(x => String(x.line.base ?? "").trim()).filter(Boolean).at(-1);
+  return own === undefined ? num(data.system?.hearts?.max) : num(own);
+}
 
 /**
  * A Monster's data (actor.toObject()) ready to become a new document: no ids, no legacy keys, no leftovers of a fight.
@@ -70,10 +75,18 @@ export function addDamage(formula, n) {
   return sum ? `${head}${sum > 0 ? "+" : "-"}${Math.abs(sum)}` : head;
 }
 
-/** A regex for exactly this formula: not part of a longer one ("1D4" is not in "11D4" nor in "1D4+1"). */
+/** "1D6 Rounds", "2 Turni": a duration, never damage. */
+const DURATION = String.raw`\s*(?:rounds?|turns?|turn[oi])\b`;
+const DURATIONS = new RegExp(String.raw`(?:\d*d\d+|\d+)(?:\s*[+-]\s*\d+)?` + DURATION, "gi");
+
+/**
+ * A regex for exactly this formula: not part of a longer one ("1D4" is not in "11D4" nor in "1D4+1"), not a duration.
+ * A flat number counts only when "damage / danni" follows ("2 Close PCs" stays).
+ */
 function exactly(formula) {
   const body = [...formula.replace(/\s+/g, "")].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*");
-  return new RegExp(`(?<!\\w)(?<!\\+\\s*)${body}(?![\\w])(?!\\s*[+-]\\s*\\d)`, "gi");
+  const tail = /d/i.test(formula) ? "" : String.raw`(?=\s*(?:\p{L}+\s+){0,3}(?:damage|dann[oi]))`;
+  return new RegExp(String.raw`(?<!\w)(?<!\+\s*)` + body + String.raw`(?![\w])(?!\s*[+-]\s*\d)(?!${DURATION})` + tail, "giu");
 }
 
 /** Damage written in words: dice, or "N damage / danni". */
@@ -92,7 +105,7 @@ export function bumpAction(action, n) {
     rest = rest.replace(exactly(old), "\u0000");
     a.effect = rest.replaceAll("\u0000", next);
   }
-  const check = next === null || TEXT_DAMAGE.test(rest) || (a.fx ?? []).some(lineDamage);
+  const check = next === null || TEXT_DAMAGE.test(rest.replace(DURATIONS, "")) || (a.fx ?? []).some(lineDamage);
   return { action: a, was, check };
 }
 
@@ -149,9 +162,16 @@ export function computeVariant(base, { color = "none", element = "", defend = "d
   }
 
   if (color === "black") {
-    const mine = featLines(data, "mDefend").filter(({ line }) => (line.act === "dodge" ? "dodge" : "parry") === defend);
-    if (mine.length) for (const { line } of mine) line.amount = String(Math.max(num(line.amount), DEFEND_AMOUNT));
-    else {
+    // only a defence that is always there and limited per Round: "any number" at 4 must not become "any number" at 8
+    const mine = featLines(data, "mDefend").filter(({ line }) => (line.act === "dodge" ? "dodge" : "parry") === defend
+      && !["applied", "until"].includes(line.when) && !String(line.opts ?? "").startsWith("many"));
+    for (const { item, line } of mine) {
+      if (num(line.amount) >= DEFEND_AMOUNT) continue;
+      // the name quotes the value ("DODGE [4]")
+      item.name = String(item.name ?? "").replace(new RegExp(String.raw`\[\s*${num(line.amount)}\s*\]`), `[${DEFEND_AMOUNT}]`);
+      line.amount = String(DEFEND_AMOUNT);
+    }
+    if (!mine.length) {
       marks.added = data.items.length;
       data.items.push({ name: defendName || defend, type: "feat", system: { mode: "passive", source: "other",
         fx: [{ when: "always", whose: "self", kind: "mDefend", act: defend, amount: String(DEFEND_AMOUNT), weapon: "", opts: "once", text: "", dmg: "" }] } });
