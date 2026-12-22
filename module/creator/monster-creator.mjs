@@ -163,6 +163,7 @@ export class MonsterCreator extends ApplicationV2 {
   /** An in-memory Feat item: its sheet's changes stay in the draft. */
   #makeItem(data) {
     const item = new Item.implementation({ ...data, _id: foundry.utils.randomID() });
+    item.twsDraft = true; // the item sheet saves it through `update` below
     item.update = async changes => {
       item.updateSource(changes);
       for (const app of Object.values(item.apps)) app.render();
@@ -253,7 +254,8 @@ export class MonsterCreator extends ApplicationV2 {
     };
     const li = (icon, html) => `<li>${CI(icon)}<span>${html}</span></li>`;
     const na = d.system.actions.length, ns = d.system.specials.length, nf = this.#feats.length;
-    const acts = na || ns ? [na ? F("TWS.Moc.nActions", { n: na }) : "", ns ? F("TWS.Moc.nSpecials", { n: ns }) : ""].filter(Boolean).join(", ") : `<span class="tws-mk-soft">${T("noActions")}</span>`;
+    const count = (key, n) => F(`TWS.Moc.${key}${n === 1 ? "One" : ""}`, { n });
+    const acts = na || ns ? [na ? count("nActions", na) : "", ns ? count("nSpecials", ns) : ""].filter(Boolean).join(", ") : `<span class="tws-mk-soft">${T("noActions")}</span>`;
     return `<aside class="tws-mk-sum"><div class="tws-mk-pic">${img}</div>`
       + `<div class="tws-mk-sname${s.name.trim() ? "" : " tws-mk-none"}">${s.name.trim() ? esc(s.name) : T("noName")}</div><div class="tws-mk-sline">${line}</div>`
       + `<div class="tws-mk-stats">${stat("threat", "fa-skull", "tws-mk-a", M("threat"))}${stat("hearts", "fa-heart", "tws-mk-h", L("TWS.Sheet.hearts"))}`
@@ -261,7 +263,7 @@ export class MonsterCreator extends ApplicationV2 {
       + `<ul class="tws-mk-slist">${li("fa-dice", F("TWS.Moc.dieLine", { die: now.die.toUpperCase() }))}`
       + (now.element !== "none" ? li("fa-fire", F("TWS.Moc.elementLine", { element: loc(TWS.ELEMENTS[now.element] ?? "TWS.Element.none") })) : "")
       + (isThreatX(d) ? li("fa-heart", F("TWS.Moc.perLine", { base: now.hearts, n: now.per })) : "")
-      + li("fa-list-ol", acts) + (nf ? li("fa-medal", F("TWS.Moc.nFeats", { n: nf })) : "") + `</ul></aside>`;
+      + li("fa-list-ol", acts) + (nf ? li("fa-medal", count("nFeats", nf)) : "") + `</ul></aside>`;
   }
 
   #monButtons(action, search, pressed) {
@@ -304,7 +306,7 @@ export class MonsterCreator extends ApplicationV2 {
   #valFields() {
     const s = this.#s, d = this.#full(), now = this.#stats(d), x = isThreatX(d), color = s.mode === "variant" ? s.color : "none";
     const baseThreat = n0(this.#base?.system?.threat);
-    const whyHearts = x ? "" : color === "blue" ? F("TWS.Moc.timesThreat", { n: 3, threat: baseThreat }) : color === "red" ? F("TWS.Moc.timesThreat", { n: 5, threat: baseThreat }) : color === "black" ? T("double") : "";
+    const whyHearts = x ? (color === "black" ? T("double") : "") : color === "blue" ? F("TWS.Moc.timesThreat", { n: 3, threat: baseThreat }) : color === "red" ? F("TWS.Moc.timesThreat", { n: 5, threat: baseThreat }) : color === "black" ? T("double") : "";
     const num = (k, v, min = 0) => ({ k, value: v, input: `<input type="number" data-moc="${k}" value="${esc(v)}" min="${min}">` });
     const die = Object.keys(TWS.MONSTER_ACTION_MODES).map(k => [k, k.toUpperCase()]);
     const elements = Object.entries(TWS.ELEMENTS).map(([k, v]) => [k, loc(v)]);

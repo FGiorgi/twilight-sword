@@ -788,6 +788,9 @@
       "vsThis": "Campioni contro di lui"
     },
     "Moc": {
+      "nActionsOne": "{n} azione",
+      "nSpecialsOne": "{n} speciale",
+      "nFeatsOne": "{n} talento",
       "title": "Creatore di mostri",
       "createVariant": "Crea variante",
       "create": "Crea il mostro",

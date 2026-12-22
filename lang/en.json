@@ -788,6 +788,9 @@
       "vsThis": "Champions against it"
     },
     "Moc": {
+      "nActionsOne": "{n} action",
+      "nSpecialsOne": "{n} special",
+      "nFeatsOne": "{n} feat",
       "title": "Monster creator",
       "createVariant": "Create variant",
       "create": "Create the Monster",

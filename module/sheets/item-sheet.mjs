@@ -143,6 +143,13 @@ export class TwsItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * Effect lines arrive as { "0": {...}, "1": {...} } and only with the boxes on screen. Merge them into the stored
    * lines so the boxes a line doesn't show (e.g. "within" for Yourself) keep their values.
    */
+  /** A Feat drafted in the Monster creator is in no collection: its changes go to its own `update`. */
+  async _processSubmitData(event, form, submitData, options) {
+    if (!this.item.twsDraft) return super._processSubmitData(event, form, submitData, options);
+    await this.item.update(submitData);
+    return { updated: this.item };
+  }
+
   _processFormData(event, form, formData) {
     const data = super._processFormData(event, form, formData);
     // The picture button carries data-edit="img" for Foundry's editImage action; the form reader would take its
