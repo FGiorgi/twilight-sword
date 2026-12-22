@@ -1,8 +1,8 @@
 # STATO (read first; max 20 lines)
 **Version:** 0.10.0, released 2026-12-22 (UI redesign). `npm test` 153/153 at release.
 **Done:** roadmap steps 1–3 (small gaps, blacksmith, Champion creator), magic items, sheet extras, UI redesign.
-**Monster creator (§11.44):** built and committed (163 tests), NOT tried in Foundry yet; not released.
-**Next:** live check of the creator in `tws-dev` (the local server was running another world), then encounter creator, GM generators, campaign layer, spell helpers; later HUD and animations in modules.
+**Monster creator (§11.44):** built, committed and checked live in `tws-dev` (163 tests); not released, not pushed.
+**Next:** user tries the Monster creator, then encounter creator, GM generators, campaign layer, spell helpers; later HUD and animations in modules.
 **Not checked live (0.10.0):** Row effects, Defeat modal, hidden-roll card as a real player, changing a Journey role.
 **Where to look:** docs/system.md by section only (search the `##`/`###` headings); rules: reference/md/INDICE.md; working rules: docs/GUIDA.md.
 **Project setup (2026-12-22):**

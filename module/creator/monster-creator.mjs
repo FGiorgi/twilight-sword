@@ -31,12 +31,13 @@ const opts = (entries, cur) => entries.map(([k, n]) => `<option value="${esc(k)}
 /** Every Monster in the world and in the visible Actor compendiums (content language). */
 async function allMonsters() {
   const out = [];
-  for (const a of game.actors) if (a.type === "monster") out.push({ uuid: a.uuid, name: a.name, threat: a.system.threat, hearts: a.system.hearts?.max, world: true });
+  const threatOf = (items, n) => isThreatX({ items }) ? "X" : n;
+  for (const a of game.actors) if (a.type === "monster") out.push({ uuid: a.uuid, name: a.name, threat: threatOf(a.items.contents, a.system.threat), hearts: a.system.hearts?.max, world: true });
   for (const pack of game.packs) {
     if (pack.documentName !== "Actor" || !pack.visible || !packInLang(pack)) continue;
     try {
-      for (const e of await pack.getIndex({ fields: ["system.threat", "system.hearts.max"] })) {
-        if (e.type === "monster") out.push({ uuid: e.uuid, name: e.name, threat: e.system?.threat, hearts: e.system?.hearts?.max, world: false });
+      for (const e of await pack.getIndex({ fields: ["system.threat", "system.hearts.max", "items.type", "items.system.fx"] })) {
+        if (e.type === "monster") out.push({ uuid: e.uuid, name: e.name, threat: threatOf(e.items, e.system?.threat), hearts: e.system?.hearts?.max, world: false });
       }
     } catch (err) { console.warn("twilight-sword | monster creator: could not read", pack.collection, err); }
   }
