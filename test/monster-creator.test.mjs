@@ -81,6 +81,12 @@ test("Black leaves an unlimited or conditional defence as it is, and renames the
   assert.equal(M.computeVariant(mon({}, [named]), { color: "black", defend: "dodge" }).data.items[0].name, "DODGE [8]");
 });
 
+test("a status duration in a feat is not damage; an unlimited defence of 8 or more is enough", () => {
+  assert.equal(M.featToCheck(feat([{ kind: "giveStatus", status: "stun", durN: "1d4", amount: "" }], "<p>All suffer Stun for 1D4 Rounds.</p>")), false);
+  const r = M.computeVariant(mon({}, [feat([{ kind: "mDefend", act: "dodge", amount: "10", opts: "manyMinus" }])]), { color: "black", defend: "dodge" });
+  assert.deepEqual([r.data.items.length, r.data.items[0].system.fx[0].amount, r.marks.added], [1, "10", null]);
+});
+
 test("the Hearts before the per-Champion part", () => {
   assert.equal(M.heartsBase(mon({}, [feat([{ kind: "mHearts", amount: "10", base: "0" }])])), 0);
   assert.equal(M.heartsBase(mon({}, [feat([{ kind: "mHearts", amount: "5", base: "" }])])), 4);

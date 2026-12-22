@@ -110,7 +110,7 @@ export function bumpAction(action, n) {
 }
 
 /** A feat that deals damage in its text or lines: the variant can't raise it by itself. */
-export const featToCheck = item => TEXT_DAMAGE.test(String(item?.system?.description ?? "").replace(/<[^>]*>/g, " "))
+export const featToCheck = item => TEXT_DAMAGE.test(String(item?.system?.description ?? "").replace(/<[^>]*>/g, " ").replace(DURATIONS, ""))
   || (item?.system?.fx ?? []).some(lineDamage);
 
 /* ------------------------------------------------------------------ variants */
@@ -162,16 +162,19 @@ export function computeVariant(base, { color = "none", element = "", defend = "d
   }
 
   if (color === "black") {
-    // only a defence that is always there and limited per Round: "any number" at 4 must not become "any number" at 8
-    const mine = featLines(data, "mDefend").filter(({ line }) => (line.act === "dodge" ? "dodge" : "parry") === defend
-      && !["applied", "until"].includes(line.when) && !String(line.opts ?? "").startsWith("many"));
+    // an always-on defence of 8 or more is "already there"; below 8 only a once-per-Round one is raised
+    // ("any number" at 4 must not become "any number" at 8)
+    const same = featLines(data, "mDefend").filter(({ line }) => (line.act === "dodge" ? "dodge" : "parry") === defend
+      && !["applied", "until"].includes(line.when));
+    const enough = same.some(({ line }) => num(line.amount) >= DEFEND_AMOUNT);
+    const mine = same.filter(({ line }) => !String(line.opts ?? "").startsWith("many"));
     for (const { item, line } of mine) {
       if (num(line.amount) >= DEFEND_AMOUNT) continue;
       // the name quotes the value ("DODGE [4]")
       item.name = String(item.name ?? "").replace(new RegExp(String.raw`\[\s*${num(line.amount)}\s*\]`), `[${DEFEND_AMOUNT}]`);
       line.amount = String(DEFEND_AMOUNT);
     }
-    if (!mine.length) {
+    if (!mine.length && !enough) {
       marks.added = data.items.length;
       data.items.push({ name: defendName || defend, type: "feat", system: { mode: "passive", source: "other",
         fx: [{ when: "always", whose: "self", kind: "mDefend", act: defend, amount: String(DEFEND_AMOUNT), weapon: "", opts: "once", text: "", dmg: "" }] } });

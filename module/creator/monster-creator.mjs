@@ -92,6 +92,7 @@ export class MonsterCreator extends ApplicationV2 {
   /** The picked Monster (toObject) and its uuid. */
   #src = null;
   #srcUuid = "";
+  get sourceUuid() { return this.#srcUuid; }
   /** The clean base (old values) and the draft: actor data without items, plus its Feat items. */
   #base = null;
   #data = null;
@@ -628,7 +629,9 @@ export function openMonsterCreator(source = null) {
   if (!game.user.isGM) return null;
   if (source?.isToken) source = game.actors.get(source.id) ?? source;
   const id = `tws-moc-${source?.uuid.replaceAll(".", "-") ?? "new"}`;
-  const open = foundry.applications.instances.get(id);
+  let open = foundry.applications.instances.get(id);
+  // the window's source was changed inside it: leave that draft alone and open another one
+  if (open && source && open.sourceUuid !== source.uuid) return new MonsterCreator({ id: `${id}-${foundry.utils.randomID(4)}`, source }).render(true);
   if (open) return open.bringToFront?.() ?? open.render(true);
   return new MonsterCreator({ id, source }).render(true);
 }

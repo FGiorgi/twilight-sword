@@ -748,9 +748,9 @@ The mock-up is the spec for layout and labels (artifact 1a25fe46-6593-4656-bff5-
 - Reuses the action rows, the effects editor and "After the fight"; adds "Copy actions from…" (opens in place). Boss with several cards: one card at a time.
 - Variant: one colour (Blue, Red, Black) plus optional Elemental, computed from the base Monster. Blue +3 Hearts × Threat, +1 damage; Red +5 × Threat, +1 damage, +1 armor; Black double Hearts, +1 Threat, +2 damage, +1 armor, Parry or Dodge [8] once per Round.
 - Damage bonus updates the damage field and the same formula in the effect text; damage written only in text or feats is flagged to check.
-- Black Parry/Dodge: the GM picks; if the Monster already has it, keep the higher value. "Has it" = a once-per-Round, always-on line; an unlimited or conditional one stays as it is and Dodge/Parry [8] is added next to it. A raised feat also renames its "[n]".
+- Black Parry/Dodge: the GM picks; if the Monster already has it, keep the higher value. "Has it" = an always-on line of 8 or more (nothing changes), or a once-per-Round one below 8 (raised); an unlimited line below 8 or a conditional one stays as it is and Dodge/Parry [8] is added next to it. A raised feat also renames its "[n]".
 - The damage bonus never touches durations ("2 Rounds") or counts ("2 Close PCs"): a flat number follows only before "damage".
-- Per-Champion Hearts with their own base (Djinni: 0) show and edit that base, not the card Hearts.
+- Per-Champion Hearts with their own base (Djinni: 0) show that base; editing it sets both the base and the card Hearts.
 - Elemental: actions with their own element keep it; the others follow the new element (`element: "monster"`).
 - Threat X: Blue/Red extra Hearts are per Champion (change the `mHearts` line, add one if missing), Black doubles base and per-Champion; Threat does not increase. No Champion count in the window: `setupFight` computes at fight start.
 - Variant name "Name (Black)", editable, must differ from the base. Red/Black Boss: only a reminder for the extra chest. No statistics suggestions.
