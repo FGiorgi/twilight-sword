@@ -1,7 +1,7 @@
 # Twilight Sword — native Foundry VTT system (`twilight-sword`)
 
 You are building a native Foundry VTT **v14** game system for *Twilight Sword* (Two Little Mice / Free League).
-**Read `docs/system.md` first. It is the approved design and the plan.** Don't build anything that contradicts it without asking.
+**Read `STATO.md` first.** `docs/system.md` is the approved design and plan: don't read it whole, search its headings and read the sections the task touches. Don't build anything that contradicts it without asking.
 
 ## Where things are
 - This folder = the system = `%LOCALAPPDATA%\FoundryVTT\Data\systems\twilight-sword` (Windows), and the git repo `FGiorgi/twilight-sword`.
@@ -24,15 +24,21 @@ You are building a native Foundry VTT **v14** game system for *Twilight Sword* (
 10. **Git:** commit in small, clear steps; push only when the user says so; never commit `reference/` or `private/`.
 
 ## How to work
-- Talk to the user in plain English, short. Code goes in files, not in chat.
+- Talk to the user in plain Italian, short (code and docs stay in English). Code goes in files, not in chat.
 - Rules questions: `docs/rules_index.md` → the page in `reference/` → only the section you need.
 - Test before saying something works:
   - unit tests (`npm test`) for the roll engine and derived data;
-  - launch/refresh Foundry, open `tws-dev`, drive it with Playwright: no console errors (EN + IT, GM + player), sheets open, rolls post correct cards, screenshots in both themes.
+  - launch/refresh Foundry, open `tws-dev`, drive it in the built-in browser pane: no console errors (EN + IT, GM + player), sheets open, rolls post correct cards, screenshots in both themes.
   - If you can't test something for real, say so.
 - After a change the user must test: tell them exactly what to click and what they should see. If it fails: "press F12, copy the red console lines here".
 - Releases (when the user asks): bump `version`, `manifest`, `download` in `system.json`; build `system.zip` (no `reference/`, `private/`, `test/`, `node_modules/`); GitHub release with tag = version, attach `system.json` + `system.zip`.
-- At the end of a batch: update `docs/system.md` (version, what was built, decisions, pitfalls) and tell the user to copy it into the claude.ai project as `dev/system.md`.
+- Critical parts (check against the spec before saying done): rolls and rules, saving and import (no data loss), UI (opens, translated, readable).
+- Before designing or reviewing, read `docs/GUIDA.md`. New guides: propose a list, read only what the user picks.
+- A big or vague request: restate it (goal, files, limits, done when), ask only what is missing, wait for the ok.
+- Show the check's output before saying done. New topic: update `STATO.md` (max 20 lines) and suggest a new chat.
+- Suggest a separate Opus chat for a design from scratch, a costly-to-change choice, or after two failed attempts: write `PASSAGGIO.md` (goal, context, files, questions) and the message to paste.
+- Upkeep: if `STATO.md` shows `/usage` older than 7 days (or the user reports limits), ask for it; `/doctor` after 30 days or new skills/agents. Propose at most 3 changes.
+- At the end of a batch: update `STATO.md` and `docs/system.md` (version, what was built, decisions, pitfalls) and tell the user to copy it into the claude.ai project as `dev/system.md`.
 
 ## Foundry pitfalls (already learned the hard way)
 - v14 effect durations: `{ value, units: "rounds", expiry: "roundStart" }`.
@@ -44,3 +50,6 @@ You are building a native Foundry VTT **v14** game system for *Twilight Sword* (
 - Start combats with `combat.activate()`.
 - CSS layers: system CSS sits in `layer(system)`. Test pages must declare Foundry's layer order first.
 - When the real DOM/API is uncertain, inspect the running Foundry instead of guessing.
+
+## Compact instructions
+Keep the goal, decisions, files changed, next step.
