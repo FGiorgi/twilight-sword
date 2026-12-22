@@ -7,6 +7,6 @@
 **Project setup (2026-12-22):**
 - Done: STATO.md, CLAUDE.md, docs/GUIDA.md, ~/.claude/settings.json (auto-compact 200k checked live).
 - Done: agents Explore (haiku, user level) and revisore (opus); skills prova-foundry and rilascio; deny rules in .claude/settings.json (.claude/ is local, git-ignored). Not tried yet: check in a new chat.
-- To do (after the weekly reset, 2026-12-23): PDFs in reference/ to Markdown in reference/md/ (git-ignored; Core first; needs Python + pymupdf4llm, ask first).
+- Done: reference/md/ (user-provided, English, git-ignored) checked: all pages/cards present; index in reference/md/INDICE.md. Italian books and feat/spell/map cards not converted.
 - To do: disable unused skills/connectors for this project.
 **Checks:** /usage last 2026-12-22. /doctor: never.

@@ -25,7 +25,7 @@ You are building a native Foundry VTT **v14** game system for *Twilight Sword* (
 
 ## How to work
 - Talk to the user in plain Italian, short (code and docs stay in English). Code goes in files, not in chat.
-- Rules questions: `docs/rules_index.md` → the page in `reference/` → only the section you need.
+- Rules questions: `reference/md/INDICE.md` → only the section you need in that Markdown; open the PDF only for visuals or doubts (`docs/rules_index.md` maps the PDF pages).
 - Test before saying something works:
   - unit tests (`npm test`) for the roll engine and derived data;
   - launch/refresh Foundry, open `tws-dev`, drive it in the built-in browser pane: no console errors (EN + IT, GM + player), sheets open, rolls post correct cards, screenshots in both themes.
