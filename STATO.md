@@ -5,7 +5,8 @@
 **Not checked live (0.10.0):** Row effects, Defeat modal, hidden-roll card as a real player, changing a Journey role.
 **Where to look:** docs/system.md by section only (search the `##`/`###` headings); rules: docs/rules_index.md; working rules: docs/GUIDA.md.
 **Project setup (2026-12-22):**
-- Done: STATO.md, CLAUDE.md, docs/GUIDA.md, ~/.claude/settings.json.
-- To do (after the weekly limit resets, 2026-12-23): agents `Explore` (haiku) and `revisore` (opus); skills `rilascio` and `prova-foundry`; deny rules for legacy modules/CSB; PDFs in reference/ to Markdown (all, Core first; needs Python + pymupdf4llm, ask first).
+- Done: STATO.md, CLAUDE.md, docs/GUIDA.md, ~/.claude/settings.json (auto-compact 200k checked live).
+- Done: agents Explore (haiku, user level) and revisore (opus); skills prova-foundry and rilascio; deny rules in .claude/settings.json (.claude/ is local, git-ignored). Not tried yet: check in a new chat.
+- To do (after the weekly reset, 2026-12-23): PDFs in reference/ to Markdown in reference/md/ (git-ignored; Core first; needs Python + pymupdf4llm, ask first).
 - To do: disable unused skills/connectors for this project.
 **Checks:** /usage last 2026-12-22. /doctor: never.
