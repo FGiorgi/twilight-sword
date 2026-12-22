@@ -65,7 +65,7 @@ function actRow(a, i, { sp = false, next = false, last = false, owner = false } 
 }
 
 /** An edit-mode row of boxes. Special actions: the first box is the Stamina cost. */
-function edRow(a, i, list) {
+export function edRow(a, i, list) {
   const p = `system.${list}.${i}.`, sp = list === "specials";
   const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${L(v)}</option>`).join("");
   const elements = { monster: "TWS.Monster.elAsMonster", ...Object.fromEntries(Object.entries(ACTION_ELEMENTS).filter(([k]) => k !== "monster")) };
@@ -90,7 +90,7 @@ function fxRow(a, i, list) {
     + `<button type="button" class="tws-fxadd" data-action="editFx" data-list="${list}" data-index="${i}" data-add="1"><i class="fa-solid fa-plus" inert></i>${T("addEffect")}</button></div>`;
 }
 
-const edHead = sp => `<div class="tws-ms-edh"><span class="tws-ms-lbl">${sp ? T("cost") : T("num")}</span><span class="tws-ms-lbl">${T("name")}</span>`
+export const edHead = sp => `<div class="tws-ms-edh"><span class="tws-ms-lbl">${sp ? T("cost") : T("num")}</span><span class="tws-ms-lbl">${T("name")}</span>`
   + `<span class="tws-ms-lbl">${T("toHit")}</span><span class="tws-ms-lbl">${T("damage")}</span><span class="tws-ms-lbl">${T("kind")}</span><span></span></div>`;
 
 /** A feat (Feat item): icon, name (opens it), description; edit mode adds edit/delete. */
@@ -123,7 +123,7 @@ const ruleChips = fx => {
   return c.length ? `<div class="tws-ms-fchips">${c.map(x => `<span class="tws-fxc"><i class="fa-solid ${x.icon}" inert></i>${esc(x.text)}</span>`).join("")}</div>` : "";
 };
 
-function featRow(f, ed) {
+export function featRow(f, ed) {
   const pic = f.img && !/item-bag|mystery-man|svg\/(book|item)/.test(f.img) ? `<img src="${esc(f.img)}" alt="">` : `<i class="fa-solid fa-medal" inert></i>`;
   const tools = ed ? `<span class="tws-ms-ftools"><button type="button" class="tws-tbtn" data-action="editItem" data-item-id="${esc(f.id)}" aria-label="${L("TWS.FxList.edit")}"><i class="fa-solid fa-pen" inert></i></button>`
     + `<button type="button" class="tws-tbtn tws-del" data-action="deleteItem" data-item-id="${esc(f.id)}" aria-label="${L("TWS.FxList.delete")}"><i class="fa-solid fa-trash" inert></i></button></span>` : "";
@@ -131,6 +131,21 @@ function featRow(f, ed) {
     + `<button type="button" class="tws-ms-fn" data-action="editItem" data-item-id="${esc(f.id)}">${esc(f.name)}</button>${tools}`
     + ruleChips(f.fx)
     + (f.html ? `<div class="tws-ms-ftext">${f.html}</div>` : "") + `</div>`;
+}
+
+/** "After the fight": loot, no Monster parts, body part of (the Monster creator uses it too).
+ * a: { loot: chips, noParts, partOf, mains: [{key, name}] }; before / more: extra HTML above the drop box / at the end. */
+export function afterHTML(a, { before = "", more = "" } = {}) {
+  const chip = (c, i) => `<span class="tws-mp-chip tws-ml-chip"><span class="tws-mp-ic"><i class="fa-solid ${c.kind === "table" ? "fa-box-archive" : esc(c.ic || "fa-sack")}" inert></i></span>${esc(c.name)}${c.n ? ` <small>${esc(String(c.n).toUpperCase())}</small>` : ""}`
+    + `<button type="button" class="tws-tbtn tws-del" data-action="delLoot" data-index="${i}" aria-label="${L("TWS.FxList.delete")}"><i class="fa-solid fa-xmark" inert></i></button></span>`;
+  const parts = [["", "—"], ...a.mains.map(m => [m.key, m.name])];
+  if (a.partOf && !parts.some(([k]) => k === a.partOf)) parts.push([a.partOf, a.partOf]);
+  return `<section class="tws-is-sec tws-ms-after"><h3 class="tws-is-h">${T("after")}</h3>`
+    + (a.loot.length ? `<div class="tws-ml-row"><span class="tws-ms-lbl">${T("loot")}</span><span class="tws-mp-chips">${a.loot.map(chip).join("")}</span></div>` : "")
+    + before
+    + `<div class="tws-ms-drop tws-ml-drop" data-loot-drop><i class="fa-solid fa-arrow-down" inert></i>${T("lootDrop")}</div>`
+    + `<div class="tws-ml-row tws-ml-opts"><label class="tws-is-tick"><input type="checkbox" name="flags.twilight-sword.noParts"${a.noParts ? " checked" : ""}>${T("noParts")}</label>`
+    + `<label class="tws-ml-part"><span class="tws-ms-lbl">${T("partOf")}</span><select name="flags.twilight-sword.partOf">${parts.map(([k, n]) => `<option value="${esc(k)}"${k === (a.partOf ?? "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>${more}</section>`;
 }
 
 /** Reaction pip, like the Champion's (lit = available). */
@@ -222,18 +237,7 @@ export function monsterSheetHTML(actor, ctx) {
 
   // After the fight (edit mode, approved mock-up automation v2): loot, no Monster parts, body part of
   let after = "";
-  if (ed && ctx.after) {
-    const a = ctx.after;
-    const chip = (c, i) => `<span class="tws-mp-chip tws-ml-chip"><span class="tws-mp-ic"><i class="fa-solid ${c.kind === "table" ? "fa-box-archive" : esc(c.ic || "fa-sack")}" inert></i></span>${esc(c.name)}${c.n ? ` <small>${esc(String(c.n).toUpperCase())}</small>` : ""}`
-      + `<button type="button" class="tws-tbtn tws-del" data-action="delLoot" data-index="${i}" aria-label="${L("TWS.FxList.delete")}"><i class="fa-solid fa-xmark" inert></i></button></span>`;
-    const parts = [["", "—"], ...a.mains.map(m => [m.key, m.name])];
-    if (a.partOf && !parts.some(([k]) => k === a.partOf)) parts.push([a.partOf, a.partOf]);
-    after = `<section class="tws-is-sec tws-ms-after"><h3 class="tws-is-h">${T("after")}</h3>`
-      + (a.loot.length ? `<div class="tws-ml-row"><span class="tws-ms-lbl">${T("loot")}</span><span class="tws-mp-chips">${a.loot.map(chip).join("")}</span></div>` : "")
-      + `<div class="tws-ms-drop tws-ml-drop" data-loot-drop><i class="fa-solid fa-arrow-down" inert></i>${T("lootDrop")}</div>`
-      + `<div class="tws-ml-row tws-ml-opts"><label class="tws-is-tick"><input type="checkbox" name="flags.twilight-sword.noParts"${a.noParts ? " checked" : ""}>${T("noParts")}</label>`
-      + `<label class="tws-ml-part"><span class="tws-ms-lbl">${T("partOf")}</span><select name="flags.twilight-sword.partOf">${parts.map(([k, n]) => `<option value="${esc(k)}"${k === (a.partOf ?? "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div></section>`;
-  }
+  if (ed && ctx.after) after = afterHTML(ctx.after);
   // Effects ribbon: the top stays, the list replaces the rest
   if (ctx.fxHTML) return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${ctx.fxHTML}</div>`;
   return `<div class="tws-is tws-ms-body">${top.replace("@@TURN@@", () => turn)}${rotLine}${ctx.statusHTML ?? ""}${sec(T("actions"), actions)}${ed || specials.length ? sec(T("specials"), sp) : ""}${sec(T("feats"), feats)}${after}</div>`;

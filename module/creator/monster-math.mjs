@@ -38,7 +38,7 @@ export function cleanCopy(source, { variant = false } = {}) {
       .flatMap(i => i.system?.fx ?? []).filter(l => l?.kind === "armor" && l.when === "until").reduce((n, l) => n + Math.trunc(num(l.amount)), 0);
     sys.armor = { ...sys.armor, value: Math.max(0, num(sys.armor?.value) - added) };
   }
-  for (const k of ["key", "legacyId", "cardHearts", "untilArmor", ...(variant ? ["partOf"] : [])]) delete flags[k];
+  for (const k of ["key", "legacyId", "cardHearts", "untilArmor", "rotation", ...(variant ? ["partOf"] : [])]) delete flags[k];
   data.items = (data.items ?? []).map(item => {
     const i = { ...item };
     for (const k of ["_id", "_stats", "folder", "sort", "ownership"]) delete i[k];

@@ -1469,3 +1469,35 @@
 /* Favourites rest buttons: plain, no framed box */
 .tws-app .tws-fav-rest { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; gap: 5px; }
 .tws-app .tws-fav-rest .tws-abtn { height: 24px; font-size: inherit; padding: 0 8px; }
+
+/* =================================================================== Monster creator (mockups/monster-creator.html) */
+.tws-moc-root .tws-mk-rail { grid-template-columns: repeat(5, auto); }
+.tws-moc-root { min-height: 600px; padding-top: 14px; }
+.tws-moc-sub { font: 700 11.5px/1 var(--tws-hf); color: var(--tws-mut); }
+.tws-moc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tws-moc-list { max-height: 190px; }
+.tws-app .tws-moc-mon { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; flex: none; width: 100%; height: auto; min-height: 28px; padding: 3px 7px; border: 0; border-radius: 4px; background: var(--tws-panel); text-align: left; color: var(--tws-ink); }
+.tws-app .tws-moc-mon:hover { background: var(--tws-hov); }
+.tws-app .tws-moc-mon[aria-pressed=true] { background: var(--tws-tint); box-shadow: inset 0 0 0 1px var(--tws-accl); }
+.tws-moc-mon small { font-size: 11.5px; color: var(--tws-mut); }
+.tws-moc-vals { display: grid; gap: 3px; }
+.tws-moc-val { display: grid; grid-template-columns: 110px 44px 18px 90px minmax(0, 1fr); align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; background: var(--tws-panel); }
+.tws-moc-val:nth-child(odd) { background: var(--tws-tint); }
+.tws-moc-val.tws-moc-plain { grid-template-columns: 110px 130px minmax(0, 1fr); }
+.tws-moc-val > b { font: 700 12px/1 var(--tws-hf); color: var(--tws-mut); }
+.tws-moc-old { text-align: center; color: var(--tws-mut); }
+.tws-moc-arrow { color: var(--tws-mut); text-align: center; font-size: 10px; }
+.tws-app.tws-mk-app .tws-moc-val :is(input, select) { text-align: center; }
+.tws-moc-why { font: italic 400 11.5px var(--tws-bf); color: var(--tws-mut); }
+.tws-app.tws-item-sheet.tws-mk-app :is(input, select, textarea).tws-moc-new { box-shadow: none; border: 1.5px solid var(--tws-acc); border-radius: 4px; background: var(--tws-tint); font-weight: 700; }
+.tws-app.tws-mk-app .tws-moc-root input[type=checkbox] { width: 15px; height: 15px; padding: 0; }
+.tws-app.tws-mk-app .tws-moc-root .tws-moc-elsel { width: 140px; }
+.tws-app.tws-mk-app .tws-moc-root .tws-moc-folder { width: 220px; }
+.tws-moc-root :is(.tws-ms-ed, .tws-ms-edh) { grid-template-columns: 40px minmax(0, 1fr) 40px 62px 112px 24px; }
+.tws-app.tws-mk-app .tws-moc-root :is(input, textarea)::placeholder { color: var(--tws-mut); opacity: 1; }
+.tws-moc-was { font-size: 11px; color: var(--tws-mut); white-space: nowrap; }
+.tws-moc-flag { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--tws-bad); color: var(--tws-bad); background: var(--tws-panel); font-size: 11.5px; white-space: nowrap; }
+.tws-moc-scroll { display: flex; flex-direction: column; gap: 8px; max-height: 470px; overflow-y: auto; padding-right: 3px; scrollbar-width: thin; scrollbar-color: var(--tws-line2) transparent; }
+.tws-moc-scroll > * { flex: none; }
+.tws-moc-addrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.tws-moc-copy { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--tws-line2); }

@@ -8,6 +8,7 @@ import { SMALLFL } from "./art.mjs";
 import { monsterSheetHTML } from "./monster-sheet-html.mjs";
 import * as Turn from "../monster/turn.mjs";
 import { ActionFxEditor } from "./action-fx.mjs";
+import { openMonsterCreator } from "../creator/monster-creator.mjs";
 import { newLine } from "../data/fx.mjs";
 import { lootChips } from "../parts/parts.mjs";
 import { effectsView, effectsTabHTML, statusRowHTML, fillRibbons, ribbonNav, FX_ACTIONS } from "./effects-tab.mjs";
@@ -26,6 +27,7 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true },
     actions: {
       toggleEdit: MonsterSheet.#onToggleEdit,
+      createVariant: MonsterSheet.#onCreateVariant,
       delLoot: MonsterSheet.#onDelLoot,
       adjust: MonsterSheet.#onAdjust,
       act: MonsterSheet.#onAct,
@@ -75,6 +77,15 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       btn.type = "button";
       btn.className = "header-control icon fa-solid fa-lock tws-edit-toggle";
       btn.dataset.action = "toggleEdit";
+      header.querySelector(".window-title")?.after(btn);
+    }
+    if (header && game.user.isGM) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "header-control icon fa-solid fa-code-branch";
+      btn.dataset.action = "createVariant";
+      btn.dataset.tooltip = game.i18n.localize("TWS.Moc.createVariant");
+      btn.setAttribute("aria-label", btn.dataset.tooltip);
       header.querySelector(".window-title")?.after(btn);
     }
     frame.append(ribbonNav());
@@ -213,6 +224,8 @@ export class MonsterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /* ---------------------------------------- actions */
+
+  static #onCreateVariant() { openMonsterCreator(this.actor); }
 
   static #onToggleEdit() { this.editing = !this.editing; this.render(); }
 

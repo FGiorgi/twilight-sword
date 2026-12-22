@@ -45,6 +45,7 @@ import * as ruleTables from "./tables/rule-tables.mjs";
 import { registerRowEffects } from "./tables/row-effects.mjs";
 import * as startGear from "./creator/starting-gear.mjs";
 import { registerCreator, registerCreatorButton, openCreator } from "./creator/creator.mjs";
+import { openMonsterCreator, registerMonsterCreatorButton } from "./creator/monster-creator.mjs";
 
 /** Core Foundry icons for statuses (placeholders until the system has its own art). */
 const STATUS_ICONS = {
@@ -160,10 +161,11 @@ Hooks.once("init", () => {
   registerJourneyPanelSettings();
   registerImport();   // sidebar buttons: hooked before the sidebar renders
   registerCreatorButton();
+  registerMonsterCreatorButton();
 
   game.system.api = globalThis.tws = { config: TWS, derive, rules, rolls, monster,
     ruleTables: { get: ruleTables.ruleTables, set: ruleTables.saveRuleTables, table: ruleTables.tableFor, createBlank: ruleTables.createBlankTables },
-    startingGear: { get: startGear.startingGear, set: startGear.saveStartingGear }, openCreator };
+    startingGear: { get: startGear.startingGear, set: startGear.saveStartingGear }, openCreator, openMonsterCreator };
   console.log(`${SYSTEM_ID} | init`);
 });
 
