@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilight Sword · Creatore di mostri (mock-up)</title>
+<meta name="claude:search" content="Mock-up in light and dark of a monster creator window for a tabletop game system. A step-by-step form with base, values, actions, feats and loot pages; switches on top change page and starting mode. All monsters shown are invented.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+<link rel="stylesheet" href="../styles/tws.css">
+<link rel="stylesheet" href="../styles/tws-ui.css">
+<style>
+/* Review board: one window in light and dark, with switches on top. Invented Monsters only. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#22262d;color:#ece6d8;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:9px 16px;background:#1b1f26;border-bottom:1px solid #3a404b}
+.bar h1{margin:0;font-size:15px}
+.grp{display:flex;align-items:center;gap:6px}.grp>span{font-size:12.5px;color:#c3bbab}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #3a404b;border-radius:8px;overflow:hidden}
+.seg button{font:600 12.5px/1 "Segoe UI",system-ui,sans-serif;padding:8px 10px;border:0;background:transparent;color:#ece6d8;cursor:pointer}
+.seg button+button{border-left:1px solid #3a404b}
+.seg button[aria-pressed=true]{background:#0e7a75;color:#fff}
+.band{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px 26px;overflow-x:auto}
+.band.light{background:#8d9297}.band.dark{background:#101217}
+.band h2{margin:0;font-size:12.5px}.band.light h2{color:#111}.band.dark h2{color:#c9c1b2}
+/* what Foundry gives a window for free */
+.win :where(button){border:0;background:none;padding:0;font:inherit;color:inherit}
+.win :where(input,select,textarea){font:inherit;margin:0;min-width:0}
+.win :where(h3,p){margin:0}
+.win.tws-app{position:relative;width:780px;flex:none}
+/* new in this window */
+.tws-moc-root .tws-mk-rail{grid-template-columns:repeat(5,auto)}
+.tws-moc-root{min-height:600px}
+.tws-moc-sub{font:700 11.5px/1 var(--tws-hf);color:var(--tws-mut)}
+.tws-moc-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tws-moc-list{max-height:190px}
+.tws-app .tws-moc-mon{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;padding:3px 7px;border-radius:4px;background:var(--tws-panel);text-align:left;color:var(--tws-ink)}
+.tws-app .tws-moc-mon:hover{background:var(--tws-hov)}
+.tws-app .tws-moc-mon[aria-pressed=true]{background:var(--tws-tint);box-shadow:inset 0 0 0 1px var(--tws-accl)}
+.tws-moc-mon small{font-size:11.5px;color:var(--tws-mut)}
+.tws-app .tws-moc-search{width:100%}
+.tws-moc-vals{display:grid;gap:3px}
+.tws-moc-val{display:grid;grid-template-columns:110px 44px 18px 90px minmax(0,1fr);align-items:center;gap:6px;padding:3px 8px;border-radius:4px;background:var(--tws-panel)}
+.tws-moc-val:nth-child(odd){background:var(--tws-tint)}
+.tws-moc-val.tws-moc-plain{grid-template-columns:110px 130px minmax(0,1fr)}
+.tws-moc-val>b{font:700 12px/1 var(--tws-hf);color:var(--tws-mut)}
+.tws-moc-old{text-align:center;color:var(--tws-mut)}
+.tws-moc-arrow{color:var(--tws-mut);text-align:center;font-size:10px}
+.tws-moc-val input,.tws-moc-val select{text-align:center}
+.tws-moc-why{font:italic 400 11.5px var(--tws-bf);color:var(--tws-mut)}
+.tws-app.tws-item-sheet.tws-mk-app :is(input,select,textarea).tws-moc-new{box-shadow:none;border:1.5px solid var(--tws-acc);border-radius:4px;background:var(--tws-tint);font-weight:700}
+.tws-moc-root :is(.tws-ms-ed,.tws-ms-edh){grid-template-columns:40px minmax(0,1fr) 40px 62px 112px 24px}
+.tws-moc-root{padding-top:14px}
+.win.tws-app :is(input,textarea)::placeholder{color:var(--tws-mut);opacity:1}
+.tws-moc-was{font-size:11px;color:var(--tws-mut);white-space:nowrap}
+.tws-moc-flag{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--tws-bad);color:var(--tws-bad);background:var(--tws-panel);font-size:11.5px;white-space:nowrap}
+.tws-moc-scroll{display:flex;flex-direction:column;gap:8px;max-height:470px;overflow-y:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:var(--tws-line2) transparent}
+.tws-moc-scroll>*{flex:none}
+.tws-moc-addrow{display:flex;gap:6px;flex-wrap:wrap}
+.tws-moc-copy{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--tws-line2)}
+.tws-moc-diff{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.tws-moc-diff s{font-size:10px;color:var(--tws-mut);text-decoration:none}
+</style></head><body>
+<div class="bar">
+  <h1>Creatore di mostri · mock-up</h1>
+  <div class="grp"><span>Pagina</span><div class="seg" data-k="page"></div></div>
+  <div class="grp"><span>Partenza</span><div class="seg" data-k="mode"></div></div>
+</div>
+<div class="band light"><h2>Tema chiaro</h2><div class="win tws-app tws-skin tws-look-hud tws-item-sheet tws-mk-app theme-light"></div></div>
+<div class="band dark"><h2>Tema scuro</h2><div class="win tws-app tws-skin tws-look-hud tws-item-sheet tws-mk-app theme-dark"></div></div>
+
+<script>
+const PAGES = [["base","Base"],["vals","Valori"],["acts","Azioni"],["feats","Talenti"],["end","Bottino e fine"]];
+const MODES = [["new","Da zero"],["copy","Da un mostro"],["var","Variante"]];
+const COLORS = { none:"Nessun colore", blue:"Blu", red:"Rossa", black:"Nera" };
+const COLNAME = { none:"", blue:"Blu", red:"Rossa", black:"Nera" };
+const ELS = ["Nessuno","Fuoco","Ghiaccio","Fulmine","Terra"];
+const MONSTERS = [
+  { id:"a", name:"Rovoscuro", where:"Mondo", icon:"fa-seedling", threat:1, hearts:4, armor:0, stamina:3, die:"D4", el:"Nessuno" },
+  { id:"b", name:"Sorcio di palude", where:"Compendio", icon:"fa-otter", threat:1, hearts:3, armor:0, stamina:2, die:"D4", el:"Nessuno" },
+  { id:"c", name:"Lanterna errante", where:"Compendio", icon:"fa-lightbulb", threat:2, hearts:8, armor:1, stamina:4, die:"D6", el:"Fuoco" },
+  { id:"d", name:"Colosso di radici", where:"Mondo", icon:"fa-tree", boss:true, x:true, per:6, threat:"X", hearts:24, armor:2, stamina:6, die:"D6", el:"Terra" }
+];
+const S = { page:"base", mode:"var", mon:"a", color:"black", elem:false, el:"Fuoco", defend:"dodge", name:"", custom:null, copy:null };
+
+const mon = () => MONSTERS.find(m => m.id === S.mon);
+const isVar = () => S.mode === "var";
+const col = () => isVar() ? S.color : "none";
+/** Variant numbers, computed from the base monster. */
+function calc() {
+  const b = S.mode === "new" ? { name:"", threat:1, hearts:0, armor:0, stamina:0, die:"D4", el:"Nessuno", icon:"fa-skull" } : mon();
+  const v = { ...b }, why = {};
+  const flat = n => { // +n per Threat, or per Champion on Threat X
+    if (b.x) { v.per += n; why.hearts = `+${n} per Campione`; }
+    else { v.hearts += n * b.threat; why.hearts = `+${n} × Minaccia ${b.threat}`; }
+  };
+  if (col() === "blue") flat(3);
+  if (col() === "red") { flat(5); v.armor += 1; why.armor = "+1"; }
+  if (col() === "black") {
+    v.hearts *= 2; if (b.x) v.per *= 2; v.armor += 1; why.hearts = "doppi"; why.armor = "+1";
+    if (b.x) why.threat = "X non aumenta"; else { v.threat += 1; why.threat = "+1"; }
+  }
+  if (isVar() && S.elem) { v.el = S.el; why.el = "Elementale"; }
+  return { b, v, why };
+}
+const bonus = () => ({ blue:1, red:1, black:2 })[col()] ?? 0;
+const addDmg = d => { const n = bonus(); if (!n || !d) return d; return d.replace(/(\d+D\d+)(\+(\d+))?/g, (_, die, __, k) => `${die}+${(Number(k) || 0) + n}`); };
+const title = () => S.mode === "new" ? S.name : S.custom ?? autoName();
+const hearts = m => m.x ? `${m.hearts} + ${m.per} per Campione` : String(m.hearts);
+const autoName = () => {
+  if (!isVar()) return `${mon().name} (copia)`;
+  const bits = [COLNAME[S.color], S.elem ? `di ${S.el}` : ""].filter(Boolean);
+  return bits.length ? `${mon().name} (${bits.join(", ")})` : mon().name;
+};
+
+const blocked = () => {
+  if (S.mode === "new") return S.name.trim() ? "" : "Scrivi il nome del mostro";
+  if (isVar() && S.color === "none" && !S.elem) return "Scegli un colore o Elementale";
+  if (!title().trim()) return "Scrivi il nome del mostro";
+  if (isVar() && title().trim().toLowerCase() === mon().name.toLowerCase()) return "Serve un nome diverso";
+  return "";
+};
+const I = c => `<i class="fa-solid ${c}" inert></i>`;
+const opts = (list, cur) => list.map(o => `<option${o === cur ? " selected" : ""}>${o}</option>`).join("");
+
+function summary() {
+  const { b, v } = calc(), nm = title();
+  const stat = (icon, cls, key, label) => `<div class="tws-mk-stat">${I(`${icon} ${cls}`)}<b>${S.mode === "new" ? "—" : v[key]}</b><small>${label}</small>${isVar() && v[key] !== b[key] ? `<span class="tws-moc-was">era ${b[key]}</span>` : ""}</div>`;
+  const line = S.mode === "new" ? "Mostro" : isVar() ? `Variante di ${b.name}` : `Copia di ${b.name}`;
+  return `<aside class="tws-mk-sum"><div class="tws-mk-pic">${I(v.icon)}</div>`
+    + `<div class="tws-mk-sname${nm ? "" : " tws-mk-none"}">${nm || "Senza nome"}</div><div class="tws-mk-sline">${line}</div>`
+    + `<div class="tws-mk-stats">${stat("fa-skull","tws-mk-a","threat","Minaccia")}${stat("fa-heart","tws-mk-h","hearts","Cuori")}${stat("fa-shield","tws-mk-a","armor","Armat.")}${stat("fa-bolt","tws-mk-s","stamina","Stamina")}</div>`
+    + `<div class="tws-mk-slist"><div>${I("fa-dice")}<span>Dado azione ${v.die}</span></div><div>${I("fa-fire")}<span>Elemento: ${v.el}</span></div>`
+    + (v.x ? `<div>${I("fa-heart")}<span>Cuori: ${hearts(v)}</span></div>` : "")
+    + (S.mode === "new" ? `<div>${I("fa-list-ol")}<span class="tws-mk-soft">Ancora nessuna azione</span></div>` : `<div>${I("fa-list-ol")}<span>4 azioni, 1 speciale</span></div><div>${I("fa-medal")}<span>${col() === "black" ? 3 : 2} talenti</span></div>`)
+    + `</div></aside>`;
+}
+
+function pageBase() {
+  const card = (m, h, t) => `<button type="button" class="tws-mk-card" data-mode="${m}" aria-pressed="${S.mode === m}"><b>${h}</b><small>${t}</small></button>`;
+  let out = `<div class="tws-mk-cards tws-moc-three">${card("new","Da zero","Foglio vuoto")}${card("copy","Da un mostro","Parti da una copia")}${card("var","Variante","Blu, Rossa, Nera, Elementale")}</div>`;
+  if (S.mode !== "new") {
+    out += `<input class="tws-moc-search" type="text" placeholder="Cerca un mostro…" aria-label="Cerca un mostro">`
+      + `<div class="tws-mk-list tws-moc-list">${MONSTERS.map(m => `<button type="button" class="tws-moc-mon" data-mon="${m.id}" aria-pressed="${S.mon === m.id}"><span class="tws-mk-ico">${I(m.icon)}</span><span><b>${m.name}</b> ${m.boss ? '<span class="tws-mk-tag">Boss</span>' : ""}</span><small>Minaccia ${m.threat} · ${m.hearts} Cuori</small><small>${m.where}</small></button>`).join("")}</div>`;
+  }
+  if (isVar()) {
+    out += `<div class="tws-mk-row">${Object.entries(COLORS).map(([k, l]) => `<button type="button" class="tws-is-chip" data-color="${k}" aria-pressed="${S.color === k}">${l}</button>`).join("")}</div>`
+      + `<div class="tws-mk-row"><label class="tws-is-tick"><input type="checkbox" data-elem${S.elem ? " checked" : ""}>Elementale</label>${S.elem ? `<select data-el aria-label="Elemento" style="width:140px">${opts(ELS.slice(1), S.el)}</select>` : ""}</div>`;
+    if (S.color === "black") out += `<div class="tws-mk-row"><span class="tws-moc-sub">Una volta a Round</span><button type="button" class="tws-is-chip" data-def="parry" aria-pressed="${S.defend === "parry"}">Para [8]</button><button type="button" class="tws-is-chip" data-def="dodge" aria-pressed="${S.defend === "dodge"}">Schiva [8]</button></div>`;
+  }
+  out += `<div class="tws-mk-name"><span class="tws-moc-sub">Nome</span><input type="text" data-name value="${title()}" placeholder="Nome del mostro" aria-label="Nome"></div>`;
+  return out;
+}
+
+function pageVals() {
+  const { b, v, why } = calc();
+  const rows = [["threat","Minaccia"],["hearts","Cuori"],...(calc().v.x ? [["per","Per Campione"]] : []),["armor","Armatura"],["stamina","Stamina"],["die","Dado azione"],["el","Elemento"]];
+  const field = (k, l, changed) => {
+    const c = changed ? ' class="tws-moc-new"' : "";
+    if (k === "die") return `<select${c} aria-label="${l}">${opts(["D4","D6"], v.die)}</select>`;
+    if (k === "el") return `<select${c} aria-label="${l}">${opts(ELS, v.el)}</select>`;
+    const x = v[k] === "X";
+    return `<input${c} type="${x ? "text" : "number"}" min="0" value="${S.mode === "new" && k !== "threat" ? "" : v[k]}" aria-label="${l}">`;
+  };
+  return `<div class="tws-moc-vals">${rows.map(([k, l]) => isVar()
+    ? `<div class="tws-moc-val"><b>${l}</b><span class="tws-moc-old">${b[k]}</span><span class="tws-moc-arrow">${I("fa-arrow-right")}</span>${field(k, l, v[k] !== b[k])}<span class="tws-moc-why">${why[k === "per" ? "hearts" : k] ?? ""}</span></div>`
+    : `<div class="tws-moc-val tws-moc-plain"><b>${l}</b>${field(k, l, false)}<span></span></div>`).join("")}</div>`;
+}
+
+const ACTS = [
+  { num:1, name:"Frustata di rovi", hit:6, dmg:"1D4", text:"Infligge 1D4 danni a un PG Vicino.", fx:[] },
+  { num:2, name:"Spine lanciate", hit:7, dmg:"1D6", text:"Infligge 1D6 danni a un PG Lontano.", fx:["Ferita · bersaglio"] },
+  { num:3, name:"Radici avvinghianti", hit:6, dmg:"", el:"Terra", text:"Il bersaglio cade a terra.", fx:["Prono · bersaglio · 1 round"] },
+  { num:4, name:"Linfa amara", hit:"", dmg:"", text:"Chi è Vicino subisce 1D4 danni se non si allontana.", fx:[], check:true }
+];
+const SPECIALS = [{ cost:2, name:"Muro di spine", hit:8, dmg:"2D4", text:"Infligge 2D4 danni a tutti i PG Vicini.", fx:[] }];
+
+function actRow(a, sp) {
+  const dmg = addDmg(a.dmg), text = a.check ? a.text : addDmg(a.text), changed = dmg !== a.dmg;
+  const el = a.el ?? "Elem.: Mostro";
+  return `<div class="tws-ms-ed"><input type="number" value="${sp ? a.cost : a.num}" aria-label="${sp ? "Costo" : "Numero"}">`
+    + `<input type="text" value="${a.name}" aria-label="Nome"><input type="number" value="${a.hit}" placeholder="—" aria-label="Colpire">`
+    + `<input type="text" value="${dmg}" placeholder="—" aria-label="Danno"${changed ? ' class="tws-moc-new"' : ""}>`
+    + `<select aria-label="Tipo"><option>Normale</option><option>Rossa</option><option>Blu</option></select>`
+    + `<button type="button" class="tws-tbtn tws-del" aria-label="Togli">${I("fa-xmark")}</button>`
+    + `<span></span><textarea aria-label="Cosa fa"${changed ? ' class="tws-moc-new"' : ""}>${text}</textarea>`
+    + `<div class="tws-ms-elcol"><select class="tws-ms-elsel" aria-label="Elemento">${opts(["Elem.: Mostro", ...ELS], el)}</select><label class="tws-ms-noarm"><input type="checkbox">Ignora l’Armatura</label></div>`
+    + `<div class="tws-ms-fxr"><span class="tws-ms-lbl">Effetti</span>${a.fx.map(f => `<span class="tws-fxc">${I("fa-wand-magic-sparkles")}${f}<button type="button" class="tws-tbtn" aria-label="Modifica effetto">${I("fa-pen")}</button></span>`).join("")}<button type="button" class="tws-fxadd">${I("fa-plus")}Effetto</button>`
+    + (changed ? `<span class="tws-moc-was">Danni prima: ${a.dmg}</span>` : "")
+    + (a.check && bonus() ? `<span class="tws-moc-flag">${I("fa-triangle-exclamation")}Danni solo nel testo: da controllare</span>` : "")
+    + `</div></div>`;
+}
+const head = first => `<div class="tws-ms-edh"><span class="tws-ms-lbl">${first}</span><span class="tws-ms-lbl">Nome</span><span class="tws-ms-lbl">Colpire</span><span class="tws-ms-lbl">Danno</span><span class="tws-ms-lbl">Tipo</span><span></span></div>`;
+const secH = t => `<h3 class="tws-is-h">${t}</h3>`;
+const add = t => `<button type="button" class="tws-is-add">${I("fa-plus")}${t}</button>`;
+const copyBtn = () => `<button type="button" class="tws-is-add" data-copy aria-expanded="${!!S.copy}">${I("fa-copy")}Copia azioni da…</button>`;
+function copyPanel() {
+  if (!S.copy) return "";
+  const row = m => `<button type="button" class="tws-moc-mon" data-from="${m.id}" aria-pressed="${S.copy.from === m.id}"><span class="tws-mk-ico">${I(m.icon)}</span><span><b>${m.name}</b></span><small>Minaccia ${m.threat}</small><small>${m.where}</small></button>`;
+  return `<div class="tws-moc-copy"><input class="tws-moc-search" type="text" placeholder="Cerca un mostro…" aria-label="Cerca un mostro da cui copiare"><div class="tws-mk-list tws-moc-list">${MONSTERS.map(row).join("")}</div>`
+    + (S.copy.from ? `<div class="tws-mk-row">${["Morso","Carica","Soffio di spore"].map((n, i) => `<label class="tws-is-tick"><input type="checkbox"${i < 2 ? " checked" : ""}>${n}</label>`).join("")}</div><div class="tws-moc-addrow">${add("Aggiungi")}</div>` : "")
+    + `</div>`;
+}
+
+function pageActs() {
+  if (S.mode === "new") return secH("Azioni") + `<div class="tws-mk-none">Nessuna azione</div><div class="tws-moc-addrow">${add("Aggiungi azione")}${copyBtn()}</div>${copyPanel()}${secH("Azioni speciali")}<div class="tws-moc-addrow">${add("Aggiungi azione speciale")}</div>`;
+  const { v } = calc(), want = v.die === "D6" ? 6 : 4;
+  return `<div class="tws-moc-scroll">${secH("Azioni")}`
+    + (want !== ACTS.length ? `<div class="tws-mk-warn">${I("fa-triangle-exclamation")}${ACTS.length} azioni, il dado è ${v.die}</div>` : "")
+    + `<div class="tws-ms-acts">${head("N.")}${ACTS.map(a => actRow(a, false)).join("")}</div><div class="tws-moc-addrow">${add("Aggiungi azione")}${copyBtn()}</div>${copyPanel()}`
+    + `${secH("Azioni speciali")}<div class="tws-ms-acts">${head("Costo")}${SPECIALS.map(a => actRow(a, true)).join("")}</div><div class="tws-moc-addrow">${add("Aggiungi azione speciale")}</div></div>`;
+}
+
+function pageFeats() {
+  const feat = (name, text, chips = [], extra = "") => `<div class="tws-ms-fr"><span class="tws-ms-fi">${I("fa-medal")}</span><button type="button" class="tws-ms-fn">${name}</button>`
+    + `<span class="tws-ms-ftools"><button type="button" class="tws-tbtn" aria-label="Modifica">${I("fa-pen")}</button><button type="button" class="tws-tbtn tws-del" aria-label="Elimina">${I("fa-trash")}</button></span>`
+    + (chips.length ? `<div class="tws-ms-fchips">${chips.map(c => `<span class="tws-fxc">${I("fa-person-running")}${c}</span>`).join("")}</div>` : "")
+    + `<div class="tws-ms-ftext">${text}${extra ? ` ${extra}` : ""}</div></div>`;
+  const list = S.mode === "new" ? "" : feat("Pelle di corteccia", "Il fuoco le fa più paura del ferro.")
+    + feat("Aculei", "Chi la tocca subisce 1 danno.", [], bonus() ? `<span class="tws-moc-flag">${I("fa-triangle-exclamation")}Danni nel testo: da controllare</span>` : "")
+    + (col() === "black" ? feat(S.defend === "parry" ? "Para" : "Schiva", "", [`${S.defend === "parry" ? "Para" : "Schiva"} 8 · una volta a Round`], '<span class="tws-mk-tag">dalla variante</span>') : "");
+  return secH("Talenti") + (list ? `<div class="tws-ms-feats">${list}</div>` : `<div class="tws-mk-none">Nessun talento</div>`)
+    + `<div class="tws-moc-addrow">${add("Aggiungi talento")}</div><div class="tws-mk-drop">${I("fa-arrow-down")} o trascina qui un Talento</div>`;
+}
+
+function pageEnd() {
+  const chest = isVar() && mon().boss && (S.color === "red" || S.color === "black");
+  const chip = (ic, name, n) => `<span class="tws-mp-chip tws-ml-chip"><span class="tws-mp-ic">${I(ic)}</span>${name}${n ? ` <small>${n}</small>` : ""}<button type="button" class="tws-tbtn tws-del" aria-label="Elimina">${I("fa-xmark")}</button></span>`;
+  return `<div class="tws-ms-after">${secH("Dopo lo scontro")}`
+    + (S.mode === "new" ? "" : `<div class="tws-ml-row"><span class="tws-ms-lbl">Bottino</span><span class="tws-mp-chips">${chip("fa-sack-dollar","Borsa di semi","1D4")}${chip("fa-box-archive","Cianfrusaglie")}</span></div>`)
+    + (chest ? `<div class="tws-mk-warn">${I("fa-box-open")}Boss, variante ${COLNAME[S.color]}: aggiungi un forziere ${S.color === "black" ? "grande d’oro" : "grande d’argento"}</div>` : "")
+    + `<div class="tws-mk-drop">${I("fa-arrow-down")} Trascina qui un oggetto o una tabella dei forzieri</div>`
+    + `<div class="tws-ml-row tws-ml-opts"><label class="tws-is-tick"><input type="checkbox">Non dà parti di Mostro</label><label class="tws-ml-part"><span class="tws-ms-lbl">Parte del corpo di</span><select aria-label="Parte di"><option>—</option></select></label></div></div>`
+    + `${secH("Cartella")}<div class="tws-mk-row"><select aria-label="Cartella" style="width:220px"><option>Nessuna cartella</option><option>Mostri</option></select></div>`;
+}
+
+function body() {
+  const at = PAGES.findIndex(p => p[0] === S.page), last = at === PAGES.length - 1;
+  const rail = `<nav class="tws-mk-rail">${PAGES.map(([k, l], i) => `<button type="button" class="tws-mk-step${i < at ? " tws-done" : ""}" data-page="${k}"${i === at ? ' aria-current="step"' : ""}><span class="tws-mk-n">${i < at ? I("fa-check") : i + 1}</span>${l}</button>`).join("")}</nav>`;
+  const why = blocked();
+  const foot = `<div class="tws-mk-foot">${at > 0 ? `<button type="button" class="tws-mk-back" data-step="-1">${I("fa-arrow-left")}Indietro</button>` : ""}`
+    + `<span class="tws-mk-why"${why ? "" : " hidden"}>${why}</span><span class="tws-mk-of">${at + 1} di ${PAGES.length}</span>`
+    + `<button type="button" class="tws-mk-next" data-step="1"${why ? " disabled" : ""}>${last ? `${I("fa-skull")}Crea il mostro` : `Avanti${I("fa-arrow-right")}`}</button></div>`;
+  const page = { base: pageBase, vals: pageVals, acts: pageActs, feats: pageFeats, end: pageEnd }[S.page]();
+  return `<header class="window-header"><i class="window-icon fa-solid fa-skull"></i><h1 class="window-title">Creatore di mostri</h1><button type="button" class="header-control fa-solid fa-xmark" aria-label="Chiudi"></button></header>`
+    + `<section class="window-content"><div class="tws-mk-root tws-moc-root">${rail}${summary()}<div class="tws-mk-page">${page}</div>${foot}</div></section>`;
+}
+
+function render() {
+  const pos = [...document.querySelectorAll(".tws-moc-scroll")].map(e => e.scrollTop);
+  document.querySelectorAll(".win").forEach(w => { w.innerHTML = body(); });
+  document.querySelectorAll(".tws-moc-scroll").forEach((e, i) => { e.scrollTop = pos[i] ?? 0; });
+  document.querySelector('[data-k="page"]').innerHTML = PAGES.map(([k, l]) => `<button data-page="${k}" aria-pressed="${S.page === k}">${l}</button>`).join("");
+  document.querySelector('[data-k="mode"]').innerHTML = MODES.map(([k, l]) => `<button data-mode="${k}" aria-pressed="${S.mode === k}">${l}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.mode || d.mon || d.color) S.custom = null;
+  if (b.hasAttribute("data-copy")) S.copy = S.copy ? null : { from:null };
+  else if (d.from) S.copy.from = d.from;
+  else if (d.page) S.page = d.page;
+  else if (d.mode) S.mode = d.mode;
+  else if (d.mon) S.mon = d.mon;
+  else if (d.color) S.color = d.color;
+  else if (d.def) S.defend = d.def;
+  else if (d.step) S.page = PAGES[Math.min(PAGES.length - 1, Math.max(0, PAGES.findIndex(p => p[0] === S.page) + Number(d.step)))][0];
+  else return;
+  render();
+});
+// the name is kept while typing, without redrawing the window
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (!t.matches("[data-name]")) return;
+  if (S.mode === "new") S.name = t.value; else S.custom = t.value;
+  const why = blocked();
+  document.querySelectorAll(".win").forEach(w => {
+    const n = w.querySelector("[data-name]"); if (n !== t) n.value = t.value;
+    w.querySelector(".tws-mk-sname").textContent = title() || "Senza nome";
+    w.querySelector(".tws-mk-why").textContent = why; w.querySelector(".tws-mk-why").hidden = !why;
+    w.querySelector(".tws-mk-next").disabled = !!why;
+  });
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("[data-elem]")) { S.elem = t.checked; S.custom = null; }
+  else if (t.matches("[data-el]")) S.el = t.value;
+  else return;
+  render();
+});
+render();
+</script>
+</body></html>
