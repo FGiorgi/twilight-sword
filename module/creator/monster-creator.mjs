@@ -52,6 +52,25 @@ function isBoss(data) {
   return !!name && game.actors.some(a => String(a.getFlag(SYSTEM_ID, "partOf") ?? "").toLowerCase() === name);
 }
 
+/**
+ * An actor-like view of the draft. A class instance on purpose: an application deep-clones plain objects in its
+ * options, and the editor would then work on a copy.
+ */
+class DraftActor {
+  apps = {};
+  isOwner = true;
+  #data;
+  #redraw;
+  constructor(uuid, data, redraw) { this.uuid = uuid; this.#data = data; this.#redraw = redraw; }
+  get system() { return this.#data.system; }
+  get _source() { return { system: this.#data.system }; }
+  async update(changes) {
+    for (const [k, v] of Object.entries(changes)) foundry.utils.setProperty(this.#data, k, v);
+    for (const app of Object.values(this.apps)) app.render();
+    this.#redraw();
+  }
+}
+
 export class MonsterCreator extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     classes: ["tws-app", "tws-skin", "tws-look-hud", "tws-item-sheet", "tws-mk-app"],
@@ -175,17 +194,7 @@ export class MonsterCreator extends ApplicationV2 {
 
   /** What the action effect editor needs of an actor, over the draft rows. */
   #makeShim() {
-    const data = this.#data, shim = {
-      uuid: `tws-moc-${this.id}-${this.#gen}`, apps: {}, isOwner: true,
-      get system() { return data.system; },
-      get _source() { return { system: data.system }; },
-      update: async changes => {
-        for (const [k, v] of Object.entries(changes)) foundry.utils.setProperty(data, k, v);
-        for (const app of Object.values(shim.apps)) app.render();
-        this.render();
-      }
-    };
-    return shim;
+    return new DraftActor(`tws-moc-${this.id}-${this.#gen}`, this.#data, () => this.render());
   }
 
   #closeEditors() {
