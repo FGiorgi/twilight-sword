@@ -103,9 +103,3 @@ export function actorSwap(actor, twins, to, { mapUuid = u => u, partOf = null } 
   }
   return Object.keys(up).length ? up : null;
 }
-
-/** A token's name follows its actor's name when it was the old one. */
-export function tokenName(tokenName, oldName, newName) {
-  return oldName && newName && same(tokenName, oldName) && !same(oldName, newName) ? newName : undefined;
-}
-

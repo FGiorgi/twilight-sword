@@ -1133,6 +1133,7 @@
       "update": "Sovrascrive",
       "rContent": "Contenuti importati",
       "rActors": "Attori importati",
+      "itemsFailed": "{name}: non tutti gli oggetti sono stati creati, restano quelli di prima.",
       "docs": "Documenti",
       "compendiums": "Compendi",
       "asText": "{n} regole lasciate come testo",

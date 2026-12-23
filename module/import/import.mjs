@@ -311,17 +311,20 @@ export async function runActorImport(docs) {
     const data = { name: a.name, type: a.type, img: a.img, system: a.system, prototypeToken,
       flags: { [SYSTEM_ID]: { legacyId: a.legacyId, key: a.key, ...after } } };
     let actor = existingFor(doc);
-    const updated = !!actor;
+    const updated = !!actor, ids = actor?.items.map(i => i.id) ?? [];
     if (actor) {
-      const ids = actor.items.map(i => i.id);
-      if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids, { twsImport: true });
       for (const e of actor.effects.filter(e => e.statuses?.size)) await e.delete();
       await actor.update({ name: data.name, img: data.img, system: data.system, prototypeToken: data.prototypeToken, flags: data.flags }, { twsNoDefeat: true });
     } else actor = await Actor.create(data, { twsImport: true });
-    if (items.length) await actor.createEmbeddedDocuments("Item", items, { twsImport: true });
+    const made = items.length ? await actor.createEmbeddedDocuments("Item", items, { twsImport: true }) : [];
+    // new first, old after: a failure here never leaves the actor without items (an Origin is refused by design)
+    if (updated && made.length < items.filter(i => i.type !== "origin").length) {
+      if (made.length) await actor.deleteEmbeddedDocuments("Item", made.map(i => i.id), { twsImport: true });
+      ui.notifications.error(game.i18n.format("TWS.Import.itemsFailed", { name: actor.name }), { permanent: true });
+    } else if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids, { twsImport: true });
     for (const s of a.statuses) await actor.toggleStatusEffect(s, { active: true });
     byOld.set(a.legacyId, actor.uuid);
-    rows.push({ name: actor.name, type: actor.type, items: items.length, updated });
+    rows.push({ name: actor.name, type: actor.type, items: actor.items.size, updated });
   }
   return report("TWS.Import.rActors", "fa-file-import", [String(rows.length)], { mode: "actors", rows, notFound });
 }

@@ -138,7 +138,7 @@ export function registerAdvance() {
   // deleting a feat taken with an Advancement gives the Advancement back
   Hooks.on("deleteItem", (item, options, userId) => {
     try {
-      if (!byMe(options, userId) || item.type !== "feat" || !item.getFlag(SYSTEM_ID, "advancement")) return;
+      if (!byMe(options, userId) || options?.twsImport || item.type !== "feat" || !item.getFlag(SYSTEM_ID, "advancement")) return;
       const actor = item.parent;
       if (actor?.type !== "champion" || !actor.isOwner) return;
       actor.update({ "system.advancement.made": A.madeAfterDelete(actor.system.advancement?.made) });

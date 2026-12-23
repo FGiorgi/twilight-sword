@@ -1133,6 +1133,7 @@
       "update": "Overwrite",
       "rContent": "Content imported",
       "rActors": "Actors imported",
+      "itemsFailed": "{name}: not all items could be created, the old ones were kept.",
       "docs": "Documents",
       "compendiums": "Compendiums",
       "asText": "{n} rules left as text",
