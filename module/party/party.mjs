@@ -121,7 +121,6 @@ onGMInTurn("partyQty", async (p, userId) => {
   const item = party?.items.get(p.itemId);
   if (!item || !STACKS.has(item.type)) return;
   const n = Math.trunc(Number(p.qty) || 0);
-  if (n < 1) return item.delete();
   // applied as a difference: the sender's screen may be behind
   const q = Math.max(0, item.system.quantity + n - Math.trunc(Number(p.seen) || 0));
   if (q < 1) return item.delete();

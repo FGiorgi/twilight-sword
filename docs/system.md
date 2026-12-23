@@ -768,4 +768,6 @@ The mock-up is the spec for layout and labels (artifact 1a25fe46-6593-4656-bff5-
 - **Re-import:** already imported actors start unticked in the import pop-up, tag “Overwrite / Sovrascrive”; ticking one still replaces its items and values.
 - Checked in `tws-dev` (GM): two takes of one item and one purse at once, two camp picks, camp end with the night pop-up, import list. A real player over the socket was not tried.
 - From the review: party quantity is applied as a difference; Hearts/Stamina from spells and consumables and the Inn’s day are written in turn; an import file without an id matches no actor.
+- Still open from the audit: GM relay ignores the sender id; language switch reports done after an error; no tests on GM requests or import writes; damage rule written twice (turn.mjs / mdefend.mjs); `rollFor` repeats `rollDamage`; Last HOPE uses the UTC day and a double click; consumable double click; unused exports.
+- The queue only covers writes made in the same window: a player’s own consumable runs in the player’s window.
 - Left open (narrow windows): parts gathering, GM clicks on the camp card; with Foundry manual dice the queue waits for the typed die.

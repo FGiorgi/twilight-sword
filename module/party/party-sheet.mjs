@@ -332,8 +332,9 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** New quantity (GM and party players); below 1 asks first, then removes the item. */
   async #setQty(item, qty, el) {
     if (!item || !this.partyUser) return;
-    // what this screen showed before the edit; moved on so that two quick steps add up
-    const seen = Number(el?.defaultValue ?? item.system.quantity);
+    // typed field: what it showed before, moved on so that two quick edits add up; a button starts from the item
+    const typed = el?.matches?.("input");
+    const seen = Number(typed ? el.defaultValue : item.system.quantity);
     if (qty < 1) {
       const ok = await foundry.applications.api.DialogV2.confirm({
         window: { title: game.i18n.localize("TWS.Party.removeItemTitle") },
@@ -342,7 +343,7 @@ export class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (!ok) { if (el?.matches?.("input")) el.value = item.system.quantity; return; }
       return P.changeQty(this.actor, item, 0, seen);
     }
-    if (el) el.defaultValue = qty;
+    if (typed) el.defaultValue = qty;
     return P.changeQty(this.actor, item, qty, seen);
   }
 
