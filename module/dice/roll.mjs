@@ -360,7 +360,7 @@ export async function castSpell(actor, item, o = {}) {
     const answer = await askExpended({ actor, item, event: o.event });
     if (!answer) return null;
     pay = !answer.free;
-    if (pay && (Number(actor.system.stamina?.value) || 0) < 1) return ui.notifications.warn("TWS.Roll.expendedNoStamina", { localize: true });
+    if (pay && spendableStamina(actor) < 1) return ui.notifications.warn("TWS.Roll.expendedNoStamina", { localize: true });
   }
 
   // pay for an expended spell before rolling (separate from spending Stamina for Advantage)

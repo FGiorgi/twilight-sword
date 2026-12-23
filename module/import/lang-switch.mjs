@@ -12,6 +12,7 @@ import { ruleTables, saveRuleTables } from "../tables/rule-tables.mjs";
 import { startingGear, saveStartingGear } from "../creator/starting-gear.mjs";
 import * as SG from "../creator/gear-math.mjs";
 import { CONTENT_LANGS, contentLang } from "../content-lang.mjs";
+import { isLeadWindow } from "../socket.mjs";
 import { itemSwap, actorSwap, pickText } from "./lang-swap-math.mjs";
 
 const L = k => game.i18n.localize(k);
@@ -197,7 +198,7 @@ export function registerLangSwitch() {
 /** The setting's onChange: the GM who changed it swaps the world (not on the first automatic set). */
 export function onContentLangChange(value, options = {}, userId = null) {
   try {
-    if (options?.twsNoSwap || !game.user?.isGM || (userId && userId !== game.user.id)) return;
+    if (options?.twsNoSwap || !game.user?.isGM || (userId && userId !== game.user.id) || !isLeadWindow()) return;
     switchContent(value);
   } catch (err) { console.error(`${SYSTEM_ID} | content language`, err); }
 }

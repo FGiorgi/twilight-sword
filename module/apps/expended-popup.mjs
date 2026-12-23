@@ -3,6 +3,7 @@
  * casting it again costs 1 Stamina, or tick "Cast without spending Stamina". Cancel, a click outside or Esc closes it.
  * Frameless, opens under the clicked icon. Resolves { free } on Cast, or null.
  */
+import { spendableStamina } from "../journey/weather.mjs";
 import { themeCls } from "../theme.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -13,7 +14,7 @@ let open = null;
 export function askExpended({ actor, item, event } = {}) {
   open?.(null);
   return new Promise(resolve => {
-    const stamina = Number(actor?.system?.stamina?.value) || 0;
+    const stamina = spendableStamina(actor);
     const pop = document.createElement("div");
     pop.className = `tws-skin tws-look-hud tws-boonpop tws-xpop${themeCls()}`;
     pop.setAttribute("role", "dialog");

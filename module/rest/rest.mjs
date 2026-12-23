@@ -4,7 +4,7 @@
  * player over the system socket; Champions with no player online rest on the GM's screen.
  */
 import { SYSTEM_ID, TWS } from "../config.mjs";
-import { onUser, toUser } from "../socket.mjs";
+import { onUser, toUser, askInTurn } from "../socket.mjs";
 import { popup, membersOf } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import * as R from "./rest-math.mjs";
@@ -257,6 +257,6 @@ export function registerRest() {
   onUser("restAsk", async ({ actorUuid, kind }) => {
     const actor = actorUuid ? await fromUuid(actorUuid) : null;
     if (!actor?.isOwner) return;
-    return kind === "short" ? shortRest(actor) : longRest(actor);
+    return askInTurn(() => (kind === "short" ? shortRest(actor) : longRest(actor)));
   });
 }

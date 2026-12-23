@@ -9,6 +9,7 @@
  *    in the fight (Sit out / Gather / Help +1 / Help find better); the gatherer or the GM clicks Accept and roll.
  * The roll and the items are handled by the active GM (one place decides who was first; no permission trouble).
  */
+import { safeNodes } from "../dice/safe.mjs";
 import * as P from "./parts-math.mjs";
 import * as C from "../craft/craft-math.mjs";
 import * as T from "../craft/tables.mjs";
@@ -325,7 +326,7 @@ function redraw(state) {
   if (!o) return;
   o.state = state;
   const body = o.pop.querySelector("[data-mp-body]");
-  if (body) body.innerHTML = rolesBody(state);
+  if (body) body.replaceChildren(safeNodes(rolesBody(state)));
   o.refresh();
   centreTiles(o.pop);
 }

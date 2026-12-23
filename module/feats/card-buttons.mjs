@@ -45,7 +45,7 @@ export function featRowHTML(message) {
   try {
     const s = message?.system, x = s?.extra ?? {};
     // no feat buttons on Forage / Cook / Brew checks: a reroll would not redo what the roll found or made
-    if (message?.type !== "roll" || !["attack", "check", "spell"].includes(s?.kind) || x.noRoll || x.defeat || x.forage || x.craft || x.gather || x.action === "durability" || x.action === "initiative") return "";
+    if (message?.type !== "roll" || !["attack", "check", "spell"].includes(s?.kind) || x.noRoll || x.applied || x.defeat || x.forage || x.craft || x.gather || x.action === "durability" || x.action === "initiative") return "";
     const actor = speaker(message);
     if (!actor || !["champion", "npc"].includes(actor.type) || !actor.isOwner) return "";
     const used = x.featsUsed ?? [];

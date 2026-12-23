@@ -8,7 +8,7 @@
  * Who runs it: one client per actor, the same one the Rest uses (the active player who owns it, preferring the user whose
  * character it is; else the active GM). Card changes a player can't make go through the GM (`asGM`).
  */
-import { onGM, asGM, isLeadGM, onGMInTurn, owns } from "../socket.mjs";
+import { onGM, asGM, isLeadGM, onGMInTurn, owns, isLeadWindow } from "../socket.mjs";
 import { rollCheck, postCard } from "../dice/roll.mjs";
 import * as D from "./defeat-math.mjs";
 
@@ -22,7 +22,7 @@ export function deciderOf(actor) {
   const players = game.users.filter(u => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"));
   return players.find(u => u.character?.id === actor.id) ?? players[0] ?? game.users.activeGM ?? null;
 }
-const mine = actor => deciderOf(actor)?.id === game.user.id;
+const mine = actor => deciderOf(actor)?.id === game.user.id && isLeadWindow();
 
 const lostDone = new Set(); // combats already lost (GM)
 
@@ -117,7 +117,7 @@ async function gmSave({ messageId, saverUuid }, userId) {
   await saver.update({ "system.boon.value": 0 });
   await target.update({ "system.hearts.value": to }, { twsNoDefeat: true });
   await setStatus(target, "ko", false);
-  await msg.update({ "system.extra.defeat.saved": { by: saver.name, roll: roll.total, from, to }, "system.extra.defeat.asking": false });
+  await msg.update({ "system.extra.defeat.saved": { by: saver.name, roll: roll.total, from, to } });
 }
 
 /** GM: small changes to a defeat card (a player can't update the GM's or another player's message). */
@@ -125,18 +125,16 @@ async function gmCard({ messageId, set }, userId) {
   const msg = game.messages.get(messageId);
   const uuid = msg?.system?.extra?.defeat?.actorUuid;
   if (!msg || !set || !owns(userId, uuid ? fromUuidSync(uuid) : msg.speakerActor)) return;
-  const ok = Object.keys(set).every(k => ["system.extra.defeat.asking", "system.extra.defeat.done"].includes(k));
+  const ok = Object.keys(set).every(k => k === "system.extra.defeat.done");
   if (ok) await msg.update(set);
 }
 
-/** GM: every Champion in the started combat is K.O. (and no K.O. player is still answering the BOON pop-up) → lost. */
+/** GM: every Champion in the started combat is K.O. → lost. */
 async function gmLost() {
   const combat = game.combat;
   if (!combat?.started || lostDone.has(combat.id)) return;
   const champs = [...new Map(combat.combatants.filter(c => c.actor?.type === "champion").map(c => [c.actor.uuid, c.actor])).values()];
   if (!D.allKo(champs.map(a => ({ ko: isKo(a) })))) return;
-  const open = game.messages.contents.slice(-40).some(m => m.system?.extra?.defeat?.asking);
-  if (open) return;
   lostDone.add(combat.id);
   await ChatMessage.create({ type: "roll", content: "", speaker: { alias: game.user.name },
     system: { kind: "defeat", extra: { action: "defeat", title: "TWS.Defeat.lostT", sub: [], icon: "fa-skull", defeat: { mode: "lost" } } } });

@@ -79,7 +79,7 @@ async function rollSave(message, i) {
   if ((btn.rolled ?? []).includes(actor.uuid)) return;
   // Stun (core p. 54): the roll card carries the Turn it was for, for its Pass the Turn button
   const stun = save.skip?.combat ? { stunPass: { ...save.skip, uuid: actor.uuid } } : null;
-  const msg = await actor.rollCheck(save.ab, { reason: save.feat, ...(stun ? { extra: stun } : {}) });
+  const msg = await actor.rollCheck(save.ab, { reason: save.feat, extra: { applied: true, ...stun } });
   if (!msg) return;
   const ok = isSuccess(msg.system.outcome);
   let line;

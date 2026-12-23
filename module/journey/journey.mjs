@@ -6,7 +6,7 @@
  * In combat: thunder rolls each Round (STORM 2+), Burn / Freeze at the start of a Champion's Turn (HOT 2, COLD).
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { asGM, onGM, toUser, onUser, isLeadGM, onGMInTurn, inTurn } from "../socket.mjs";
+import { asGM, onGM, toUser, onUser, isLeadGM, onGMInTurn, inTurn, askInTurn } from "../socket.mjs";
 import { membersOf } from "../party/party.mjs";
 import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
@@ -245,7 +245,7 @@ async function doAct(actor, act) {
     return { k: "TWS.Journey.arrowsDone", d: { n: r.total } };
   }
   if (act === "scout") {
-    const msg = await actor.rollCheck("per", { sub: ["TWS.Journey.a.scout"] });
+    const msg = await actor.rollCheck("per", { sub: ["TWS.Journey.a.scout"], extra: { applied: true } });
     if (!msg) return null;
     const s = msg.system ?? {};
     const ok = ["success", "critical"].includes(s.outcome);
@@ -322,7 +322,7 @@ export async function campNight(message) {
   for (const r of watchers) {
     const actor = await fromUuid(r.uuid);
     if (!actor) continue;
-    const msg = await actor.rollCheck("per", { vs: { adv: ["TWS.Journey.a.watch"] }, sub: ["TWS.Journey.a.watch"] });
+    const msg = await actor.rollCheck("per", { vs: { adv: ["TWS.Journey.a.watch"] }, sub: ["TWS.Journey.a.watch"], extra: { applied: true } });
     if (!msg) continue;
     const s = msg.system ?? {};
     const ok = ["success", "critical"].includes(s.outcome);
@@ -515,7 +515,7 @@ export function registerJourney() {
   });
   onUser("jyNote", ({ key }) => ui.notifications.info(key, { localize: true }));
   // End camp: the GM asks this player to run their Champion's camp action
-  onUser("jyDoAct", ({ messageId, uuid, act }) => { if (RUN_ACTS.includes(act)) runAct(messageId, uuid, act); });
+  onUser("jyDoAct", ({ messageId, uuid, act }) => { if (RUN_ACTS.includes(act)) askInTurn(() => runAct(messageId, uuid, act)); });
 }
 
 export { weatherOf };

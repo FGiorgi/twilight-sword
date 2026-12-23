@@ -17,6 +17,7 @@ import { choicesFor } from "../monster/mdefend.mjs";
 import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
 import { propertyTag } from "../tables/rule-tables.mjs";
 import { smithHTML, wireSmith } from "../party/smith.mjs";
+import { safeNodes } from "./safe.mjs";
 import { duraTracked } from "../data/durability.mjs";
 import { weaponMatches } from "../data/fx.mjs";
 
@@ -731,7 +732,7 @@ function boonRoller(message) {
   const s = message?.system, x = s?.extra ?? {};
   if (message?.type !== "roll" || !s) return null;
   if (!["check", "attack", "spell"].includes(s.kind) || ["durability", "initiative"].includes(x.action)) return null;
-  if (x.forage || x.craft || x.gather || x.noRoll) return null;   // what the roll found or made is already done (2026-12-14); a magic item rolls nothing
+  if (x.forage || x.craft || x.gather || x.noRoll || x.applied) return null;   // what the roll found or made is already done (2026-12-14); a magic item rolls nothing
   if (!["success", "failure", "fumble"].includes(s.outcome) || x.ko || x.boon) return null;
   // spent (2026-12-18): its damage was already dealt, or a Monster defended against it
   if ((x.took ?? []).length || (x.mdef ?? []).length) return null;
@@ -778,24 +779,23 @@ export function onRenderChatMessage(message, html) {
     // other messages, and our rolls this viewer may not see (blind): the message card ("Hidden roll")
     if (message.type !== "roll" || !message.isContentVisible) return messageCard(message, html);
     const band = bandHTML(message);
-    const wrap = document.createElement("div");
     const monster = message.system?.kind === "monster" ? monsterViewer(message) : null;
     const after = monster ? null : afterViewer(message);
     const defeat = message.system?.extra?.defeat ? defeatViewer(message) : {};
     const feats = monster ? "" : featRowHTML(message);
     const parts = message.system?.kind === "parts" ? partsViewer(message) : null;
-    wrap.innerHTML = cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), lastHope: canUseLastHope(message), monster, after, feats, rolls: message.rolls, id: message.id, parts, ...defeat });
-    if (band) wrap.firstElementChild?.classList.add("tws-whisp");
+    const card = safeNodes(cardHTML(message.system, { meta: metaHTML(message, { band: !!band }) + band, boon: canUseBoon(message), lastHope: canUseLastHope(message), monster, after, feats, rolls: message.rolls, id: message.id, parts, ...defeat }));
+    if (band) card.firstElementChild?.classList.add("tws-whisp");
     html.classList.add("tws-cmsg");
     html.style.setProperty("--u", message.author?.color?.css ?? "");
-    html.replaceChildren(...wrap.childNodes);
+    html.replaceChildren(card);
     // repairs (blacksmith card, Build cast card; p. 73)
     if (message.system?.extra?.smith) {
       const lines = smithHTML(message);
       if (lines) {
         let body = html.querySelector(".tws-cb:not(.tws-desc)");
         if (!body) { body = document.createElement("div"); body.className = "tws-cb"; html.querySelector(".tws-card")?.append(body); }
-        body.insertAdjacentHTML("beforeend", lines);
+        body.append(safeNodes(lines));
         wireSmith(message, html);
       }
     }
