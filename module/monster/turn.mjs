@@ -7,7 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
 import { lineEdges, lineMods, linePlan, lineActive } from "../data/fx.mjs";
-import { asGM, onGM, isLeadGM, onGMInTurn } from "../socket.mjs";
+import { asGM, onGM, isLeadGM, onGMInTurn, owns } from "../socket.mjs";
 import { isBroken } from "../data/durability.mjs";
 import { suffer } from "./mdefend.mjs";
 
@@ -404,15 +404,15 @@ export async function applyPlan(actor, plan, { origin, source, more = null }) {
 
 /* ------------------------------------------------------------------ GM side */
 
-onGMInTurn("cardDura", async ({ messageId, dura }) => {
+onGMInTurn("cardDura", async ({ messageId, dura }, userId) => {
   const m = game.messages.get(messageId);
-  if (!m || m.type !== "roll" || m.system.extra?.dura || !dura) return;
+  if (!m || m.type !== "roll" || m.system.extra?.dura || !dura || !owns(userId, m.speakerActor)) return;
   await m.update({ "system.extra.dura": { after: Number(dura.after) || 0, broken: !!dura.broken } });
 });
 
-onGMInTurn("cardTook", async ({ messageId, entry }) => {
+onGMInTurn("cardTook", async ({ messageId, entry }, userId) => {
   const m = game.messages.get(messageId);
-  if (!m || m.type !== "roll" || !entry?.uuid) return;
+  if (!m || m.type !== "roll" || !entry?.uuid || !owns(userId, fromUuidSync(entry.uuid))) return;
   const took = [...(m.system.extra?.took ?? [])];
   if (took.some(t => t.uuid === entry.uuid)) return;
   took.push(entry);

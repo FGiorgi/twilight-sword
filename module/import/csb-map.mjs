@@ -3,8 +3,11 @@
  * converter (node, tools/convert-content.mjs) and the in-world actor importer share it, and the unit tests can run it.
  * Old data paths: docs/legacy/core.md §4. Reads only; the old world is never written.
  */
-import { ABILITY_KEYS, WEAPON_ABILITIES, KINS, WAYS, STATUS_KEYS } from "../config.mjs";
+import { SYSTEM_ID, ABILITY_KEYS, WEAPON_ABILITIES, KINS, WAYS, STATUS_KEYS } from "../config.mjs";
 import { parseDuration } from "../data/fx.mjs";
+
+/** The actor already imported from this old id (a file without one matches nothing). */
+export const importedBefore = (oldId, actors) => (oldId && actors.find(a => a.getFlag(SYSTEM_ID, "legacyId") === oldId)) || null;
 
 export const LEGACY_FLAG = "twilight-sword-automation";
 

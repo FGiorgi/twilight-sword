@@ -6,6 +6,7 @@
  */
 
 import { themeCls } from "../theme.mjs";
+import { sessionKey } from "./rules.mjs";
 import { SYSTEM_ID, TWS } from "../config.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { featRowHTML, freeDefenseHTML } from "../feats/card-buttons.mjs";
@@ -714,8 +715,6 @@ export function canUseBoon(message) {
   return !!actor && (Number(actor.system.boon?.value) || 0) > 0;
 }
 
-/** Today's session key for Last HOPE (once per Session, core p. 35: one real day = one Session). */
-export const sessionKey = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Can this viewer use Last HOPE on this roll card (core p. 35)? Same rolls as BOON, for a Champion without BOON,

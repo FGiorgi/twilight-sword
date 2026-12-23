@@ -10,7 +10,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { popup } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
-import { templateOf, actorFromCsb, itemFromCsb, legacyKey, ownValues, LEGACY_FLAG } from "./csb-map.mjs";
+import { templateOf, actorFromCsb, itemFromCsb, legacyKey, ownValues, LEGACY_FLAG, importedBefore } from "./csb-map.mjs";
 import { lineNeedsChoice } from "../data/fx.mjs";
 import { ruleTables, saveRuleTables } from "../tables/rule-tables.mjs";
 import { SLOT_IDS } from "../tables/rule-tables-math.mjs";
@@ -191,7 +191,7 @@ export function actorsInFiles(files) {
   return out;
 }
 
-const existingFor = doc => (doc._id && game.actors.find(a => a.getFlag(SYSTEM_ID, "legacyId") === doc._id)) || null;
+const existingFor = doc => importedBefore(doc._id, game.actors);
 
 export async function importActors(event = null) {
   if (!game.user.isGM) return;

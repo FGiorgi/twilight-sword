@@ -35,7 +35,7 @@ export const isLeadGM = () => !!game.user?.isActiveGM && isLeadWindow();
 /** Did this window make the change (create / update / delete) the hook reports? */
 export const byMe = (options, userId) => userId === game.user.id && options?.twsClient === CLIENT;
 
-function hello(op) { game.socket.emit(SOCKET, { type: "_win", op, client: CLIENT, born: BORN, userId: game.user.id }); }
+function hello(op) { game.socket.emit(SOCKET, { type: "_win", op, client: CLIENT, born: BORN }); }
 
 /** Register what a client does when the GM asks this user (`toUser`). */
 export function onUser(type, fn) { userHandlers.set(type, fn); }
@@ -43,29 +43,30 @@ export function onUser(type, fn) { userHandlers.set(type, fn); }
 /** GM → one user: run that user's handler (directly if it is this user). */
 export function toUser(userId, type, payload = {}) {
   if (userId === game.user.id) return userHandlers.get(type)?.(payload);
-  game.socket.emit(SOCKET, { type, payload, to: userId, userId: game.user.id });
+  game.socket.emit(SOCKET, { type, payload, to: userId });
 }
 
 /** Register what the GM does for a request type. */
 export function onGM(type, fn) { handlers.set(type, fn); }
 
 export function registerSocket() {
-  game.socket.on(SOCKET, async data => {
+  // senderId comes from the Foundry server: a user id written inside the message could be anyone's
+  game.socket.on(SOCKET, async (data, senderId) => {
     try {
-      if (!data?.type) return;
+      if (!data?.type || !senderId) return;
       if (data.type === "_win") {
-        if (data.userId !== game.user.id || data.client === CLIENT) return;
+        if (senderId !== game.user.id || data.client === CLIENT) return;
         if (data.op === "bye") peers.delete(data.client);
         else peers.set(data.client, { born: Number(data.born) || 0, seen: Date.now() });
         if (data.op === "hello") hello("beat");
         return;
       }
       if (data.to) {
-        if (data.to === game.user.id && game.users.get(data.userId)?.isGM && isLeadWindow()) await userHandlers.get(data.type)?.(data.payload ?? {});
+        if (data.to === game.user.id && game.users.get(senderId)?.isGM && isLeadWindow()) await userHandlers.get(data.type)?.(data.payload ?? {});
         return;
       }
       if (!isLeadGM()) return;
-      await handlers.get(data.type)?.(data.payload ?? {}, data.userId);
+      await handlers.get(data.type)?.(data.payload ?? {}, senderId);
     } catch (err) { console.error("twilight-sword | socket", err); }
   });
   // windows of the same user
@@ -96,5 +97,11 @@ export const onGMInTurn = (type, fn) => onGM(type, (payload, userId) => inTurn((
 export async function asGM(type, payload = {}) {
   if (game.user.isGM) return handlers.get(type)?.(payload, game.user.id);
   if (!game.users.activeGM) return ui.notifications.warn("TWS.Socket.noGM", { localize: true });
-  game.socket.emit(SOCKET, { type, payload, userId: game.user.id });
+  game.socket.emit(SOCKET, { type, payload });
+}
+
+/** GM side: may this user act for this actor? */
+export function owns(userId, actor) {
+  const user = game.users.get(userId);
+  return !!user && (user.isGM || !!actor?.testUserPermission?.(user, "OWNER"));
 }

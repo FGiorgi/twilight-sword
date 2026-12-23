@@ -61,6 +61,13 @@ export function actionSources(action, statuses = new Set()) {
  * "all" (every ability roll), an ability key, "attack", "ranged", "dodge", "parry" (several: space or comma).
  * Value "once": the effect is removed after the next roll it applied to.
  */
+/** Today's key for Last HOPE (once per Session, core p. 35: one real day = one Session).
+ *  The day starts at 5 in the morning, local time: an evening running past midnight stays one Session. */
+export function sessionKey(now = new Date()) {
+  const d = new Date(now.getTime() - 5 * 3600000);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+}
+
 export const parseTargets = key => String(key ?? "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
 
 /**

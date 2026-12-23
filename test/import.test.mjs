@@ -177,3 +177,10 @@ test("spells that repair as a blacksmith get a repair line", async () => {
   const out = itemFromCsb({ name: "Mend", template: "Spell", props: { category: "Common", effect: "Fix things. You can also use this spell to repair weapons as if you were a blacksmith." } });
   assert.ok((out?.system?.fx ?? []).some(l => l.kind === "repair"));
 });
+
+test("re-import finds the actor made from the same old id, and only that one", () => {
+  const mira = { getFlag: (_, k) => k === "legacyId" ? "abc" : undefined }, hand = { getFlag: () => undefined };
+  assert.equal(map.importedBefore("abc", [hand, mira]), mira);
+  assert.equal(map.importedBefore("zzz", [hand, mira]), null);
+  assert.equal(map.importedBefore(undefined, [hand, mira]), null);   // a file without _id overwrites nothing
+});

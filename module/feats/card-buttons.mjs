@@ -6,7 +6,7 @@
  * Which buttons a card gets is decided by cardButtons / freeDefenses (module/data/fx.mjs, pure, tested).
  */
 import { cardButtons, freeDefenses } from "../data/fx.mjs";
-import { asGM, onGMInTurn } from "../socket.mjs";
+import { asGM, onGMInTurn, owns } from "../socket.mjs";
 import { spendableStamina } from "../journey/weather.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
@@ -102,9 +102,9 @@ async function markUsed(message, entry) {
   }
   return asGM("featUsed", { messageId: message.id, entry });
 }
-onGMInTurn("featUsed", async ({ messageId, entry }) => {
+onGMInTurn("featUsed", async ({ messageId, entry }, userId) => {
   const m = game.messages.get(messageId);
-  if (!m || m.type !== "roll" || !entry?.id) return;
+  if (!m || m.type !== "roll" || !entry?.id || !owns(userId, m.speakerActor)) return;
   const used = [...(m.system.extra?.featsUsed ?? [])];
   if (used.some(u => u.id === entry.id)) return;
   used.push({ id: String(entry.id), name: String(entry.name ?? "") });
@@ -158,9 +158,9 @@ export async function useCardFeat(message, id) {
   } catch (err) { console.error("twilight-sword | card feat", err); }
   finally { setTimeout(() => busy.delete(key), 1500); }
 }
-onGMInTurn("featDouble", async ({ messageId, name }) => {
+onGMInTurn("featDouble", async ({ messageId, name }, userId) => {
   const m = game.messages.get(messageId);
-  if (!m || m.type !== "roll" || m.system.kind !== "spell" || m.system.extra?.doubledBy) return;
+  if (!m || m.type !== "roll" || m.system.kind !== "spell" || m.system.extra?.doubledBy || !owns(userId, m.speakerActor)) return;
   await m.update({ "system.damage.total": num(m.system.damage?.total) * 2, "system.extra.doubledBy": String(name ?? "") });
 });
 

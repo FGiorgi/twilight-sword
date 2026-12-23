@@ -8,7 +8,7 @@
  * Who runs it: one client per actor, the same one the Rest uses (the active player who owns it, preferring the user whose
  * character it is; else the active GM). Card changes a player can't make go through the GM (`asGM`).
  */
-import { onGM, asGM, isLeadGM, onGMInTurn } from "../socket.mjs";
+import { onGM, asGM, isLeadGM, onGMInTurn, owns } from "../socket.mjs";
 import { rollCheck, postCard } from "../dice/roll.mjs";
 import * as D from "./defeat-math.mjs";
 
@@ -121,9 +121,10 @@ async function gmSave({ messageId, saverUuid }, userId) {
 }
 
 /** GM: small changes to a defeat card (a player can't update the GM's or another player's message). */
-async function gmCard({ messageId, set }) {
+async function gmCard({ messageId, set }, userId) {
   const msg = game.messages.get(messageId);
-  if (!msg || !set) return;
+  const uuid = msg?.system?.extra?.defeat?.actorUuid;
+  if (!msg || !set || !owns(userId, uuid ? fromUuidSync(uuid) : msg.speakerActor)) return;
   const ok = Object.keys(set).every(k => ["system.extra.defeat.asking", "system.extra.defeat.done"].includes(k));
   if (ok) await msg.update(set);
 }

@@ -13,7 +13,7 @@ import { isBroken } from "../data/durability.mjs";
 import { lineEdges, lineMods, weaponLines, spellEffectLines, spellHealDice } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
 import { spendableStamina } from "../journey/weather.mjs";
-import { onGMInTurn } from "../socket.mjs";
+import { asGM, onGMInTurn, owns } from "../socket.mjs";
 
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
 
@@ -183,6 +183,19 @@ async function rollDamage(dmg, outcome, kind, critMult = 2) {
  * a spell stays ready (as on a natural 1), the Champion's BOON goes to 0. The same card is updated.
  */
 export async function useBoon(message, { last = false } = {}) {
+  // Last HOPE is once per Session for the whole party: only the GM can check and take it without two clicks passing
+  if (last) return asGM("lastHope", { messageId: message.id });
+  return boonNow(message);
+}
+
+const booning = new Set(); // cards being turned now (double clicks)
+async function boonNow(message, { last = false } = {}) {
+  if (booning.has(message.id)) return;
+  booning.add(message.id);
+  try { return await turnCritical(message, last); } finally { booning.delete(message.id); }
+}
+
+async function turnCritical(message, last) {
   const { canUseBoon, canUseLastHope, speakerActor } = await import("./card.mjs");
   if (!(last ? canUseLastHope(message) : canUseBoon(message))) return ui.notifications.warn("TWS.Boon.cantUse", { localize: true });
   const actor = speakerActor(message);
@@ -193,8 +206,8 @@ export async function useBoon(message, { last = false } = {}) {
     const lost = await new Roll("1d4").evaluate();
     try { game.dice3d?.showForRoll?.(lost, game.user, true); } catch {}
     update["system.extra.lastHope"] = lost.total;
-    const { asGM } = await import("../socket.mjs");
-    await asGM("lastHope", { actorUuid: actor.uuid, n: lost.total });
+    await game.settings.set(SYSTEM_ID, "lastHope", R.sessionKey());
+    await loseHope(actor, lost.total);
   }
   const dmg = x.dmgSpec ?? (s.damage?.formula ? { formula: s.damage.formula } : null);
   const rolled = !!s.damage?.formula && Number(s.damage.total) > 0;
@@ -208,7 +221,7 @@ export async function useBoon(message, { last = false } = {}) {
     // keep the new damage dice on the message, for the card's roll details
     update.rolls = [...(message.rolls ?? []), ...r.rolls].map(x => (typeof x.toJSON === "function" ? x.toJSON() : x));
     try { game.dice3d?.showForRoll?.(r.rolls[0], game.user, true); } catch {}
-    foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, false);
+    foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, last); // Last HOPE runs on the GM: everyone hears it
   }
   if (x.defeat?.ko && !x.defeat.saved) update["system.extra.defeat.ko"] = false;
   await message.update(update);
@@ -529,11 +542,13 @@ export async function testDurability(actor, item) {
 
 
 /** GM: Last HOPE was used (core p. 35, 139): mark this Session, lower the shared HOPE of the Champion and their party. */
-onGMInTurn("lastHope", async ({ actorUuid, n }) => {
-  const { sessionKey } = await import("./card.mjs");
-  await game.settings.set(SYSTEM_ID, "lastHope", sessionKey());
-  const actor = actorUuid ? await fromUuid(actorUuid) : null;
-  if (!actor) return;
+onGMInTurn("lastHope", async ({ messageId }, userId) => {
+  const message = game.messages.get(messageId);
+  if (message && owns(userId, message.speakerActor) && (game.users.get(userId).isGM || message.author?.id === userId)) await boonNow(message, { last: true });
+});
+
+/** The whole party loses the same HOPE (it is shared). */
+async function loseHope(actor, n) {
   const { membersOf } = await import("../party/party.mjs");
   const champs = new Map([[actor.uuid, actor]]);
   for (const party of game.actors.filter(a => a.type === "party")) {
@@ -543,4 +558,4 @@ onGMInTurn("lastHope", async ({ actorUuid, n }) => {
   }
   const lose = Math.max(0, Number(n) || 0);
   for (const c of champs.values()) await c.update({ "system.hope.value": (Number(c.system.hope?.value) || 0) - lose });
-});
+}

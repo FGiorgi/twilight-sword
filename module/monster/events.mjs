@@ -10,7 +10,7 @@
 import * as E from "./events-math.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { postNotice, onNotice } from "./notice.mjs";
-import { asGM, isLeadGM, byMe, onGMInTurn } from "../socket.mjs";
+import { asGM, isLeadGM, byMe, onGMInTurn, owns } from "../socket.mjs";
 import { isSuccess } from "../dice/rules.mjs";
 
 const num = v => Number(v) || 0;
@@ -108,9 +108,9 @@ async function rollSave(message, i) {
   }
   await asGM("noticeRolled", { messageId: message.id, i, uuid: actor.uuid, line });
 }
-onGMInTurn("noticeRolled", async ({ messageId, i, uuid, line }) => {
+onGMInTurn("noticeRolled", async ({ messageId, i, uuid, line }, userId) => {
   const m = game.messages.get(messageId), n = m?.system?.extra?.notice;
-  if (!n?.btns?.[i] || (n.btns[i].rolled ?? []).includes(uuid)) return;
+  if (!n?.btns?.[i] || (n.btns[i].rolled ?? []).includes(uuid) || !owns(userId, fromUuidSync(uuid))) return;
   const btns = n.btns.map((b, k) => (k === i ? { ...b, rolled: [...(b.rolled ?? []), uuid], done: !!b.save?.only } : b));
   await m.update({ "system.extra.notice.btns": btns, "system.extra.notice.lines": [...(n.lines ?? []), line] });
 });
