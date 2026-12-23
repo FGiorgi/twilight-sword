@@ -61,7 +61,6 @@ export function actionSources(action, statuses = new Set()) {
  * "all" (every ability roll), an ability key, "attack", "ranged", "dodge", "parry" (several: space or comma).
  * Value "once": the effect is removed after the next roll it applied to.
  */
-export const EDGE_ACTION_TARGETS = ["attack", "ranged", "melee", "dodge", "parry", "initiative"];
 export const parseTargets = key => String(key ?? "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
 
 /**

@@ -193,8 +193,18 @@ async function postUseCard(actor, extra) {
   return ChatMessage.create({ type: "roll", system, speaker: ChatMessage.getSpeaker({ actor }), content: cardHTML(system) });
 }
 
+/** Items being used now: the item goes only after the effects and pop-ups, so a second click is ignored until then. */
+const using = new Set();
+async function once(item, fn) {
+  const key = item?.uuid;
+  if (using.has(key)) return null;
+  using.add(key);
+  try { return await fn(); } finally { using.delete(key); }
+}
+
 /** Use a consumable (sheet icon). */
-export async function useConsumable(actor, item, { event = null } = {}) {
+export const useConsumable = (actor, item, o) => once(item, () => consumeNow(actor, item, o));
+async function consumeNow(actor, item, { event = null } = {}) {
   if (!actor?.isOwner || item?.type !== "consumable") return null;
   if (num(item.system.quantity) < 1) return ui.notifications.warn(game.i18n.format("TWS.Use.none", { name: item.name }));
   // a scroll (core p. 101): reading it casts its spells (no roll), then it is used up
@@ -224,7 +234,8 @@ export async function useConsumable(actor, item, { event = null } = {}) {
 }
 
 /** Eat a raw fruit or vegetable: 1 Heart (p. 76). */
-export async function eatRaw(actor, item) {
+export const eatRaw = (actor, item) => once(item, () => eatNow(actor, item));
+async function eatNow(actor, item) {
   if (!actor?.isOwner || !C.canEatRaw(item)) return null;
   if (num(item.system.quantity) < 1) return ui.notifications.warn(game.i18n.format("TWS.Use.none", { name: item.name }));
   const h = actor.system.hearts ?? {};

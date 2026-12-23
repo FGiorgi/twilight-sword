@@ -124,24 +124,9 @@ export async function rollFor(actor, spec, o = {}) {
   const rolls = [roll];
   let damage = { total: 0, formula: "", element: "", doubled: false }, damageParts = [];
   if (spec.damage?.formula && R.isSuccess(outcome)) {
-    const main = await new Roll(spec.damage.formula).evaluate();
-    rolls.push(main);
-    damageParts.push({ formula: spec.damage.formula, total: main.total });
-    let total = main.total;
-    if (spec.damage.elemental) {
-      const el = await new Roll(spec.damage.elemental).evaluate();
-      rolls.push(el);
-      damageParts.push({ formula: spec.damage.elemental, total: el.total, element: spec.damage.element ?? "" });
-      total += el.total;
-    }
-    // flat bonuses from feats (phase 0.4): "+1 damage with ranged weapons", Monster "heavy weapons deal +2"
-    for (const b of spec.damage.bonus ?? []) {
-      damageParts.push({ formula: (b.value > 0 ? "+" : "") + b.value, total: b.value, label: b.label });
-      total += b.value;
-    }
-    total = Math.max(0, total);
-    const mult = R.damageMultiplier(outcome, spec.kind, spec.critMult);
-    damage = { total: total * mult, formula: damageParts.map(p => p.formula).join(" + "), element: spec.damage.element ?? "", doubled: mult > 1 };
+    const d = await rollDamage(spec.damage, outcome, spec.kind, spec.critMult);
+    rolls.push(...d.rolls);
+    ({ damage, damageParts } = d);
   }
 
   // a healing spell's Hearts, rolled once on a success; Apply effects gives them as rolled (user, 2026-12-19)
@@ -542,7 +527,6 @@ export async function testDurability(actor, item) {
   return postCard(actor, system, [roll]);
 }
 
-export const ROLLS = { rollFor, rollCheck, rollAttack, rollUnarmed, castSpell, postItem, rollInitiative, testDurability, SYSTEM_ID };
 
 /** GM: Last HOPE was used (core p. 35, 139): mark this Session, lower the shared HOPE of the Champion and their party. */
 onGMInTurn("lastHope", async ({ actorUuid, n }) => {

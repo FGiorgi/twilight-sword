@@ -56,20 +56,6 @@ export function medalSVG(center, { popup = false } = {}) {
   }
   return `<svg viewBox="-180 -180 360 360" aria-hidden="true"><defs>${d.join("")}</defs>${o.join("")}</svg>`;
 }
-/**
- * D12 face for the roll pop-up: a central pentagon (same size as the faces around it) with the target number,
- * lining digits, centred on the face (approved mock-up v5).
- */
-export function dieFaceSVG(n) {
-  const u = `d${++UID}`;
-  const inner = [0, 72, 144, 216, 288].map(a => pol(33, a)), outer = [0, 72, 144, 216, 288].map(a => pol(69, a));
-  const facets = [0, 1, 2, 3, 4].map(i => { const j = (i + 1) % 5, m = pol(69, i * 72 + 36);
-    return `<polygon points="${pt(inner[i])} ${pt(outer[i])} ${pt(m)} ${pt(outer[j])} ${pt(inner[j])}" fill="${i % 2 ? "#efe2c2" : "#f7eed6"}" stroke="#8a6a3a" stroke-width="2"/>`; }).join("");
-  return `<defs><radialGradient id="g${u}" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#dccaa0"/></radialGradient><clipPath id="c${u}"><circle r="69"/></clipPath></defs>`
-    + `<circle r="69" fill="url(#g${u})"/><g clip-path="url(#c${u})">${facets}</g>`
-    + `<polygon points="${inner.map(pt).join(" ")}" fill="#fffbef" stroke="#8a6a3a" stroke-width="2.2"/>`
-    + `<text class="tws-die-n" y="12.6" text-anchor="middle" font-family="'TWS Alegreya', Georgia, serif" font-weight="700" font-size="36" fill="#2b2118" style="font-variant-numeric: lining-nums tabular-nums">${Number(n) || 0}</text>`;
-}
 export function ringSVG(kind) {
   const u = `w${++UID}`, mm = kind === "night" ? NMETAL : METAL;
   const d = `<linearGradient id="m${u}" gradientUnits="userSpaceOnUse" x1="-48" y1="-48" x2="48" y2="48">${stops(mm)}</linearGradient>`

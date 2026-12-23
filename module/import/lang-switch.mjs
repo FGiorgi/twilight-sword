@@ -154,6 +154,7 @@ export async function switchContent(to) {
   } catch (err) {
     console.error(`${SYSTEM_ID} | content language switch`, err);
     ui.notifications.error(F("TWS.Import.failed", { error: err.message }));
+    return null; // no "done" card after a switch that stopped half-way
   } finally { note?.remove?.(); }
   await postNotice({
     title: "TWS.LangSwitch.title", icon: "fa-language", sub: [L(`TWS.Import.${to}`)],

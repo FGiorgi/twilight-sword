@@ -3,7 +3,7 @@
  * shared by the data models, the sheets and the unit tests.
  * A line: { when, kind, who, of, within, count, amount, element, on, status, spell, dur, durN, text }.
  */
-import { FX_KINDS, FX_MOMENT, fxTriggers } from "../config.mjs";
+import { fxTriggers } from "../config.mjs";
 import { parseTargets, edgeMatches } from "../dice/rules.mjs";
 import { LASTING } from "../craft/craft-math.mjs";
 
@@ -338,10 +338,6 @@ export function migrateToFx(type, src) {
   if (extra.length) src.description = `${src.description ?? ""}<p>${extra.map(e => e.replace(/[<>&]/g, "")).join(" ")}</p>`;
   return src;
 }
-
-/** Lasting kinds after a moment need a duration; passive lines last as long as they are equipped/worn/always. */
-export const needsDuration = line => !!FX_KINDS[line.kind]?.last && FX_MOMENT.includes(line.when);
-export const needsTarget = line => FX_MOMENT.includes(line.when);
 
 /* ---------------------------------------- effects the GM applies from a Monster action card (batch E, 2026-12-10) */
 
