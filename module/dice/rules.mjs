@@ -62,7 +62,9 @@ export function actionSources(action, statuses = new Set()) {
  * Value "once": the effect is removed after the next roll it applied to.
  */
 /** Today's key for Last HOPE (once per Session, core p. 35: one real day = one Session).
- *  The day starts at 5 in the morning, local time: an evening running past midnight stays one Session. */
+ *  The day starts at 5 in the morning, local time: an evening running past midnight stays one Session.
+ *  shortcut: each viewer reads their own clock, so a player in another time zone may see the button wrongly (the GM's
+ *  check still decides); store the GM's key and time zone if a table ever spans zones. */
 export function sessionKey(now = new Date()) {
   const d = new Date(now.getTime() - 5 * 3600000);
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
