@@ -191,7 +191,7 @@ export function actorsInFiles(files) {
   return out;
 }
 
-const existingFor = doc => game.actors.find(a => a.getFlag(SYSTEM_ID, "legacyId") === doc._id) ?? null;
+const existingFor = doc => (doc._id && game.actors.find(a => a.getFlag(SYSTEM_ID, "legacyId") === doc._id)) || null;
 
 export async function importActors(event = null) {
   if (!game.user.isGM) return;
@@ -214,7 +214,8 @@ export async function importActors(event = null) {
     wire: (pop, refresh) => {
       wireFile(pop, true, files => {
         st.docs = actorsInFiles(files);
-        st.on = new Set(st.docs.map((d, i) => i));
+        // already imported actors start unticked: updating one replaces its items and values
+        st.on = new Set(st.docs.flatMap((d, i) => existingFor(d) ? [] : [i]));
         if (files.length && !st.docs.length) ui.notifications.warn(L("TWS.Import.noActors"));
         drawList(pop);
         refresh();

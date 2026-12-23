@@ -1130,7 +1130,7 @@
       "importN": "Importa {n}",
       "replace": "I compendi già presenti vengono sostituiti.",
       "isNew": "Nuovo",
-      "update": "Aggiorna",
+      "update": "Sovrascrive",
       "rContent": "Contenuti importati",
       "rActors": "Attori importati",
       "docs": "Documenti",

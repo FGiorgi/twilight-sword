@@ -1130,7 +1130,7 @@
       "importN": "Import {n}",
       "replace": "Compendiums already there are replaced.",
       "isNew": "New",
-      "update": "Update",
+      "update": "Overwrite",
       "rContent": "Content imported",
       "rActors": "Actors imported",
       "docs": "Documents",
