@@ -7,7 +7,7 @@
  * The card lists live data (durability, Zin); `extra.smith.done` keeps what was repaired on it.
  */
 
-import { asGM, onGM } from "../socket.mjs";
+import { asGM, onGMInTurn } from "../socket.mjs";
 import { membersOf } from "./party.mjs";
 import * as Z from "./zin.mjs";
 import * as R from "../dice/rules.mjs";
@@ -100,7 +100,7 @@ export function wireSmith(message, html) {
 }
 
 /** GM: repair one weapon from a card. */
-onGM("smithRepair", async ({ messageId, uuid }, userId) => {
+onGMInTurn("smithRepair", async ({ messageId, uuid }, userId) => {
   const m = game.messages.get(messageId), sm = m?.system?.extra?.smith;
   const w = get(uuid), user = game.users.get(userId);
   if (!sm || !w || w.type !== "weapon" || !mayRepair(user, sm, w)) return;

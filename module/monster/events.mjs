@@ -10,7 +10,7 @@
 import * as E from "./events-math.mjs";
 import { linePlan } from "../data/fx.mjs";
 import { postNotice, onNotice } from "./notice.mjs";
-import { asGM, onGM, isLeadGM, byMe } from "../socket.mjs";
+import { asGM, isLeadGM, byMe, onGMInTurn } from "../socket.mjs";
 import { isSuccess } from "../dice/rules.mjs";
 
 const num = v => Number(v) || 0;
@@ -108,7 +108,7 @@ async function rollSave(message, i) {
   }
   await asGM("noticeRolled", { messageId: message.id, i, uuid: actor.uuid, line });
 }
-onGM("noticeRolled", async ({ messageId, i, uuid, line }) => {
+onGMInTurn("noticeRolled", async ({ messageId, i, uuid, line }) => {
   const m = game.messages.get(messageId), n = m?.system?.extra?.notice;
   if (!n?.btns?.[i] || (n.btns[i].rolled ?? []).includes(uuid)) return;
   const btns = n.btns.map((b, k) => (k === i ? { ...b, rolled: [...(b.rolled ?? []), uuid], done: !!b.save?.only } : b));
@@ -118,7 +118,7 @@ onNotice("save", rollSave);
 
 /** Pass the Turn from a failed Stun roll card (owner or GM): only while that Turn is still the current one. */
 export const passTurn = message => asGM("passTurn", { messageId: message.id });
-onGM("passTurn", async ({ messageId }, userId) => {
+onGMInTurn("passTurn", async ({ messageId }, userId) => {
   const m = game.messages.get(messageId), p = m?.system?.extra?.stunPass;
   if (!p || p.done || isSuccess(m.system.outcome)) return;
   const user = game.users.get(userId);

@@ -6,7 +6,7 @@
  * In combat: thunder rolls each Round (STORM 2+), Burn / Freeze at the start of a Champion's Turn (HOT 2, COLD).
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { asGM, onGM, toUser, onUser, isLeadGM } from "../socket.mjs";
+import { asGM, onGM, toUser, onUser, isLeadGM, onGMInTurn, inTurn } from "../socket.mjs";
 import { membersOf } from "../party/party.mjs";
 import { lineDuration } from "../data/fx.mjs";
 import { postNotice } from "../monster/notice.mjs";
@@ -66,7 +66,7 @@ export const travelRoll = party => asGM("jyTravel", { partyUuid: party.uuid });
 export const makeCamp = party => asGM("jyCamp", { partyUuid: party.uuid });
 export const stayAtInn = party => asGM("jyInn", { partyUuid: party.uuid });
 
-onGM("jyRole", async ({ partyUuid, role, uuid }, userId) => {
+onGMInTurn("jyRole", async ({ partyUuid, role, uuid }, userId) => {
   const party = await partyFrom(partyUuid), user = game.users.get(userId);
   if (!party || !["leader", "guide"].includes(role) || !canUse(party, user)) return;
   const members = membersOf(party);
@@ -86,7 +86,7 @@ onGM("jyRole", async ({ partyUuid, role, uuid }, userId) => {
   await party.update(up);
 });
 
-onGM("jyTravel", async ({ partyUuid }, userId) => {
+onGMInTurn("jyTravel", async ({ partyUuid }, userId) => {
   const party = await partyFrom(partyUuid);
   if (!party || !canUse(party, game.users.get(userId))) return;
   const j = jOf(party);
@@ -136,8 +136,11 @@ onGM("jyCamp", async ({ partyUuid }, userId) => {
 onGM("jyInn", async ({ partyUuid }, userId) => {
   const party = await partyFrom(partyUuid);
   if (!party || !canUse(party, game.users.get(userId))) return;
-  const next = J.nextDay(jOf(party));
-  await party.update({ "system.journey.day": next.day, "system.journey.roll": 0, "system.journey.left": next.left });
+  const next = await inTurn(async () => {
+    const n = J.nextDay(jOf(party));
+    await party.update({ "system.journey.day": n.day, "system.journey.roll": 0, "system.journey.left": n.left });
+    return n;
+  });
   await postNotice({ title: "TWS.Journey.inn", icon: "fa-bed", gm: false, sub: [party.name],
     lines: [{ icon: "fa-sun", key: "TWS.Journey.innDay", data: { day: String(next.day) }, cls: "tws-jc-wx" }] });
   const { restMembers } = await import("../rest/rest.mjs");
@@ -184,7 +187,7 @@ export async function campAct(message, uuid, act) {
   return asGM("jyCampPick", { messageId: message.id, uuid, act: row.act === act ? "" : act });
 }
 
-onGM("jyCampPick", async ({ messageId, uuid, act }, userId) => {
+onGMInTurn("jyCampPick", async ({ messageId, uuid, act }, userId) => {
   const { message, j } = await campMsg(messageId), user = game.users.get(userId);
   const row = j?.rows?.find(r => r.uuid === uuid);
   if (!row || phaseOf(j) !== "choose" || (act && !J.CAMP_ACTS.includes(act))) return;
@@ -199,12 +202,17 @@ onGM("jyCampPick", async ({ messageId, uuid, act }, userId) => {
 export const campEndCamp = message => asGM("jyCampEnd", { messageId: message.id });
 
 onGM("jyCampEnd", async ({ messageId }, userId) => {
-  const { message, j } = await campMsg(messageId);
-  const party = await partyFrom(message?.system?.extra?.partyUuid);
-  if (!j || !party || phaseOf(j) !== "choose" || !canUse(party, game.users.get(userId))) return;
-  j.phase = "acts";
-  for (const r of j.rows) r.done = !RUN_ACTS.includes(r.act);
-  await message.update({ "system.extra.j": j });
+  // only the write waits its turn: the actions below report back through the same queue
+  const j = await inTurn(async () => {
+    const { message, j } = await campMsg(messageId);
+    const party = await partyFrom(message?.system?.extra?.partyUuid);
+    if (!j || !party || phaseOf(j) !== "choose" || !canUse(party, game.users.get(userId))) return null;
+    j.phase = "acts";
+    for (const r of j.rows) r.done = !RUN_ACTS.includes(r.act);
+    await message.update({ "system.extra.j": j });
+    return j;
+  });
+  if (!j) return;
   const { restUser } = await import("../rest/rest.mjs");
   const mine = [];
   for (const r of j.rows.filter(x => !x.done)) {
@@ -258,14 +266,18 @@ async function addArrows(actor, n) {
 }
 
 onGM("jyCampDone", async ({ messageId, uuid, res }, userId) => {
-  const { message, j } = await campMsg(messageId), user = game.users.get(userId);
-  const row = j?.rows?.find(r => r.uuid === uuid);
-  if (!row || row.done || phaseOf(j) !== "acts") return;
-  if (!user?.isGM && !actorSync(uuid)?.testUserPermission(user, "OWNER")) return;
-  row.done = true;
-  row.res = res && typeof res.k === "string" && res.k.startsWith("TWS.") ? { k: res.k, d: res.d ?? {} } : null;
-  await message.update({ "system.extra.j": j });
-  if (!j.rows.some(r => !r.done)) await toNight(messageId);
+  const last = await inTurn(async () => {
+    const { message, j } = await campMsg(messageId), user = game.users.get(userId);
+    const row = j?.rows?.find(r => r.uuid === uuid);
+    if (!row || row.done || phaseOf(j) !== "acts") return false;
+    if (!user?.isGM && !actorSync(uuid)?.testUserPermission(user, "OWNER")) return false;
+    row.done = true;
+    row.res = res && typeof res.k === "string" && res.k.startsWith("TWS.") ? { k: res.k, d: res.d ?? {} } : null;
+    await message.update({ "system.extra.j": j });
+    return !j.rows.some(r => !r.done);
+  });
+  // outside the queue: night asks the GM with a pop-up
+  if (last) await toNight(messageId);
 });
 
 /** All actions done: night falls, the GM is asked. */

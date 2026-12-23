@@ -10,6 +10,7 @@ import { popup } from "../party/party.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import { lineDuration, linePlan } from "../data/fx.mjs";
 import { applyPlan } from "../monster/turn.mjs";
+import { inTurn } from "../socket.mjs";
 
 const esc = t => foundry.utils.escapeHTML(String(t ?? ""));
 const L = k => game.i18n.localize(k);
@@ -80,26 +81,32 @@ export async function applyUseLines(actor, lines, src) {
   }
   const groups = new Map();   // lasting lines with the same duration share one effect
   for (const [i, line] of lines.entries()) {
-    const h = actor.system.hearts ?? {}, st = actor.system.stamina ?? {};
     switch (line.kind) {
       case "heal": {
         const amt = /^(max|all|tutt)/i.test(String(line.amount).trim()) ? "max" : await rollOf(line.amount || "1");
-        const to = C.healTo(h.value, h.max, amt);
-        await actor.update({ "system.hearts.value": to });
-        rows.push({ t: "hearts", from: num(h.value), to, f: amt === "max" ? "" : String(line.amount).toUpperCase(), n: amt === "max" ? null : amt });
+        await inTurn(async () => {
+          const { value, max } = actor.system.hearts ?? {}, to = C.healTo(value, max, amt);
+          await actor.update({ "system.hearts.value": to });
+          rows.push({ t: "hearts", from: num(value), to, f: amt === "max" ? "" : String(line.amount).toUpperCase(), n: amt === "max" ? null : amt });
+        });
         break;
       }
       case "tempHearts": {
         const n = await rollOf(line.amount || "1");
-        if ("temp" in h) await actor.update({ "system.hearts.temp": num(h.temp) + n });
+        await inTurn(async () => {
+          const h = actor.system.hearts ?? {};
+          if ("temp" in h) await actor.update({ "system.hearts.temp": num(h.temp) + n });
+        });
         rows.push({ t: "temp", n });
         break;
       }
       case "stamina": {
         const n = await rollOf(line.amount || "1");
-        const to = Math.max(num(st.value), Math.min(num(st.max), num(st.value) + n));
-        await actor.update({ "system.stamina.value": to });
-        rows.push({ t: "stamina", from: num(st.value), to });
+        await inTurn(async () => {
+          const { value, max } = actor.system.stamina ?? {}, to = Math.max(num(value), Math.min(num(max), num(value) + n));
+          await actor.update({ "system.stamina.value": to });
+          rows.push({ t: "stamina", from: num(value), to });
+        });
         break;
       }
       case "removeStatus": {

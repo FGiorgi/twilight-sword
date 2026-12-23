@@ -7,7 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
 import { lineEdges, lineMods, elementLines, linePlan, lineActive } from "../data/fx.mjs";
-import { asGM, onGM, isLeadGM } from "../socket.mjs";
+import { asGM, onGM, isLeadGM, onGMInTurn } from "../socket.mjs";
 import { isBroken } from "../data/durability.mjs";
 import { effectElements } from "../data/effects.mjs";
 
@@ -420,13 +420,13 @@ export async function applyPlan(actor, plan, { origin, source, more = null }) {
 
 /* ------------------------------------------------------------------ GM side */
 
-onGM("cardDura", async ({ messageId, dura }) => {
+onGMInTurn("cardDura", async ({ messageId, dura }) => {
   const m = game.messages.get(messageId);
   if (!m || m.type !== "roll" || m.system.extra?.dura || !dura) return;
   await m.update({ "system.extra.dura": { after: Number(dura.after) || 0, broken: !!dura.broken } });
 });
 
-onGM("cardTook", async ({ messageId, entry }) => {
+onGMInTurn("cardTook", async ({ messageId, entry }) => {
   const m = game.messages.get(messageId);
   if (!m || m.type !== "roll" || !entry?.uuid) return;
   const took = [...(m.system.extra?.took ?? [])];

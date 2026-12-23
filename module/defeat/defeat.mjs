@@ -8,7 +8,7 @@
  * Who runs it: one client per actor, the same one the Rest uses (the active player who owns it, preferring the user whose
  * character it is; else the active GM). Card changes a player can't make go through the GM (`asGM`).
  */
-import { onGM, asGM, isLeadGM } from "../socket.mjs";
+import { onGM, asGM, isLeadGM, onGMInTurn } from "../socket.mjs";
 import { rollCheck, postCard } from "../dice/roll.mjs";
 import * as D from "./defeat-math.mjs";
 
@@ -172,7 +172,7 @@ export function registerDefeat() {
   Hooks.on("preUpdateActor", onPreUpdate);
   Hooks.on("updateActor", onUpdate);
   Hooks.on("updateCombat", onCombat);
-  onGM("defeatSave", gmSave);
+  onGMInTurn("defeatSave", gmSave);
   onGM("defeatCard", gmCard);
   onGM("defeatLost", gmLost);
 }

@@ -3,7 +3,7 @@
  * npc-party v3). Players don't own the Party, so every change goes through the active GM (system socket relay);
  * each take and split posts a chat card (`roll` message, kind "party", re-drawn in each viewer's language).
  */
-import { asGM, onGM } from "../socket.mjs";
+import { asGM, onGMInTurn } from "../socket.mjs";
 import { themeCls } from "../theme.mjs";
 import { cardHTML } from "../dice/card.mjs";
 import * as Z from "./zin.mjs";
@@ -74,7 +74,7 @@ async function resolve({ partyUuid, toUuid }, userId) {
   return { party, user, to: okTo ? to : null };
 }
 
-onGM("partyTake", async (p, userId) => {
+onGMInTurn("partyTake", async (p, userId) => {
   const { party, to } = await resolve(p, userId);
   if (!party || !to) return;
   const took = [];
@@ -92,7 +92,7 @@ onGM("partyTake", async (p, userId) => {
     title: one ? (one.n > 1 ? `${one.name} ×${one.n}` : one.name) : "TWS.Party.takeMulti", sub: [party.name], img: one?.img ?? "", icon: one ? "fa-hand-holding" : "fa-basket-shopping" });
 });
 
-onGM("partyTakeZin", async (p, userId) => {
+onGMInTurn("partyTakeZin", async (p, userId) => {
   const { party, to } = await resolve(p, userId);
   if (!party || !to) return;
   const want = Z.purse(p.want);
@@ -104,7 +104,7 @@ onGM("partyTakeZin", async (p, userId) => {
   await postPartyCard(to, { action: "takeZin", who: to.name, zin: want, party: party.name, title: "TWS.Party.takeZin", sub: [party.name], icon: "fa-hand-holding-dollar" });
 });
 
-onGM("partySplit", async (p, userId) => {
+onGMInTurn("partySplit", async (p, userId) => {
   const { party } = await resolve(p, userId);
   if (!party) return;
   const champs = membersOf(party).filter(a => a.type === "champion");
@@ -116,17 +116,20 @@ onGM("partySplit", async (p, userId) => {
     count: champs.length, title: "TWS.Party.split", sub: [party.name, { k: "TWS.Party.splitCard", d: { n: champs.length } }], icon: "fa-scale-balanced" });
 });
 
-onGM("partyQty", async (p, userId) => {
+onGMInTurn("partyQty", async (p, userId) => {
   const { party } = await resolve(p, userId);
   const item = party?.items.get(p.itemId);
   if (!item || !STACKS.has(item.type)) return;
-  const q = Math.max(0, Math.trunc(Number(p.qty) || 0));
+  const n = Math.trunc(Number(p.qty) || 0);
+  if (n < 1) return item.delete();
+  // applied as a difference: the sender's screen may be behind
+  const q = Math.max(0, item.system.quantity + n - Math.trunc(Number(p.seen) || 0));
   if (q < 1) return item.delete();
   return item.update({ "system.quantity": q });
 });
 
 /** An item put in the party by its owner: the GM creates it there (stacks merge), then removes it from the owner. */
-onGM("partyDeposit", async (p, userId) => {
+onGMInTurn("partyDeposit", async (p, userId) => {
   const { party, user } = await resolve(p, userId);
   const src = p.itemUuid ? await fromUuid(p.itemUuid) : null;
   if (!party || !src?.parent || src.parent.type === "party" || !src.parent.testUserPermission(user, "OWNER")) return;
@@ -141,7 +144,7 @@ const req = (type, payload) => {
   return asGM(type, payload);
 };
 
-export function changeQty(party, item, qty) { return req("partyQty", { partyUuid: party.uuid, itemId: item.id, qty }); }
+export function changeQty(party, item, qty, seen) { return req("partyQty", { partyUuid: party.uuid, itemId: item.id, qty, seen }); }
 
 export async function depositItem(party, item) {
   if (!item?.parent || !item.isOwner) return null;

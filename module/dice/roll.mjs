@@ -13,7 +13,7 @@ import { isBroken } from "../data/durability.mjs";
 import { lineEdges, lineMods, weaponLines, spellEffectLines, spellHealDice } from "../data/fx.mjs";
 import { vsLines } from "../monster/turn.mjs";
 import { spendableStamina } from "../journey/weather.mjs";
-import { onGM } from "../socket.mjs";
+import { onGMInTurn } from "../socket.mjs";
 
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
 
@@ -545,7 +545,7 @@ export async function testDurability(actor, item) {
 export const ROLLS = { rollFor, rollCheck, rollAttack, rollUnarmed, castSpell, postItem, rollInitiative, testDurability, SYSTEM_ID };
 
 /** GM: Last HOPE was used (core p. 35, 139): mark this Session, lower the shared HOPE of the Champion and their party. */
-onGM("lastHope", async ({ actorUuid, n }) => {
+onGMInTurn("lastHope", async ({ actorUuid, n }) => {
   const { sessionKey } = await import("./card.mjs");
   await game.settings.set(SYSTEM_ID, "lastHope", sessionKey());
   const actor = actorUuid ? await fromUuid(actorUuid) : null;

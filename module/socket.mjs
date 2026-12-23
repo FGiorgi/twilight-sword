@@ -77,6 +77,21 @@ export function registerSocket() {
   for (const h of ["preCreateItem", "preDeleteItem", "preUpdateActor", "preUpdateCombatant"]) Hooks.on(h, tag);
 }
 
+let tail = Promise.resolve();
+/**
+ * One read-then-write at a time: without it two requests read the same value and one overwrites the other.
+ * Never wait inside a task for a pop-up or for another request that queues (it would block everything behind it).
+ * shortcut: one queue in one window; a second GM writing from another screen is not covered.
+ * shortcut: with Foundry's manual dice the queue waits while the GM types a die; roll outside it if that bothers.
+ */
+export function inTurn(task) {
+  const run = tail.then(task);
+  tail = run.catch(() => {});
+  return run;
+}
+/** onGM for handlers that read a value and write it back: they run one after another. */
+export const onGMInTurn = (type, fn) => onGM(type, (payload, userId) => inTurn(() => fn(payload, userId)));
+
 /** Run as the GM: directly if this user is a GM, else ask the active GM. */
 export async function asGM(type, payload = {}) {
   if (game.user.isGM) return handlers.get(type)?.(payload, game.user.id);
