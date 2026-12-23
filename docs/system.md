@@ -763,6 +763,8 @@ The mock-up is the spec for layout and labels (artifact 1a25fe46-6593-4656-bff5-
 - Difference from the mock-up: the Element list has every element (core p.184), not four.
 - Checked live: from zero, copy (with copied actions), Black + Fire and Red Threat X variants (fight start: 10 + 10 × 3 = 40 Hearts), source unchanged, player has no button, EN/IT, contrast ≥ 4.7:1 in both themes. Fixed there: Threat X Monsters were listed as "Threat 0".
 
+- **Release 0.11.1 (2026-12-23):** audit fixes (§11.45). `system.json` 0.11.1, GitHub release `0.11.1` with `system.json` + `system.zip` (`/c/Windows/System32/tar.exe -a`; system.json, fonts, lang, module, styles, templates). `npm test` 175/175. Monster creator confirmed working by the user.
+
 ### 11.45 Audit fixes (user, 2026-12-23)
 - **One request at a time:** GM socket handlers that read a value and write it back are registered with `onGMInTurn` (`module/socket.mjs`, one promise queue); camp end/done queue only their write. A queued task must never await a pop-up or another queued request (deadlock). Limit: one GM window; a second GM screen is not covered.
 - **Re-import:** already imported actors start unticked in the import pop-up, tag “Overwrite / Sovrascrive”; ticking one still replaces its items and values.
