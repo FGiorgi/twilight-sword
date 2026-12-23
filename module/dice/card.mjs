@@ -18,6 +18,7 @@ import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
 import { propertyTag } from "../tables/rule-tables.mjs";
 import { smithHTML, wireSmith } from "../party/smith.mjs";
 import { safeNodes } from "./safe.mjs";
+import { allKo, hasBoon } from "../defeat/defeat-math.mjs";
 import { duraTracked } from "../data/durability.mjs";
 import { weaponMatches } from "../data/fx.mjs";
 
@@ -296,7 +297,8 @@ function saveButtons(o) {
   if (!list.length) return "";
   const one = list.length === 1 && !game.user.isGM;
   const btns = list.map(a => `<button type="button" class="tws-cbtn" data-tws-save="${esc(a.uuid)}">${DI("fa-clover")}${esc(one ? loc("TWS.Defeat.save") : fmt("TWS.Defeat.saveOf", { name: a.name }))}</button>`).join("");
-  return `<div class="tws-df-save">${btns}<div class="tws-df-hint">${esc(loc("TWS.Defeat.saveHint"))}</div></div>`;
+  const end = o.endFight ? `<button type="button" class="tws-cbtn" data-tws-endfight>${DI("fa-flag")}${esc(loc("TWS.Defeat.endFight"))}</button>` : "";
+  return `<div class="tws-df-save">${btns}<div class="tws-df-hint">${esc(loc("TWS.Defeat.saveHint"))}</div>${end}</div>`;
 }
 
 /** The defeat lines under a Will card (or an auto K.O. card). */
@@ -751,8 +753,11 @@ function defeatViewer(message) {
   try { target = d.actorUuid ? fromUuidSync(d.actorUuid) : null; } catch { target = null; }
   const out = { savers: [], turnRoll: ["turnAsk", "dropAsk"].includes(d.mode) && !d.done && !!target?.isOwner };
   if (d.ko && !d.saved && message.system.outcome !== "critical" && target?.type === "champion" && target.statuses?.has("ko"))
-    out.savers = game.actors.filter(a => a.type === "champion" && (Number(a.system.boon?.value) || 0) > 0 && (game.user.isGM || a.isOwner))
-      .map(a => ({ uuid: a.uuid, name: a.name }));
+  {
+    out.savers = game.actors.filter(a => hasBoon(a) && (game.user.isGM || a.isOwner)).map(a => ({ uuid: a.uuid, name: a.name }));
+    const champs = game.combat?.started ? game.combat.combatants.filter(x => x.actor?.type === "champion") : [];
+    out.endFight = game.user.isGM && allKo(champs.map(x => ({ ko: !!x.actor.statuses?.has("ko") })));
+  }
   return out;
 }
 
@@ -843,6 +848,12 @@ export function onRenderChatMessage(message, html) {
       for (const x of html.querySelectorAll("[data-tws-save]")) x.disabled = true;
       try { const { saveWithBoon } = await import("../defeat/defeat.mjs"); await saveWithBoon(message, b.dataset.twsSave); }
       catch (err) { console.error("twilight-sword | defeat save", err); }
+    });
+    html.querySelector("[data-tws-endfight]")?.addEventListener("click", async ev => {
+      ev.preventDefault();
+      ev.currentTarget.disabled = true;
+      try { const { endFight } = await import("../defeat/defeat.mjs"); await endFight(); }
+      catch (err) { console.error("twilight-sword | end fight", err); }
     });
     html.querySelector("[data-tws-turnwill]")?.addEventListener("click", async ev => {
       ev.preventDefault();

@@ -47,6 +47,13 @@ test("turn start and fight lost", () => {
   assert.ok(D.allKo([{ ko: true }, { ko: true }]));
   assert.ok(!D.allKo([{ ko: true }, { ko: false }]));
   assert.ok(!D.allKo([]));
+  const ko = [{ ko: true }];
+  assert.ok(D.lostNow({ champions: ko, boon: false }));
+  assert.ok(!D.lostNow({ champions: ko, boon: true }));
+  assert.ok(D.lostNow({ champions: ko, boon: true, force: true }));
+  assert.ok(!D.lostNow({ champions: [{ ko: false }], boon: false, force: true }));
+  assert.ok(D.hasBoon({ type: "champion", system: { boon: { value: 1 } } }));
+  assert.ok(!D.hasBoon({ type: "champion", system: { boon: { value: 0 } } }));
 });
 
 test("typed Hearts: -2 and +2 are relative, 5 sets", () => {

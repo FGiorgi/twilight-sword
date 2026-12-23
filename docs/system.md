@@ -410,7 +410,7 @@ Approved mock-up `mockups/rest.html/.css` v2 (artifact https://claude.ai/artifac
 |---|---|
 | 1 | Damage to 0 or below (Champion, NPC): Wound at once; the owner's player gets a **Defeat pop-up** and rolls Will from it (GM if no player online). Passed: hang on. Failed: **K.O. right away**. Below 0 by more than Will: K.O. at once, no roll. Each new damage while at 0 or below asks again. |
 | 2 | **Hearts / Stamina boxes:** typing `-2` subtracts, `+2` adds, a plain number sets. Subtracting this way counts as damage. |
-| 3 | **BOON save:** a pop-up only for the K.O. Champion's own player when that Champion has BOON; everyone else uses Save with BOON buttons on the card (GM: one per Champion with BOON; player: their own Champions). NPCs can't be saved. |
+| 3 | **BOON save:** a pop-up only for the K.O. Champion's own player when that Champion has BOON; everyone else uses Save with BOON buttons on the card (GM: one per Champion with BOON; player: their own Champions). NPCs can't be saved. **Lost fight (user, 2026-12-23):** while any Champion has a BOON the fight does not end when all are K.O.; the GM's K.O. card has End the fight (lost). Not rechecked if that BOON is spent on another roll (use the button). Checked live GM, EN + IT. |
 | 4 | **Saved with BOON (user, not in the mock-up):** K.O. removed and Hearts **become** the 1D12 roll (−4 and a 5 → 5 Hearts, not 1). Never lowers Hearts already above the roll. Wound stays. |
 | 5 | **Turn start:** in combat, a Champion or NPC at 0 Hearts or below and not K.O. gets a card at the start of their turn to roll Will; failed → K.O. |
 | 6 | **Fight lost:** every Champion in the combat K.O. → card to everyone and the combat ends. |

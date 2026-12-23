@@ -1023,6 +1023,7 @@
       "save": "Salva con FAVORE",
       "saveOf": "Salva con il FAVORE di {name}",
       "saveHint": "Rimuove K.O.; i Cuori diventano 1D12.",
+      "endFight": "Termina lo scontro (sconfitta)",
       "saved": "Salvataggio con il FAVORE di {name}: K.O. rimosso",
       "healed": "Cuori {from} → {to} (1D12: {roll})",
       "turnT": "Turno di {name}",

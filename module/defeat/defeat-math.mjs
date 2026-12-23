@@ -32,6 +32,12 @@ export const turnRoll = ({ type, hearts, ko }) => type === "champion" && !ko && 
 /** The fight is lost when every Champion in it is K.O. (none → not lost). */
 export const allKo = champions => champions.length > 0 && champions.every(c => c.ko);
 
+/** A Champion with a BOON can save a K.O. one. */
+export const hasBoon = a => a?.type === "champion" && (Number(a.system?.boon?.value) || 0) > 0;
+
+/** The lost fight ends now: every Champion K.O. and no BOON left to save one, unless the GM ends it anyway. */
+export const lostNow = ({ champions, boon, force = false }) => allKo(champions) && (force || !boon);
+
 /**
  * Typed Hearts (user, 2026-12-10): "-2" takes 2 away, "+2" adds 2, "5" sets 5. Returns the new value, or null when
  * the text is not a number.

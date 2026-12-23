@@ -1023,6 +1023,7 @@
       "save": "Save with BOON",
       "saveOf": "Save with {name}'s BOON",
       "saveHint": "Removes K.O.; Hearts become 1D12.",
+      "endFight": "End the fight (lost)",
       "saved": "Saved with {name}'s BOON: K.O. removed",
       "healed": "Hearts {from} → {to} (1D12: {roll})",
       "turnT": "{name}'s turn",
