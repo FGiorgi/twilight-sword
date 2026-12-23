@@ -18,7 +18,7 @@ import { journeyHTML, wireJourneyCard } from "../journey/journey-card.mjs";
 import { propertyTag } from "../tables/rule-tables.mjs";
 import { smithHTML, wireSmith } from "../party/smith.mjs";
 import { safeNodes } from "./safe.mjs";
-import { allKo, hasBoon } from "../defeat/defeat-math.mjs";
+import { allKo, champsIn, saversFor } from "../defeat/defeat-math.mjs";
 import { duraTracked } from "../data/durability.mjs";
 import { weaponMatches } from "../data/fx.mjs";
 
@@ -754,9 +754,9 @@ function defeatViewer(message) {
   const out = { savers: [], turnRoll: ["turnAsk", "dropAsk"].includes(d.mode) && !d.done && !!target?.isOwner };
   if (d.ko && !d.saved && message.system.outcome !== "critical" && target?.type === "champion" && target.statuses?.has("ko"))
   {
-    out.savers = game.actors.filter(a => hasBoon(a) && (game.user.isGM || a.isOwner)).map(a => ({ uuid: a.uuid, name: a.name }));
-    const champs = game.combat?.started ? game.combat.combatants.filter(x => x.actor?.type === "champion") : [];
-    out.endFight = game.user.isGM && allKo(champs.map(x => ({ ko: !!x.actor.statuses?.has("ko") })));
+    const champs = champsIn(game.combat);
+    out.savers = saversFor(target, game.actors, champs).filter(a => game.user.isGM || a.isOwner).map(a => ({ uuid: a.uuid, name: a.name }));
+    out.endFight = game.user.isGM && allKo(champs.map(a => ({ ko: !!a.statuses?.has("ko") })));
   }
   return out;
 }

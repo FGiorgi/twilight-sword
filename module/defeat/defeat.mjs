@@ -3,7 +3,7 @@
  * Damage that leaves a Champion at 0 Hearts or below: Wound, then their player rolls Will (GM if no player
  * online) from a card. Failed → K.O. More below 0 than Will → K.O. at once. NPCs: K.O. at 0. A K.O. Champion is saved
  * with BOON from the card. At the start of their turn a Champion at 0 or below (not K.O.)
- * rolls Will again. Every Champion in the combat K.O. → the fight is lost and the combat ends; while some Champion has a BOON
+ * rolls Will again. Every Champion in the combat K.O. → the fight is lost and the combat ends; while one of them has a BOON
  * it waits, and the GM's K.O. card has an End the fight button.
  *
  * Who runs it: one client per actor, the same one the Rest uses (the active player who owns it, preferring the user whose
@@ -113,7 +113,7 @@ async function gmSave({ messageId, saverUuid }, userId) {
   const saver = await fromUuid(saverUuid);
   const user = game.users.get(userId);
   if (!target || saver?.type !== "champion" || !user || !(user.isGM || saver.testUserPermission(user, "OWNER"))) return;
-  if ((Number(saver.system.boon?.value) || 0) < 1 || !isKo(target)) return;
+  if (!D.saversFor(target, game.actors, D.champsIn(game.combat)).includes(saver) || !isKo(target)) return;
   const roll = await new Roll("1d12").evaluate();
   try { game.dice3d?.showForRoll?.(roll, game.user, true); } catch {}
   foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice }, true);
@@ -133,12 +133,12 @@ async function gmCard({ messageId, set }, userId) {
   if (ok) await msg.update(set);
 }
 
-/** GM: every Champion in the started combat is K.O. → lost. A BOON left to spend holds it, unless the GM forces it. */
+/** GM: every Champion in the started combat is K.O. → lost. A BOON left among them holds it, unless the GM forces it. */
 async function gmLost({ force } = {}, userId) {
   const combat = game.combat;
   if (!combat?.started || lostDone.has(combat.id)) return;
-  const champs = [...new Map(combat.combatants.filter(c => c.actor?.type === "champion").map(c => [c.actor.uuid, c.actor])).values()];
-  if (!D.lostNow({ champions: champs.map(a => ({ ko: isKo(a) })), boon: game.actors.some(D.hasBoon), force: !!force && !!game.users.get(userId)?.isGM })) return;
+  const champs = D.champsIn(combat);
+  if (!D.lostNow({ champions: champs.map(a => ({ ko: isKo(a) })), boon: champs.some(D.hasBoon), force: !!force && !!game.users.get(userId)?.isGM })) return;
   lostDone.add(combat.id);
   await ChatMessage.create({ type: "roll", content: "", speaker: { alias: game.user.name },
     system: { kind: "defeat", extra: { action: "defeat", title: "TWS.Defeat.lostT", sub: [], icon: "fa-skull", defeat: { mode: "lost" } } } });

@@ -35,6 +35,12 @@ export const allKo = champions => champions.length > 0 && champions.every(c => c
 /** A Champion with a BOON can save a K.O. one. */
 export const hasBoon = a => a?.type === "champion" && (Number(a.system?.boon?.value) || 0) > 0;
 
+/** The Champions in the started fight. */
+export const champsIn = combat => combat?.started ? [...new Set([...combat.combatants].map(c => c.actor).filter(a => a?.type === "champion"))] : [];
+
+/** Whose BOON can save the K.O. `target`: who is in their fight; outside a fight, anyone. */
+export const saversFor = (target, all, fighting) => [...(fighting.includes(target) ? fighting : all)].filter(hasBoon);
+
 /** The lost fight ends now: every Champion K.O. and no BOON left to save one, unless the GM ends it anyway. */
 export const lostNow = ({ champions, boon, force = false }) => allKo(champions) && (force || !boon);
 

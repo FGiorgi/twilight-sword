@@ -54,6 +54,12 @@ test("turn start and fight lost", () => {
   assert.ok(!D.lostNow({ champions: [{ ko: false }], boon: false, force: true }));
   assert.ok(D.hasBoon({ type: "champion", system: { boon: { value: 1 } } }));
   assert.ok(!D.hasBoon({ type: "champion", system: { boon: { value: 0 } } }));
+  const c = boon => ({ type: "champion", system: { boon: { value: boon } } });
+  const hit = c(0), mate = c(1), away = c(1);
+  assert.deepEqual(D.champsIn({ started: true, combatants: [{ actor: hit }, { actor: hit }, { actor: { type: "npc" } }] }), [hit]);
+  assert.deepEqual(D.champsIn({ started: false, combatants: [{ actor: hit }] }), []);
+  assert.deepEqual(D.saversFor(hit, [hit, mate, away], [hit, mate]), [mate]);
+  assert.deepEqual(D.saversFor(hit, [hit, mate, away], []), [mate, away]);
 });
 
 test("typed Hearts: -2 and +2 are relative, 5 sets", () => {
