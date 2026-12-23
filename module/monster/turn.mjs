@@ -6,10 +6,10 @@
 import { SYSTEM_ID } from "../config.mjs";
 import * as M from "../dice/monster-rules.mjs";
 import * as R from "../dice/rules.mjs";
-import { lineEdges, lineMods, elementLines, linePlan, lineActive } from "../data/fx.mjs";
+import { lineEdges, lineMods, linePlan, lineActive } from "../data/fx.mjs";
 import { asGM, onGM, isLeadGM, onGMInTurn } from "../socket.mjs";
 import { isBroken } from "../data/durability.mjs";
-import { effectElements } from "../data/effects.mjs";
+import { suffer } from "./mdefend.mjs";
 
 const L = k => game.i18n.localize(k);
 const plainItems = actor => (actor?.items?.contents ?? []).map(i => ({ type: i.type, name: i.name, uuid: i.uuid, system: i.system, broken: isBroken(i) }));
@@ -217,24 +217,8 @@ export async function takeDamage(message, actor) {
 async function applyTaken(message, actor, token = null) {
   const s = message.system;
   const had = new Set(actor.statuses ?? []); // riders like "already had Fear → Freeze" look at this
-  const { weak, resist } = elementLines(plainItems(actor));
-  const fx = effectElements(actor);   // food and potions
-  for (const e of fx.resist) resist.add(e);
-  const aff = R.affinityElements(actor.type === "monster" ? actor.system.affinity : ""); // p. 88
-  for (const e of aff.weak) weak.add(e);
-  for (const e of aff.resist) resist.add(e);
-  const immune = new Set([...fx.immune, ...aff.immune]);
   // a sneak attack (p. 43) and "ignoring Armor" actions and spells: no Armor
-  const armor = s.extra?.sneak || s.extra?.noArmor ? 0 : (Number(actor.system.armor?.value) || 0);
-  const res = R.damageTaken(Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", weak, resist, immune, armor });
-  const h = actor.system.hearts ?? {};
-  const temp = Number(h.temp) || 0, value = Number(h.value) || 0;
-  const fromTemp = Math.min(temp, res.taken);
-  const left = value - (res.taken - fromTemp);
-  // Monsters and NPCs stop at 0 (core p. 117: NPCs are K.O. at 0); Champions can go below
-  const update = { "system.hearts.value": actor.type === "champion" ? left : Math.max(0, left) };
-  if ("temp" in h) update["system.hearts.temp"] = temp - fromTemp;
-  await actor.update(update);
+  const res = await suffer(actor, Number(s.damage?.total) || 0, { element: s.damage?.element ?? "", armor: !(s.extra?.sneak || s.extra?.noArmor) });
   // the Monster's riders ("4 or more damage → Stun for 1 Round"; automation v2, 2026-12-16)
   let riders = [];
   if (s.kind === "monster" && s.extra?.monsterUuid && actor.type === "champion") {

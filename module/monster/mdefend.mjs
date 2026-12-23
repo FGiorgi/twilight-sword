@@ -8,10 +8,11 @@ import * as R from "../dice/rules.mjs";
 import * as D from "./mdef-math.mjs";
 import { weaponFacts, elementLines } from "../data/fx.mjs";
 import { effectElements } from "../data/effects.mjs";
+import { isBroken } from "../data/durability.mjs";
 
 const num = v => Number(v) || 0;
 const flag = (actor, k) => num(actor?.getFlag?.(SYSTEM_ID, k));
-const plain = actor => (actor?.items?.contents ?? []).map(i => ({ id: i.id, type: i.type, name: i.name, system: i.system }));
+const plain = actor => (actor?.items?.contents ?? []).map(i => ({ id: i.id, type: i.type, name: i.name, system: i.system, broken: isBroken(i) }));
 
 /** Was the attack a melee one? Melee weapons and unarmed; ranged and thrown weapons are not. */
 function isMelee(message) {
@@ -77,21 +78,28 @@ export async function monsterDefend(message, tokenUuid, featId, how) {
  * Damage to an actor (element none): Armor first (p. 68), temporary Hearts first. → { n, dmg, armor }
  * armor: false for damage that is not an attack (Poison, Burn, the same status twice; p. 49, 54).
  */
-export async function hurt(actor, formula, { element = "", armor: useArmor = true } = {}) {
+export async function hurt(actor, formula, opts = {}) {
   const r = await new Roll(String(formula)).evaluate();
+  const res = await suffer(actor, r.total, opts);
+  return { n: res.taken, dmg: r.total, armor: res.armor };
+}
+
+/** Take `total` damage: element, then Armor, temporary Hearts first; writes the Hearts. → damageTaken's result */
+export async function suffer(actor, total, { element = "", armor: useArmor = true } = {}) {
   const { weak, resist } = elementLines(plain(actor));
-  const fx = effectElements(actor);
+  const fx = effectElements(actor);   // food and potions
   for (const e of fx.resist) resist.add(e);
   const aff = R.affinityElements(actor.type === "monster" ? actor.system.affinity : ""); // p. 88
   for (const e of aff.weak) weak.add(e);
   for (const e of aff.resist) resist.add(e);
-  const res = R.damageTaken(r.total, { element, weak, resist, immune: new Set([...fx.immune, ...aff.immune]), armor: useArmor ? num(actor.system.armor?.value) : 0 });
+  const res = R.damageTaken(total, { element, weak, resist, immune: new Set([...fx.immune, ...aff.immune]), armor: useArmor ? num(actor.system.armor?.value) : 0 });
   const h = actor.system.hearts ?? {}, temp = num(h.temp), fromTemp = Math.min(temp, res.taken);
   const left = num(h.value) - (res.taken - fromTemp);
+  // Monsters and NPCs stop at 0 (core p. 117: NPCs are K.O. at 0); Champions can go below
   const update = { "system.hearts.value": actor.type === "champion" ? left : Math.max(0, left) };
   if ("temp" in h) update["system.hearts.temp"] = temp - fromTemp;
   await actor.update(update);
-  return { n: res.taken, dmg: r.total, armor: res.armor };
+  return res;
 }
 
 /** Reset the try counters with the Monster's reaction (start of its Turn, start and end of a fight). */
