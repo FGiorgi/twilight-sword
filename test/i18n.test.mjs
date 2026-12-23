@@ -35,3 +35,22 @@ test("Italian has no untranslated English leftovers (same text as EN)", () => {
   const leftovers = Object.keys(en).filter(k => en[k] === it[k] && !same.has(en[k]));
   assert.deepEqual(leftovers, []);
 });
+
+test("every TWS.* key written in code and templates exists", () => {
+  const root = new URL("../", import.meta.url);
+  const missing = [];
+  for (const dir of ["module", "templates"]) {
+    for (const f of fs.readdirSync(new URL(dir, root), { recursive: true })) {
+      if (!/\.(mjs|hbs|html)$/.test(f)) continue;
+      const src = fs.readFileSync(new URL(`${dir}/${f.replaceAll("\\", "/")}`, root), "utf8")
+        .replace(/^.*LOCALIZATION_PREFIXES.*$/gm, ""); // Foundry field-label prefixes, not keys
+      // A quoted key, or the fixed start of a built one (`TWS.a.${x}`, "TWS.a." + x).
+      for (const [, key, end] of src.matchAll(/["'`](TWS\.[\w.-]*)(\$\{|\{\{|["'`])/g)) {
+        const built = end.length > 1 || key.endsWith(".");
+        const found = built ? Object.keys(en).some(k => k.startsWith(key)) : key in en;
+        if (!found) missing.push(`${dir}/${f}: ${key}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});

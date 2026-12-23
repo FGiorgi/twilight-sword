@@ -9,5 +9,6 @@
 - Done: STATO.md, CLAUDE.md, docs/GUIDA.md, ~/.claude/settings.json (auto-compact 200k checked live).
 - Done: agents Explore (haiku, user level) and revisore (opus); skills prova-foundry, rilascio and mockup; typescript-language-server (npm, global) for the typescript-lsp plugin; deny rules in .claude/settings.json (.claude/ is local, git-ignored). Not tried yet: check in a new chat.
 - Done: reference/md/ (user-provided, English, git-ignored) checked: all pages/cards present; index in reference/md/INDICE.md. Italian books and feat/spell/map cards not converted.
+- Done (2026-12-23): hooks in .claude/hooks (edit guard on Data/; npm test on stop), i18n used-keys test (168/168), mock-up server in tools/serve-mockups.mjs. Hooks tried by hand, not yet inside a new chat.
 - To do: disable unused skills/connectors for this project.
 **Checks:** /usage last 2026-12-22. /doctor: never.
