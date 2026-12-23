@@ -2,6 +2,7 @@
 **Version:** 0.11.0, released 2026-12-23 (Monster creator). `npm test` 167/167 at release.
 **Done:** roadmap steps 1–3 (small gaps, blacksmith, Champion creator), magic items, sheet extras, UI redesign.
 **Monster creator (§11.44):** built, committed and checked live in `tws-dev` (reviewed); released in 0.11.0.
+**Audit fixes (2026-12-23, not released):** GM requests run one at a time (socket.mjs inTurn); re-import unticked by default, tag Overwrite. Player socket path not checked live. Findings 4–11 open.
 **Next:** user tries the Monster creator, then encounter creator, GM generators, campaign layer, spell helpers; later HUD and animations in modules.
 **Not checked live (0.10.0):** Row effects, Defeat modal, hidden-roll card as a real player, changing a Journey role.
 **Where to look:** docs/system.md by section only (search the `##`/`###` headings); rules: reference/md/INDICE.md; working rules: docs/GUIDA.md.

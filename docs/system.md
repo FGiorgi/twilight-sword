@@ -762,3 +762,10 @@ The mock-up is the spec for layout and labels (artifact 1a25fe46-6593-4656-bff5-
 - The variant is computed again from the base when start, Monster, colour, element or defence change: manual edits are lost then.
 - Difference from the mock-up: the Element list has every element (core p.184), not four.
 - Checked live: from zero, copy (with copied actions), Black + Fire and Red Threat X variants (fight start: 10 + 10 × 3 = 40 Hearts), source unchanged, player has no button, EN/IT, contrast ≥ 4.7:1 in both themes. Fixed there: Threat X Monsters were listed as "Threat 0".
+
+### 11.45 Audit fixes (user, 2026-12-23)
+- **One request at a time:** GM socket handlers that read a value and write it back are registered with `onGMInTurn` (`module/socket.mjs`, one promise queue); camp end/done queue only their write. A queued task must never await a pop-up or another queued request (deadlock). Limit: one GM window; a second GM screen is not covered.
+- **Re-import:** already imported actors start unticked in the import pop-up, tag “Overwrite / Sovrascrive”; ticking one still replaces its items and values.
+- Checked in `tws-dev` (GM): two takes of one item and one purse at once, two camp picks, camp end with the night pop-up, import list. A real player over the socket was not tried.
+- From the review: party quantity is applied as a difference; Hearts/Stamina from spells and consumables and the Inn’s day are written in turn; an import file without an id matches no actor.
+- Left open (narrow windows): parts gathering, GM clicks on the camp card; with Foundry manual dice the queue waits for the typed die.
